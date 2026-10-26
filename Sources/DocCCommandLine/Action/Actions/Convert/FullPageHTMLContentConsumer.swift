@@ -20,6 +20,7 @@ struct FullPageHTMLContentConsumer: HTMLContentConsumer {
     
     private let customHeader: HTMLNode?
     private let customFooter: HTMLNode?
+    private let customScripts: [CustomScript]
     private let prettyPrint: Bool
     private let hasFaviconICO: Bool
     private let hasFaviconSVG: Bool
@@ -35,9 +36,10 @@ struct FullPageHTMLContentConsumer: HTMLContentConsumer {
         customHeader: URL?,
         customFooter: URL?,
         hasFaviconICO: Bool,
-        hasFaviconSVG: Bool
+        hasFaviconSVG: Bool,
+        customScripts: URL? = nil
     ) throws {
-        (self.customHeader, self.customFooter) = try HTMLRenderer.prepareForFullPage(customHeader: customHeader, customFooter: customFooter, fileManager: inputFileManager)
+        (self.customHeader, self.customFooter, self.customScripts) = try HTMLRenderer.prepareForFullPage(customHeader: customHeader, customFooter: customFooter, customScripts: customScripts, fileManager: inputFileManager)
         self.prettyPrint = prettyPrint
         self.hasFaviconICO = hasFaviconICO
         self.hasFaviconSVG = hasFaviconSVG
@@ -56,7 +58,8 @@ struct FullPageHTMLContentConsumer: HTMLContentConsumer {
             customHeader: customHeader,
             customFooter: customFooter,
             hasFaviconICO: hasFaviconICO,
-            hasFaviconSVG: hasFaviconSVG
+            hasFaviconSVG: hasFaviconSVG,
+            customScripts: customScripts
         )
         
         let htmlData = HTMLFormatter.format(page, options: prettyPrint ? .prettyPrint : [.omitOptionalEndTags, .omitOptionalQuotesAroundAttributeValues])
