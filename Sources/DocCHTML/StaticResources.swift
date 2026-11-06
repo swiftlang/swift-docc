@@ -1276,13 +1276,20 @@ body > header {
         transform: rotate(90deg);
       }
       
-      &:is(:hover, :focus-visible) > a:after {
+      &:hover > a:after {
         background: var(--color-navigator-item-hover);
       }
     }
     
+    /* The focused title's row displays the focus ring. */
+    :has(> :is(a, h3):focus-visible) {
+      outline: 4px solid rgba(0, 125, 250, 0.6);
+      outline-offset: -4px;
+    }
+    
     li {
       a, h3 {
+        outline: none;
         display: block;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -1620,6 +1627,8 @@ figcaption {
       title.href = hrefForPath(item.path);
     }
     title.textContent = item.title;
+    // The reader moves the focus between the titles with the arrow keys, and the Tab key only stops at one of them.
+    title.tabIndex = -1;
     // The active item can be an ancestor of the current page, when the page isn't in the navigator.
     if (item === activePath.at(-1) && item.path?.toLowerCase() === currentPath) {
       title.setAttribute("aria-current", "page");
@@ -1636,6 +1645,8 @@ figcaption {
     }
     
     const summary = document.createElement("summary");
+    // The summary's title has the focus instead of the summary.
+    summary.tabIndex = -1;
     summary.append(title);
     const details = document.createElement("details");
     details.append(summary);
@@ -1643,6 +1654,9 @@ figcaption {
     details.addEventListener("toggle", () => {
       if (details.open) {
         makeChildren(details);
+      } else if (details.querySelector(':scope > ul [tabindex="0"]')) {
+        // If the title that the reader can focus with the Tab key is inside the item, the item's own title takes its place.
+        moveTabStop(title);
       }
     });
     if (activePath.includes(item)) {
@@ -1705,6 +1719,60 @@ figcaption {
   const headerTitle = container.previousElementSibling.querySelector("h2");
   headerTitle.insertAdjacentHTML("beforebegin", `<button type="button" id="navigator-toggle" aria-controls="navigator" aria-label="Documentation Navigator"></button>`);
   const toggle = headerTitle.previousElementSibling;
+  
+  // Makes the title the only title that the reader can focus with the Tab key.
+  function moveTabStop(title) {
+    list.querySelector('[tabindex="0"]')?.setAttribute("tabindex", "-1");
+    title.tabIndex = 0;
+  }
+  
+  // The title that has the focus is the one that the reader can focus with the Tab key.
+  // When an item's summary gets the focus, for example when the reader clicks its chevron, its title gets the focus instead.
+  list.addEventListener("focusin", (event) => {
+    if (event.target.localName === "summary") {
+      event.target.firstElementChild.focus({ preventScroll: true });
+      return;
+    }
+    moveTabStop(event.target);
+    event.target.parentElement.scrollIntoView({ block: "nearest" });
+  });
+  
+  list.addEventListener("keydown", (event) => {
+    const title = event.target;
+    // Shortcuts like Command-Left, which goes back in the browser's history, keep working.
+    if (!event.key.startsWith("Arrow") || event.metaKey || event.ctrlKey || event.shiftKey) {
+      return;
+    }
+    event.preventDefault();
+    // The `<details>` element of the title's item, if the item has children.
+    const details = title.closest("summary")?.parentElement;
+    switch (event.key) {
+      case "ArrowUp":
+      case "ArrowDown": {
+        // The titles of the items inside open items, in the order that the navigator displays them.
+        const titles = [...list.querySelectorAll("a, h3")].filter((element) => element.checkVisibility());
+        const isDown = event.key === "ArrowDown";
+        titles[titles.indexOf(title) + (isDown ? 1 : -1)]?.focus({ preventScroll: true });
+        break;
+      }
+      case "ArrowLeft":
+        // Close the item or, if it's already closed, move the focus to the item that contains it.
+        if (details?.open) {
+          setOpen(details, false);
+        } else {
+          title.closest("ul").closest("details")?.querySelector("a").focus({ preventScroll: true });
+        }
+        break;
+      case "ArrowRight":
+        if (details) {
+          setOpen(details, true);
+        }
+        break;
+    }
+  });
+  
+  // The current page's item is the one that the reader can focus with the Tab key.
+  moveTabStop(list.querySelector('[aria-current="page"]') ?? list.querySelector("a, h3"));
   
   // On wide screens the navigator is visible unless the reader hides it. On narrow screens it's hidden unless the reader opens it.
   const wideScreen = matchMedia("(min-width: 1024px)");
