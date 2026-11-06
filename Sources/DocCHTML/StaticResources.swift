@@ -1752,7 +1752,8 @@ figcaption {
         // The titles of the items inside open items, in the order that the navigator displays them.
         const titles = [...list.querySelectorAll("a, h3")].filter((element) => element.checkVisibility());
         const isDown = event.key === "ArrowDown";
-        titles[titles.indexOf(title) + (isDown ? 1 : -1)]?.focus({ preventScroll: true });
+        // Option-Up and Option-Down move the focus to the first and last item.
+        titles[event.altKey ? (isDown ? titles.length - 1 : 0) : titles.indexOf(title) + (isDown ? 1 : -1)]?.focus({ preventScroll: true });
         break;
       }
       case "ArrowLeft":
