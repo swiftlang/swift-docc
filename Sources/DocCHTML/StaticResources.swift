@@ -1159,9 +1159,10 @@ body > header {
   }
   
   /*
-   An item's list item has a "beta" or "deprecated" class for a badge after the title.
-   The row draws it: the item's list item, or for an item with children, its `<summary>`.
+   The module's title, or an item's list item, has a "beta" or "deprecated" class for a badge after the title.
+   The row draws it: the module's title, an item's list item, or for an item with children, its `<summary>`.
    */
+  .technology-title:is(.beta, .deprecated)::after,
   li:is(.beta, .deprecated):has(> a)::after,
   li:is(.beta, .deprecated) > details > summary::after {
     content: "Beta";
@@ -1176,6 +1177,7 @@ body > header {
     white-space: nowrap;
   }
   
+  .technology-title.deprecated::after,
   li.deprecated:has(> a)::after,
   li.deprecated > details > summary::after {
     content: "Deprecated";
@@ -1501,8 +1503,8 @@ figcaption {
   }
   const technologyPath = rootModule.path.toLowerCase();
   
-  // The style sheet displays a "Deprecated" or "Beta" badge after the title of an item with that class.
-  // If the item's parent is beta, the item doesn't display its own "Beta" badge.
+  // The style sheet displays a "Deprecated" or "Beta" badge after the title of the module or an item with that class.
+  // If the item's parent or the module is beta, the item doesn't display its own "Beta" badge.
   const badgeClass = (item, isInBetaItem) => item.deprecated ? "deprecated" : item.beta && !isInBetaItem ? "beta" : null;
   
   // Each item is a list item with a link to its page, or with a heading for a group of pages.
@@ -1550,8 +1552,12 @@ figcaption {
   technologyTitle.href = hrefForPath(technologyPath);
   technologyTitle.innerHTML = `<h2></h2>`;
   technologyTitle.firstChild.textContent = rootModule.title;
+  const moduleBadge = badgeClass(rootModule, false);
+  if (moduleBadge) {
+    technologyTitle.classList.add(moduleBadge);
+  }
   
-  const list = makeList(rootModule.children, 0);
+  const list = makeList(rootModule.children, 0, rootModule.beta);
   
   // On narrow screens, the navigator has a title and a button that closes it.
   const head = document.createElement("header");
