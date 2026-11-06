@@ -1812,6 +1812,18 @@ figcaption {
     }
   });
   
+  // Option-clicking the module's title opens or closes all items.
+  let areAllItemsOpen = false;
+  technologyTitle.addEventListener("click", (event) => {
+    if (event.altKey) {
+      event.preventDefault();
+      areAllItemsOpen = !areAllItemsOpen;
+      for (const details of list.querySelectorAll(":scope > li > details")) {
+        setFullTreeOpen(details, areAllItemsOpen);
+      }
+    }
+  });
+  
   // The current page's item is the one that the reader can focus with the Tab key.
   moveTabStop(list.querySelector('[aria-current="page"]') ?? list.querySelector("a, h3"));
   
