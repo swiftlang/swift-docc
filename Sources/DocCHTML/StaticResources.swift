@@ -1159,6 +1159,10 @@ body > header {
       line-height: 23px;
     }
     
+    &[aria-current="page"] {
+      background: var(--color-fill-gray-quaternary);
+    }
+    
     &:hover {
       background: var(--color-navigator-item-hover);
     }
@@ -1210,6 +1214,12 @@ body > header {
       display: flex;
     }
     
+    /* The current page's row has a background, behind its title. */
+    :has(> a[aria-current="page"]) {
+      border-radius: 4px;
+      background: var(--color-fill-gray-quaternary);
+    }
+    
     summary {
       display: block;
       cursor: pointer;
@@ -1258,6 +1268,11 @@ body > header {
         
         &:is(:hover, :focus-visible):after {
           background: var(--color-navigator-item-hover);
+        }
+        
+        /* The current page and the items leading to it are bold. */
+        &[aria-current="page"], details:has([aria-current="page"]) > summary > & {
+          font-weight: 600;
         }
       }
       
@@ -1544,6 +1559,10 @@ figcaption {
       title.href = hrefForPath(item.path);
     }
     title.textContent = item.title;
+    // The active item can be an ancestor of the current page, when the page isn't in the navigator.
+    if (item === activePath.at(-1) && item.path?.toLowerCase() === currentPath) {
+      title.setAttribute("aria-current", "page");
+    }
     
     const row = document.createElement("li");
     const badge = badgeClass(item, isInBetaItem);
@@ -1587,6 +1606,9 @@ figcaption {
   const moduleBadge = badgeClass(rootModule, false);
   if (moduleBadge) {
     technologyTitle.classList.add(moduleBadge);
+  }
+  if (technologyPath === currentPath) {
+    technologyTitle.setAttribute("aria-current", "page");
   }
   
   const list = makeList(rootModule.children, 0, rootModule.beta);
