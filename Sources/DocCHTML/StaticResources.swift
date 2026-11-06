@@ -1590,6 +1590,26 @@ figcaption {
   // If the item's parent or the module is beta, the item doesn't display its own "Beta" badge.
   const badgeClass = (item, isInBetaItem) => item.deprecated ? "deprecated-badge" : item.beta && !isInBetaItem ? "beta-badge" : null;
   
+  // The functions that create the children of each item's `<details>` element, until the children exist.
+  const childListMakers = new WeakMap();
+  
+  // Creates the item's children, unless it already has them.
+  function makeChildren(details) {
+    const makeChildList = childListMakers.get(details);
+    if (makeChildList) {
+      childListMakers.delete(details);
+      details.append(makeChildList());
+    }
+  }
+  
+  // Opens or closes an item, which creates the item's children the first time it opens.
+  function setOpen(details, shouldOpen) {
+    if (shouldOpen) {
+      makeChildren(details);
+    }
+    details.open = shouldOpen;
+  }
+  
   // Each item is a list item with a link to its page, or with a heading for a group of pages.
   // An item with children holds a `<details>` element whose `<summary>` holds the link, and the script creates the item's children the first time it opens, so that large hierarchies stay fast.
   function makeRow(item, depth, isInBetaItem) {
@@ -1619,14 +1639,15 @@ figcaption {
     summary.append(title);
     const details = document.createElement("details");
     details.append(summary);
-    const appendChildren = () => details.append(makeList(item.children, depth + 1, isInBetaItem || item.beta));
+    childListMakers.set(details, () => makeList(item.children, depth + 1, isInBetaItem || item.beta));
+    details.addEventListener("toggle", () => {
+      if (details.open) {
+        makeChildren(details);
+      }
+    });
     if (activePath.includes(item)) {
       // The items leading to the active item, and the active item, start open with their children, so that the navigator can scroll to the active item.
-      appendChildren();
-      details.open = true;
-    } else {
-      // The item starts closed, so its first "toggle" event comes after it opens.
-      details.addEventListener("toggle", appendChildren, { once: true });
+      setOpen(details, true);
     }
     row.append(details);
     return row;
