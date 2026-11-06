@@ -1519,7 +1519,16 @@ figcaption {
     return null;
   }
   
-  const activePath = findItemPath(rootModule.children, currentPath) ?? [];
+  // Follow the page's breadcrumbs, after the technology root, to the current page. The navigator can nest each one deeper than the previous one, for example under an article.
+  const breadcrumbs = [...document.querySelectorAll("#breadcrumbs a[href]")].map((link) => indexPathForLink(link.href));
+  const activePath = [];
+  for (const path of [...breadcrumbs.slice(1), currentPath]) {
+    const items = findItemPath(activePath.length ? activePath.at(-1).children ?? [] : rootModule.children, path);
+    if (!items) {
+      break;
+    }
+    activePath.push(...items);
+  }
   
   // The style sheet displays a "Deprecated" or "Beta" badge after the title of the module or an item with that class.
   // If the item's parent or the module is beta, the item doesn't display its own "Beta" badge.
