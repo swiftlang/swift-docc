@@ -1794,6 +1794,17 @@ figcaption {
     }
   });
   
+  // Option-clicking an item opens or closes it and all the items inside it.
+  list.addEventListener("click", (event) => {
+    const details = event.target.closest("summary")?.parentElement;
+    if (event.altKey) {
+      event.preventDefault();
+      if (details) {
+        setFullTreeOpen(details, !details.open);
+      }
+    }
+  });
+  
   // The current page's item is the one that the reader can focus with the Tab key.
   moveTabStop(list.querySelector('[aria-current="page"]') ?? list.querySelector("a, h3"));
   
