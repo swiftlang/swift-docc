@@ -1617,6 +1617,14 @@ figcaption {
     details.open = shouldOpen;
   }
   
+  // Opens or closes an item and all the items inside it.
+  function setFullTreeOpen(details, shouldOpen) {
+    setOpen(details, shouldOpen);
+    for (const child of details.querySelectorAll(":scope > ul > li > details")) {
+      setFullTreeOpen(child, shouldOpen);
+    }
+  }
+  
   // Each item is a list item with a link to its page, or with a heading for a group of pages.
   // An item with children holds a `<details>` element whose `<summary>` holds the link, and the script creates the item's children the first time it opens, so that large hierarchies stay fast.
   function makeRow(item, depth, isInBetaItem) {
@@ -1765,7 +1773,10 @@ figcaption {
         }
         break;
       case "ArrowRight":
-        if (details) {
+        // Option-Right opens or closes the item and all the items inside it.
+        if (details && event.altKey) {
+          setFullTreeOpen(details, !details.open);
+        } else if (details) {
           setOpen(details, true);
         }
         break;
