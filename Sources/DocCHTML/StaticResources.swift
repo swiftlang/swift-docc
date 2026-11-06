@@ -1625,9 +1625,11 @@ figcaption {
     }
   }
   
+  let labelCount = 0;
+  
   // Each item is a list item with a link to its page, or with a heading for a group of pages.
   // An item with children holds a `<details>` element whose `<summary>` holds the link, and the script creates the item's children the first time it opens, so that large hierarchies stay fast.
-  function makeRow(item, depth, isInBetaItem) {
+  function makeRow(item, depth, isInBetaItem, description) {
     const isGroupMarker = item.type === "groupMarker";
     
     const title = document.createElement(isGroupMarker ? "h3" : "a");
@@ -1637,6 +1639,12 @@ figcaption {
     title.textContent = item.title;
     // The reader moves the focus between the titles with the arrow keys, and the Tab key only stops at one of them.
     title.tabIndex = -1;
+    // Each title describes its position among its siblings to screen readers.
+    const label = document.createElement("span");
+    label.hidden = true;
+    label.id = `navigator-label-${labelCount++}`;
+    label.textContent = description;
+    title.setAttribute("aria-describedby", `${label.id} navigator-usage`);
     // The active item can be an ancestor of the current page, when the page isn't in the navigator.
     if (item === activePath.at(-1) && item.path?.toLowerCase() === currentPath) {
       title.setAttribute("aria-current", "page");
@@ -1647,18 +1655,20 @@ figcaption {
     if (badge) {
       row.classList.add(badge);
     }
+    row.append(label);
     if (isGroupMarker || !item.children?.length) {
       row.append(title);
       return row;
     }
     
+    label.textContent += ` containing ${item.children.length === 1 ? "one symbol" : `${item.children.length} symbols`}`;
     const summary = document.createElement("summary");
     // The summary's title has the focus instead of the summary.
     summary.tabIndex = -1;
     summary.append(title);
     const details = document.createElement("details");
     details.append(summary);
-    childListMakers.set(details, () => makeList(item.children, depth + 1, isInBetaItem || item.beta));
+    childListMakers.set(details, () => makeList(item.children, depth + 1, isInBetaItem || item.beta, item.title));
     details.addEventListener("toggle", () => {
       if (details.open) {
         makeChildren(details);
@@ -1675,10 +1685,10 @@ figcaption {
     return row;
   }
   
-  function makeList(items, depth, isInBetaItem) {
+  function makeList(items, depth, isInBetaItem, parentTitle) {
     const list = document.createElement("ul");
     list.style.setProperty("--depth", depth);
-    list.append(...items.map((item) => makeRow(item, depth, isInBetaItem)));
+    list.append(...items.map((item, position) => makeRow(item, depth, isInBetaItem, `${position + 1} of ${items.length} symbols inside ${parentTitle}`)));
     return list;
   }
   
@@ -1695,7 +1705,7 @@ figcaption {
     technologyTitle.setAttribute("aria-current", "page");
   }
   
-  const list = makeList(rootModule.children, 0, rootModule.beta);
+  const list = makeList(rootModule.children, 0, rootModule.beta, rootModule.title);
   
   // Scrolls the current page's item into view, unless it's already visible.
   function scrollToActiveItem() {
@@ -1720,6 +1730,7 @@ figcaption {
   navigator.id = "navigator";
   navigator.setAttribute("aria-label", "Documentation Navigator");
   navigator.append(head, technologyTitle, list);
+  navigator.insertAdjacentHTML("beforeend", `<span hidden id="navigator-usage">To navigate the symbols, press Up Arrow, Down Arrow, Left Arrow or Right Arrow</span>`);
   const container = document.querySelector("body > .full-width-container");
   const main = container.querySelector(":scope > main");
   main.before(navigator);
