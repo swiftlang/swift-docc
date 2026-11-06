@@ -1502,11 +1502,12 @@ figcaption {
   const technologyPath = rootModule.path.toLowerCase();
   
   // The style sheet displays a "Deprecated" or "Beta" badge after the title of an item with that class.
-  const badgeClass = (item) => item.deprecated ? "deprecated" : item.beta ? "beta" : null;
+  // If the item's parent is beta, the item doesn't display its own "Beta" badge.
+  const badgeClass = (item, isInBetaItem) => item.deprecated ? "deprecated" : item.beta && !isInBetaItem ? "beta" : null;
   
   // Each item is a list item with a link to its page, or with a heading for a group of pages.
   // An item with children holds a `<details>` element whose `<summary>` holds the link, and the script creates the item's children the first time it opens, so that large hierarchies stay fast.
-  function makeRow(item, depth) {
+  function makeRow(item, depth, isInBetaItem) {
     const isGroupMarker = item.type === "groupMarker";
     
     const title = document.createElement(isGroupMarker ? "h3" : "a");
@@ -1516,7 +1517,7 @@ figcaption {
     title.textContent = item.title;
     
     const row = document.createElement("li");
-    const badge = badgeClass(item);
+    const badge = badgeClass(item, isInBetaItem);
     if (badge) {
       row.classList.add(badge);
     }
@@ -1531,16 +1532,16 @@ figcaption {
     details.append(summary);
     // The item starts closed, so its first "toggle" event comes after it opens.
     details.addEventListener("toggle", () => {
-      details.append(makeList(item.children, depth + 1));
+      details.append(makeList(item.children, depth + 1, isInBetaItem || item.beta));
     }, { once: true });
     row.append(details);
     return row;
   }
   
-  function makeList(items, depth) {
+  function makeList(items, depth, isInBetaItem) {
     const list = document.createElement("ul");
     list.style.setProperty("--depth", depth);
-    list.append(...items.map((item) => makeRow(item, depth)));
+    list.append(...items.map((item) => makeRow(item, depth, isInBetaItem)));
     return list;
   }
   
