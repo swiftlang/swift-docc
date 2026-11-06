@@ -1171,8 +1171,8 @@ body > header {
       list-style: none;
     }
     
-    /* Each row is a link or a heading, or for an item with children, the `<summary>` of a `<details>` element. */
-    li > :is(a, h3), summary {
+    /* Each row is a heading, a list item with a link, or for an item with children, the `<summary>` of a `<details>` element. */
+    li > h3, li:has(> a), summary {
       position: relative;
       padding: 5px var(--navigator-inset);
       padding-inline-start: calc(var(--navigator-inset) + var(--depth) * 15px);
