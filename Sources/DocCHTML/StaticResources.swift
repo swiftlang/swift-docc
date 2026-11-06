@@ -1158,6 +1158,30 @@ body > header {
     }
   }
   
+  /*
+   An item's list item has a "beta" or "deprecated" class for a badge after the title.
+   The row draws it: the item's list item, or for an item with children, its `<summary>`.
+   */
+  li:is(.beta, .deprecated):has(> a)::after,
+  li:is(.beta, .deprecated) > details > summary::after {
+    content: "Beta";
+    margin-block: auto;
+    margin-inline-start: 5px;
+    padding: 2px 4px;
+    border-radius: 1px;
+    color: white;
+    background-color: var(--color-badge-beta);
+    font-size: 12px;
+    line-height: 16px;
+    white-space: nowrap;
+  }
+  
+  li.deprecated:has(> a)::after,
+  li.deprecated > details > summary::after {
+    content: "Deprecated";
+    background-color: var(--color-badge-deprecated);
+  }
+  
   &> ul {
     flex: 1 1 auto;
     overflow-y: auto;
@@ -1176,6 +1200,11 @@ body > header {
       position: relative;
       padding: 5px var(--navigator-inset);
       padding-inline-start: calc(var(--navigator-inset) + var(--depth) * 15px);
+    }
+    
+    /* A row with a badge displays it after the title, which shortens with an ellipsis. */
+    li:is(.beta, .deprecated):has(> a), li:is(.beta, .deprecated) > details > summary {
+      display: flex;
     }
     
     summary {
@@ -1472,6 +1501,9 @@ figcaption {
   }
   const technologyPath = rootModule.path.toLowerCase();
   
+  // The style sheet displays a "Deprecated" or "Beta" badge after the title of an item with that class.
+  const badgeClass = (item) => item.deprecated ? "deprecated" : item.beta ? "beta" : null;
+  
   // Each item is a list item with a link to its page, or with a heading for a group of pages.
   // An item with children holds a `<details>` element whose `<summary>` holds the link, and the script creates the item's children the first time it opens, so that large hierarchies stay fast.
   function makeRow(item, depth) {
@@ -1484,6 +1516,10 @@ figcaption {
     title.textContent = item.title;
     
     const row = document.createElement("li");
+    const badge = badgeClass(item);
+    if (badge) {
+      row.classList.add(badge);
+    }
     if (isGroupMarker || !item.children?.length) {
       row.append(title);
       return row;
