@@ -1802,6 +1802,13 @@ figcaption {
       if (details) {
         setFullTreeOpen(details, !details.open);
       }
+    } else if (event.metaKey && event.target.localName === "summary") {
+      // Command-clicking an item's chevron opens or closes it and its siblings.
+      event.preventDefault();
+      const shouldOpen = !details.open;
+      for (const sibling of details.closest("ul").querySelectorAll(":scope > li > details")) {
+        setOpen(sibling, shouldOpen);
+      }
     }
   });
   
