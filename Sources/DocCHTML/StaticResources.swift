@@ -1504,6 +1504,26 @@ figcaption {
   }
   const technologyPath = rootModule.path.toLowerCase();
   
+  // Returns the first item with the path and the items leading to it, searching the items one level at a time.
+  function findItemPath(items, path) {
+    const remaining = [[[], items]];
+    for (let index = 0; index < remaining.length; index++) {
+      const [walk, items] = remaining[index];
+      for (const item of items) {
+        const newWalk = [...walk, item];
+        if (item.path?.toLowerCase() === path) {
+          return newWalk;
+        }
+        if (item.children?.length) {
+          remaining.push([newWalk, item.children]);
+        }
+      }
+    }
+    return null;
+  }
+  
+  const activePath = findItemPath(rootModule.children, currentPath) ?? [];
+  
   // The style sheet displays a "Deprecated" or "Beta" badge after the title of the module or an item with that class.
   // If the item's parent or the module is beta, the item doesn't display its own "Beta" badge.
   const badgeClass = (item, isInBetaItem) => item.deprecated ? "deprecated-badge" : item.beta && !isInBetaItem ? "beta-badge" : null;
@@ -1533,10 +1553,15 @@ figcaption {
     summary.append(title);
     const details = document.createElement("details");
     details.append(summary);
-    // The item starts closed, so its first "toggle" event comes after it opens.
-    details.addEventListener("toggle", () => {
-      details.append(makeList(item.children, depth + 1, isInBetaItem || item.beta));
-    }, { once: true });
+    const appendChildren = () => details.append(makeList(item.children, depth + 1, isInBetaItem || item.beta));
+    if (activePath.includes(item)) {
+      // The items leading to the active item, and the active item, start open with their children.
+      appendChildren();
+      details.open = true;
+    } else {
+      // The item starts closed, so its first "toggle" event comes after it opens.
+      details.addEventListener("toggle", appendChildren, { once: true });
+    }
     row.append(details);
     return row;
   }
