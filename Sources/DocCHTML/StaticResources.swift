@@ -1580,7 +1580,7 @@ figcaption {
     details.append(summary);
     const appendChildren = () => details.append(makeList(item.children, depth + 1, isInBetaItem || item.beta));
     if (activePath.includes(item)) {
-      // The items leading to the active item, and the active item, start open with their children.
+      // The items leading to the active item, and the active item, start open with their children, so that the navigator can scroll to the active item.
       appendChildren();
       details.open = true;
     } else {
@@ -1613,6 +1613,19 @@ figcaption {
   
   const list = makeList(rootModule.children, 0, rootModule.beta);
   
+  // Scrolls the current page's item into view, unless it's already visible.
+  function scrollToActiveItem() {
+    const element = list.querySelector('[aria-current="page"]')?.closest("summary, li");
+    if (!element?.checkVisibility()) {
+      return;
+    }
+    const listBounds = list.getBoundingClientRect();
+    const elementBounds = element.getBoundingClientRect();
+    if (elementBounds.top < listBounds.top || elementBounds.bottom > listBounds.bottom) {
+      list.scrollTop += elementBounds.top - listBounds.top;
+    }
+  }
+  
   // On narrow screens, the navigator has a title and a button that closes it.
   const head = document.createElement("header");
   head.innerHTML = `<h2>Documentation</h2><button type="button" aria-label="Close Documentation Navigator"></button>`;
@@ -1640,6 +1653,9 @@ figcaption {
       ? !document.body.classList.contains("navigator-collapsed")
       : document.body.classList.contains("navigator-open");
     toggle.setAttribute("aria-expanded", isVisible);
+    if (isVisible) {
+      scrollToActiveItem();
+    }
   }
   
   document.body.classList.toggle("navigator-collapsed", withStorage(() => localStorage.getItem(collapsedStorageKey)) === "true");
