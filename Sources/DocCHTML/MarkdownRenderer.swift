@@ -484,7 +484,7 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     
     // MARK: List
     
-    /// Transforms a markdown unordered list into a`<ul>` HTML element.
+    /// Transforms a markdown unordered list into `<ul>` or `<dl>` HTML elements.
     ///
     /// As part of transforming the unordered list, the renderer also transforms all of its list items and their content recursively.
     /// For example, the renderer transforms this markdown
@@ -513,8 +513,42 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     ///   </li>
     /// </ul>
     /// ```
+    ///
+    /// If the list items define terms, the renderer transforms them into a `<dl>` HTML element instead.
+    /// For example, the renderer transforms this markdown
+    /// ```md
+    /// - term First: The first term's definition.
+    /// - term Second: The second term's definition.
+    /// ```
+    /// into nodes representing this HTML structure
+    /// ```
+    /// <dl>
+    ///   <dt>First</dt>
+    ///   <dd>
+    ///     <p>The first term's definition.</p>
+    ///   </dd>
+    ///   <dt>Second</dt>
+    ///   <dd>
+    ///     <p>The second term's definition.</p>
+    ///   </dd>
+    /// </dl>
+    /// ```
+    ///
+    /// A list that mixes term-list items and other items becomes consecutive sibling `<dl>` and `<ul>` HTML elements, one for each run of items of the same kind.
     mutating func visitUnorderedList(_ unorderedList: UnorderedList, into output: inout [HTMLNode]) {
-        output.append(ul(contents: _visitSequenceIntoNewAllocation(unorderedList.children)))
+        for run in unorderedList.termListRuns() {
+            switch run {
+            case .otherItems(let listItems):
+                output.append(ul(contents: _visitSequenceIntoNewAllocation(listItems)))
+            case .termItems(let termListItems):
+                output.append(dl(contents: termListItems.flatMap { termListItem in
+                    [
+                        dt(contents: _visitSequenceIntoNewAllocation(termListItem.term)),
+                        dd(contents: _visitSequenceIntoNewAllocation(termListItem.definition)),
+                    ]
+                }))
+            }
+        }
     }
     
     /// Transforms a markdown ordered list into a`<ul>` HTML element.
