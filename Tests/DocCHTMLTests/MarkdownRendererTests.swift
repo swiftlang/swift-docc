@@ -297,6 +297,96 @@ struct MarkdownRendererTests {
     }
     
     @Test
+    func termListsRenderAsDescriptionLists() {
+        assert(
+            rendering: """
+            - term First term: Definition of the first term.
+            - term `Second`: Definition with more content.
+
+              A second paragraph in the same definition.
+            """,
+            matches: """
+            <dl>
+              <dt>First term</dt>
+              <dd>
+                <p>Definition of the first term.</p>
+              </dd>
+              <dt>
+                <code>Second</code>
+              </dt>
+              <dd>
+                <p>Definition with more content.</p>
+                <p>A second paragraph in the same definition.</p>
+              </dd>
+            </dl>
+            """
+        )
+    }
+    
+    @Test
+    func listsThatMixTermListItemsAndOtherItemsRenderAsSiblingLists() {
+        assert(
+            rendering: """
+            - term Ice: Thrives below freezing.
+            - A normal bullet.
+            - term Fire: Thrives at boiling.
+            """,
+            matches: """
+            <dl>
+              <dt>Ice</dt>
+              <dd>
+                <p>Thrives below freezing.</p>
+              </dd>
+            </dl>
+            <ul>
+              <li>
+                <p>A normal bullet.</p>
+              </li>
+            </ul>
+            <dl>
+              <dt>Fire</dt>
+              <dd>
+                <p>Thrives at boiling.</p>
+              </dd>
+            </dl>
+            """
+        )
+    }
+    
+    @Test
+    func orderedListsAreNeverTermLists() {
+        assert(
+            rendering: "1. term Ordered term: Ordered description.",
+            prettyFormatted: false,
+            matches: "<ol><li><p>term Ordered term: Ordered description.</p></li></ol>"
+        )
+    }
+    
+    @Test
+    func termListsNestedInDefinitionsRenderAsNestedDescriptionLists() {
+        assert(
+            rendering: """
+            - term Outer term: Outer description.
+              - term Inner term: Inner description.
+            """,
+            matches: """
+            <dl>
+              <dt>Outer term</dt>
+              <dd>
+                <p>Outer description.</p>
+                <dl>
+                  <dt>Inner term</dt>
+                  <dd>
+                    <p>Inner description.</p>
+                  </dd>
+                </dl>
+              </dd>
+            </dl>
+            """
+        )
+    }
+    
+    @Test
     func nestedAsidesRenderAsSemanticElements() {
         assert(
             rendering: """
