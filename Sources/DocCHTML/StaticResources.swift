@@ -311,7 +311,7 @@ picture > img {
 }
 
 /* The "eyebrow" subheading */
-section:first-of-type > hgroup > p:first-child {
+section:first-of-type > hgroup > p {
   font-size: 21px;
   line-height: 25px;
   margin: 0;
@@ -436,6 +436,11 @@ li.beta-badge::after {
 }
 li.deprecated-badge::after {
   content: "Deprecated";
+}
+/* Strike through the name (the code link) of a deprecated item. */
+.deprecated-badge > a > code {
+  text-decoration: line-through;
+  text-decoration-color: var(--color-figure-blue);
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -698,6 +703,14 @@ dl {
   }
   &> p {
     margin-top: 15px;
+  }
+  /* Item with a summary: badge on its own line, aligned with the summary */
+  li.deprecated-badge:has(> p)::after,
+  li.beta-badge:has(> p)::after {
+    display: block;
+    width: fit-content;
+    margin-inline-start: 2.294rem; /* it's defined like this in DocC Render */
+    margin-top: 4px;
   }
 }
 
