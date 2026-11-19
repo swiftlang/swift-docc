@@ -9,6 +9,7 @@
 */
 
 import Foundation
+import DocCCommon
 @preconcurrency import SymbolKit
 private import Markdown
 
@@ -210,7 +211,7 @@ public class DocumentationContentRenderer {
         let parentName = context.shortestFinitePath(to: reference)?.last
             .flatMap { try? context.entity(with: $0).symbol?.names.title }
         
-        let options = ConformanceSection.ConstraintRenderOptions(
+        let options = ConditionalConformance.ConstraintRenderOptions(
             isLeaf: isLeaf,
             parentName: parentName,
             selfName: symbol.names.title.components(separatedBy: .punctuationCharacters)[0])
