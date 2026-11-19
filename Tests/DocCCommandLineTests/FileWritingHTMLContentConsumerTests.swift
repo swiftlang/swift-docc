@@ -93,6 +93,9 @@ struct FileWritingHTMLContentConsumerTests {
                             .init(kind: .typeIdentifier,     spelling: "Bool",    preciseIdentifier: "s:Sb"),
                         ]
                     ),
+                    availability: [
+                        .init(domainName: nil, introduced: nil, deprecated: nil, isUnconditionallyDeprecated: true)
+                    ],
                     declaration: [
                         .init(kind: .keyword,           spelling: "func",       preciseIdentifier: nil),
                         .init(kind: .text,              spelling: " ",          preciseIdentifier: nil),
@@ -228,7 +231,7 @@ struct FileWritingHTMLContentConsumerTests {
             A custom <em>formatted</em> description of this topic section
           </p>
           <ul>
-            <li>
+            <li class="deprecated-badge">
               <a href="somearticle/index.html">
                 <p>Some article</p>
               </a>
@@ -310,7 +313,7 @@ struct FileWritingHTMLContentConsumerTests {
           <h2>See also</h2>
           <h3>Something custom</h3>
           <ul>
-            <li>
+            <li class="deprecated-badge">
               <a href="../somearticle/index.html">
                 <p>Some article</p>
               </a>
@@ -387,7 +390,7 @@ struct FileWritingHTMLContentConsumerTests {
           <h2>See also</h2>
           <h3>Related documentation</h3>
           <ul>
-            <li>
+            <li class="deprecated-badge">
               <a href="../../somearticle/index.html">
                 <p>Some article</p>
               </a>
