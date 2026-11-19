@@ -404,6 +404,40 @@ section:first-of-type > hgroup {
   }
 }
 
+/* Status badges.
+A "beta-badge" or "deprecated-badge" class has two forms:
+- On a <span> that contains the badge text (used by the availability list).
+- On an <li> where the badge is generated after the item's content (used by Topics, See Also and breadcrumbs).
+A deprecated item also gets a strikethrough of the name. */
+span.deprecated-badge,
+span.beta-badge,
+li.deprecated-badge::after,
+li.beta-badge::after {
+  --badge-color: var(--color-badge-deprecated);
+
+  display: inline-block;
+  margin-inline-start: 5px;
+  padding: 2px 4px;
+  border-radius: 1px;
+
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  vertical-align: 1px;   /* center the badge on the 14px text of breadcrumbs and availability items */
+  color: rgb(255, 255, 255);
+  background-color: var(--badge-color);
+}
+span.beta-badge,
+li.beta-badge::after {
+  --badge-color: var(--color-badge-beta);
+}
+li.beta-badge::after {
+  content: "Beta";
+}
+li.deprecated-badge::after {
+  content: "Deprecated";
+}
+
 h1, h2, h3, h4, h5, h6 {
   padding-inline-end: 23px; /* for the hover icon */
   
