@@ -317,7 +317,6 @@ section:first-of-type > hgroup > p {
   margin: 0;
   margin-bottom: 15px;
   color: var(--color-figure-gray-secondary);
-  flex-basis: 100%;         /* the eyebrow takes up its own row, above the title */
   
   @media only screen and (max-width: 1250px) {
     font-size: 19px;
@@ -330,27 +329,17 @@ section:first-of-type > hgroup > p {
   }
 }
 
-/* Display the page title and, if there is one, its availability status tag on one line, below the eyebrow. */
-section:first-of-type > hgroup {
-  display: flex;
-  flex-wrap: wrap;          /* the tag moves under the title when there isn't room */
-  align-items: baseline;    /* line up the tag's text with the title's (first) line */
-  column-gap: 12px;
-  /* The title doesn't have an anchor link, so it doesn't need the space for the anchor's hover icon */
-  &> h1 {
-    padding-inline-end: 0;
-  }
-}
-
-.deprecated-tag,
-.beta-tag {
-  color: var(--color-badge-deprecated);
+h1 > .deprecated-tag,
+h1 > .beta-tag {
   font-size: 24px;
   line-height: 28px;
-  font-weight: 400;
+  padding-inline-start: 10px;
 }
-.beta-tag {
-  --tag-color: var(--color-badge-beta);
+h1 > .deprecated-tag {
+  color: var(--color-badge-deprecated);
+}
+h1 > .beta-tag {
+  color: var(--color-badge-beta);
 }
 
 #breadcrumbs > ul {

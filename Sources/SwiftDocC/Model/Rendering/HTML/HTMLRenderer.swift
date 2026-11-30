@@ -180,15 +180,10 @@ package struct HTMLRenderer {
     mutating func renderArticle(_ article: Article) -> RenderedPageInfo {
         let node = context.documentationCache[reference]!
         let isDeprecated = article.isDisplayedAsDeprecated()
-        var hgroupElements: [HTMLNode] = [
+        let hgroupElements: [HTMLNode] = [
             p(contents: [.text(article.topics == nil ? "Article": "API collection")]),
-            h1(contents: [.text(node.name.plainText)]),
+            h1(contents: [.text(node.name.plainText)] + (isDeprecated ? [small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])] : [])),
         ]
-        if isDeprecated {
-            hgroupElements.append(
-                p(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])
-            )
-        }
         var heroElements = [
             // Breadcrumbs
             renderer.breadcrumbs(
@@ -196,8 +191,8 @@ package struct HTMLRenderer {
                 currentPageNames: .single(.conceptual(node.name.plainText)),
                 isDeprecated: isDeprecated
             ),
-            // Eyebrow and title
-            hgroup(contents: consume hgroupElements),
+            // Eyebrow, title and deprecated/beta status
+            hgroup(contents: hgroupElements),
         ]
         
         // Abstract
@@ -284,37 +279,33 @@ package struct HTMLRenderer {
             ))
         }
         
-        // Eyebrow and title
+        // Eyebrow and title, and status tag if applicable.
+        let statusTag: [HTMLNode] = if isDeprecated {
+            [small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])]
+        } else if isBeta {
+            [small(attributes: [.class("beta-tag")], contents: [.text("Beta")])]
+        } else {
+            []
+        }
         var hgroupElements = [
             p(contents: [.text(symbol.roleHeading)])
         ]
         switch symbol.titleVariants.values(goal: goal) {
             case .single(let title):
                 hgroupElements.append(
-                    h1(contents: renderer.wordBreak(symbolName: title))
+                    h1(contents: renderer.wordBreak(symbolName: title) + statusTag)
                 )
             case .languageSpecific(let languageSpecificTitles):
                 for (language, languageSpecificTitle) in languageSpecificTitles.sorted(by: { $0.key < $1.key }) {
                     hgroupElements.append(
-                        h1(attributes: [language.filterAttribute], contents: renderer.wordBreak(symbolName: languageSpecificTitle))
+                        h1(attributes: [language.filterAttribute], contents: renderer.wordBreak(symbolName: languageSpecificTitle) + statusTag)
                     )
                 }
             case .empty:
                 // This shouldn't happen but because of a shortcoming in the API design of `DocumentationDataVariants`, it can't be guaranteed.
                 hgroupElements.append(
-                    h1(contents: renderer.wordBreak(symbolName: symbol.title /* This is internally force unwrapped */))
+                    h1(contents: renderer.wordBreak(symbolName: symbol.title /* This is internally force unwrapped */) + statusTag)
                 )
-        }
-        // Display if the symbol is deprecated or in beta.
-        // Deprecated takes precedence over beta.
-        if isDeprecated {
-            hgroupElements.append(
-                p(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])
-            )
-        } else if isBeta {
-            hgroupElements.append(
-                p(attributes: [.class("beta-tag")], contents: [.text("Beta")])
-            )
         }
         heroElements.append(hgroup(contents: consume hgroupElements))
         

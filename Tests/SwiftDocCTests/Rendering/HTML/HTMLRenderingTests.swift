@@ -892,13 +892,13 @@ struct HTMLRenderingTests {
 
         // A page that isn't beta doesn't display a tag or a breadcrumb badge, but its beta Topics item displays a badge.
         let classHTML = try renderedHTML(symbolID: "class-id")
-        #expect(!classHTML.contains(#"<p class="beta-tag">"#), "\(classHTML)")
+        #expect(!classHTML.contains(#"<small class="beta-tag">"#), "\(classHTML)")
         #expect(try !breadcrumbs(in: classHTML).contains("beta-badge"), "\(classHTML)")
         #expect(classHTML.contains(betaTopicsItem), "\(classHTML)")
 
         // A beta page displays a beta tag and a beta breadcrumb badge.
         let betaHTML = try renderedHTML(symbolID: "beta-id")
-        #expect(betaHTML.contains(#"<p class="beta-tag">"#), "\(betaHTML)")
+        #expect(betaHTML.contains(#"<small class="beta-tag">"#), "\(betaHTML)")
         #expect(try breadcrumbs(in: betaHTML).contains(#"<li class="beta-badge">"#), "\(betaHTML)")
         #expect(!betaHTML.contains(betaTopicsItem), "\(betaHTML)")
     }
@@ -944,7 +944,7 @@ struct HTMLRenderingTests {
         }
         """)
         #expect(html.contains(#"<span class="deprecated-badge">"#), "The availability list shows the deprecated badge next to the platform\n\(html)")
-        #expect(html.contains(#"<p class="deprecated-tag">"#), "The tag next to the title agrees with the list\n\(html)")
+        #expect(html.contains(#"<small class="deprecated-tag">"#), "The tag next to the title agrees with the list\n\(html)")
     }
 
     @Test
@@ -958,7 +958,7 @@ struct HTMLRenderingTests {
             betaPlatforms: ["macOS": .init(.init(2, 0, 0), beta: true)]
         )
         #expect(html.contains(#"<span class="beta-badge">"#), "The availability list shows the badge\n\(html)")
-        #expect(html.contains(#"<p class="beta-tag">"#), "The tag agrees with the list\n\(html)")
+        #expect(html.contains(#"<small class="beta-tag">"#), "The tag agrees with the list\n\(html)")
     }
 
     @Test
@@ -969,7 +969,7 @@ struct HTMLRenderingTests {
             isUnconditionallyDeprecated: true, isUnconditionallyUnavailable: false, willEventuallyBeDeprecated: false
         )
         let html = try await renderSomeClass(availability: [wildcardDeprecation])
-        #expect(html.contains(#"<p class="deprecated-tag">"#), "\(html)")
+        #expect(html.contains(#"<small class="deprecated-tag">"#), "\(html)")
     }
 
     @Test
