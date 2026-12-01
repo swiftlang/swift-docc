@@ -445,12 +445,24 @@ private extension TreeStringRepresentation.Node {
                 // Sort files before folders if the folder name is a prefix of the file name
                 .sorted(by: { lhs, rhs in
                     switch (lhs is Folder, rhs is Folder) {
-                    case (true,  true):
-                        return lhs.name < rhs.name
-                    case (false, true) where lhs.name.hasPrefix(rhs.name):
-                        return true
-                    case (true, false) where rhs.name.hasPrefix(lhs.name):
-                        return false
+                    // Check the base name when comparing a file with a folder
+                    // If the file has the same base name as the folder, order the file before the folder.
+                    case (false, true):
+                        let lhsName = lhs.name.prefix(while: { $0 != "." })
+                        return if lhsName == rhs.name {
+                            true
+                        } else {
+                            lhsName < rhs.name
+                        }
+                    case (true, false):
+                        let rhsName = rhs.name.prefix(while: { $0 != "." })
+                        return if lhs.name == rhsName {
+                            false
+                        } else {
+                            lhs.name < rhsName
+                        }
+                        
+                    // If both elements are the same type, simply order them alphabetically
                     default:
                         return lhs.name < rhs.name
                     }

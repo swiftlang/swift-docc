@@ -417,4 +417,68 @@ struct TestFileSystemTests {
             #expect(inputs.id == "CatalogName", "Identifier is derived the display name")
         }
     }
+    
+    @Test
+    func dumpOrderDoesNotDependOnInputOrder() {
+        let a = Folder(name: "a",  content: [])
+        let b = Folder(name: "aa", content: [])
+        let c = TextFile(name: "ab", utf8Content: "")
+        
+        for permutation in permutations(of: a, b, c) {
+            let container = Folder(name: "root", content: permutation)
+            #expect(container.dump() == """
+            root/
+            ├╴a/
+            ├╴aa/
+            ╰╴ab
+            """, "The file system hierarchy description should be the same regardless of the order of the input. This wasn't true when the input order was [\(permutation.map(\.name).joined(separator: ", "))]")
+        }
+    }
+    
+    @Test
+    func filesOrderBeforeFoldersWithSameBaseName() {
+        let a = Folder(name: "a",  content: [])
+        let b = Folder(name: "aa", content: [])
+        // It matters that this _file_ name has a common base name with the "a" folder.
+        let c = TextFile(name: "a.a", utf8Content: "")
+        
+        for permutation in permutations(of: a, b, c) {
+            let container = Folder(name: "root", content: permutation)
+            #expect(container.dump() == """
+            root/
+            ├╴a.a
+            ├╴a/
+            ╰╴aa/
+            """, "The file system hierarchy description should be the same regardless of the order of the input. This wasn't true when the input order was [\(permutation.map(\.name).joined(separator: ", "))]")
+        }
+    }
+    
+    @Test
+    func filesWithSameBaseNameOrderByExtension() {
+        let a = Folder(name: "a",  content: [])
+        // It matters that these _files_ have the same base name as the "a" folder.
+        let b = TextFile(name: "a.b", utf8Content: "")
+        let c = TextFile(name: "a.a", utf8Content: "")
+        
+        for permutation in permutations(of: a, b, c) {
+            let container = Folder(name: "root", content: permutation)
+            #expect(container.dump() == """
+            root/
+            ├╴a.a
+            ├╴a.b
+            ╰╴a/
+            """, "The file system hierarchy description should be the same regardless of the order of the input. This wasn't true when the input order was [\(permutation.map(\.name).joined(separator: ", "))]")
+        }
+    }
+    
+    private func permutations(of a: any File, _ b: any File, _ c: any File) -> [ [any File] ] {
+        [
+            [a, b, c],
+            [a, c, b],
+            [b, a, c],
+            [b, c, a],
+            [c, a, b],
+            [c, b, a],
+        ]
+    }
 }
