@@ -46,7 +46,7 @@ struct FullPageHTMLContentConsumer: HTMLContentConsumer {
     func consume(pageInfo: HTMLRenderer.RenderedPageInfo, forPage reference: ResolvedTopicReference) throws {
         let page = HTMLRenderer.makeFullPage(pageInfo: pageInfo, for: reference, customHeader: customHeader, customFooter: customFooter)
         
-        let htmlData = HTMLFormatter.format(page, options: prettyPrint ? .prettyPrint : [])
+        let htmlData = HTMLFormatter.format(page, options: prettyPrint ? .prettyPrint : [.omitOptionalEndTags, .omitOptionalQuotesAroundAttributeValues])
         
         let relativeFilePath = NodeURLGenerator.fileSafeReferencePath(reference, lowercased: true) + "/index.html"
         try fileWriter.write(htmlData, toFileSafePath: relativeFilePath)
