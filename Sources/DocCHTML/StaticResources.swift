@@ -489,7 +489,7 @@ section:first-of-type > p {
     font-size: 15px;
     line-height: 25px;
     
-    .keyword, .attributem, .literal { color: var(--color-keyword); }
+    .keyword, .attribute, .literal { color: var(--color-keyword); }
     .internalParam { color: var(--color-param-name); }
     .typeIdentifier, .type, .built_in, .title { color: var(--color-type-name); }
     .comment { color: var(--color-comment); }

@@ -133,7 +133,6 @@ struct FileWritingHTMLContentConsumer: HTMLContentConsumer {
         )
     }
     
-    
     func consume(pageInfo: HTMLRenderer.RenderedPageInfo, forPage reference: ResolvedTopicReference) throws {
         let htmlString = htmlTemplate.makeContent(
             content: pageInfo.content,
