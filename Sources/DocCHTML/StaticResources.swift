@@ -1499,7 +1499,7 @@ figcaption {
     hljs.configure({
       languageDetectRe: /\b([\w-]+)\b/i, // no language name prefix
       classPrefix: '',
-      cssSelector: 'main pre:not(#declaration) > code'
+      cssSelector: 'main pre[class]:not(#declaration) > code'
     });
     document.addEventListener('DOMContentLoaded', () => {
         hljs.highlightAll();
