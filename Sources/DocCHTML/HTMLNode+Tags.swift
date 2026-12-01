@@ -460,8 +460,8 @@ package func ul(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> 
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<a>` element.
-package func a(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
-    ._element(.a, attributes: attributes, contents: contents)
+package func a(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    ._element(.a, attributes: attributes, contents: contents())
 }
 
 /// Creates a new `<abbr>` element with the given attributes and contents.

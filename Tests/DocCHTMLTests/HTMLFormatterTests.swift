@@ -223,7 +223,7 @@ struct HTMLFormatterTests {
             .text("Some "),
             strong(contents: [.text("important")]),
             .text(" text before a "),
-            a(attributes: [.href("#something")], contents: [.text("link")]),
+            a(.href("#something")) { "link" },
             .text(" and some "),
             em(contents: [.text("emphasized")]),
             .text(" text after."),
@@ -243,9 +243,9 @@ struct HTMLFormatterTests {
         // It's fairly common for anchors with only plain text contents to appear within headings and other elements.
         
         let anchorWithOnlyTextContents = h1(attributes: [.id("something")], contents: [
-            a(attributes: [.href("#something")], contents: [
-                .text("Some plain text"),
-            ])
+            a(.href("#something")) {
+                "Some plain text"
+            }
         ])
         
         #expect(htmlString(for: anchorWithOnlyTextContents, options: .prettyPrint) == """
@@ -255,9 +255,9 @@ struct HTMLFormatterTests {
         """)
         
         let anchorWithTwoAttributes = h1(attributes: [.id("something")], contents: [
-            a(attributes: [.href("#something"), .class("some-class")], contents: [
-                .text("Some plain text"),
-            ])
+            a(.href("#something"), .class("some-class")) {
+                "Some plain text"
+            }
         ])
         
         #expect(htmlString(for: anchorWithTwoAttributes, options: .prettyPrint) == """
@@ -269,11 +269,11 @@ struct HTMLFormatterTests {
         """)
         
         let anchorWithFormattedContents = h1(attributes: [.id("something")], contents: [
-            a(attributes: [.href("#something")], contents: [
-                .text("Some "),
-                b(contents: [.text("formatted")]),
-                .text(" text"),
-            ])
+            a(.href("#something")) {
+                "Some "
+                b(contents: [.text("formatted")])
+                " text"
+            }
         ])
         
         #expect(htmlString(for: anchorWithFormattedContents, options: .prettyPrint) == """
