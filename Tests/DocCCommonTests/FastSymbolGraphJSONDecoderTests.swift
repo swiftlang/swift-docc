@@ -24,6 +24,51 @@ struct FastSymbolGraphJSONDecoderTest {
     }
     
     @Test
+    func unescapesDecodedStringValuesTowardsEndOfBuffer() throws {
+         struct Container: FastJSONDecodable {
+            var property: String
+            
+            // This is the standard decoding boilerplate
+            init(using decoder: inout DocCCommon.FastSymbolGraphJSONDecoder) throws(DecodingError) {
+                typealias _MaybeDecodedValue = Optional
+
+                // 1 required properties
+                var property: _MaybeDecodedValue<String> = nil
+                
+                try decoder.descendIntoObject()
+                while try decoder.advanceToNextKey() {
+                    if decoder.matchKey("property") {
+                        property = try decoder.decode(String.self)
+                    }
+                    // Do nothing for all unknown keys
+                    else {
+                        try decoder.ignoreValue()
+                    }
+                }
+                
+                // Unwrap all required properties
+                guard let property else {
+                    throw decoder.makeKeyNotFoundError("property")
+                }
+                
+                self.property = property
+            }
+        }
+        
+        let decodedContainer = try FastSymbolGraphJSONDecoder.decode(Container.self, from: Data(#"{"property": "\n"}"#.utf8))
+        #expect(decodedContainer.property == "\n")
+        
+        let decodedContainerWithLongerValue = try FastSymbolGraphJSONDecoder.decode(Container.self, from: Data(#"{"property": "long value that end with \n"}"#.utf8))
+        #expect(decodedContainerWithLongerValue.property == "long value that end with \n")
+        
+        let decodedContainerWithOtherFieldAfter = try FastSymbolGraphJSONDecoder.decode(Container.self, from: Data(#"{"property": "\n", "ignoredProperty": "ignoredValue"}"#.utf8))
+        #expect(decodedContainerWithOtherFieldAfter.property == "\n")
+        
+        let decodedString = try FastSymbolGraphJSONDecoder.decode(String.self, from: Data(#""\n""#.utf8))
+        #expect(decodedString == "\n")
+    }
+    
+    @Test
     func decodingStringArray() throws {
         let json = #"""
         [
