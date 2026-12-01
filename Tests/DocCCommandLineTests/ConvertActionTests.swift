@@ -1582,18 +1582,6 @@ class ConvertActionTests: XCTestCase {
     }
     
     func testConvertActionProducesDeterministicOutput() async throws {
-        // Pretty printing the output JSON also enables sorting keys during encoding
-        // which is required for testing if the conversion output is deterministic.
-        let priorPrettyPrintValue = shouldPrettyPrintOutputJSON
-        shouldPrettyPrintOutputJSON = true
-        defer {
-            // Because this value is being modified in-process (not in the environment)
-            // it will not affect the outcome of other tests, even when running tests in parallel.
-            // Even when tests are run in parallel,
-            // there is only one test being executed per process at a time.
-            shouldPrettyPrintOutputJSON = priorPrettyPrintValue
-        }
-        
         let testCatalogURL = try XCTUnwrap(
             Bundle.module.url(
                 forResource: "LegacyBundle_DoNotUseInNewTests",
@@ -2857,24 +2845,24 @@ class ConvertActionTests: XCTestCase {
         
         XCTAssertEqual(fileSystem.dump(subHierarchyFrom: targetURL.path), """
         Output.doccarchive/
-        ├─ data/
-        │  ╰─ documentation/
-        │     ╰─ something.json
-        ├─ downloads/
-        │  ╰─ unit-test/
-        ├─ images/
-        │  ╰─ unit-test/
-        │     ├─ image-name.png
-        │     ├─ image-name@2x.png
-        │     ├─ image-name~dark.png
-        │     ╰─ image-name~dark@2x.png
-        ├─ index/
-        │  ╰─ index.json
-        ├─ link-hierarchy.json
-        ├─ linkable-entities.json
-        ├─ metadata.json
-        ╰─ videos/
-           ╰─ unit-test/
+        ├╴data/
+        │ ╰╴documentation/
+        │   ╰╴something.json
+        ├╴downloads/
+        │ ╰╴unit-test/
+        ├╴images/
+        │ ╰╴unit-test/
+        │   ├╴image-name.png
+        │   ├╴image-name@2x.png
+        │   ├╴image-name~dark.png
+        │   ╰╴image-name~dark@2x.png
+        ├╴index/
+        │ ╰╴index.json
+        ├╴link-hierarchy.json
+        ├╴linkable-entities.json
+        ├╴metadata.json
+        ╰╴videos/
+          ╰╴unit-test/
         """)
         
         XCTAssert(fileSystem.fileExists(atPath: targetURL.appendingPathComponent("images/unit-test/image-name.png").path))
