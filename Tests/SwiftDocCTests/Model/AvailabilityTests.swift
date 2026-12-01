@@ -2750,13 +2750,13 @@ struct AvailabilityTests {
                     \(directiveLocation == .inSourceComment ? availableDirective : "")
                     """) // No availability _attributes_ for this symbol
                 ]))
-                
-                InfoPlist(defaultAvailability: [
-                    .init(platformName: .iOS,      platformVersion: "3.2.1"), // The directive version is preferred over this value
-                    .init(platformName: .iPadOS,   platformVersion: "4.5.6"),
-                    .init(platformName: .catalyst, platformVersion: "7.8.9"),
-                ])
             }
+            
+            InfoPlist(defaultAvailability: [
+                .init(platformName: .iOS,      platformVersion: "3.2.1"), // The directive version is preferred over this value
+                .init(platformName: .iPadOS,   platformVersion: "4.5.6"),
+                .init(platformName: .catalyst, platformVersion: "7.8.9"),
+            ])
             
             TextFile(name: "SomeClass.md", utf8Content: """
             # ``SomeClass``
