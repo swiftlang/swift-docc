@@ -70,7 +70,7 @@ package extension HTMLRenderer {
         
         // 2. The default header
         bodyElements.append(header(contents: [
-            h2(contents: [.text("Documentation")]),
+            h2 { "Documentation" },
             
             // FIXME: Support switching between language representations of the page (rdar://177705327)
             // The rough idea is to use <select> & <option> elements (when there are multiple languages)

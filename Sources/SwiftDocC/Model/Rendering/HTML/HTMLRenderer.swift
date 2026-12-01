@@ -172,7 +172,7 @@ package struct HTMLRenderer {
             // Eyebrow and title
             hgroup(contents: [
                 p(contents: [.text(article.topics == nil ? "Article": "API collection")]),
-                h1(contents: [.text(node.name.plainText)]),
+                h1 { node.name.plainText }
             ]),
         ]
         
@@ -264,18 +264,18 @@ package struct HTMLRenderer {
         switch symbol.titleVariants.values(goal: goal) {
             case .single(let title):
                 hgroupElements.append(
-                    h1(contents: renderer.wordBreak(symbolName: title))
+                    h1 { renderer.wordBreak(symbolName: title) }
                 )
             case .languageSpecific(let languageSpecificTitles):
                 for (language, languageSpecificTitle) in languageSpecificTitles.sorted(by: { $0.key < $1.key }) {
                     hgroupElements.append(
-                        h1(attributes: [language.filterAttribute], contents: renderer.wordBreak(symbolName: languageSpecificTitle))
+                        h1(language.filterAttribute) { renderer.wordBreak(symbolName: languageSpecificTitle) }
                     )
                 }
             case .empty:
                 // This shouldn't happen but because of a shortcoming in the API design of `DocumentationDataVariants`, it can't be guaranteed.
                 hgroupElements.append(
-                    h1(contents: renderer.wordBreak(symbolName: symbol.title /* This is internally force unwrapped */))
+                    h1 { renderer.wordBreak(symbolName: symbol.title /* This is internally force unwrapped */) }
                 )
         }
         heroElements.append(hgroup(contents: consume hgroupElements))

@@ -154,8 +154,8 @@ package func footer(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode])
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<h1>` element.
-package func h1(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
-    ._element(.h1, attributes: attributes, contents: contents)
+package func h1(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    ._element(.h1, attributes: attributes, contents: contents())
 }
 
 /// Creates a new `<h2>` element with the given attributes and contents.
@@ -166,8 +166,8 @@ package func h1(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> 
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<h2>` element.
-package func h2(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
-    ._element(.h2, attributes: attributes, contents: contents)
+package func h2(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    ._element(.h2, attributes: attributes, contents: contents())
 }
 
 /// Creates a new heading element of a given level with the given attributes and contents.

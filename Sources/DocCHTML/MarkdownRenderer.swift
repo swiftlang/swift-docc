@@ -147,12 +147,12 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
             let id = urlReadableFragment(sectionName)
             
             return [section(attributes: [.id(id)], contents: [
-                h2(contents: [
+                h2 {
                     a(.href("#\(id)")) { sectionName }
-                ])
+                }
             ] + content)]
         case .conciseness:
-            return [h2(contents: [.text(sectionName)])] + content
+            return [h2 { sectionName }] + content
         }
     }
     
