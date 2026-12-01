@@ -488,17 +488,17 @@ section:first-of-type > p {
     
     font-size: 15px;
     line-height: 25px;
-    
-    .keyword, .attribute, .literal { color: var(--color-keyword); }
-    .internalParam { color: var(--color-param-name); }
-    .typeIdentifier, .type, .built_in, .title { color: var(--color-type-name); }
-    .comment { color: var(--color-comment); }
-    .number { color: var(--color-number); }
-    .string { color: var(--color-string); }
-    .meta, .meta>.keyword { color: var(--color-meta); }
   }
 }
-
+pre>code {
+  .keyword, .attribute, .literal { color: var(--color-keyword); }
+  .internalParam { color: var(--color-param-name); }
+  .typeIdentifier, .type, .built_in, .title { color: var(--color-type-name); }
+  .comment { color: var(--color-comment); }
+  .number { color: var(--color-number); }
+  .string { color: var(--color-string); }
+  .meta, .meta>.keyword { color: var(--color-meta); }
+}
 pre.css {
   .attribute { color: var(--color-type-name); }
   .selector-tag, .selector-id { color: var(--color-keyword); }
@@ -518,6 +518,9 @@ pre.http {
 }
 pre.scss {
   .attribute { color: var(--color-keyword); }
+}
+pre.swift {
+  .meta { color: var(--color-keyword); }
 }
 pre.xml {
   .attr { color: var(--color-type-name); }
