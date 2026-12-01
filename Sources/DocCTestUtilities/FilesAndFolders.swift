@@ -429,7 +429,6 @@ private func makeMinimalTestRenderNode(path: String) -> RenderNode {
     return renderNode
 }
 
-/// A node in a tree structure that can be printed into a visual representation for debugging.
 private extension TreeStringRepresentation.Node {
     init(_ file: any File) {
         guard let folder = file as? Folder else {

@@ -26,7 +26,7 @@ package enum TreeStringRepresentation {
         }
     }
     
-    /// Traverses the tree structure of this node and its descendants and returns a visual string representation of hierarchy that structure.
+    /// Traverses the tree structure of this node and its descendants and returns a visual string representation of that structure's hierarchy.
     ///
     /// ## Example
     /// ```swift
@@ -37,7 +37,7 @@ package enum TreeStringRepresentation {
     ///     ])
     /// ])
     /// ```
-    /// The string `dump()` of the tree hierarchy above is shown below:
+    /// The string `dump(_:)` of the tree hierarchy above is shown below:
     /// ```
     /// Outer
     /// ╰╴Inner
