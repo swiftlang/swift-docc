@@ -394,27 +394,6 @@ struct HTMLBuilderTests {
             </span>
             """#)
         }
-        
-//        do {
-//            @HTMLBuilder
-//            var array = {
-//                "Before"
-//                span {}
-//                "After"
-//            }
-//            
-//            let html = span {
-//                array
-//            }
-//            
-//            #expect(htmlString(for: html, options: .prettyPrint) == #"""
-//            <span>
-//              <span></span>
-//              <span></span>
-//              <span></span>
-//            </span>
-//            """#)
-//        }
     }
     
     @Test func buildListOfArrayExpressions() {
