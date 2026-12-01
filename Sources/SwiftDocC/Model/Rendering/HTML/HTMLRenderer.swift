@@ -170,10 +170,10 @@ package struct HTMLRenderer {
                 currentPageNames: .single(.conceptual(node.name.plainText))
             ),
             // Eyebrow and title
-            hgroup(contents: [
-                p(contents: [.text(article.topics == nil ? "Article": "API collection")]),
+            hgroup {
+                p(contents: [.text(article.topics == nil ? "Article": "API collection")])
                 h1 { node.name.plainText }
-            ]),
+            }
         ]
         
         // Abstract
@@ -258,27 +258,22 @@ package struct HTMLRenderer {
         }
         
         // Eyebrow and title
-        var hgroupElements = [
+        heroElements.append(hgroup {
             p(contents: [.text(symbol.roleHeading)])
-        ]
-        switch symbol.titleVariants.values(goal: goal) {
-            case .single(let title):
-                hgroupElements.append(
+            
+            switch symbol.titleVariants.values(goal: goal) {
+                case .single(let title):
                     h1 { renderer.wordBreak(symbolName: title) }
-                )
-            case .languageSpecific(let languageSpecificTitles):
-                for (language, languageSpecificTitle) in languageSpecificTitles.sorted(by: { $0.key < $1.key }) {
-                    hgroupElements.append(
+                    
+                case .languageSpecific(let languageSpecificTitles):
+                    for (language, languageSpecificTitle) in languageSpecificTitles.sorted(by: { $0.key < $1.key }) {
                         h1(language.filterAttribute) { renderer.wordBreak(symbolName: languageSpecificTitle) }
-                    )
-                }
-            case .empty:
-                // This shouldn't happen but because of a shortcoming in the API design of `DocumentationDataVariants`, it can't be guaranteed.
-                hgroupElements.append(
+                    }
+                case .empty:
+                    // This shouldn't happen but because of a shortcoming in the API design of `DocumentationDataVariants`, it can't be guaranteed.
                     h1 { renderer.wordBreak(symbolName: symbol.title /* This is internally force unwrapped */) }
-                )
-        }
-        heroElements.append(hgroup(contents: consume hgroupElements))
+            }
+        })
         
         // Abstract
         if let abstract = symbol.abstract {

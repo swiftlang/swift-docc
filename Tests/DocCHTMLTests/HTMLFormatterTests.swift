@@ -142,10 +142,10 @@ struct HTMLFormatterTests {
         #expect(htmlString(for: preTag, options: .prettyPrint) == "<pre><code>  first</code> <code>second  </code></pre>")
         
         let html = section(contents: [
-            hgroup(contents: [
-                h1 { "Some title" },
-                p(contents: [.text("Some subheading")]),
-            ]),
+            hgroup {
+                h1 { "Some title" }
+                p(contents: [.text("Some subheading")])
+            },
             preTag
         ])
         
