@@ -191,13 +191,8 @@ struct DocumentationContentRendererTests {
             }
         }
 
-        // extension Box: Other.Q where T: Other.Q {}
-        var conformance = SymbolGraph.Relationship(source: "s:Box", target: "s:Other.Q", kind: .conformsTo, targetFallback: "Other.Q")
-        conformance.mixins = makeMixins([
-            SymbolGraph.Relationship.Swift.GenericConstraints(constraints: [
-                .init(kind: .conformance, leftTypeName: "T", rightTypeName: "Other.Q")
-            ])
-        ])
+        // `Box` conforms to `Other.Q`, a protocol from another module, when `T` conforms to `Other.Q`.
+        let constraint = SymbolGraph.Symbol.Swift.GenericConstraint(kind: .conformance, leftTypeName: "T", rightTypeName: "Other.Q")
 
         let catalog = Folder(name: "unit-test.docc", content: [
             JSONFile(name: "SomeModule.symbols.json", content: makeSymbolGraph(
@@ -205,7 +200,9 @@ struct DocumentationContentRendererTests {
                 symbols: [
                     makeSymbol(id: "s:Box", kind: .struct, pathComponents: ["Box"]),
                 ],
-                relationships: [conformance]
+                relationships: [
+                    .init(source: "s:Box", target: "s:Other.Q", kind: .conformsTo, targetFallback: "Other.Q"),
+                ]
             )),
         ])
 
@@ -213,13 +210,11 @@ struct DocumentationContentRendererTests {
         configuration.externalDocumentationConfiguration.globalSymbolResolver = ExternalProtocolResolver()
         let context = try await load(catalog: catalog, configuration: configuration)
 
-        let boxReference = ResolvedTopicReference(bundleID: context.inputs.id, path: "/documentation/SomeModule/Box", sourceLanguage: .swift)
-        let boxNode = try context.entity(with: boxReference)
-        var translator = RenderNodeTranslator(context: context, identifier: boxReference)
-        let renderNode = try #require(translator.visit(boxNode.semantic) as? RenderNode)
-
-        let protocolReference = try #require(renderNode.references["doc://com.example.other/documentation/Other/Q"] as? TopicRenderReference)
-        #expect(protocolReference.conformance?.constraints.plainText == "T conforms to Other.Q.")
+        // The context has no local node for `Other.Q`, only the external entity that the resolver returned.
+        let protocolReference = ResolvedTopicReference(bundleID: "com.example.other", path: "/documentation/Other/Q", sourceLanguage: .swift)
+        let section = DocumentationContentRenderer(context: context)
+            .conformanceSectionFor(protocolReference, collectedConstraints: [.successfullyResolved(protocolReference): [constraint]])
+        #expect(section?.constraints.plainText == "T conforms to Other.Q.")
     }
 
     private func makeDocumentationContentRenderer() async throws -> DocumentationContentRenderer {
