@@ -15,11 +15,9 @@ package enum HighlightLanguage: String {
     case cpp
     case css
     case diff
-    case http
     case java
     case javascript
     case json
-    case llvm
     case markdown
     case objectiveC = "objc"
     case perl
@@ -32,6 +30,11 @@ package enum HighlightLanguage: String {
     case typescript
     case xml
     case yaml
+    
+    // TODO: Support "llvm" and "http" (also spelled "https")
+    // Neither of these languages are included in the default highlight.js version and needs to be depended on and registered separately.
+    // However, code listings in either of these languages is also incredibly rare (it's possible that there are _none_ in practice),
+    // so we don't want to pay the cost of downloading and registering those extra languages for pages that don't need them.
     
     init?(name: String) {
         // The list of languages that DocC supports and their aliases is documented here: https://www.swift.org/documentation/docc/formatting-your-documentation-content#Add-Code-Listings
@@ -46,16 +49,12 @@ package enum HighlightLanguage: String {
                 self = .css
             case "diff", "patch":
                 self = .diff
-            case "http", "https":
-                self = .http
             case "java", "jsp":
                 self = .java
             case "javascript", "js", "jsx", "mjs", "cjs":
                 self = .javascript
             case "json":
                 self = .json
-            case "llvm":
-                self = .llvm
             case "markdown", "md", "mkdown", "mkd":
                 self = .markdown
             case "objective-c", "mm", "objc", "obj-c", "objectivec":
