@@ -21,8 +21,8 @@
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<html>` element.
-package func html(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
-    ._element(.html, attributes: attributes , contents: contents)
+package func html(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    ._element(.html, attributes: attributes , contents: contents())
 }
 
 // MARK: - Metadata
