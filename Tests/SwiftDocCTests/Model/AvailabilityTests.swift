@@ -388,11 +388,11 @@ struct AvailabilityTests {
     func fallbackAvailabilityDoesNotOverrideInSourceAvailability() async throws {
         let catalog = Folder(name: "unit-test.docc") {
             // This catalog contains two symbol graph files. One with iOS availability and one with Mac Catalyst availability for the same symbol.
-            for (domainName, environment, introducedVersion) in [
-                ("iOS",         nil,      "12.0"),
-                ("macCatalyst", "macabi",  "6.5"), // This explicit Mac Catalyst annotation takes precedence over the "fallback" information derived from the iOS availability.
+            for (domainName, platform, introducedVersion) in [
+                ("iOS",         Self.iOS,     "12.0"),
+                ("macCatalyst", Self.catalyst, "6.5"), // This explicit Mac Catalyst annotation takes precedence over the "fallback" information derived from the iOS availability.
             ] {
-                JSONFile(name: "ModuleName-\(domainName).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: environment), symbols: [
+                JSONFile(name: "ModuleName-\(domainName).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: [
                     makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                         .init(domainName: domainName, introduced: introducedVersion, deprecated: nil)
                     ])
@@ -417,11 +417,11 @@ struct AvailabilityTests {
     func defaultAvailabilityDoesNotOverrideInSourceAvailability() async throws {
         let catalog = Folder(name: "unit-test.docc") {
             // This catalog contains two symbol graph files. One with iOS availability and one with Mac Catalyst availability for the same symbol.
-            for (domainName, environment, introducedVersion) in [
-                ("iOS",         nil,      "12.0"),
-                ("macCatalyst", "macabi",  "6.5")
+            for (domainName, platform, introducedVersion) in [
+                ("iOS",         Self.iOS,      "12.0"),
+                ("macCatalyst", Self.catalyst, "6.5")
             ] {
-                JSONFile(name: "ModuleName-\(domainName).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: environment), symbols: [
+                JSONFile(name: "ModuleName-\(domainName).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: [
                     makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                         .init(domainName: domainName, introduced: introducedVersion, deprecated: nil)
                     ])
@@ -451,11 +451,11 @@ struct AvailabilityTests {
     @Test
     func catalystInheritsAvailabilityIfDefaultAvailabilityIsVersionless() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            for (domainName, environment, introducedVersion) in [
-                ("iOS",         nil,      "12.0"),
-                ("macCatalyst", "macabi", nil)
+            for (domainName, platform, introducedVersion) in [
+                ("iOS",         Self.iOS,     "12.0"),
+                ("macCatalyst", Self.catalyst, nil),
             ] {
-                JSONFile(name: "ModuleName-\(domainName).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: environment), symbols: [
+                JSONFile(name: "ModuleName-\(domainName).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: [
                     makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                         .init(domainName: domainName, introduced: introducedVersion, deprecated: nil)
                     ])
@@ -483,11 +483,11 @@ struct AvailabilityTests {
     @Test
     func catalystDoesNotInheritsAvailabilityIfItsNotVersionless() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            for (domainName, environment, introducedVersion) in [
-                ("iOS",         nil,      "12.0"),
-                ("macCatalyst", "macabi",  "1.2.3")
+            for (domainName, platform, introducedVersion) in [
+                ("iOS",         Self.iOS,     "12.0"),
+                ("macCatalyst", Self.catalyst, "1.2.3")
             ] {
-                JSONFile(name: "ModuleName-\(domainName).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: environment), symbols: [
+                JSONFile(name: "ModuleName-\(domainName).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: [
                     makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                         .init(domainName: domainName, introduced: introducedVersion, deprecated: nil)
                     ])
@@ -515,11 +515,11 @@ struct AvailabilityTests {
     @Test
     func catalystDoesNotInheritsAvailabilityIfItHasDefaultAvailability() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            for (domainName, environment, introducedVersion) in [
-                ("iOS",         nil,      "12.0"),
-                ("macCatalyst", "macabi", nil)
+            for (domainName, platform, introducedVersion) in [
+                ("iOS",         Self.iOS,     "12.0"),
+                ("macCatalyst", Self.catalyst, nil),
             ] {
-                JSONFile(name: "ModuleName-\(domainName).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: environment), symbols: [
+                JSONFile(name: "ModuleName-\(domainName).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: [
                     makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                         .init(domainName: domainName, introduced: introducedVersion, deprecated: nil)
                     ])
@@ -2728,11 +2728,11 @@ struct AvailabilityTests {
         """
         
         let catalog = Folder(name: "unit-test.docc") {
-            for (fileName, platform) in [
-                ("ModuleName-ios.symbols.json",      SymbolGraph.Platform(operatingSystem: .init(name: "ios")) ),
-                ("ModuleName-catalyst.symbols.json", SymbolGraph.Platform(operatingSystem: .init(name: "ios"), environment: "macabi") ),
+            for (name, platform) in [
+                ("ios",      Self.iOS),
+                ("catalyst", Self.catalyst),
             ] {
-                JSONFile(name: fileName, content: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: [
+                JSONFile(name: "ModuleName-\(name).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: [
                     makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], docComment: """
                     Some in-source documentation for this class.
                     
