@@ -1600,7 +1600,7 @@ struct MarkdownOutputTests {
     func symbolMetadataGetsSymbolLevelAvailability() async throws {
         let catalog = catalog(files: [
             JSONFile(name: "MarkdownOutput.symbols.json", content: makeSymbolGraph(moduleName: "MarkdownOutput", platform: iOSPlatform, symbols: [
-                makeSymbol(id: "markdown-symbol-id", kind: .struct, pathComponents: ["MarkdownSymbol"], docComment: "A basic symbol to test markdown output", availability: [.init(domainName: "iOS", introduced: .init(string: "2.0.0"), deprecated: nil)])
+                makeSymbol(id: "markdown-symbol-id", kind: .struct, pathComponents: ["MarkdownSymbol"], docComment: "A basic symbol to test markdown output", availability: [.init(domainName: "iOS", introduced: "2.0.0", deprecated: nil)])
             ])),
             InfoPlist(defaultAvailability: [
                 .init(platformName: .iOS, platformVersion: "1.0.0")
@@ -1716,20 +1716,20 @@ struct MarkdownOutputTests {
                     docComment: "A basic property to test markdown output",
                     availability: [
                         .init(domainName: "macOS",
-                              introduced: .init(string: "2.0.0"),
-                              deprecated: .init(string: "4.0.0"),
+                              introduced: "2.0.0",
+                              deprecated: "4.0.0",
                               message: "Use something else instead"
-                             ),
+                         ),
                         .init(domainName: "iOS",
-                              introduced: .init(string: "1.0.0"),
-                              deprecated: .init(string: "4.0.0"),
+                              introduced: "1.0.0",
+                              deprecated: "4.0.0",
                               message: "Use something else instead (iOS Message)"
-                             ),
+                         ),
                         .init(domainName: "visionOS",
-                              introduced: .init(string: "2.0.0"),
-                              deprecated: .init(string: "4.0.0"),
-                              obsoleted: .init(string: "5.0.0")
-                             )
+                              introduced: "2.0.0",
+                              deprecated: "4.0.0",
+                              obsoleted:  "5.0.0"
+                         )
                     ])
             ]))
         ])
@@ -1759,8 +1759,8 @@ struct MarkdownOutputTests {
             JSONFile(name: "SomeModule.symbols.json", content: makeSymbolGraph(moduleName: "SomeModule", symbols: [
                 makeSymbol(id: "some-struct-id", kind: .struct, pathComponents: ["SomeStruct"],
                 availability: [
-                    .init(domainName: "iOS", introduced: .init(string: "13.0"), deprecated: nil),
-                    .init(domainName: "macOS", introduced: .init(string: "10.15"), deprecated: .init(string: "14.0")),
+                    .init(domainName: "iOS", introduced: "13.0", deprecated: nil),
+                    .init(domainName: "macOS", introduced: "10.15", deprecated: "14.0"),
                     .init(domainName: nil, introduced: nil, deprecated: nil, message: "Use something else instead", isUnconditionallyDeprecated: true)
                 ])
             ]))
@@ -1788,7 +1788,7 @@ struct MarkdownOutputTests {
             JSONFile(name: "SomeModule.symbols.json", content: makeSymbolGraph(moduleName: "SomeModule", symbols: [
                 makeSymbol(id: "some-struct-id", kind: .struct, pathComponents: ["SomeStruct"],
                 availability: [
-                    .init(domainName: "iOS", introduced: .init(string: "13.0"), deprecated: nil),
+                    .init(domainName: "iOS", introduced: "13.0", deprecated: nil),
                     .init(domainName: nil, introduced: nil, deprecated: nil, isUnconditionallyDeprecated: true)
                 ])
             ]))
@@ -1805,7 +1805,7 @@ struct MarkdownOutputTests {
             JSONFile(name: "SomeModule.symbols.json", content: makeSymbolGraph(moduleName: "SomeModule", symbols: [
                 makeSymbol(id: "some-struct-id", kind: .struct, pathComponents: ["SomeStruct"],
                 availability: [
-                    .init(domainName: "iOS", introduced: .init(string: "13.0"), deprecated: nil, isUnconditionallyDeprecated: true)
+                    .init(domainName: "iOS", introduced: "13.0", deprecated: nil, isUnconditionallyDeprecated: true)
                 ])
             ]))
         ])
@@ -1829,7 +1829,7 @@ struct MarkdownOutputTests {
                     availability: [
                         .init(domainName: nil,
                               introduced: nil,
-                              deprecated: .init(string: "27.0.0"),
+                              deprecated: "27.0.0",
                               message: "Use newProperty"
                              )
                 ])
@@ -1872,8 +1872,8 @@ struct MarkdownOutputTests {
         let catalog = catalog(files: [
             JSONFile(name: "SomeModule.symbols.json", content: makeSymbolGraph(moduleName: "SomeModule", symbols: [
                 makeSymbol(id: "some-struct-id", kind: .struct, pathComponents: ["SomeStruct"], availability: [
-                    .init(domainName: "iOS", introduced: .init(string: "11.0"), deprecated: nil),
-                    .init(domainName: "macOS", introduced: .init(string: "11.0"), deprecated: .init(string: "12.0"), message: "Do not use")
+                    .init(domainName: "iOS",   introduced: "11.0", deprecated: nil),
+                    .init(domainName: "macOS", introduced: "11.0", deprecated: "12.0", message: "Do not use")
                 ])
             ]))
         ])
