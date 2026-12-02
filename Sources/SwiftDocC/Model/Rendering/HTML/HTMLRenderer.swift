@@ -79,10 +79,12 @@ private struct ContextLinkProvider: LinkProvider {
         let isBeta: Bool
         switch node.semantic {
         case let symbol as Symbol:
-            isDeprecated = symbol.isDisplayedAsDeprecated(context.currentBetaPlatforms)
-            isBeta       = symbol.isDisplayedAsBeta(context.currentBetaPlatforms)
+            isDeprecated = symbol.consolidatedAvailability.firstValue?.isDeprecated == true
+            isBeta       = symbol.consolidatedAvailability.firstValue?.isBeta(context.currentBetaPlatforms) == true
         case let article as Article:
-            isDeprecated = article.isDisplayedAsDeprecated()
+            // `isDeprecated` doesn't consider `@Available` directives (rdar://173761647) or a deprecation summary,
+            // so an article is currently never displayed as deprecated.
+            isDeprecated = article.availability.isDeprecated
             isBeta       = false // Articles are never displayed as beta (rdar://173773442)
         default:
             isDeprecated = false
@@ -179,7 +181,7 @@ package struct HTMLRenderer {
     
     mutating func renderArticle(_ article: Article) -> RenderedPageInfo {
         let node = context.documentationCache[reference]!
-        let isDeprecated = article.isDisplayedAsDeprecated()
+        let isDeprecated = article.availability.isDeprecated
         let hgroupElements: [HTMLNode] = [
             p(contents: [.text(article.topics == nil ? "Article": "API collection")]),
             h1(contents: [.text(node.name.plainText)] + (isDeprecated ? [small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])] : [])),
@@ -264,8 +266,8 @@ package struct HTMLRenderer {
     
     mutating func renderSymbol(_ symbol: Symbol) -> RenderedPageInfo {
         let node = context.documentationCache[reference]!
-        let isDeprecated = symbol.isDisplayedAsDeprecated(context.currentBetaPlatforms)
-        let isBeta = symbol.isDisplayedAsBeta(context.currentBetaPlatforms)
+        let isDeprecated = symbol.consolidatedAvailability.firstValue?.isDeprecated == true
+        let isBeta = symbol.consolidatedAvailability.firstValue?.isBeta(context.currentBetaPlatforms) == true
         let isModule = symbol.kind.identifier == .module
         var heroElements: [HTMLNode] = []
         
@@ -653,16 +655,5 @@ private extension DocumentationDataVariants where Variant: Equatable {
 private extension ImplementationsGroup {
     static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.heading == rhs.heading && lhs.references == rhs.references
-    }
-}
-
-private extension Article {
-    /// Whether the output displays this article as deprecated.
-    ///
-    /// An article is only deprecated if it has a deprecation summary.
-    func isDisplayedAsDeprecated() -> Bool {
-        // Its availability doesn't count because `@Available` directives don't mark pages as deprecated (rdar://173761647).
-        // For the same reason, articles are never displayed as beta (rdar://173773442).
-        deprecationSummary != nil
     }
 }
