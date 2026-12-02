@@ -88,22 +88,22 @@ package extension HTMLRenderer {
                 // 4. The default footer
                 footer {
                     // FIXME: Interacting with this radio group doesn't change the page's color scheme (rdar://177705056)
-                    fieldSet(attributes: [.role(.radioGroup)], contents: [
-                        legend(contents: [.text("Select a color scheme preference")]),
+                    fieldSet(.role(.radioGroup)) {
+                        legend { "Select a color scheme preference" }
                         
-                        label(contents: [
-                            input(          .name("color-scheme"), .type("radio"), .value("light")),
-                            .text("Light"),
-                        ]),
-                        label(contents: [
-                            input(          .name("color-scheme"), .type("radio"), .value("dark")),
-                            .text("Dark"),
-                        ]),
-                        label(contents: [
-                            input(.checked, .name("color-scheme"), .type("radio"), .value("auto")),
-                            .text("Auto"),
-                        ]),
-                    ])
+                        label {
+                            input(          .name("color-scheme"), .type("radio"), .value("light"))
+                            "Light"
+                        }
+                        label {
+                            input(          .name("color-scheme"), .type("radio"), .value("dark"))
+                            "Dark"
+                        }
+                        label {
+                            input(.checked, .name("color-scheme"), .type("radio"), .value("auto"))
+                            "Auto"
+                        }
+                    }
                 }
                 
                 // 5. An optional custom footer

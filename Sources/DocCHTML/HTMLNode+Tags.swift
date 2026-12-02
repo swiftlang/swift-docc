@@ -1111,8 +1111,8 @@ func dataList(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HT
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<fieldset>` element.
-package func fieldSet(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
-    ._element(.fieldset, attributes: attributes, contents: contents)
+package func fieldSet(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    ._element(.fieldset, attributes: attributes, contents: contents())
 }
 
 /// Creates a new `<form>` element with the given attributes and contents.
@@ -1148,8 +1148,8 @@ package func input(_ attributes: HTMLNode.Attribute...) -> HTMLNode {
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<label>` element.
-package func label(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
-    ._element(.label, attributes: attributes, contents: contents)
+package func label(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    ._element(.label, attributes: attributes, contents: contents())
 }
 
 /// Creates a new `<legend>` element with the given attributes and contents.
@@ -1161,8 +1161,8 @@ package func label(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) 
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<legend>` element.
-package func legend(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
-    ._element(.legend, attributes: attributes, contents: contents)
+package func legend(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    ._element(.legend, attributes: attributes, contents: contents())
 }
 
 /// Creates a new `<meter>` element with the given attributes and contents.
