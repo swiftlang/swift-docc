@@ -1149,13 +1149,9 @@ struct MarkdownOutputTests {
             JSONFile(name: "MarkdownOutput.symbols.json", content: makeSymbolGraph(moduleName: "MarkdownOutput", symbols: [
                 makeSymbol(id: "doxygen-function-id", kind: .func, pathComponents: ["doxygenFunction(_:)"], docComment: """
                     @abstract The abstract.
-
                     @discussion The discussion.
-
                     @note The note.
-
                     @param arg The argument.
-
                     @returns The return value.
                     """)
             ]))
