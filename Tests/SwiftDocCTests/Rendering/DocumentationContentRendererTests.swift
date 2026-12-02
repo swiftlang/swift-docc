@@ -8,10 +8,11 @@
  See https://swift.org/CONTRIBUTORS.txt for Swift project authors
 */
 
+import Foundation
 import Testing
 import SymbolKit
 import Markdown
-@testable import SwiftDocC
+@_spi(ExternalLinks) @testable import SwiftDocC
 import DocCTestUtilities
 import DocCCommon
 
@@ -167,6 +168,53 @@ struct DocumentationContentRendererTests {
         let section = DocumentationContentRenderer(context: context)
             .conformanceSectionFor(memberReference, collectedConstraints: [:])
         #expect(section?.constraints.plainText == "Self is Bar.")
+    }
+
+    @Test
+    func rendersConformanceConstraintsForProtocolFromAnotherModule() async throws {
+        struct ExternalProtocolResolver: GlobalExternalSymbolResolver {
+            func symbolReferenceAndEntity(withPreciseIdentifier preciseIdentifier: String) -> (ResolvedTopicReference, LinkResolver.ExternalEntity)? {
+                guard preciseIdentifier == "s:Other.Q" else {
+                    return nil
+                }
+                let reference = ResolvedTopicReference(bundleID: "com.example.other", path: "/documentation/Other/Q", sourceLanguage: .swift)
+                let entity = LinkResolver.ExternalEntity(
+                    kind: .protocol,
+                    language: .swift,
+                    relativePresentationURL: URL(string: "/documentation/other/q")!,
+                    referenceIdentifier: .init(reference.absoluteString),
+                    title: "Q",
+                    availableLanguages: [.swift],
+                    variants: []
+                )
+                return (reference, entity)
+            }
+        }
+
+        // `Box` conforms to `Other.Q`, a protocol from another module, when `T` conforms to `Other.Q`.
+        let constraint = SymbolGraph.Symbol.Swift.GenericConstraint(kind: .conformance, leftTypeName: "T", rightTypeName: "Other.Q")
+
+        let catalog = Folder(name: "unit-test.docc", content: [
+            JSONFile(name: "SomeModule.symbols.json", content: makeSymbolGraph(
+                moduleName: "SomeModule",
+                symbols: [
+                    makeSymbol(id: "s:Box", kind: .struct, pathComponents: ["Box"]),
+                ],
+                relationships: [
+                    .init(source: "s:Box", target: "s:Other.Q", kind: .conformsTo, targetFallback: "Other.Q"),
+                ]
+            )),
+        ])
+
+        var configuration = DocumentationContext.Configuration()
+        configuration.externalDocumentationConfiguration.globalSymbolResolver = ExternalProtocolResolver()
+        let context = try await load(catalog: catalog, configuration: configuration)
+
+        // The context has no local node for `Other.Q`, only the external entity that the resolver returned.
+        let protocolReference = ResolvedTopicReference(bundleID: "com.example.other", path: "/documentation/Other/Q", sourceLanguage: .swift)
+        let section = DocumentationContentRenderer(context: context)
+            .conformanceSectionFor(protocolReference, collectedConstraints: [.successfullyResolved(protocolReference): [constraint]])
+        #expect(section?.constraints.plainText == "T conforms to Other.Q.")
     }
 
     private func makeDocumentationContentRenderer() async throws -> DocumentationContentRenderer {
