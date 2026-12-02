@@ -184,7 +184,7 @@ public class DocumentationContentRenderer {
                 return nil
             }
             // The only external symbols that appear in a relationship with constraints are protocols and other types that can have children.
-            let options = ConformanceSection.ConstraintRenderOptions(
+            let options = ConditionalConformance.ConstraintRenderOptions(
                 isLeaf: false,
                 parentName: nil,
                 selfName: external.title.components(separatedBy: .punctuationCharacters)[0])

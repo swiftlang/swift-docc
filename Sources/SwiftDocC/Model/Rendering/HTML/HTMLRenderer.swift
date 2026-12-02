@@ -425,13 +425,17 @@ package struct HTMLRenderer {
         {
             articleElements.append(contentsOf:
                 renderer.groupedListSection(named: "Relationships", groups: relationships.mapValues { section in
-                    section.groups.sorted(by: \.sectionOrder).map {
-                        .init(title: $0.sectionTitle, references: $0.destinations.compactMap { topic in
-                            switch topic {
-                                case .resolved(.success(let reference)): reference.absoluteString
-                                case .unresolved, .resolved(.failure):   nil
-                            }
-                        })
+                    section.groups.sorted(by: \.sectionOrder).map { group in
+                        var references = [String]()
+                        var conditionalConstraints = [String: ConditionalConformance]()
+                        
+                        for topic in group.destinations {
+                            guard case .resolved(.success(let reference)) = topic else { continue }
+                            references.append(reference.absoluteString)
+                            conditionalConstraints[reference.absoluteString] = conditionalConformanceFor(for: reference, collectedConstraints: section.constraints)
+                        }
+                        
+                        return .init(title: group.sectionTitle, references: references, conditionalConstraints: conditionalConstraints)
                     }
                 })
             )
@@ -482,6 +486,42 @@ package struct HTMLRenderer {
         }
         
         return aside(attributes: [.class("deprecated")], contents: content)
+    }
+    
+    /// Creates the conditional conformance for the given reference, if it has any render-significant constraints.
+    ///
+    /// > Note: This function's equivalent for Render JSON is `DocumentationContentRenderer.conformanceSectionFor(_:collectedConstraints:)`.
+    private func conditionalConformanceFor(
+        for reference: ResolvedTopicReference,
+        collectedConstraints: [TopicReference: [SymbolGraph.Symbol.Swift.GenericConstraint]]
+    ) -> ConditionalConformance? {
+        guard let node = try? context.entity(with: reference), let symbol = node.symbol else {
+            return nil
+        }
+        
+        // Relationships can have either conformance constraints or availability constraints.
+        let constraints: [SymbolGraph.Symbol.Swift.GenericConstraint]
+        if let conformanceConstraints = collectedConstraints[.successfullyResolved(reference)], !conformanceConstraints.isEmpty {
+            constraints = conformanceConstraints
+        } else if let availabilityConstraints = (node.semantic as? Symbol)?.constraints, !availabilityConstraints.isEmpty {
+            constraints = availabilityConstraints
+        } else {
+            return nil
+        }
+        
+        // A symbol can be reached in the topic graph through one or more parent nodes.
+        // To ensure stable ordering, use the parent with the shortest path to the symbol.
+        let parentName = context.shortestFinitePath(to: reference)?.last
+            .flatMap { try? context.entity(with: $0).symbol?.names.title }
+        
+        let options = ConditionalConformance.ConstraintRenderOptions(
+            isLeaf: SymbolReference.isLeaf(symbol),
+            parentName: parentName,
+            selfName: symbol.names.title.components(separatedBy: .punctuationCharacters)[0]
+        )
+        
+        // This returns `nil` if the constraints aren't render significant (always true constraints on `Self`).
+        return ConditionalConformance(genericConstraints: constraints, options: options)
     }
     
     private mutating func makeSeeAlsoSection(authored authoredSeeAlso: SeeAlsoSection?, node: DocumentationNode) -> [HTMLNode]? {
