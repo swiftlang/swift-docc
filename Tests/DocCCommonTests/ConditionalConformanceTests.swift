@@ -14,7 +14,7 @@ import Markdown
 import Testing
 import SymbolKit
 
-@Suite struct ConditionalConformanceTests {
+struct ConditionalConformanceTests {
     @Test func conformsWhen() async throws {
         let constraints = [Constraint(kind: .conformance, leftTypeName: "Element", rightTypeName: "Hashable")]
         
