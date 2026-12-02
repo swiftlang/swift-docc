@@ -669,7 +669,7 @@ dl {
         font-size: .82rem;
         margin: 3px 0 10px 20px;
         &> code {
-            color: var(--colors-secondary-label,var(--color-secondary-label))
+            color: var(--color-secondary-label)
         }
     }
   }
