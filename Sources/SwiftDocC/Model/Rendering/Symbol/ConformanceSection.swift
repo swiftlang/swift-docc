@@ -22,9 +22,9 @@ typealias Constraint = SymbolGraph.Symbol.Swift.GenericConstraint
 /// "Available when `Element` conforms to `Equatable` and `S` conforms to `StringLiteral`."
 public struct ConformanceSection: Codable, Equatable {
     /// A prefix with which to prepend availability constraints.
-    public var availabilityPrefix: [RenderInlineContent] = [.text(ConditionalConformance.defaultAvailabilityPrefix)]
+    public var availabilityPrefix: [RenderInlineContent]
     /// A prefix with which to prepend conformance constraints.
-    public var conformancePrefix: [RenderInlineContent] = [.text(ConditionalConformance.defaultConformancePrefix)]
+    public var conformancePrefix: [RenderInlineContent]
     
     /// The section constraints rendered as inline content.
     public var constraints: [RenderInlineContent]
@@ -48,6 +48,9 @@ public struct ConformanceSection: Codable, Equatable {
         guard let conditionalConformance = ConditionalConformance(genericConstraints: constraints, options: options) else {
             return nil
         }
+        
+        self.conformancePrefix  = [ .text(conditionalConformance.conformancePrefix ) ]
+        self.availabilityPrefix = [ .text(conditionalConformance.availabilityPrefix) ]
 
         self.constraints = conditionalConformance.conformanceText.compactMap { markup -> RenderInlineContent? in
             switch markup {

@@ -27,15 +27,11 @@ package extension Constraint.Kind {
 }
 
 package struct ConditionalConformance {
-    /// A prefix with which to prepend availability constraints by default.
-    package static let defaultAvailabilityPrefix: String = "Available when"
-    /// A prefix with which to prepend conformance constraints by default.
-    package static let defaultConformancePrefix: String = "Conforms when"
-    
-    package var availabilityPrefix: String
-    
-    package var conformancePrefix: String
-    
+    /// A prefix with which to prepend availability constraints.
+    package var availabilityPrefix: String = "Available when"
+    /// A prefix with which to prepend conformance constraints.
+    package var conformancePrefix: String = "Conforms when"
+    /// The natural language text that describes the conformance constraints.
     package var conformanceText: [any Markup]
     
     /// Additional parameters to consider when rendering conformance constraints.
@@ -58,13 +54,8 @@ package struct ConditionalConformance {
     
     package init?(
         genericConstraints: [Constraint],
-        options: ConstraintRenderOptions,
-        availabilityPrefix: String = defaultAvailabilityPrefix,
-        conformancePrefix: String = defaultConformancePrefix
+        options: ConstraintRenderOptions
     ) {
-        self.availabilityPrefix = availabilityPrefix
-        self.conformancePrefix = conformancePrefix
-        
         // Groom somewhat a constraint list coming from the Swift compiler.
         let constraints = Self.filterConstraints(genericConstraints, options: options)
 
