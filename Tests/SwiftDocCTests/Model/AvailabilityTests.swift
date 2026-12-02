@@ -342,11 +342,8 @@ struct AvailabilityTests {
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
         
-        let reference = try #require(context.documentationCache.reference(symbolID: "symbol-id"))
-        let renderNode = try makeRenderNode(for: reference, in: context)
-        #expect(renderNode.metadata.platforms?.compactMap { "\($0.name ?? "<no-name>") \($0.introduced ?? "<no-version>")" } == [
-            "Swift 1.2.3"
-        ])
+        let renderNode = try makeRenderNode(symbolID: "symbol-id", in: context)
+        #expect(renderNode.platformNamesAndIntroducedVersions() == ["Swift 1.2.3"])
     }
     
     // This verifies determinism in previously non-deterministic behavior that cannot be reproduced reliably in a test.
@@ -815,11 +812,8 @@ struct AvailabilityTests {
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
         
-        let reference = try #require(context.documentationCache.reference(symbolID: "symbol-id"))
-        let renderNode = try makeRenderNode(for: reference, in: context)
-        #expect(renderNode.metadata.platforms?.compactMap { "\($0.name ?? "<no-name>") \($0.introduced ?? "<no-version>")" } == [
-            "Swift 1.2.3"
-        ])
+        let renderNode = try makeRenderNode(symbolID: "symbol-id", in: context)
+        #expect(renderNode.platformNamesAndIntroducedVersions() == ["Swift 1.2.3"])
     }
     
     // MARK: In-Source Availability
@@ -1218,11 +1212,8 @@ struct AvailabilityTests {
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
         
-        let reference = try #require(context.documentationCache.reference(symbolID: "symbol-id"))
-        let renderNode = try makeRenderNode(for: reference, in: context)
-        #expect(renderNode.metadata.platforms?.compactMap { "\($0.name ?? "<no-name>") \($0.introduced ?? "<no-version>")" } == [
-            "Swift 6.4.1"
-        ])
+        let renderNode = try makeRenderNode(symbolID: "symbol-id", in: context)
+        #expect(renderNode.platformNamesAndIntroducedVersions() == ["Swift 6.4.1"])
     }
     
     // MARK: Deprecations
@@ -1303,6 +1294,11 @@ struct AvailabilityTests {
 
     // MARK: Module availability
     
+    private func makeRenderNode(symbolID: String, in context: DocumentationContext, sourceLocation: SourceLocation = #_sourceLocation) throws -> RenderNode {
+        let reference = try #require(context.documentationCache.reference(symbolID: symbolID), sourceLocation: sourceLocation)
+        return try makeRenderNodeAndRenderReference(for: reference, in: context, sourceLocation: sourceLocation).renderNode
+    }
+    
     private func makeRenderNode(for reference: ResolvedTopicReference, in context: DocumentationContext, sourceLocation: SourceLocation = #_sourceLocation) throws -> RenderNode {
         try makeRenderNodeAndRenderReference(for: reference, in: context, sourceLocation: sourceLocation).renderNode
     }
@@ -1381,8 +1377,7 @@ struct AvailabilityTests {
         #expect(moduleRenderNode.metadata.platforms?.compactMap(\.name) == ["iOS"])
         #expect(moduleRenderNode.isDeprecated == false)
         
-        let symbolReference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
-        #expect(try makeRenderNode(for: symbolReference, in: context).metadata.platforms == nil)
+        #expect(try makeRenderNode(symbolID: "some-symbol-id", in: context).metadata.platforms == nil)
     }
     
     @Test(arguments: [true, false])
@@ -1413,7 +1408,7 @@ struct AvailabilityTests {
         
         let moduleReference = try #require(context.soleRootModuleReference)
         let moduleRenderNode = try makeRenderNode(for: moduleReference, in: context)
-        #expect(moduleRenderNode.metadata.platforms?.compactMap { "\($0.name ?? "<no-name>") \($0.introduced ?? "<no-version>")" } == [
+        #expect(moduleRenderNode.platformNamesAndIntroducedVersions() == [
             "iOS 4.5.6",
             "iPadOS 4.5", // Specifies its own availability in a directive
             "Mac Catalyst 4.5.6", // Derived from iOS
@@ -2626,12 +2621,9 @@ struct AvailabilityTests {
                 JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [iOSSymbol]))
             }
         }
-
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         let renderPlatforms = try #require(renderNode.metadata.platforms)
 
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "macOS"])
@@ -2678,10 +2670,8 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
-
+        
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         
         withKnownIssue("Available directives remove all in-source availability information (rdar://171807245)") {
@@ -2810,15 +2800,12 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
 
-        let unavailableOnIOSNode = try #require(context.documentationCache["unavailable-on-ios-symbol-id"])
-        let unavailableOnIOSPlatforms = try #require(converter.renderNode(for: unavailableOnIOSNode)?.metadata.platforms)
-        #expect(unavailableOnIOSPlatforms.map { "\($0.name ?? "<no-name>") \($0.introduced ?? "<no-version>")" } == ["visionOS 1.0"])
+        let unavailableOnIOS = try makeRenderNode(symbolID: "unavailable-on-ios-symbol-id", in: context)
+        #expect(unavailableOnIOS.platformNamesAndIntroducedVersions() == ["visionOS 1.0"])
 
-        let missingFromIOSNode = try #require(context.documentationCache["missing-from-ios-symbol-id"])
-        let missingFromIOSPlatforms = try #require(converter.renderNode(for: missingFromIOSNode)?.metadata.platforms)
-        #expect(missingFromIOSPlatforms.map { "\($0.name ?? "<no-name>") \($0.introduced ?? "<no-version>")" } == ["visionOS 26.0"])
+        let missingFromIOS = try makeRenderNode(symbolID: "missing-from-ios-symbol-id", in: context)
+        #expect(missingFromIOS.platformNamesAndIntroducedVersions() == ["visionOS 26.0"])
     }
     
     private static let iOS      = SymbolGraph.Platform(operatingSystem: .init(name: "ios"))
@@ -2837,4 +2824,10 @@ struct AvailabilityTests {
         Self.tvOS,
         Self.visionOS,
     ]
+}
+
+private extension RenderNode {
+    func platformNamesAndIntroducedVersions() -> [String]? {
+        metadata.platforms?.map { "\($0.name ?? "<no-name>") \($0.introduced ?? "<no-version>")" }
+    }
 }
