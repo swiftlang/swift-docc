@@ -18,10 +18,10 @@ package extension Constraint.Kind {
     /// The spelling to use when rendering this kind of constraint.
     var spelling: String {
         switch self {
-        case .conformance: return "conforms to"
-        case .sameType: return "is"
-        case .superclass: return "inherits"
-        case .sameShape: return "is the same shape as"
+        case .conformance: "conforms to"
+        case .sameType:    "is"
+        case .superclass:  "inherits"
+        case .sameShape:   "is the same shape as"
         }
     }
 }
