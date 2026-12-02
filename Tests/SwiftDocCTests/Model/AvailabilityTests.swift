@@ -44,9 +44,7 @@ struct AvailabilityTests {
         
         // Verify that the symbol has filled in iPadOS and Mac Catalyst from the iOS default availability.
         do {
-            let node = try #require(context.documentationCache["some-symbol-id"])
-            let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-            let renderNode = try #require(converter.renderNode(for: node))
+            let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
             
             let renderPlatforms = try #require(renderNode.metadata.platforms)
             if defaultIntroducedVersion != nil {
@@ -65,9 +63,7 @@ struct AvailabilityTests {
         do {
             withKnownIssue("Articles don't display default availability (rdar://173688303)") {
                 let articleReference = try #require(context.knownPages.first(where: { $0.lastPathComponent == "SomeArticle" }))
-                let node = try #require(context.documentationCache[articleReference])
-                let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-                let renderNode = try #require(converter.renderNode(for: node))
+                let renderNode = try makeRenderNode(for: articleReference, in: context)
                 
                 let renderPlatforms = try #require(renderNode.metadata.platforms)
                 if defaultIntroducedVersion != nil {
@@ -98,9 +94,7 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         
         // The iOS default availability fills in the iPadOS and Mac Catalyst fallback platforms,
@@ -131,9 +125,7 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst"])
@@ -220,9 +212,7 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", unavailableDefaultPlatform.availablePlatformsDisplayName, "tvOS"])
@@ -254,9 +244,7 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", unavailableDefaultPlatform.availablePlatformsDisplayName])
@@ -374,9 +362,7 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
 
         let iOSAvailability = try #require(
             renderNode.metadata.platforms?.first { $0.name == "iOS" }
@@ -401,9 +387,7 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst"])
@@ -436,9 +420,7 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst"])
@@ -468,9 +450,7 @@ struct AvailabilityTests {
             ])
         }
         let context = try await load(catalog: catalog)
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst"])
@@ -500,9 +480,7 @@ struct AvailabilityTests {
             ])
         }
         let context = try await load(catalog: catalog)
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst"])
@@ -532,9 +510,7 @@ struct AvailabilityTests {
             ])
         }
         let context = try await load(catalog: catalog)
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst"])
@@ -559,9 +535,7 @@ struct AvailabilityTests {
             ])
         }
         let context = try await load(catalog: catalog)
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst"])
@@ -587,9 +561,7 @@ struct AvailabilityTests {
             ])
         }
         let context = try await load(catalog: catalog)
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS"])
@@ -605,9 +577,7 @@ struct AvailabilityTests {
             ]))
         }
         let context = try await load(catalog: catalog)
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst"])
@@ -637,9 +607,7 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "tvOS"])
@@ -673,9 +641,7 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "Mac Catalyst"])
@@ -743,9 +709,7 @@ struct AvailabilityTests {
 
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["macOS-only-symbol"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "macOS-only-symbol", in: context)
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.map(\.name) == ["macOS"])
         #expect(renderPlatforms.map(\.introduced) == ["14.0"])
@@ -763,9 +727,8 @@ struct AvailabilityTests {
             ])
         }
         let context = try await load(catalog: catalog)
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == ["macOS"])
@@ -786,9 +749,7 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst"])
@@ -827,9 +788,7 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         #expect(renderNode.metadata.platforms == nil)
     }
@@ -851,9 +810,7 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "macOS", "tvOS", "visionOS", "watchOS"])
@@ -899,9 +856,7 @@ struct AvailabilityTests {
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
         #expect(context.inputs.symbolGraphURLs.count == 3)
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         withKnownIssue("Platform specific symbols shouldn't display 'default' availability for other platforms (rdar://173691006)") {
@@ -997,9 +952,7 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         
         #expect(renderPlatforms.compactMap(\.name) == ["Mac Catalyst", "tvOS"])
@@ -1024,9 +977,7 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst"])
@@ -1065,9 +1016,7 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "macOS", "tvOS", "watchOS"])
@@ -1099,9 +1048,7 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         
@@ -1146,9 +1093,7 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         // Availability items that are obsolete are not rendered in the final documentation.
         // So the symbol has no platforms to display at all.
@@ -1171,9 +1116,7 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == [
@@ -1235,9 +1178,8 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         if platform == Self.iOS {
@@ -1259,7 +1201,6 @@ struct AvailabilityTests {
         #expect(renderPlatforms.first(where: { $0.name == "visionOS"     })?.deprecated == "5.5")
         #expect(renderPlatforms.first(where: { $0.name == "watchOS"      })?.deprecated == "6.6")
         
-        let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
         #expect(renderReference.isDeprecated)
     }
     
@@ -1275,9 +1216,8 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "macOS"])
@@ -1288,7 +1228,6 @@ struct AvailabilityTests {
         #expect(renderPlatforms.first(where: { $0.name == "macOS"        })?.introduced == "10.7")
         #expect(renderPlatforms.first(where: { $0.name == "macOS"        })?.deprecated == "10.9.2")
         
-        let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
         #expect(renderReference.isDeprecated == false)
     }
 
@@ -1432,9 +1371,8 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         
         if defaultIntroducedVersion != nil {
@@ -1450,7 +1388,6 @@ struct AvailabilityTests {
         #expect(renderPlatforms.first(where: { $0.name == "macOS"        })?.introduced == "10.7")
         #expect(renderPlatforms.first(where: { $0.name == "macOS"        })?.deprecated == "10.9.2")
         
-        let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
         #expect(renderReference.isDeprecated == false)
     }
 
@@ -1709,9 +1646,8 @@ struct AvailabilityTests {
         withKnownIssue("The DeprecationSummary validation doesn't know about default availability from the Info.plist", {
             #expect(context.diagnostics.map(\.identifier) == ["DeprecationSummaryForAvailableSymbol"], "Unexpected problems: \(context.diagnostics.map(\.summary))")
         }, when: { availabilitySource == .infoPlist })
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
         
         #expect(renderNode.deprecationSummary == [.paragraph(.init(inlineContent: [
             .text("Some message that describes why this symbol is deprecated")
@@ -1724,7 +1660,6 @@ struct AvailabilityTests {
         #expect(renderPlatforms.first(where: { $0.name == "macOS" })?.deprecated == nil)
         #expect(renderPlatforms.first(where: { $0.name == "macOS" })?.isUnconditionallyDeprecated != true)
         
-        let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
         #expect(renderReference.isDeprecated)
     }
     
@@ -1829,9 +1764,8 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
         
         #expect(renderNode.deprecationSummary == [.paragraph(.init(inlineContent: [
             .text("Some message that describes why this symbol is deprecated")
@@ -1844,7 +1778,6 @@ struct AvailabilityTests {
         #expect(renderPlatforms.first(where: { $0.name == "macOS" })?.deprecated == "10.14")
         #expect(renderPlatforms.first(where: { $0.name == "macOS" })?.isUnconditionallyDeprecated != true)
         
-        let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
         #expect(renderReference.isDeprecated)
     }
     
@@ -1883,9 +1816,7 @@ struct AvailabilityTests {
             #expect(context.diagnostics.map(\.identifier) == ["DeprecationSummaryForAvailableSymbol"], "Unexpected problems: \(context.diagnostics.map(\.summary))")
         }
         let reference = try #require(context.knownPages.first(where: { $0.lastPathComponent == "SomeArticle" }))
-        let node = try #require(context.documentationCache[reference])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
         
         withKnownIssue("Articles don't display or consider DeprecationSummary information (rdar://173688303)") {
             #expect(renderNode.deprecationSummary == [.paragraph(.init(inlineContent: [
@@ -1900,7 +1831,6 @@ struct AvailabilityTests {
         #expect(renderPlatforms.first(where: { $0.name == "macOS" })?.deprecated == nil)
         
         withKnownIssue("Articles don't display or consider DeprecationSummary information (rdar://173688303)") {
-            let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
             #expect(renderReference.isDeprecated)
         }
     }
@@ -1922,9 +1852,7 @@ struct AvailabilityTests {
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
         let reference = try #require(context.knownPages.first(where: { $0.lastPathComponent == "SomeArticle" }))
-        let node = try #require(context.documentationCache[reference])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(for: reference, in: context)
 
         // Until articles display default availability, they shouldn't display any of it.
         // Displaying the custom "Something" platform without the known "iOS" platform (and its fallbacks) is inconsistent.
@@ -1944,9 +1872,8 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst"])
@@ -1955,7 +1882,6 @@ struct AvailabilityTests {
         #expect(renderPlatforms.first(where: { $0.name == "iPadOS"       })?.isUnconditionallyDeprecated == true)
         #expect(renderPlatforms.first(where: { $0.name == "Mac Catalyst" })?.isUnconditionallyDeprecated == true)
         
-        let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
         #expect(renderReference.isDeprecated)
     }
     
@@ -1970,12 +1896,10 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
         #expect(renderNode.metadata.platforms == nil)
         
-        let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
         #expect(renderReference.isDeprecated)
     }
     
@@ -1988,12 +1912,10 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
         #expect(renderNode.metadata.platforms == nil)
         
-        let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
         #expect(renderReference.isDeprecated == false)
     }
     
@@ -2012,12 +1934,9 @@ struct AvailabilityTests {
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
         let reference = try #require(context.knownPages.first(where: { $0.lastPathComponent == "SomeArticle" }))
-        let node = try #require(context.documentationCache[reference])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
         #expect(renderNode.metadata.platforms == nil)
         
-        let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
         #expect(renderReference.isDeprecated == false)
     }
     
@@ -2065,9 +1984,8 @@ struct AvailabilityTests {
         ]
         let context = try await load(catalog: catalog, configuration: configuration)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
 
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         
@@ -2078,7 +1996,6 @@ struct AvailabilityTests {
         #expect(renderNode.metadata.isBeta)
         
         try withKnownIssue("Symbols are only considered in-beta when the introduced version is from in-source attributes (rdar://173773442)", {
-            let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
             #expect(renderReference.isBeta)
         }, when: { availabilitySource != .inSourceAttribute })
     }
@@ -2117,9 +2034,7 @@ struct AvailabilityTests {
         let context = try await load(catalog: catalog, configuration: configuration)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
         let reference = try #require(context.knownPages.first(where: { $0.lastPathComponent == "SomeArticle" }))
-        let node = try #require(context.documentationCache[reference])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
         
         withKnownIssue("Articles don't display default availability (rdar://173688303) and don't consider in-beta from any source of availability (rdar://173773442)") {
             let renderPlatforms = try #require(renderNode.metadata.platforms)
@@ -2130,7 +2045,6 @@ struct AvailabilityTests {
             
             #expect(renderNode.metadata.isBeta)
             
-            let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
             #expect(renderReference.isBeta)
         }
     }
@@ -2177,9 +2091,8 @@ struct AvailabilityTests {
         ]
         let context = try await load(catalog: catalog, configuration: configuration)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
 
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         
@@ -2189,7 +2102,6 @@ struct AvailabilityTests {
         
         #expect(renderNode.metadata.isBeta == false)
         
-        let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
         #expect(renderReference.isBeta == false)
     }
     
@@ -2226,9 +2138,7 @@ struct AvailabilityTests {
         let context = try await load(catalog: catalog, configuration: configuration)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
         let reference = try #require(context.knownPages.first(where: { $0.lastPathComponent == "SomeArticle" }))
-        let node = try #require(context.documentationCache[reference])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
         
         try withKnownIssue("Articles don't display default availability (rdar://173688303)", {
             let renderPlatforms = try #require(renderNode.metadata.platforms)
@@ -2239,7 +2149,6 @@ struct AvailabilityTests {
             
             #expect(renderNode.metadata.isBeta == false)
             
-            let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
             #expect(renderReference.isBeta == false)
         }, when: { availabilitySource == .infoPlist })
     }
@@ -2289,10 +2198,8 @@ struct AvailabilityTests {
         ]
         let context = try await load(catalog: catalog, configuration: configuration)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
-
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "macOS"])
@@ -2308,7 +2215,6 @@ struct AvailabilityTests {
         
         #expect(renderNode.metadata.isBeta == false)
         
-        let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
         #expect(renderReference.isBeta == false)
     }
     
@@ -2338,9 +2244,7 @@ struct AvailabilityTests {
         ]
         let context = try await load(catalog: catalog, configuration: configuration)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "Something"])
@@ -2439,9 +2343,7 @@ struct AvailabilityTests {
         let context = try await load(catalog: catalog, configuration: configuration)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
         let reference = try #require(context.knownPages.first(where: { $0.lastPathComponent == "SomeArticle" }))
-        let node = try #require(context.documentationCache[reference])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(for: reference, in: context)
         
         withKnownIssue("Articles don't display default availability (rdar://173688303)") {
             let renderPlatforms = try #require(renderNode.metadata.platforms)
@@ -2485,9 +2387,7 @@ struct AvailabilityTests {
         let context = try await load(catalog: catalog, configuration: configuration)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
         let reference = try #require(context.knownPages.first(where: { $0.lastPathComponent == "SomeArticle" }))
-        let node = try #require(context.documentationCache[reference])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(for: reference, in: context)
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "Something"])
@@ -2524,9 +2424,7 @@ struct AvailabilityTests {
         
         // Verify the symbol
         do {
-            let node = try #require(context.documentationCache["some-symbol-id"])
-            let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-            let renderNode = try #require(converter.renderNode(for: node))
+            let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
             let renderPlatforms = try #require(renderNode.metadata.platforms)
             
             #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "macOS", "AAA", "BBB", "CCC"])
@@ -2535,9 +2433,7 @@ struct AvailabilityTests {
         // Verify the article
         do {
             let reference = try #require(context.knownPages.first(where: { $0.lastPathComponent == "SomeArticle" }))
-            let node = try #require(context.documentationCache[reference])
-            let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-            let renderNode = try #require(converter.renderNode(for: node))
+            let renderNode = try makeRenderNode(for: reference, in: context)
             withKnownIssue("Articles don't display default availability (rdar://173688303)") {
                 let renderPlatforms = try #require(renderNode.metadata.platforms)
                 
@@ -2574,9 +2470,7 @@ struct AvailabilityTests {
         
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         let swiftRenderPlatforms = try #require(renderNode.metadata.platformsVariants.value(for: .swift))
         
         #expect(swiftRenderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "macOS"])
