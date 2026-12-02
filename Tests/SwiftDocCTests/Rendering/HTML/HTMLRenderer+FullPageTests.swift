@@ -78,12 +78,12 @@ struct HTMLRenderFullPageTests {
     
     @Test
     func includesCustomHeaderAndFooterInFullPage() async throws {
-        let customHeader = header(contents: [
-            .text("A custom header")
-        ])
-        let customFooter = footer(contents: [
-            .text("A custom footer")
-        ])
+        let customHeader = header {
+            "A custom header"
+        }
+        let customFooter = footer {
+            "A custom footer"
+        }
         
         // Render the page a few times in parallel to verify that the custom header/footer nodes can be "reused".
         [1,2,3].concurrentPerform { _ in    

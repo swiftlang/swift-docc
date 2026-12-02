@@ -142,8 +142,8 @@ package func aside(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) 
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<footer>` element.
-package func footer(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
-    ._element(.footer, attributes: attributes, contents: contents)
+package func footer(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    ._element(.footer, attributes: attributes, contents: contents())
 }
 
 /// Creates a new `<h1>` element with the given attributes and contents.
@@ -219,8 +219,8 @@ package func hgroup(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: 
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<header>` element.
-package func header(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
-    ._element(.header, attributes: attributes, contents: contents)
+package func header(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    ._element(.header, attributes: attributes, contents: contents())
 }
 
 /// Creates a new `<nav>` element with the given attributes and contents.

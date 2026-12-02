@@ -347,10 +347,10 @@ struct HTMLFormatterTests {
     
     @Test
     func prettyFormatsTextSemanticAfterOtherElementOnSeparateLines() {
-        let html = header(contents: [
-            h2 { "Some header" },
-            span(contents: [.text("Some other information")]),
-        ])
+        let html = header {
+            h2 { "Some header" }
+            span(contents: [.text("Some other information")])
+        }
         
         #expect(htmlString(for: html, options: .prettyPrint) == """
         <header>

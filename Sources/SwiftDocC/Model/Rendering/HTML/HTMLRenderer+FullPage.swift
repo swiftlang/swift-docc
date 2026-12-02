@@ -70,14 +70,14 @@ package extension HTMLRenderer {
         }
         
         // 2. The default header
-        bodyElements.append(header(contents: [
-            h2 { "Documentation" },
+        bodyElements.append(header {
+            h2 { "Documentation" }
             
             // FIXME: Support switching between language representations of the page (rdar://177705327)
             // The rough idea is to use <select> & <option> elements (when there are multiple languages)
             // and to add some very minimal JavaScript to modify the display of the "swift-only" and "occ-only" CSS classes based on that selection.
-            span(contents: [.text("Language: Swift")]),
-        ]))
+            span(contents: [.text("Language: Swift")])
+        })
         
         // 3. The unique documentation content for this page, in a container that the navigator sidebar displays next to
         bodyElements.append(div(attributes: [.class("full-width-container")], contents: [
@@ -85,7 +85,7 @@ package extension HTMLRenderer {
         ]))
         
         // 4. The default footer
-        bodyElements.append(footer(contents: [
+        bodyElements.append(footer {
             // FIXME: Interacting with this radio group doesn't change the page's color scheme (rdar://177705056)
             fieldSet(attributes: [.role(.radioGroup)], contents: [
                 legend(contents: [.text("Select a color scheme preference")]),
@@ -103,7 +103,7 @@ package extension HTMLRenderer {
                     .text("Auto"),
                 ]),
             ])
-        ]))
+        })
         
         // 5. An optional custom footer
         if let customFooter {
