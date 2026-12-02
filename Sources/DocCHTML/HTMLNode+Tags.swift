@@ -94,8 +94,8 @@ package func title(attributes: [HTMLNode.Attribute] = [], text: String) -> HTMLN
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<body>` element.
-package func body(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
-    ._element(.body, attributes: attributes, contents: contents)
+package func body(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    ._element(.body, attributes: attributes, contents: contents())
 }
 
 /// Creates a new `<address>` element with the given attributes and contents.
