@@ -27,7 +27,7 @@ struct AvailabilityTests {
     func fillsInFallbackAvailabilityFromDefaultAvailability(defaultIntroducedVersion: String?) async throws {
         let catalog = Folder(name: "unit-test.docc") {
             // This symbol graph file is not for iOS and the symbol doesn't have iOS availability. This means that the iOS availability has to come from the Info.plist
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "tvos")), symbols: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.tvOS, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"]) // No in-source availability attributes.
             ]))
             
@@ -86,7 +86,7 @@ struct AvailabilityTests {
     @Test
     func defaultAvailabilityDoesNotPropagateToVisionOS() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: "macabi"), symbols: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.catalyst, symbols: [
                 makeSymbol( id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                     .init(domainName: "iOS", introduced: nil, deprecated: .init(major: 1, minor: 2, patch: 3)),
                     .init(domainName: "visionOS", introduced: nil, deprecated: .init(major: 1, minor: 0, patch: 0)),
@@ -123,7 +123,7 @@ struct AvailabilityTests {
     @Test
     func fillsInFallbackAvailabilityFromInSourceAnnotations() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                     .init(domainName: "iOS", introduced: .init(major: 12, minor: 0, patch: 0), deprecated: nil)
                 ])
@@ -208,7 +208,7 @@ struct AvailabilityTests {
     func doesNotFillInFallbackAvailabilityForPlatformsMarkedUnavailableFromDefaultAvailability(_ unavailableDefaultPlatform: UnavailableDefaultPlatform) async throws {
         let catalog = Folder(name: "unit-test.docc") {
             // This symbol graph file is not for iOS and the symbol doesn't have iOS availability. This means that the iOS availability has to come from the Info.plist
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "tvos")), symbols: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.tvOS, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"]) // No in-source availability attributes.
             ]))
             
@@ -241,7 +241,7 @@ struct AvailabilityTests {
     @Test(arguments: UnavailableDefaultPlatform.allCases)
     func doesNotFillInFallbackAvailabilityForPlatformsMarkedUnavailableFromInSourceAvailability(_ unavailableDefaultPlatform: UnavailableDefaultPlatform) async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                     .init(domainName: "iOS", introduced: .init(major: 11, minor: 2, patch: 0), deprecated: nil)
                 ])
@@ -577,7 +577,7 @@ struct AvailabilityTests {
     @Test
     func catalystDoesNotInheritsAvailabilityIfItDoesntExistsInCatalystSGF() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(name: "ModuleName-Catalyst.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: "macabi"), symbols: []))
+            JSONFile(name: "ModuleName-Catalyst.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.catalyst, symbols: []))
             JSONFile(name: "ModuleName-ios.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: nil), symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                     .init(domainName: "ios", introduced: SymbolGraph.SemanticVersion(major: 12, minor: 0, patch: 0), deprecated: nil)
@@ -601,7 +601,7 @@ struct AvailabilityTests {
     @Test
     func catalystInheritsWhenTheresNoInSourceCatalystAvailabilityButSymbolInCatalystSGF() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(name: "ModuleName-Catalyst.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: "macabi"), symbols: [
+            JSONFile(name: "ModuleName-Catalyst.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.catalyst, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                     .init(domainName: "ios", introduced: SymbolGraph.SemanticVersion(major: 12, minor: 0, patch: 0), deprecated: nil)
                 ])
@@ -626,7 +626,7 @@ struct AvailabilityTests {
     func defaultAvailabilityFillMissingSourceAvailability() async throws {
         let catalog = Folder(name: "unit-test.docc") {
             // This symbol graph file is not for iOS and the symbol doesn't have iOS availability. This means that the iOS availability has to come from the Info.plist
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "tvos")), symbols: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.tvOS, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                     .init(domainName: "tvOS", introduced: .init(major: 10, minor: 0, patch: 0), deprecated: nil),
                 ])
@@ -691,11 +691,11 @@ struct AvailabilityTests {
     @Test
     func platformSpecificSymbolWithoutInSourceAvailabilityDoesNotDisplayDefaultAvailabilityForOtherPlatforms() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(name: "ModuleName-ios.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "tvos"), environment: nil), symbols: [
+            JSONFile(name: "ModuleName-tvos.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.tvOS, symbols: [
                 makeSymbol(id: "first-symbol-id", kind: .class, pathComponents: ["First"]) // No in-source availability attributes.
             ]))
             
-            JSONFile(name: "ModuleName-catalyst.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: "macabi"), symbols: [
+            JSONFile(name: "ModuleName-catalyst.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.catalyst, symbols: [
                 makeSymbol(id: "first-symbol-id",  kind: .class, pathComponents: ["First"]),  // No in-source availability attributes.
                 makeSymbol(id: "second-symbol-id", kind: .class, pathComponents: ["Second"]), // No in-source availability attributes.
             ]))
@@ -757,7 +757,7 @@ struct AvailabilityTests {
     @Test
     func fillsVersionFromDefaultAvailability() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "macosx")), symbols: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.macOS, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"]) // No explicit availability
             ]))
             
@@ -778,7 +778,7 @@ struct AvailabilityTests {
     @Test
     func prefersMoreSpecificDefaultAvailabilityWhenThereIsNoSourceAvailability() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: "macabi"), symbols: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.catalyst, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"]) // No in-source availability attributes.
             ]))
             
@@ -934,7 +934,7 @@ struct AvailabilityTests {
                 ])
             ]))
             
-            JSONFile(name: "ModuleName-catalyst.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: "macabi"), symbols: [
+            JSONFile(name: "ModuleName-catalyst.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.catalyst, symbols: [
                 makeSymbol(id: "first-symbol-id", kind: .class, pathComponents: ["First"], availability: [
                     .init(domainName: "macCatalyst", introduced: .init(major: 12, minor: 0, patch: 0), deprecated: nil)
                 ]),
@@ -984,13 +984,13 @@ struct AvailabilityTests {
     @Test
     func unifiesCatalystAvailabilityWithDifferentSpellingFromDifferentSources() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(name: "ModuleName-tvos.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "tvos"), environment: nil), symbols: [
+            JSONFile(name: "ModuleName-tvos.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.tvOS, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                     .init(domainName: "tvOS", introduced: .init(major: 12, minor: 0, patch: 0), deprecated: nil)
                 ])
             ]))
             
-            JSONFile(name: "ModuleName-catalyst.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: "macabi"), symbols: [
+            JSONFile(name: "ModuleName-catalyst.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.catalyst, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                     // Even when the domain name is lowercased in the in-source availability attribute, DocC should unify it with the Info.plist information
                     .init(domainName: "maccatalyst", introduced: .init(major: 15, minor: 2, patch: 0), deprecated: nil)
@@ -1017,7 +1017,7 @@ struct AvailabilityTests {
     @Test
     func fallbackFromSourceAvailabilityTakesPrecedenceOverDefaultAvailability() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(name: "ModuleName-catalyst.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: "macabi"), symbols: [
+            JSONFile(name: "ModuleName-catalyst.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.catalyst, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                     // In the Mac Catalyst symbol graph file, the symbol only has iOS availability
                     .init(domainName: "iOS", introduced: .init(major: 12, minor: 0, patch: 0), deprecated: nil)
@@ -1061,7 +1061,7 @@ struct AvailabilityTests {
                 ]),
             ]))
             
-            JSONFile(name: "\(fakeExtensionGraph == .catalyst ? "FakeExtension@" : "")ModuleName.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: "macabi"), symbols: [
+            JSONFile(name: "\(fakeExtensionGraph == .catalyst ? "FakeExtension@" : "")ModuleName.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.catalyst, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                     // Change the symbol's availability to have some differing data to verify
                     .init(domainName: "iOS",         introduced: .init(major: 7, minor: 0, patch: 0), deprecated: nil),
@@ -1094,7 +1094,7 @@ struct AvailabilityTests {
     ])
     func filtersOutUnconditionallyUnavailablePlatforms(_ unavailablePlatform: SymbolGraph.Platform) async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                     // In-source availability attributes for many platforms
                     .init(domainName: "iOS",         introduced: .init(major: 1, minor: 1, patch: 0), deprecated: nil, isUnconditionallyUnavailable: unavailablePlatform.name == "iOS"),
@@ -1144,7 +1144,7 @@ struct AvailabilityTests {
     @Test
     func doesNotRenderObsoleteAvailability() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                     makeAvailabilityItem(domainName: "iOS", obsoleted: .init(major: 1, minor: 2, patch: 3))
                 ])
@@ -1249,7 +1249,7 @@ struct AvailabilityTests {
         let renderNode = try #require(converter.renderNode(for: node))
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
-        if platform == .init(operatingSystem: .init(name: "ios")) {
+        if platform == Self.iOS {
             #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "macOS", "tvOS", "visionOS", "watchOS"])
         } else {
             // ???: Why do we only fill "iPadOS" availability from the iOS symbol graph? (rdar://172280267)
@@ -1257,7 +1257,7 @@ struct AvailabilityTests {
         }
         
         #expect(renderPlatforms.first(where: { $0.name == "iOS"          })?.deprecated == "1.1")
-        if platform == .init(operatingSystem: .init(name: "ios")) {
+        if platform == Self.iOS {
             #expect(renderPlatforms.first(where: { $0.name == "iPadOS"   })?.deprecated == "1.1")
         } else {
             #expect(renderPlatforms.first(where: { $0.name == "iPadOS"   }) == nil)
@@ -1338,7 +1338,7 @@ struct AvailabilityTests {
     @Test
     func moduleFillsInFallbackAvailabilityFromVersionedDefaultAvailability() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"]),
             ]))
             InfoPlist(defaultAvailability: [
@@ -1364,7 +1364,7 @@ struct AvailabilityTests {
     @Test
     func moduleDisplaysVersionlessDefaultAvailabilityButItsSymbolsDoNot() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"]),
             ]))
             InfoPlist(defaultAvailability: [
@@ -1388,7 +1388,7 @@ struct AvailabilityTests {
     @Test(arguments: [true, false])
     func moduleDisplaysDirectiveAvailability(alsoHasDefaultAvailability: Bool) async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"]),
             ]))
             if alsoHasDefaultAvailability {
@@ -1736,7 +1736,7 @@ struct AvailabilityTests {
     @Test(arguments: [false, true])
     func symbolIsConsideredDeprecatedWhenWildcardIsUnconditionallyDeprecated(withDirectiveAvailability: Bool) async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                     .init(domainName: nil,     introduced: nil,                                 deprecated: nil, isUnconditionallyDeprecated: true),
                     .init(domainName: "macOS", introduced: .init(major: 1, minor: 2, patch: 3), deprecated: nil),
@@ -1941,7 +1941,7 @@ struct AvailabilityTests {
     @Test
     func unconditionallyDeprecatedSymbolIsConsideredDeprecated() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                     .init(domainName: "iOS", introduced: nil, deprecated: nil, isUnconditionallyDeprecated: true)
                 ]),
@@ -1967,7 +1967,7 @@ struct AvailabilityTests {
     @Test
     func unconditionallyDeprecatedSymbolWithoutSpecificPlatformAvailabilityIsConsideredDeprecated() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                     .init(domainName: nil /* not specific to any platform */, introduced: nil, deprecated: nil, isUnconditionallyDeprecated: true)
                 ]),
@@ -1987,7 +1987,7 @@ struct AvailabilityTests {
     @Test
     func symbolWithoutAnyPlatformAvailabilityIsNotConsideredDeprecated() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [ /* No specific availability info */ ]),
             ]))
         }
@@ -2006,7 +2006,7 @@ struct AvailabilityTests {
     func articleWithoutAnyPlatformAvailabilityIsNotConsideredDeprecated() async throws {
         let catalog = Folder(name: "unit-test.docc") {
             // Add an empty module so that DocC doesn't transform the lone article into a root page
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: []))
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: []))
             
             TextFile(name: "SomeArticle.md", utf8Content: """
             # Some Article
@@ -2557,7 +2557,7 @@ struct AvailabilityTests {
     func symbolVariantDisplaysTheirOwnInSourceAvailability(defaultIntroducedVersion: String?) async throws {
         let catalog = Folder(name: "unit-test.docc") {
             Folder(name: "swift") {
-                JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: [
+                JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
                     makeSymbol(id: "some-symbol-id", language: .swift, kind: .class, pathComponents: ["SomeClass"], availability: [
                         .init(domainName: "iOS",   introduced: .init(major:  9, minor: 2, patch: 0), deprecated: nil),
                         .init(domainName: "macOS", introduced: .init(major: 10, minor: 7, patch: 0), deprecated: nil),
@@ -2565,7 +2565,7 @@ struct AvailabilityTests {
                 ]))
             }
             Folder(name: "clang") {
-                JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "macosx")), symbols: [
+                JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.macOS, symbols: [
                     makeSymbol(id: "some-symbol-id", language: .objectiveC, kind: .class, pathComponents: ["SomeClass"], availability: [
                         .init(domainName: "macOS", introduced: .init(major: 12, minor: 1, patch: 0), deprecated: nil)
                     ])
@@ -2620,10 +2620,10 @@ struct AvailabilityTests {
 
         let catalog = Folder(name: "unit-test.docc") {
             Folder(name: "macos") {
-                JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "macosx")), symbols: [macOSSymbol]))
+                JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.macOS, symbols: [macOSSymbol]))
             }
             Folder(name: "ios") {
-                JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: [iOSSymbol]))
+                JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [iOSSymbol]))
             }
         }
 
@@ -2700,14 +2700,14 @@ struct AvailabilityTests {
         let deprecatedVersion = SymbolGraph.SemanticVersion(major: 13, minor: 0, patch: 0)
         let catalog = Folder(name: "unit-test.docc") {
             // The symbol is deprecated for all the platforms that it's available for.
-            JSONFile(name: "ModuleName-ios.symbols.json", symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: [
+            JSONFile(name: "ModuleName-ios.symbols.json", symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                     .init(domainName: "iOS", introduced: .init(major: 7, minor: 0, patch: 0), deprecated: deprecatedVersion),
                 ])
             ]))
             // The macOS symbol graph either includes this symbol without any availability annotations (so it's available on macOS)
             // or it excludes this symbol so the symbol isn't available on macOS.
-            JSONFile(name: "ModuleName-macos.symbols.json", symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "macosx")), symbols: [
+            JSONFile(name: "ModuleName-macos.symbols.json", symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.macOS, symbols: [
                 isAlsoInMacOSSymbolGraph
                     ? makeSymbol(id: "some-symbol-id",  kind: .class, pathComponents: ["SomeClass"])
                     : makeSymbol(id: "other-symbol-id", kind: .class, pathComponents: ["OtherClass"])
@@ -2787,12 +2787,12 @@ struct AvailabilityTests {
     @Test
     func doesNotFillInDefaultAvailabilityForFallbackPlatformsWhenUnavailableOnMainPlatform() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(name: "ModuleName-ios.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: [
+            JSONFile(name: "ModuleName-ios.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
                 makeSymbol(id: "unavailable-on-ios-symbol-id", kind: .class, pathComponents: ["UnavailableOnIOS"], availability: [
                     .init(domainName: "iOS", introduced: nil, deprecated: nil, isUnconditionallyUnavailable: true)
                 ]),
             ]))
-            JSONFile(name: "ModuleName-visionos.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "visionos")), symbols: [
+            JSONFile(name: "ModuleName-visionos.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.visionOS, symbols: [
                 makeSymbol(id: "unavailable-on-ios-symbol-id", kind: .class, pathComponents: ["UnavailableOnIOS"], availability: [
                     .init(domainName: "iOS", introduced: nil, deprecated: nil, isUnconditionallyUnavailable: true),
                     .init(domainName: "visionOS", introduced: .init(major: 1, minor: 0, patch: 0), deprecated: nil),
@@ -2821,13 +2821,20 @@ struct AvailabilityTests {
         #expect(missingFromIOSPlatforms.map { "\($0.name ?? "<no-name>") \($0.introduced ?? "<no-version>")" } == ["visionOS 26.0"])
     }
     
+    private static let iOS      = SymbolGraph.Platform(operatingSystem: .init(name: "ios"))
+    private static let catalyst = SymbolGraph.Platform(operatingSystem: .init(name: "ios"), environment: "macabi")
+    private static let macOS    = SymbolGraph.Platform(operatingSystem: .init(name: "macosx"))
+    private static let watchOS  = SymbolGraph.Platform(operatingSystem: .init(name: "watchos"))
+    private static let tvOS     = SymbolGraph.Platform(operatingSystem: .init(name: "tvos"))
+    private static let visionOS = SymbolGraph.Platform(operatingSystem: .init(name: "visionos"))
+    
     private static let allMainPlatforms: [SymbolGraph.Platform] = [
-        .init(operatingSystem: .init(name: "ios")),
-        .init(operatingSystem: .init(name: "ios"), environment: "macabi"), // Mac Catalyst
-        .init(operatingSystem: .init(name: "macosx")),
-        .init(operatingSystem: .init(name: "macos")),
-        .init(operatingSystem: .init(name: "watchos")),
-        .init(operatingSystem: .init(name: "tvos")),
-        .init(operatingSystem: .init(name: "visionos")),
+        Self.iOS,
+        Self.catalyst,
+        Self.macOS,
+        .init(operatingSystem: .init(name: "macos")), // an alternate spelling of the OS name
+        Self.watchOS,
+        Self.tvOS,
+        Self.visionOS,
     ]
 }
