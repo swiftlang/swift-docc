@@ -45,11 +45,11 @@ struct TestFileSystemTests {
         // Verify correct file tree
         #expect(fileSystem.dump() == """
         /
-        ├─ additional/
-        ├─ main/
-        │  ╰─ nested/
-        │     ╰─ myfile.txt
-        ╰─ tmp/
+        ├╴additional/
+        ├╴main/
+        │ ╰╴nested/
+        │   ╰╴myfile.txt
+        ╰╴tmp/
         """)
     }
     
@@ -82,10 +82,10 @@ struct TestFileSystemTests {
         
         var expectedDump = """
         /
-        ├─ Always Included/
-        │  ├─ File1
-        │  ├─ File2
-        │  ╰─ File3
+        ├╴Always Included/
+        │ ├╴File1
+        │ ├╴File2
+        │ ╰╴File3
         """
         
         var otherTopLevelFolders = seed < 10 ? ["Small number"] : []
@@ -94,8 +94,8 @@ struct TestFileSystemTests {
         } else {
             otherTopLevelFolders.append(contentsOf: ["Odd number", "Number \(seed)"])
         }
-        expectedDump.append(otherTopLevelFolders.sorted().map{ "\n├─ \($0)/" }.joined())
-        expectedDump.append("\n╰─ tmp/")
+        expectedDump.append(otherTopLevelFolders.sorted().map{ "\n├╴\($0)/" }.joined())
+        expectedDump.append("\n╰╴tmp/")
         #expect(fileSystem.dump() == expectedDump)
     }
 
@@ -116,24 +116,24 @@ struct TestFileSystemTests {
         let fileSystem = try makeTestFileSystemWithExampleStructure()
         #expect(fileSystem.dump() == """
         /
-        ├─ main/
-        │  ╰─ nested/
-        │     ├─ myfile1.txt
-        │     ╰─ myfile2.txt
-        ╰─ tmp/
+        ├╴main/
+        │ ╰╴nested/
+        │   ├╴myfile1.txt
+        │   ╰╴myfile2.txt
+        ╰╴tmp/
         """)
         
         #expect(fileSystem.dump(subHierarchyFrom: "/main") == """
         main/
-        ╰─ nested/
-           ├─ myfile1.txt
-           ╰─ myfile2.txt
+        ╰╴nested/
+          ├╴myfile1.txt
+          ╰╴myfile2.txt
         """)
         
         #expect(fileSystem.dump(subHierarchyFrom: "/main/nested") == """
         nested/
-        ├─ myfile1.txt
-        ╰─ myfile2.txt
+        ├╴myfile1.txt
+        ╰╴myfile2.txt
         """)
     }
     
@@ -144,12 +144,12 @@ struct TestFileSystemTests {
         try fileSystem._copyItem(at: URL(fileURLWithPath: "/main/nested/myfile1.txt"), to: URL(fileURLWithPath: "/main/myfile1.txt"))
         #expect(fileSystem.dump() == """
         /
-        ├─ main/
-        │  ├─ myfile1.txt
-        │  ╰─ nested/
-        │     ├─ myfile1.txt
-        │     ╰─ myfile2.txt
-        ╰─ tmp/
+        ├╴main/
+        │ ├╴myfile1.txt
+        │ ╰╴nested/
+        │   ├╴myfile1.txt
+        │   ╰╴myfile2.txt
+        ╰╴tmp/
         """)
     }
 
@@ -160,14 +160,14 @@ struct TestFileSystemTests {
         try fileSystem._copyItem(at: URL(fileURLWithPath: "/main/nested"), to: URL(fileURLWithPath: "/copy"))
         #expect(fileSystem.dump() == """
         /
-        ├─ copy/
-        │  ├─ myfile1.txt
-        │  ╰─ myfile2.txt
-        ├─ main/
-        │  ╰─ nested/
-        │     ├─ myfile1.txt
-        │     ╰─ myfile2.txt
-        ╰─ tmp/
+        ├╴copy/
+        │ ├╴myfile1.txt
+        │ ╰╴myfile2.txt
+        ├╴main/
+        │ ╰╴nested/
+        │   ├╴myfile1.txt
+        │   ╰╴myfile2.txt
+        ╰╴tmp/
         """)
         
         let filesIterator = fileSystem.recursiveFiles(startingPoint: URL(fileURLWithPath: "/"))
@@ -190,11 +190,11 @@ struct TestFileSystemTests {
         try fileSystem.moveItem(at: URL(fileURLWithPath: "/main/nested/myfile1.txt"), to: URL(fileURLWithPath: "/main/myfile1.txt"))
         #expect(fileSystem.dump() == """
         /
-        ├─ main/
-        │  ├─ myfile1.txt
-        │  ╰─ nested/
-        │     ╰─ myfile2.txt
-        ╰─ tmp/
+        ├╴main/
+        │ ├╴myfile1.txt
+        │ ╰╴nested/
+        │   ╰╴myfile2.txt
+        ╰╴tmp/
         """)
     }
     
@@ -205,11 +205,11 @@ struct TestFileSystemTests {
         try fileSystem.moveItem(at: URL(fileURLWithPath: "/main/nested"), to: URL(fileURLWithPath: "/main/new"))
         #expect(fileSystem.dump() == """
         /
-        ├─ main/
-        │  ╰─ new/
-        │     ├─ myfile1.txt
-        │     ╰─ myfile2.txt
-        ╰─ tmp/
+        ├╴main/
+        │ ╰╴new/
+        │   ├╴myfile1.txt
+        │   ╰╴myfile2.txt
+        ╰╴tmp/
         """)
     }
     
@@ -220,10 +220,10 @@ struct TestFileSystemTests {
         try fileSystem.removeItem(at: URL(fileURLWithPath: "/main/nested/myfile1.txt"))
         #expect(fileSystem.dump() == """
         /
-        ├─ main/
-        │  ╰─ nested/
-        │     ╰─ myfile2.txt
-        ╰─ tmp/
+        ├╴main/
+        │ ╰╴nested/
+        │   ╰╴myfile2.txt
+        ╰╴tmp/
         """)
         
         #expect(fileSystem.recursiveFiles(startingPoint: URL(fileURLWithPath: "/")).map(\.lastPathComponent) == [
@@ -238,8 +238,8 @@ struct TestFileSystemTests {
         try fileSystem.removeItem(at: URL(fileURLWithPath: "/main/nested"))
         #expect(fileSystem.dump() == """
         /
-        ├─ main/
-        ╰─ tmp/
+        ├╴main/
+        ╰╴tmp/
         """)
     }
 
@@ -259,24 +259,24 @@ struct TestFileSystemTests {
         try fileSystem.createDirectory(at: URL(fileURLWithPath: "/main/nested/inner"), withIntermediateDirectories: false)
         #expect(fileSystem.dump() == """
         /
-        ├─ main/
-        │  ╰─ nested/
-        │     ├─ inner/
-        │     ├─ myfile1.txt
-        │     ╰─ myfile2.txt
-        ╰─ tmp/
+        ├╴main/
+        │ ╰╴nested/
+        │   ├╴inner/
+        │   ├╴myfile1.txt
+        │   ╰╴myfile2.txt
+        ╰╴tmp/
         """)
 
         try fileSystem.createDirectory(at: URL(fileURLWithPath: "/main/nested/inner2"), withIntermediateDirectories: true)
         #expect(fileSystem.dump() == """
         /
-        ├─ main/
-        │  ╰─ nested/
-        │     ├─ inner/
-        │     ├─ inner2/
-        │     ├─ myfile1.txt
-        │     ╰─ myfile2.txt
-        ╰─ tmp/
+        ├╴main/
+        │ ╰╴nested/
+        │   ├╴inner/
+        │   ├╴inner2/
+        │   ├╴myfile1.txt
+        │   ╰╴myfile2.txt
+        ╰╴tmp/
         """)
 
         // Test it throws when parent folder is missing
@@ -288,15 +288,15 @@ struct TestFileSystemTests {
         try fileSystem.createDirectory(at: URL(fileURLWithPath: "/main/nested/missing/inner4"), withIntermediateDirectories: true)
         #expect(fileSystem.dump() == """
         /
-        ├─ main/
-        │  ╰─ nested/
-        │     ├─ inner/
-        │     ├─ inner2/
-        │     ├─ missing/
-        │     │  ╰─ inner4/
-        │     ├─ myfile1.txt
-        │     ╰─ myfile2.txt
-        ╰─ tmp/
+        ├╴main/
+        │ ╰╴nested/
+        │   ├╴inner/
+        │   ├╴inner2/
+        │   ├╴missing/
+        │   │ ╰╴inner4/
+        │   ├╴myfile1.txt
+        │   ╰╴myfile2.txt
+        ╰╴tmp/
         """)
         
         #expect(fileSystem.recursiveFiles(startingPoint: URL(fileURLWithPath: "/")).map(\.lastPathComponent).sorted() == [
@@ -313,13 +313,13 @@ struct TestFileSystemTests {
         
         #expect(fileSystem.dump() == """
         /
-        ├─ one/
-        │  ╰─ two/
-        │     ╰─ three/
-        │        ╰─ four/
-        │           ╰─ five/
-        │              ╰─ six/
-        ╰─ tmp/
+        ├╴one/
+        │ ╰╴two/
+        │   ╰╴three/
+        │     ╰╴four/
+        │       ╰╴five/
+        │         ╰╴six/
+        ╰╴tmp/
         """)
         
         #expect(fileSystem.recursiveFiles(startingPoint: URL(fileURLWithPath: "/")).map(\.lastPathComponent) == [], "Only directories. No files.")
@@ -416,5 +416,69 @@ struct TestFileSystemTests {
             #expect(inputs.displayName == "CatalogName", "Display name is derived from catalog name")
             #expect(inputs.id == "CatalogName", "Identifier is derived the display name")
         }
+    }
+    
+    @Test
+    func dumpOrderDoesNotDependOnInputOrder() {
+        let a = Folder(name: "a",  content: [])
+        let b = Folder(name: "aa", content: [])
+        let c = TextFile(name: "ab", utf8Content: "")
+        
+        for permutation in permutations(of: a, b, c) {
+            let container = Folder(name: "root", content: permutation)
+            #expect(container.dump() == """
+            root/
+            ├╴a/
+            ├╴aa/
+            ╰╴ab
+            """, "The file system hierarchy description should be the same regardless of the order of the input. This wasn't true when the input order was [\(permutation.map(\.name).joined(separator: ", "))]")
+        }
+    }
+    
+    @Test
+    func filesOrderBeforeFoldersWithSameBaseName() {
+        let a = Folder(name: "a",  content: [])
+        let b = Folder(name: "aa", content: [])
+        // It matters that this _file_ name has a common base name with the "a" folder.
+        let c = TextFile(name: "a.a", utf8Content: "")
+        
+        for permutation in permutations(of: a, b, c) {
+            let container = Folder(name: "root", content: permutation)
+            #expect(container.dump() == """
+            root/
+            ├╴a.a
+            ├╴a/
+            ╰╴aa/
+            """, "The file system hierarchy description should be the same regardless of the order of the input. This wasn't true when the input order was [\(permutation.map(\.name).joined(separator: ", "))]")
+        }
+    }
+    
+    @Test
+    func filesWithSameBaseNameOrderByExtension() {
+        let a = Folder(name: "a",  content: [])
+        // It matters that these _files_ have the same base name as the "a" folder.
+        let b = TextFile(name: "a.b", utf8Content: "")
+        let c = TextFile(name: "a.a", utf8Content: "")
+        
+        for permutation in permutations(of: a, b, c) {
+            let container = Folder(name: "root", content: permutation)
+            #expect(container.dump() == """
+            root/
+            ├╴a.a
+            ├╴a.b
+            ╰╴a/
+            """, "The file system hierarchy description should be the same regardless of the order of the input. This wasn't true when the input order was [\(permutation.map(\.name).joined(separator: ", "))]")
+        }
+    }
+    
+    private func permutations(of a: any File, _ b: any File, _ c: any File) -> [ [any File] ] {
+        [
+            [a, b, c],
+            [a, c, b],
+            [b, a, c],
+            [b, c, a],
+            [c, a, b],
+            [c, b, a],
+        ]
     }
 }
