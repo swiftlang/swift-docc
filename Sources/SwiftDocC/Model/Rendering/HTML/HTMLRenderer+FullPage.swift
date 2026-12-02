@@ -39,26 +39,27 @@ package extension HTMLRenderer {
         // Use relative paths to shared assets like a style sheet or favicon.
         let pathPrefixToArchiveRoot = String(repeating: "../", count: reference.url.pathComponents.count - 1)
         
-        var headElements: [HTMLNode] = [
-            meta(.charSet),
+        let head = DocCHTML.head {
+            meta(.charSet)
             meta(
                 .content("width=device-width,initial-scale=1,viewport-fit=cover"),
                 .name("viewport"),
-            ),
+            )
             // FIXME: Add relative favicon links (rdar://177705447 (Include favicon images in the static HTML output))
             link(
                 .href("\(pathPrefixToArchiveRoot)reference.css"),
                 .rel(.stylesheet),
-            ),
-            title(text: metadata.title),
+            )
+            title(text: metadata.title)
             // The navigator script adds a navigator sidebar to the page once the browser has parsed it.
-            script(attributes: [.src("\(pathPrefixToArchiveRoot)\(StaticResources.navigatorScript.filename)"), .defer], contents: []),
-        ]
-        if let description = metadata.description {
-            headElements.append(meta(
-                .content(description),
-                .name("description"),
-            ))
+            script(attributes: [.src("\(pathPrefixToArchiveRoot)\(StaticResources.navigatorScript.filename)"), .defer], contents: [])
+            
+            if let description = metadata.description {
+                meta(
+                    .content(description),
+                    .name("description"),
+                )
+            }
         }
         
         // The full page body consists of 5 elements, in order;
@@ -110,7 +111,7 @@ package extension HTMLRenderer {
         }
         
         return html(attributes: [.lang("en-US")], contents: [
-            head(contents: consume headElements),
+            head,
             body(contents: consume bodyElements),
         ])
     }

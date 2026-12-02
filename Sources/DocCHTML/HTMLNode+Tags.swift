@@ -35,8 +35,8 @@ package func html(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<head>` element.
-package func head(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
-    ._element(.head, attributes: attributes, contents: contents)
+package func head(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    ._element(.head, attributes: attributes, contents: contents())
 }
 
 /// Creates a new `<base>` element with the given attributes.
