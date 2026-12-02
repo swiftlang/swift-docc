@@ -251,6 +251,16 @@ struct Availability {
     mutating func finalizePlatformFallbacks() {
         let valueToCopy = knownPlatforms[.iOS]
         
+        switch (valueToCopy.source, valueToCopy.state) {
+            // iPadOS and Mac Catalyst inherit from iOS, so their default availability does not apply if a symbol is not available on iOS
+            case (.notFoundInSymbolGraph, _), (.inSourceAttribute, .unavailable):
+                for platform in [KnownPlatform.iPadOS, .macCatalyst] where knownPlatforms[platform].source == .defaultFromPropertyList {
+                    knownPlatforms[platform] = .init(state: .unavailable, source: .initialValue)
+                }
+            default:
+                break
+        }
+
         guard case .available(let introduced, let deprecated, let isUnconditionallyDeprecated) = valueToCopy.state,
               // Only apply "fallback" behaviors if iOS has either an introduced version, a deprecated version, or is unconditionally deprecated
               introduced != nil || deprecated != nil || isUnconditionallyDeprecated || _canFillFallbackPlatformsWithoutIntroducedVersion
