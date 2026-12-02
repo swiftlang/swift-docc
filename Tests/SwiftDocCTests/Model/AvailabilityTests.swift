@@ -2783,6 +2783,43 @@ struct AvailabilityTests {
         #expect(renderPlatforms.first(where: { $0.name == "iPadOS"       })?.introduced == "4.5.6")
         #expect(renderPlatforms.first(where: { $0.name == "Mac Catalyst" })?.introduced == "7.8.9")
     }
+
+    @Test
+    func doesNotFillInDefaultAvailabilityForFallbackPlatformsWhenUnavailableOnMainPlatform() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(name: "ModuleName-ios.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: [
+                makeSymbol(id: "unavailable-on-ios-symbol-id", kind: .class, pathComponents: ["UnavailableOnIOS"], availability: [
+                    .init(domainName: "iOS", introduced: nil, deprecated: nil, isUnconditionallyUnavailable: true)
+                ]),
+            ]))
+            JSONFile(name: "ModuleName-visionos.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "visionos")), symbols: [
+                makeSymbol(id: "unavailable-on-ios-symbol-id", kind: .class, pathComponents: ["UnavailableOnIOS"], availability: [
+                    .init(domainName: "iOS", introduced: nil, deprecated: nil, isUnconditionallyUnavailable: true),
+                    .init(domainName: "visionOS", introduced: .init(major: 1, minor: 0, patch: 0), deprecated: nil),
+                ]),
+                makeSymbol(id: "missing-from-ios-symbol-id", kind: .class, pathComponents: ["MissingFromIOS"], availability: [
+                    .init(domainName: "visionOS", introduced: .init(major: 26, minor: 0, patch: 0), deprecated: nil)
+                ]),
+            ]))
+            InfoPlist(defaultAvailability: [
+                .init(platformName: .iOS, platformVersion: nil),
+                .init(platformName: .iPadOS, platformVersion: nil),
+                .init(platformName: .catalyst, platformVersion: nil),
+                .init(platformName: .visionOS, platformVersion: nil),
+            ])
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
+
+        let unavailableOnIOSNode = try #require(context.documentationCache["unavailable-on-ios-symbol-id"])
+        let unavailableOnIOSPlatforms = try #require(converter.renderNode(for: unavailableOnIOSNode)?.metadata.platforms)
+        #expect(unavailableOnIOSPlatforms.map { "\($0.name ?? "<no-name>") \($0.introduced ?? "<no-version>")" } == ["visionOS 1.0"])
+
+        let missingFromIOSNode = try #require(context.documentationCache["missing-from-ios-symbol-id"])
+        let missingFromIOSPlatforms = try #require(converter.renderNode(for: missingFromIOSNode)?.metadata.platforms)
+        #expect(missingFromIOSPlatforms.map { "\($0.name ?? "<no-name>") \($0.introduced ?? "<no-version>")" } == ["visionOS 26.0"])
+    }
     
     private static let allMainPlatforms: [SymbolGraph.Platform] = [
         .init(operatingSystem: .init(name: "ios")),

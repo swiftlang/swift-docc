@@ -125,7 +125,7 @@ struct Availability {
             // Important:
             // By leaving the `state` as it was, the call to `addInSourceAvailability(...)` can preserve "default" availability
             // if the symbol is found in the graph but has no explicit in-source annotations that specify when it was introduced.
-            knownPlatforms[knownPlatform].source = .havePlatformForInSymbolGraph
+            knownPlatforms[knownPlatform].source = .notFoundInSymbolGraph
         }
     }
     
@@ -144,7 +144,7 @@ struct Availability {
     ///   - language: The source language that the container uses to only add in-source information that applies to that language, regardless of how the symbol graph spells it.
     mutating func addInSourceAvailability(from unifiedSymbol: UnifiedSymbolGraph.Symbol, matchingLanguage language: SourceLanguage) {
         // Mark the platforms that this specific symbol exist for in the unified symbol graph.
-        // Any platform that's left as `havePlatformForInSymbolGraph` after this loop indicates a platform that the symbol was excluded from using conditional compilation.
+        // Any platform that's left as `notFoundInSymbolGraph` after this loop indicates a platform that the symbol was excluded from using conditional compilation.
         for selector in unifiedSymbol.allSelectors where SourceLanguage(id: selector.interfaceLanguage) == language {
             guard let selectorPlatform = KnownPlatform(selector) else {
                 continue
@@ -251,6 +251,16 @@ struct Availability {
     mutating func finalizePlatformFallbacks() {
         let valueToCopy = knownPlatforms[.iOS]
         
+        switch (valueToCopy.source, valueToCopy.state) {
+            // iPadOS and Mac Catalyst inherit from iOS, so their default availability does not apply if a symbol is not available on iOS
+            case (.notFoundInSymbolGraph, _), (.inSourceAttribute, .unavailable):
+                for platform in [KnownPlatform.iPadOS, .macCatalyst] where knownPlatforms[platform].source == .defaultFromPropertyList {
+                    knownPlatforms[platform] = .init(state: .unavailable, source: .initialValue)
+                }
+            default:
+                break
+        }
+
         guard case .available(let introduced, let deprecated, let isUnconditionallyDeprecated) = valueToCopy.state,
               // Only apply "fallback" behaviors if iOS has either an introduced version, a deprecated version, or is unconditionally deprecated
               introduced != nil || deprecated != nil || isUnconditionallyDeprecated || _canFillFallbackPlatformsWithoutIntroducedVersion
@@ -410,7 +420,7 @@ struct Availability {
         
         for (offset, info) in knownPlatforms.dropLast(/* don't display the wildcard */).enumerated() {
             switch info.source {
-                case .initialValue, .markedUnavailableInPropertyList, .havePlatformForInSymbolGraph:
+                case .initialValue, .markedUnavailableInPropertyList, .notFoundInSymbolGraph:
                     // Skip any information that's implicitly "unavailable" based on its source
                     continue
                 
@@ -470,7 +480,7 @@ struct Availability {
         
         for (offset, info) in knownPlatforms.enumerated() {
             switch info.source {
-                case .initialValue, .markedUnavailableInPropertyList, .havePlatformForInSymbolGraph:
+                case .initialValue, .markedUnavailableInPropertyList, .notFoundInSymbolGraph:
                     // Skip any information that's implicitly "unavailable" based on its source
                     continue
                 
@@ -533,7 +543,7 @@ struct Availability {
         
         // Filter platforms were this symbol is not available at 
         // so it doesn't count against the page's deprecated status.
-        for platform in knownPlatforms where platform.source != .havePlatformForInSymbolGraph {
+        for platform in knownPlatforms where platform.source != .notFoundInSymbolGraph {
             if let earlyExitResult = checkPlatform(platform) {
                 return earlyExitResult
             }
@@ -691,7 +701,7 @@ private extension Availability {
             case defaultFromPropertyList
             case rolledBackToPropertyListAfterEncounteringDirective
             case markedUnavailableInPropertyList
-            case havePlatformForInSymbolGraph
+            case notFoundInSymbolGraph
             case foundInSymbolGraph
             case inSourceAttribute
             case directiveOverride
