@@ -114,9 +114,13 @@ package struct ConditionalConformance {
     private static func filterConstraints(_ constraints: [Constraint], options: ConstraintRenderOptions) -> [Constraint] {
         return constraints
             .filter { constraint -> Bool in
+                let leftTypeIsSelf    = constraint.leftTypeName == "Self"
+                let rightTypeIsParent = constraint.rightTypeName == options.parentName
+                let rightTypeIsSelf   = constraint.rightTypeName == options.selfName
+                
                 if options.isLeaf {
                     // Leaf symbol.
-                    if constraint.leftTypeName == "Self" && constraint.rightTypeName == options.parentName {
+                    if leftTypeIsSelf && rightTypeIsParent {
                         // The Swift compiler will sometimes include a constraint's to `Self`'s type,
                         // filter those generic constraints out.
                         return false
@@ -124,7 +128,7 @@ package struct ConditionalConformance {
                     return true
                 } else {
                     // Non-leaf symbol.
-                    if constraint.leftTypeName == "Self" && constraint.rightTypeName == options.selfName {
+                    if leftTypeIsSelf && rightTypeIsSelf {
                         // The Swift compiler will sometimes include a constraint's to `Self`'s type,
                         // filter those generic constraints out.
                         return false
