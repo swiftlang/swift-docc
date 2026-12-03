@@ -106,7 +106,7 @@ struct FileWritingHTMLContentConsumer: HTMLContentConsumer {
         htmlTemplate: URL,
         customHeader: URL?,
         customFooter: URL?,
-        prettyPrintOutput: Bool = shouldPrettyPrintOutputJSON
+        prettyPrintOutput: Bool = shouldPrettyPrintOutputHTML
     ) throws {
         var customTemplates: [HTMLTemplate.CustomTemplate] = []
         if let customHeader {
@@ -133,15 +133,11 @@ struct FileWritingHTMLContentConsumer: HTMLContentConsumer {
         )
     }
     
-    func consume(
-        mainContent: HTMLNode?,
-        metadata: (title: String, description: String?),
-        forPage reference: ResolvedTopicReference
-    ) throws {
+    func consume(pageInfo: HTMLRenderer.RenderedPageInfo, forPage reference: ResolvedTopicReference) throws {
         let htmlString = htmlTemplate.makeContent(
-            content: mainContent,
-            title: metadata.title,
-            plainDescription: metadata.description,
+            content: pageInfo.content,
+            title: pageInfo.metadata.title,
+            plainDescription: pageInfo.metadata.plainDescription,
             prettyPrint: prettyPrintOutput
         )
         
@@ -152,7 +148,7 @@ struct FileWritingHTMLContentConsumer: HTMLContentConsumer {
 
 private extension HTMLNode {
     func rendered(prettyPrinted: Bool) -> String {
-        let data = HTMLFormatter.format(self, options: prettyPrinted ? .prettyPrint : [])
+        let data = HTMLFormatter.format(self, options: prettyPrinted ? .prettyPrint : [.omitOptionalEndTags, .omitOptionalQuotesAroundAttributeValues])
         return String(decoding: data, as: UTF8.self)
     }
 }

@@ -498,7 +498,7 @@ struct MarkdownRendererTests {
     
     @Test
     func codeBlocksRenderAsSemanticElements() {
-        assert(
+        var renderer = assert(
             rendering: """
             ~~~
             Some block of code
@@ -509,8 +509,9 @@ struct MarkdownRendererTests {
             </code></pre>
             """
         )
+        #expect(renderer.encounteredCodeBlockLanguages.isEmpty)
         
-        assert(
+        renderer = assert(
             rendering: """
                 Some block of code
             """,
@@ -519,21 +520,38 @@ struct MarkdownRendererTests {
             </code></pre>
             """
         )
+        #expect(renderer.encounteredCodeBlockLanguages.isEmpty)
     }
     
     @Test
     func codeBlockRepresentSyntaxHighlightingAsClassName() {
-        assert(
+        var renderer = assert(
             rendering: """
-            ```lang
+            ```swift
             Some block of code
             ```
             """,
             matches: """
-            <pre class="lang"><code>Some block of code
+            <pre class="swift"><code>Some block of code
             </code></pre>
             """
         )
+        #expect(renderer.encounteredCodeBlockLanguages == [.swift])
+        
+        renderer = assert(
+            rendering: """
+            ```
+            Some block of code
+            ```
+            """,
+            prettyFormatted: true,
+            defaultCodeListingLanguage: "json",
+            matches: """
+            <pre class="json"><code>Some block of code
+            </code></pre>
+            """
+        )
+        #expect(renderer.encounteredCodeBlockLanguages == [.json])
     }
     
     @Test
@@ -916,6 +934,7 @@ struct MarkdownRendererTests {
         )
     }
     
+    @discardableResult
     private func assert(
         rendering markdownContent: String,
         elementToReturn: LinkedElement? = nil,
@@ -923,10 +942,11 @@ struct MarkdownRendererTests {
         fallbackLinkTextToReturn: String? = nil,
         prettyFormatted: Bool = true,
         directiveToReturn: RenderableDirective? = nil,
+        defaultCodeListingLanguage: String? = nil,
         matches expectedHTML: String,
         sourceLocation: Testing.SourceLocation = #_sourceLocation
-    ) {
-        let renderer = MarkdownRenderer(
+    ) -> MarkdownRenderer<SingleValueLinkProvider, SingleValueDirectiveParser> {
+        var renderer = MarkdownRenderer(
             path: "documentation/Something/ThisPage/index.html".lowercased(),
             goal: .richness,
             linkProvider: SingleValueLinkProvider(
@@ -934,13 +954,16 @@ struct MarkdownRendererTests {
                 assetToReturn: assetToReturn,
                 fallbackLinkTextToReturn: fallbackLinkTextToReturn
             ),
-            renderableDirectiveParser: SingleValueDirectiveParser(directiveToReturn: directiveToReturn)
+            renderableDirectiveParser: SingleValueDirectiveParser(directiveToReturn: directiveToReturn),
+            defaultCodeListingLanguage: defaultCodeListingLanguage
         )
         var htmlNodes = [HTMLNode]()
         for markup in Document(parsing: markdownContent, options: [.parseSymbolLinks, .parseBlockDirectives]).children {
             renderer.visit(markup, into: &htmlNodes)
         }
         htmlNodes.assertMatches(prettyFormatted: prettyFormatted, expected: expectedHTML, sourceLocation: sourceLocation)
+        
+        return renderer
     }
     
     private func makeExampleMethodWithDifferentLanguageRepresentations() -> LinkedElement {
