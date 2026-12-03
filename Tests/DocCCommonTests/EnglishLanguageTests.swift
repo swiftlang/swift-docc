@@ -10,7 +10,7 @@
 
 import Foundation
 import Testing
-@testable import SwiftDocC
+@testable import DocCCommon
 
 struct EnglishLanguageTests {
     @Test(arguments: [

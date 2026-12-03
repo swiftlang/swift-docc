@@ -16,8 +16,8 @@ protocol LanguageConstructible {
 }
 
 /// A structure allowing for adding further languages in the future.
-public struct NativeLanguage {
-    public enum ListType {
+package struct NativeLanguage {
+    package enum ListType {
         /// Signifies a list of alternative options, e.g. "One or two".
         case options
         
@@ -25,5 +25,5 @@ public struct NativeLanguage {
         case union
     }
     
-    public static let english = EnglishLanguage()
+    package static let english = EnglishLanguage()
 }

@@ -8,6 +8,5 @@
  See https://swift.org/CONTRIBUTORS.txt for Swift project authors
 */
 
-@_documentation(visibility: internal) @_exported public import struct DocCCommon.EnglishLanguage
-
-public typealias EnglishLanguage = DocCCommon.EnglishLanguage
+@available(*, deprecated, message: "This deprecated API will be removed after 6.5 is released.")
+public struct EnglishLanguage {}

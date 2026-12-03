@@ -9,13 +9,13 @@
 */
 
 /// Functions providing tools for generating English language.
-public struct EnglishLanguage: LanguageConstructible, Sendable {
+package struct EnglishLanguage: LanguageConstructible, Sendable {
     private static let vowels = "aeiou"
     
     /// A list of separators to insert between a given number of list items. For example for a list with 3 items,
     /// the result is `[", ", ", ", ", or "]`. These can be use to convert this array of strings `["one", "two", "three"]` into
     /// a human readable sentence: `"one, two, or three"`
-    public func listSeparators(itemsCount: Int, listType: NativeLanguage.ListType) -> [String] {
+    package func listSeparators(itemsCount: Int, listType: NativeLanguage.ListType) -> [String] {
         let separator: String
         switch listType {
             case .options: separator = "or"
