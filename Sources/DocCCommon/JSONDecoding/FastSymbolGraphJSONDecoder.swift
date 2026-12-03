@@ -863,11 +863,16 @@ package struct FastSymbolGraphJSONDecoder: ~Copyable {
         }
         // When there's less than 8 bytes remaining, do a simple 1-byte-at-a-time check. It's slower but the loop won't run more than 7 times.
         while count >= length {
-            guard pointer.load(fromByteOffset: length, as: UInt8.self) == .init(ascii: "\""), !checkIfQuoteAtCurrentLocationIsEscaped() else {
-                length &+= 1
-                continue
+            let byte = pointer.load(fromByteOffset: length, as: UInt8.self)
+            if byte == .init(ascii: "\""), !checkIfQuoteAtCurrentLocationIsEscaped()  {
+                break
             }
-            break
+            
+            if byte == .init(ascii: "\\") {
+                isTrivialStringConvertible = false
+            }
+            length &+= 1
+            continue
         }
         return try boundsCheckAndMakeReturnValue()
     }
