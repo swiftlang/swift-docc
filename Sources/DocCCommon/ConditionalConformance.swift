@@ -85,26 +85,21 @@ package struct ConditionalConformance {
             return
         }
 
-        // Render all constraints as a sentence.
         let separators = EnglishLanguage.listSeparators(itemsCount: constraints.count)
             .map { Text($0) }
 
-        let rendered = constraints.map { constraint -> [any Markup] in
-            return [
-                InlineCode(Self.displayNameForConformingType(constraint.leftTypeName)),
-                Text(constraint.kind.spelling.spaceDelimited),
-                InlineCode(constraint.rightTypeName)
-            ]
-        }
-        
-        // Adds "," or ", and" to the requirements wherever necessary.
+        // Append each constraint's elements directly, adding "," or ", and" wherever necessary
         var merged: [any Markup] = []
-        merged.reserveCapacity(rendered.count * 4) // 3 for each constraint and 1 for each separator
-        for (constraint, separator) in zip(rendered, separators) {
-            merged.append(contentsOf: constraint)
-            merged.append(separator)
+        merged.reserveCapacity(constraints.count * 4 + 1) // 3 for each constraint, 1 for each separator, and the trailing period
+        for (index, constraint) in constraints.enumerated() {
+            merged.append(InlineCode(Self.displayNameForConformingType(constraint.leftTypeName)))
+            merged.append(Text(constraint.kind.spelling.spaceDelimited))
+            merged.append(InlineCode(constraint.rightTypeName))
+            // `separators` may be shorter than `constraints`, so the last item has no trailing separator.
+            if index < separators.count {
+                merged.append(separators[index])
+            }
         }
-        merged.append(contentsOf: rendered.last!)
         merged.append(Text("."))
         
         self.conformanceText = merged
