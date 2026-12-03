@@ -1233,23 +1233,6 @@ struct AvailabilityTests {
 
     // MARK: Module availability
     
-    private func makeRenderNode(symbolID: String, in context: DocumentationContext, sourceLocation: SourceLocation = #_sourceLocation) throws -> RenderNode {
-        let reference = try #require(context.documentationCache.reference(symbolID: symbolID), sourceLocation: sourceLocation)
-        return try makeRenderNodeAndRenderReference(for: reference, in: context, sourceLocation: sourceLocation).renderNode
-    }
-    
-    private func makeRenderNode(for reference: ResolvedTopicReference, in context: DocumentationContext, sourceLocation: SourceLocation = #_sourceLocation) throws -> RenderNode {
-        try makeRenderNodeAndRenderReference(for: reference, in: context, sourceLocation: sourceLocation).renderNode
-    }
-    
-    private func makeRenderNodeAndRenderReference(for reference: ResolvedTopicReference, in context: DocumentationContext, sourceLocation: SourceLocation = #_sourceLocation) throws -> (renderNode: RenderNode, topicReference: TopicRenderReference) {
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let node = try #require(context.documentationCache[reference], sourceLocation: sourceLocation)
-        let renderNode = try #require(converter.renderNode(for: node), sourceLocation: sourceLocation)
-        let topicReference = try #require(converter.renderContext.store.content(for: reference)?.renderReference as? TopicRenderReference, sourceLocation: sourceLocation)
-        return (renderNode, topicReference)
-    }
-    
     @Test(arguments: Self.allMainPlatforms)
     func moduleWithoutAvailabilityInformationIsNotConsideredDeprecated(_ platform: SymbolGraph.Platform) async throws {
         let catalog = Folder(name: "unit-test.docc") {
@@ -2699,6 +2682,25 @@ struct AvailabilityTests {
 
         let missingFromIOS = try makeRenderNode(symbolID: "missing-from-ios-symbol-id", in: context)
         #expect(missingFromIOS.platformNamesAndIntroducedVersions() == ["visionOS 26.0"])
+    }
+    
+    // MARK: Test helpers
+    
+    private func makeRenderNode(symbolID: String, in context: DocumentationContext, sourceLocation: SourceLocation = #_sourceLocation) throws -> RenderNode {
+        let reference = try #require(context.documentationCache.reference(symbolID: symbolID), sourceLocation: sourceLocation)
+        return try makeRenderNodeAndRenderReference(for: reference, in: context, sourceLocation: sourceLocation).renderNode
+    }
+    
+    private func makeRenderNode(for reference: ResolvedTopicReference, in context: DocumentationContext, sourceLocation: SourceLocation = #_sourceLocation) throws -> RenderNode {
+        try makeRenderNodeAndRenderReference(for: reference, in: context, sourceLocation: sourceLocation).renderNode
+    }
+    
+    private func makeRenderNodeAndRenderReference(for reference: ResolvedTopicReference, in context: DocumentationContext, sourceLocation: SourceLocation = #_sourceLocation) throws -> (renderNode: RenderNode, topicReference: TopicRenderReference) {
+        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
+        let node = try #require(context.documentationCache[reference], sourceLocation: sourceLocation)
+        let renderNode = try #require(converter.renderNode(for: node), sourceLocation: sourceLocation)
+        let topicReference = try #require(converter.renderContext.store.content(for: reference)?.renderReference as? TopicRenderReference, sourceLocation: sourceLocation)
+        return (renderNode, topicReference)
     }
     
     private static let iOS      = SymbolGraph.Platform(operatingSystem: .init(name: "ios"))
