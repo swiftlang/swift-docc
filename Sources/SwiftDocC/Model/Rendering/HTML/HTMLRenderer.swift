@@ -316,7 +316,7 @@ package struct HTMLRenderer {
         heroElements.append(hgroup(contents: consume hgroupElements))
         
         // Abstract
-        if let abstract = symbol.abstract {
+        if let abstract = symbol.makeAbstract(inheritDocs: context.configuration.externalMetadata.inheritDocs) {
             renderer.visit(abstract, into: &heroElements)
         }
         
@@ -587,6 +587,17 @@ private extension Symbol {
                 // This shouldn't happen but because of a shortcoming in the API design of `DocumentationDataVariants`, it can't be guaranteed.
                 .single(.symbol(fallbackTitle))
         }
+    }
+
+    func makeAbstract(inheritDocs: Bool) -> Paragraph? {
+        if !inheritDocs, abstractSection == nil, let origin {
+            return Paragraph([
+                Text("Inherited from "),
+                InlineCode(origin.displayName),
+                Text("."),
+            ])
+        }
+        return abstract
     }
 }
 
