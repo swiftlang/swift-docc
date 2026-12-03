@@ -8,5 +8,5 @@
  See https://swift.org/CONTRIBUTORS.txt for Swift project authors
 */
 
-@available(*, deprecated, message: "This deprecated API will be removed after 6.5 is released.")
+@available(*, deprecated, message: "This deprecated API will be removed after 6.6 is released.")
 public struct NativeLanguage {}
