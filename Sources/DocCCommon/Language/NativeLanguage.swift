@@ -8,13 +8,6 @@
  See https://swift.org/CONTRIBUTORS.txt for Swift project authors
 */
 
-/// A set of functions providing support for constructing human language phrases
-/// for use alongside code documentation.
-protocol LanguageConstructible {
-    /// Returns all the separators to insert between items of a list.
-    func listSeparators(itemsCount: Int, listType: NativeLanguage.ListType) -> [String]
-}
-
 /// A structure allowing for adding further languages in the future.
 package struct NativeLanguage {
     package enum ListType {
