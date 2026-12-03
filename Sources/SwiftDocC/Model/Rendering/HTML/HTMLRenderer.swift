@@ -592,7 +592,7 @@ private extension Symbol {
     func makeAbstract(inheritDocs: Bool) -> Paragraph? {
         if !inheritDocs, abstractSection == nil, let origin {
             return Paragraph([
-                Text("Inherited from "),
+                Text("Inherited from ") as any InlineMarkup,
                 InlineCode(origin.displayName),
                 Text("."),
             ])
