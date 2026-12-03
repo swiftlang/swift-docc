@@ -10,13 +10,5 @@
 
 /// A structure allowing for adding further languages in the future.
 package struct NativeLanguage {
-    package enum ListType {
-        /// Signifies a list of alternative options, e.g. "One or two".
-        case options
-        
-        /// Signifies a list of union items, e.g. "One and two".
-        case union
-    }
-    
     package static let english = EnglishLanguage()
 }

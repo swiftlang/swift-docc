@@ -16,20 +16,10 @@ struct EnglishLanguageTests {
     @Test(arguments: [
         (0, []),
         (1, []),
-        (2, [" or "]),
-        (3, [", ", ", or "]),
-    ])
-    func usesOrSeparatorForOptionsLists(itemsCount: Int, expected: [String]) {
-        #expect(NativeLanguage.english.listSeparators(itemsCount: itemsCount, listType: .options) == expected)
-    }
-    
-    @Test(arguments: [
-        (0, []),
-        (1, []),
         (2, [" and "]),
         (3, [", ", ", and "]),
     ])
-    func usesAndSeparatorForUnionLists(itemsCount: Int, expected: [String]) {
-        #expect(NativeLanguage.english.listSeparators(itemsCount: itemsCount, listType: .union) == expected)
+    func usesAndSeparatorForLists(itemsCount: Int, expected: [String]) {
+        #expect(NativeLanguage.english.listSeparators(itemsCount: itemsCount) == expected)
     }
 }
