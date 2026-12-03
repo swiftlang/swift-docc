@@ -367,7 +367,7 @@ package struct HTMLRenderer {
         if featureFlags.isMentionedInEnabled {
             articleElements.append(contentsOf:
                 renderer.groupedListSection(named: "Mentioned in", groups: [
-                    .swift: [.init(title: nil, references: context.articleSymbolMentions.articlesMentioning(reference).map(\.absoluteString))]
+                    .swift: [.init(title: nil, references: context.articleSymbolMentions.articlesMentioning(reference).map({ ($0.absoluteString, nil) }))]
                 ])
             )
         }
@@ -426,16 +426,15 @@ package struct HTMLRenderer {
             articleElements.append(contentsOf:
                 renderer.groupedListSection(named: "Relationships", groups: relationships.mapValues { section in
                     section.groups.sorted(by: \.sectionOrder).map { group in
-                        var references = [String]()
-                        var conditionalConstraints = [String: ConditionalConformance]()
+                        var references = [(String, ConditionalConformance?)]()
                         
                         for topic in group.destinations {
                             guard case .resolved(.success(let reference)) = topic else { continue }
-                            references.append(reference.absoluteString)
-                            conditionalConstraints[reference.absoluteString] = ConditionalConformance(for: reference, collectedConstraints: section.constraints, context: context)
+                            let conditionalConformance = ConditionalConformance(for: reference, collectedConstraints: section.constraints, context: context)
+                            references.append((reference.absoluteString, conditionalConformance))
                         }
                         
-                        return .init(title: group.sectionTitle, references: references, conditionalConstraints: conditionalConstraints)
+                        return .init(title: group.sectionTitle, references: references)
                     }
                 })
             )

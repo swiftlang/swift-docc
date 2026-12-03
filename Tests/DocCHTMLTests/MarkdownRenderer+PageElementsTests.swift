@@ -1088,11 +1088,7 @@ struct MarkdownRenderer_PageElementsTests {
         var renderer = makeRenderer(goal: goal, elementsToReturn: elements)
         let section = renderer.groupedListSection(named: "Relationships", groups: [
             .swift: [
-                .init(title: "Conforms To", references: [equatablePath, hashablePath, sendablePath], conditionalConstraints: [
-                    equatablePath: singleConstraint,
-                    hashablePath:  multipleConstraints,
-                    // No conditional constraints for 'Sendable'
-                ])
+                .init(title: "Conforms To", references: [(equatablePath, singleConstraint), (hashablePath, multipleConstraints), (sendablePath, nil)])
             ]
         ])
 
