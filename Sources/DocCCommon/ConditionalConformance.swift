@@ -86,7 +86,7 @@ package struct ConditionalConformance {
         }
 
         // Render all constraints as a sentence.
-        let separators = NativeLanguage.english.listSeparators(itemsCount: constraints.count)
+        let separators = EnglishLanguage.listSeparators(itemsCount: constraints.count)
             .map { Text($0) }
 
         let rendered = constraints.map { constraint -> [any Markup] in
@@ -159,7 +159,7 @@ package struct ConditionalConformance {
         let constraintTypeNames: [any Markup] = constraints.map { constraint in
             return InlineCode(constraint.rightTypeName)
         }
-        let separators = NativeLanguage.english.listSeparators(itemsCount: constraints.count)
+        let separators = EnglishLanguage.listSeparators(itemsCount: constraints.count)
             .map { return Text($0) }
         
         let constraintCompoundName: [any Markup] = zip(constraintTypeNames, separators).flatMap { [$0, $1] as [any Markup] }

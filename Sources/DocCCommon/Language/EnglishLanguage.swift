@@ -15,7 +15,7 @@ package struct EnglishLanguage: Sendable {
     /// A list of separators to insert between a given number of list items. For example for a list with 3 items,
     /// the result is `[", ", ", ", ", and "]`. These can be use to convert this array of strings `["one", "two", "three"]` into
     /// a human readable sentence: `"one, two, and three"`
-    package func listSeparators(itemsCount: Int) -> [String] {
+    package static func listSeparators(itemsCount: Int) -> [String] {
         let separator = "and"
         
         switch itemsCount {

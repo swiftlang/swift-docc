@@ -20,6 +20,6 @@ struct EnglishLanguageTests {
         (3, [", ", ", and "]),
     ])
     func usesAndSeparatorForLists(itemsCount: Int, expected: [String]) {
-        #expect(NativeLanguage.english.listSeparators(itemsCount: itemsCount) == expected)
+        #expect(EnglishLanguage.listSeparators(itemsCount: itemsCount) == expected)
     }
 }
