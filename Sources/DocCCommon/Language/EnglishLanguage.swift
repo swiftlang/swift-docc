@@ -10,7 +10,6 @@
 
 /// Functions providing tools for generating English language.
 package struct EnglishLanguage: Sendable {
-    private static let vowels = "aeiou"
     
     /// A list of separators to insert between a given number of list items. For example for a list with 3 items,
     /// the result is `[", ", ", ", ", and "]`. These can be use to convert this array of strings `["one", "two", "three"]` into
