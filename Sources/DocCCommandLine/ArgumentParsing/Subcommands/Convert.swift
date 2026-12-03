@@ -162,7 +162,25 @@ extension Docc {
                 """)
             )
             var hostingBasePath: String?
-
+            
+            @Option(
+                help: ArgumentHelp("The absolute base URL for canonical links in generated documentation pages.", discussion: """
+                For example, pass 'https://docs.example.com/latest' to point each page to its preferred published location. This option is independent of '--hosting-base-path'.
+                """),
+                transform: { value in
+                    guard let components = URLComponents(string: value),
+                          let scheme = components.scheme?.lowercased(), scheme == "http" || scheme == "https",
+                          let host = components.host, !host.isEmpty,
+                          components.user == nil, components.password == nil,
+                          components.query == nil, components.fragment == nil,
+                          let url = components.url else {
+                        throw ValidationError("'--canonical-location' requires an absolute HTTP or HTTPS URL with a host and without other subcomponents.")
+                    }
+                    return url
+                }
+            )
+            var canonicalLocation: URL?
+            
             /// A Boolean value that is true if the DocC archive produced by this conversion will support static hosting environments and will support minimal browsing without JavaScript enabled.
             ///
             /// This value defaults to true but can be explicitly disabled with the `--no-transform-for-static-hosting` flag.
