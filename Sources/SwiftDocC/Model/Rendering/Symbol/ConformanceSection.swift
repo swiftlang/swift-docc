@@ -38,18 +38,10 @@ public struct ConformanceSection: Codable, Equatable {
         self.availabilityPrefix = availabilityPrefix
         self.conformancePrefix = conformancePrefix
     }
-    
-    /// Creates a new conformance section.
-    /// - Parameter constraints: The list of constraints to render.
-    /// - Parameter options: The list of options to apply while rendering.
-    ///
-    /// Returns `nil` if the given constraints list is empty.
-    init?(constraints: [Constraint], options: ConditionalConformance.ConstraintRenderOptions) {
-        guard let conditionalConformance = ConditionalConformance(genericConstraints: constraints, options: options) else {
-            return nil
-        }
-        
-        self.conformancePrefix  = [ .text(conditionalConformance.conformancePrefix ) ]
+
+    /// Creates a new conformance section from a conditional conformance.
+    init(_ conditionalConformance: ConditionalConformance) {
+        self.conformancePrefix = [ .text(conditionalConformance.conformancePrefix ) ]
         self.availabilityPrefix = [ .text(conditionalConformance.availabilityPrefix) ]
 
         self.constraints = conditionalConformance.conformanceText.compactMap { markup -> RenderInlineContent? in
@@ -62,6 +54,61 @@ public struct ConformanceSection: Codable, Equatable {
                 return nil
             }
         }
+    }
+}
+
+extension ConditionalConformance {
+    /// Creates the conditional conformance for the given symbol reference using information from the DocumentationContext.
+    ///
+    /// Returns `nil` if the reference isn't a known symbol, if it has no constraints,
+    /// or if none of its constraints are render-significant (e.g. always true constraints on `Self`).
+    ///
+    /// - Parameters:
+    ///   - reference: The reference to the symbol to create the conditional conformance for.
+    ///   - collectedConstraints: The constraints that were collected from relationships, keyed by the related topic reference.
+    ///   - context: The context that the symbol is a part of.
+    init?(
+        for reference: ResolvedTopicReference,
+        collectedConstraints: [TopicReference: [SymbolGraph.Symbol.Swift.GenericConstraint]],
+        context: DocumentationContext
+    ) {
+        let collected = collectedConstraints[.successfullyResolved(reference)]
+
+        guard let node = try? context.entity(with: reference), let symbol = node.symbol else {
+            // Couldn't find a local node for this reference. If it's an external symbol, such as a protocol from a dependency,
+            // the constraints that were collected from the conforming type's relationship can still be rendered.
+            guard let external = context.externalCache[reference] else {
+                return nil
+            }
+            // The only external symbols that appear in a relationship with constraints are protocols and other types that can have children.
+            self.init(
+                conformanceConstraints: collected,
+                availabilityConstraints: nil,
+                options: ConstraintRenderOptions(
+                    isLeaf: false,
+                    parentName: nil,
+                    selfName: external.title.components(separatedBy: .punctuationCharacters)[0]
+                )
+            )
+            return
+        }
+
+        // A symbol can be reached in the topic graph through one or more parent nodes.
+        // To ensure stable ordering, use the parent with the shortest path to the symbol.
+        let parentName = context.shortestFinitePath(to: reference)?.last
+            .flatMap { try? context.entity(with: $0).symbol?.names.title }
+
+        let options = ConstraintRenderOptions(
+            isLeaf: SymbolReference.isLeaf(symbol),
+            parentName: parentName,
+            selfName: symbol.names.title.components(separatedBy: .punctuationCharacters)[0]
+        )
+
+        self.init(
+            conformanceConstraints: collected,
+            availabilityConstraints: (node.semantic as? Symbol)?.constraints,
+            options: options
+        )
     }
 }
 

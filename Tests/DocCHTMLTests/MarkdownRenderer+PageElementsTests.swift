@@ -1071,15 +1071,17 @@ struct MarkdownRenderer_PageElementsTests {
 
         // All constraints on the same type and relationship are folded into a single clause.
         let singleConstraint = try #require(ConditionalConformance(
-            genericConstraints: [.init(kind: .conformance, leftTypeName: "Element", rightTypeName: "Equatable")],
+            conformanceConstraints: [.init(kind: .conformance, leftTypeName: "Element", rightTypeName: "Equatable")],
+            availabilityConstraints: nil,
             options: options
         ))
         // Constraints on different types are rendered as a list.
         let multipleConstraints = try #require(ConditionalConformance(
-            genericConstraints: [
+            conformanceConstraints: [
                 .init(kind: .conformance, leftTypeName: "Element", rightTypeName: "Hashable"),
                 .init(kind: .sameType,    leftTypeName: "Key",     rightTypeName: "Int"),
             ],
+            availabilityConstraints: nil,
             options: options
         ))
 

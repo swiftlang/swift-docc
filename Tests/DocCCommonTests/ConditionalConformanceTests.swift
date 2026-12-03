@@ -18,7 +18,7 @@ struct ConditionalConformanceTests {
     @Test func conformsWhen() async throws {
         let constraints = [Constraint(kind: .conformance, leftTypeName: "Element", rightTypeName: "Hashable")]
         
-        let conditionalConformance = try #require(ConditionalConformance(genericConstraints: constraints, options: .init(isLeaf: true, parentName: nil, selfName: "Array")))
+        let conditionalConformance = try #require(ConditionalConformance(conformanceConstraints: constraints, availabilityConstraints: nil, options: .init(isLeaf: true, parentName: nil, selfName: "Array")))
         
         let text = conditionalConformance.conformanceText.map { $0.format() }.joined()
         let string = conditionalConformance.conformancePrefix + " " + text
@@ -29,7 +29,7 @@ struct ConditionalConformanceTests {
     @Test func availableWhen() async throws {
         let constraints = [Constraint(kind: .sameShape, leftTypeName: "Element", rightTypeName: "Hashable")]
         
-        let conditionalConformance = try #require(ConditionalConformance(genericConstraints: constraints, options: .init(isLeaf: true, parentName: nil, selfName: "something")))
+        let conditionalConformance = try #require(ConditionalConformance(conformanceConstraints: nil, availabilityConstraints: constraints, options: .init(isLeaf: true, parentName: nil, selfName: "something")))
         
         let text = conditionalConformance.conformanceText.map { $0.format() }.joined()
         let string = conditionalConformance.availabilityPrefix + " " + text
@@ -40,7 +40,7 @@ struct ConditionalConformanceTests {
     @Test func multipleConstraintsForRightType() async throws {
         let constraints = [Constraint(kind: .conformance, leftTypeName: "Element", rightTypeName: "Sendable"), Constraint(kind: .conformance, leftTypeName: "Element", rightTypeName: "Hashable")]
         
-        let conditionalConformance = try #require(ConditionalConformance(genericConstraints: constraints, options: .init(isLeaf: true, parentName: nil, selfName: "something")))
+        let conditionalConformance = try #require(ConditionalConformance(conformanceConstraints: nil, availabilityConstraints: constraints, options: .init(isLeaf: true, parentName: nil, selfName: "something")))
         
         let text = conditionalConformance.conformanceText.map { $0.format() }.joined()
         let string = conditionalConformance.availabilityPrefix + " " + text
@@ -51,7 +51,7 @@ struct ConditionalConformanceTests {
     @Test func multipleConstraints() async throws {
         let constraints = [Constraint(kind: .sameShape, leftTypeName: "Key", rightTypeName: "Copyable"), Constraint(kind: .sameShape, leftTypeName: "Key", rightTypeName: "Escapable"), Constraint(kind: .conformance, leftTypeName: "Value", rightTypeName: "Copyable"), Constraint(kind: .conformance, leftTypeName: "Value", rightTypeName: "Escapable")]
         
-        let conditionalConformance = try #require(ConditionalConformance(genericConstraints: constraints, options: .init(isLeaf: true, parentName: nil, selfName: "Something")))
+        let conditionalConformance = try #require(ConditionalConformance(conformanceConstraints: constraints, availabilityConstraints: nil, options: .init(isLeaf: true, parentName: nil, selfName: "Something")))
         
         let text = conditionalConformance.conformanceText.map { $0.format() }.joined()
         let string = conditionalConformance.conformancePrefix + " " + text

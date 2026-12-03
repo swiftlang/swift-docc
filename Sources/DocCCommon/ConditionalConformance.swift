@@ -52,10 +52,21 @@ package struct ConditionalConformance {
         }
     }
     
+    /// Creates a conditional conformance from either the constraints collected from a relationship or the symbol's availability constraints.
+    /// 
+    /// - Parameters:
+    ///   - conformanceConstraints: The constraints that were collected from a relationship to the symbol, if any.
+    ///   - availabilityConstraints: The constraints that the symbol itself is available under, if any.
+    ///   - options: The options to apply while rendering.
     package init?(
-        genericConstraints: [Constraint],
+        conformanceConstraints: [Constraint]?,
+        availabilityConstraints: [Constraint]?,
         options: ConstraintRenderOptions
     ) {
+        var genericConstraints = conformanceConstraints ?? availabilityConstraints ?? []
+        
+        guard !genericConstraints.isEmpty else { return nil }
+        
         // Groom somewhat a constraint list coming from the Swift compiler.
         let constraints = Self.filterConstraints(genericConstraints, options: options)
 
