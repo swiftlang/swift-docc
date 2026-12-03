@@ -808,7 +808,8 @@ struct HTMLRenderingTests {
         let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
 
         var renderer = makeHTMLRenderer(for: reference, in: context)
-        let html = try #require(renderer.renderSymbol(symbol).prettyHTMLString)
+        let pageInfo = renderer.renderSymbol(symbol)
+        let html = try #require(pageInfo.prettyHTMLString)
         #expect(html == """
         <article>
           <section>
@@ -835,6 +836,8 @@ struct HTMLRenderingTests {
           </section>
         </article>
         """)
+        // The same abstract is used for the page's `<meta name="description">`.
+        #expect(pageInfo.metadata.plainDescription == "Inherited from `SomeProtocol.doSomething()`.")
     }
 
     @Test

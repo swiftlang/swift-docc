@@ -497,7 +497,7 @@ package struct HTMLRenderer {
             content: article(contents: consume articleElements),
             metadata: .init(
                 title: symbol.title,
-                plainDescription: symbol.abstract?.plainText
+                plainDescription: symbol.makeAbstract(inheritDocs: context.configuration.externalMetadata.inheritDocs)?.plainText
             ),
             codeBlockLanguages: renderer.encounteredCodeBlockLanguages
         )
