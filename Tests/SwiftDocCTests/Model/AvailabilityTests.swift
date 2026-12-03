@@ -785,6 +785,62 @@ struct AvailabilityTests {
         PlatformName.tvOS:     Self.tvOS,
         PlatformName.visionOS: Self.visionOS,
     ])
+    func symbolsDisplayVersionlessDefaultAvailability(platformName: PlatformName, platform: SymbolGraph.Platform) async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: [
+                makeSymbol(id: "symbol-id", kind: .struct, pathComponents: ["SomeStruct"]),
+            ]))
+            InfoPlist(defaultAvailability: [
+                .init(platformName: platformName, platformVersion: nil),
+            ])
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        
+        let moduleReference = try #require(context.soleRootModuleReference)
+        let moduleRenderNode = try makeRenderNode(for: moduleReference, in: context)
+        
+        #expect(moduleRenderNode.metadata.platforms?.map(\.name) == [platformName.displayName])
+        
+        let reference = try #require(context.documentationCache.reference(symbolID: "symbol-id"))
+        let renderNode = try makeRenderNode(for: reference, in: context)
+        
+        #expect(renderNode.metadata.platforms?.map(\.name) == [platformName.displayName])
+    }
+    
+    @Test
+    func symbolsFallbackForVersionlessDefaultAvailabilityWheniOSSymbolGraphIsPresent() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
+                makeSymbol(id: "symbol-id", kind: .struct, pathComponents: ["SomeStruct"]),
+            ]))
+            InfoPlist(defaultAvailability: [
+                .init(platformName: .iOS, platformVersion: nil),
+            ])
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        
+        let moduleReference = try #require(context.soleRootModuleReference)
+        let moduleRenderNode = try makeRenderNode(for: moduleReference, in: context)
+        
+        // Module availability does not list fallbacks for versionless default availability (rdar://194172311)
+        #expect(moduleRenderNode.metadata.platforms?.map(\.name) == ["iOS"])
+        
+        let reference = try #require(context.documentationCache.reference(symbolID: "symbol-id"))
+        let renderNode = try makeRenderNode(for: reference, in: context)
+        
+        #expect(renderNode.metadata.platforms?.map(\.name) == ["iOS", "iPadOS", "Mac Catalyst"])
+    }
+    
+    @Test(arguments: [
+        // iOS behaves differently from other platforms and is tested separately below
+        PlatformName.catalyst: Self.catalyst,
+        PlatformName.macOS:    Self.macOS,
+        PlatformName.watchOS:  Self.watchOS,
+        PlatformName.tvOS:     Self.tvOS,
+        PlatformName.visionOS: Self.visionOS,
+    ])
     func symbolsDisplayVersionedDefaultAvailability(platformName: PlatformName, platform: SymbolGraph.Platform) async throws {
         let catalog = Folder(name: "unit-test.docc") {
             JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: [
@@ -1454,29 +1510,6 @@ struct AvailabilityTests {
             }
             #expect(renderNode.isDeprecated == false)
         }
-    }
-    
-    @Test
-    func moduleDisplaysVersionlessDefaultAvailabilityButItsSymbolsDoNot() async throws {
-        let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
-                makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"]),
-            ]))
-            InfoPlist(defaultAvailability: [
-                .init(platformName: .iOS, platformVersion: nil)
-            ])
-        }
-        let context = try await load(catalog: catalog)
-        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        
-        // Known inconsistency (rdar://190715484): when the Info.plist default availability has no version,
-        // the module displays that platform but the symbols in the module don't.
-        let moduleReference = try #require(context.soleRootModuleReference)
-        let moduleRenderNode = try makeRenderNode(for: moduleReference, in: context)
-        #expect(moduleRenderNode.metadata.platforms?.compactMap(\.name) == ["iOS"])
-        #expect(moduleRenderNode.isDeprecated == false)
-        
-        #expect(try makeRenderNode(symbolID: "some-symbol-id", in: context).metadata.platforms == nil)
     }
     
     @Test(arguments: [true, false])
