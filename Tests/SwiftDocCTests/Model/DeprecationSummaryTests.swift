@@ -20,8 +20,8 @@ struct DeprecationSummaryTests {
     @Test(arguments: [
         makeInSourceAvailabilityInfo(domain: "FirstPlatform", deprecated: .init(major: 4, minor: 5, patch: 6)),
         makeInSourceAvailabilityInfo(domain: "FirstPlatform", deprecated: nil,                                isUnconditionallyDeprecated: true),
-        makeInSourceAvailabilityInfo(domain: nil,     deprecated: .init(major: 4, minor: 5, patch: 6)),
-        makeInSourceAvailabilityInfo(domain: nil,     deprecated: nil,                                isUnconditionallyDeprecated: true),
+        makeInSourceAvailabilityInfo(domain: nil,             deprecated: .init(major: 4, minor: 5, patch: 6)),
+        makeInSourceAvailabilityInfo(domain: nil,             deprecated: nil,                                isUnconditionallyDeprecated: true),
     ])
     func displaysDeprecationMessageFromInSourceAttribute(_ availabilityItem: SymbolGraph.Symbol.Availability.AvailabilityItem) async throws {
         let catalog = Folder(name: "unit-test.docc", content: [
@@ -435,7 +435,7 @@ struct DeprecationSummaryTests {
             for (number, platform) in zip(1..., Self.allMainPlatforms) {
                 JSONFile(name: "SomeModule-\(number).symbols.json", content: makeSymbolGraph(moduleName: "SomeModule", platform: platform, symbols: [
                     makeSymbol(id: "some-symbol-id", kind: .protocol, pathComponents: ["SomeClass", name], docComment: "Nothing", availability: [
-                        .init(domainName: platform.name, introduced: .init(major: 1, minor: 2, patch: 3), deprecated: platform == deprecatedPlatform ? .init(major: 2, minor: 3, patch: 4) : nil)
+                        .init(domainName: platform.name, introduced: "1.2.3", deprecated: platform == deprecatedPlatform ? "2.3.4" : nil)
                     ])
                 ]))
             }
