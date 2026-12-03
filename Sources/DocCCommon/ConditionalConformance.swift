@@ -156,19 +156,25 @@ package struct ConditionalConformance {
     private static func groupRequirements(_ constraints: [Constraint]) -> [any Markup] {
         precondition(!constraints.isEmpty)
         
-        let constraintTypeNames: [any Markup] = constraints.map { constraint in
-            return InlineCode(constraint.rightTypeName)
-        }
         let separators = EnglishLanguage.listSeparators(itemsCount: constraints.count)
-            .map { return Text($0) }
-        
-        let constraintCompoundName: [any Markup] = zip(constraintTypeNames, separators).flatMap { [$0, $1] as [any Markup] }
-            + constraintTypeNames[separators.count...]
-        
-        return [
-            InlineCode(displayNameForConformingType(constraints[0].leftTypeName)),
-            Text(constraints[0].kind.spelling.spaceDelimited)
-        ] + constraintCompoundName
+
+        // Two leading elements (the conforming type and the relation), then the
+        // constraint type names interleaved with separators.
+        var result: [any Markup] = []
+        result.reserveCapacity(2 + constraints.count + separators.count)
+
+        result.append(InlineCode(displayNameForConformingType(constraints[0].leftTypeName)))
+        result.append(Text(constraints[0].kind.spelling.spaceDelimited))
+
+        for (index, constraint) in constraints.enumerated() {
+            result.append(InlineCode(constraint.rightTypeName))
+            // `separators` may be shorter than `constraints`, so the last items have no trailing separator.
+            if index < separators.count {
+                result.append(Text(separators[index]))
+            }
+        }
+
+        return result
     }
     
     private static let selfPrefix = "Self."
