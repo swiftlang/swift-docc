@@ -217,16 +217,75 @@ extension MarkdownOutputMarkupWalker {
         markdown.append(codeBlock.detachedFromParent.format(options: formatOptions))
     }
     
+    /// The page that a link refers to, either in this build or in another documentation archive.
+    private enum LinkTarget {
+        case local(DocumentationNode)
+        case external(LinkResolver.ExternalEntity)
+    }
+
+    /// Finds the page that a link destination refers to, in this build or in another documentation archive.
+    ///
+    /// Links are resolved before the markdown output is created, which replaces their destinations with the resolved references' absolute strings.
+    /// Like rendering, this only reads the context's resolved links. It doesn't resolve them again.
+    ///
+    /// - Returns: The resolved reference and the page it refers to, or `nil` if the destination isn't a resolved link to a known page.
+    private func linkTarget(for destination: String) -> (reference: ResolvedTopicReference, target: LinkTarget)? {
+        // The reference index includes both local references and references that resolved to other documentation archives.
+        let resolved: ResolvedTopicReference
+        if let indexed = context.referenceIndex[destination] {
+            resolved = indexed
+        } else if let url = ValidatedURL(parsingExact: destination), case .success(let externallyResolved)? = context.externallyResolvedLinks[url] {
+            resolved = externallyResolved
+        } else {
+            return nil
+        }
+
+        // Links to sections on a page are resolved to the page itself.
+        if let doc = try? context.entity(with: resolved.withFragment(nil)) {
+            return (resolved, .local(doc))
+        }
+        if let entity = context.externalCache[resolved] ?? context.externalCache[resolved.withFragment(nil)] {
+            return (resolved, .external(entity))
+        }
+        return nil
+    }
+
     private func convertSymbolLink(_ symbolLink: SymbolLink, relationships: inout Set<MarkdownOutputManifest.Relationship>) -> (link: any InlineMarkup, abstract: (any Markup)?)? {
         guard let destination = symbolLink.destination else {
             return nil
         }
-        
-        guard
-            let resolved = context.referenceIndex[destination],
-            let doc = try? context.entity(with: resolved),
-            let symbol = doc.semantic as? Symbol
-        else {
+
+        var linkTitle: String
+        var linkListAbstract: (any Markup)?
+
+        let found = linkTarget(for: destination)
+        switch found?.target {
+        case .local(let doc) where doc.semantic is Symbol:
+            let symbol = doc.semantic as! Symbol
+            linkTitle = symbol.proseVariants[.swift] ?? symbol.title
+            if isRenderingLinkList {
+                linkListAbstract = symbol.abstract
+                if let fragments = symbol.subHeadingVariants[.swift] ?? symbol.declaration.mainRenderFragments()?.declarationFragments {
+                    linkTitle = fragments
+                        .map { $0.spelling }
+                        .joined()
+                        .trimmingCharacters(in: .whitespacesAndNewlines)
+                }
+            }
+
+        case .external(let entity):
+            linkTitle = entity.title
+            if isRenderingLinkList {
+                linkListAbstract = abstract(of: entity)
+                if let fragments = entity.subheadingDeclarationFragments {
+                    linkTitle = fragments
+                        .map { $0.text }
+                        .joined()
+                        .trimmingCharacters(in: .whitespacesAndNewlines)
+                }
+            }
+
+        case .local, nil:
             // Unresolved symbol - use code voice, unless we're in a list, in which case, ignore it
             if isRenderingLinkList {
                 return nil
@@ -234,23 +293,23 @@ extension MarkdownOutputMarkupWalker {
             let code = InlineCode(destination)
             return (code, nil)
         }
-        
-        var linkTitle = symbol.proseVariants[.swift] ?? symbol.title
-        var linkListAbstract: (any Markup)?
-                
-        if isRenderingLinkList {
-            linkListAbstract = (doc.semantic as? Symbol)?.abstract
-            if let fragments = symbol.subHeadingVariants[.swift] ?? symbol.declaration.mainRenderFragments()?.declarationFragments {
-                linkTitle = fragments
-                    .map { $0.spelling }
-                    .joined()
-                    .trimmingCharacters(in: .whitespacesAndNewlines)
-            }
-            relationships.insert(relationship(source: resolved, type: .belongsToTopic, subtype: nil))
+
+        if isRenderingLinkList, let found {
+            relationships.insert(relationship(source: found.reference, type: .belongsToTopic, subtype: nil))
         }
-        
+
         let (link, _) = convertLink(Link(destination: destination, title: linkTitle, [InlineCode(linkTitle)]), relationships: &relationships)
         return (link, linkListAbstract)
+    }
+
+    /// Creates a paragraph for the abstract of a page in another documentation archive, if it has one.
+    ///
+    /// The external content only includes the abstract as rendered content, so the abstract is plain text.
+    private func abstract(of entity: LinkResolver.ExternalEntity) -> (any Markup)? {
+        guard let abstract = entity.abstract?.plainText, !abstract.isEmpty else {
+            return nil
+        }
+        return Paragraph(Text(abstract))
     }
 
     mutating func visitSymbolLink(_ symbolLink: SymbolLink) {
@@ -265,58 +324,55 @@ extension MarkdownOutputMarkupWalker {
     }
     
     private func convertLink(_ link: Link, relationships: inout Set<MarkdownOutputManifest.Relationship>) -> (link: Link, abstract: (any Markup)?) {
-        
         guard
             let destination = link.destination,
-            let resolved = context.referenceIndex[destination]
+            let (resolved, target) = linkTarget(for: destination)
         else {
             return (link, nil)
         }
-        
-        let doc: DocumentationNode
-        let anchorSection: AnchorSection?
-        var outputDestination = resolved.path
-        // Does the link have a fragment?
-        if let fragment = resolved.fragment {
-            let noFragment = resolved.withFragment(nil)
-            guard let parent = try? context.entity(with: noFragment) else {
-                return (link, nil)
-            }
-            doc = parent
-            anchorSection = doc.anchorSections.first(where: { $0.reference == resolved })
-            outputDestination.append("#" + fragment)
-        } else {
-            anchorSection = nil
-            if let found = try? context.entity(with: resolved) {
-                doc = found
-            } else {
-                return (link, nil)
-            }
-        }
-        
+
         var linkTitle: String
         var linkListAbstract: (any Markup)?
-        if let article = doc.semantic as? Article {
+        let isSymbol: Bool
+        let isAnchorLink: Bool
+
+        switch target {
+        case .local(let doc):
+            let anchorSection = resolved.fragment == nil ? nil : doc.anchorSections.first(where: { $0.reference == resolved })
+            isAnchorLink = anchorSection != nil
+            isSymbol = doc.semantic is Symbol
+
+            if let article = doc.semantic as? Article {
+                if isRenderingLinkList {
+                    linkListAbstract = article.abstract
+                    relationships.insert(relationship(source: resolved, type: .belongsToTopic, subtype: nil))
+                }
+                linkTitle = anchorSection?.title ?? article.title?.plainText ?? resolved.lastPathComponent
+            } else if let symbol = doc.semantic as? Symbol {
+                linkTitle = anchorSection?.title ?? symbol.proseVariants[.swift] ?? symbol.title
+            } else {
+                linkTitle = anchorSection?.title ?? resolved.lastPathComponent
+            }
+
+        case .external(let entity):
+            isAnchorLink = resolved.fragment != nil
+            isSymbol = entity.kind.isSymbol
+            linkTitle = entity.title
             if isRenderingLinkList {
-                linkListAbstract = article.abstract
+                linkListAbstract = abstract(of: entity)
                 relationships.insert(relationship(source: resolved, type: .belongsToTopic, subtype: nil))
             }
-            linkTitle = anchorSection?.title ?? article.title?.plainText ?? resolved.lastPathComponent
-        } else if let symbol = doc.semantic as? Symbol {
-            linkTitle = anchorSection?.title ?? symbol.proseVariants[.swift] ?? symbol.title
-        } else {
-            linkTitle = anchorSection?.title ?? resolved.lastPathComponent
         }
-        
+
         // No abstract for an anchor link
-        if anchorSection != nil {
+        if isAnchorLink {
             linkListAbstract = nil
         }
-        
-        var convertedLink = Link(destination: outputDestination, title: linkTitle, [])
+
+        var convertedLink = Link(destination: resolved.markdownOutputLinkDestination, title: linkTitle, [])
         // Preserve any inline title markup for the link. If the plain text value is the same as the destination, or was empty, then this was an auto-link or double-backtick symbol link and will require an appropriate title.
         if link.plainText == link.destination || link.plainText.isEmpty {
-            if doc.semantic is Symbol {
+            if isSymbol {
                 convertedLink.setInlineChildren([InlineCode(linkTitle)])
             } else {
                 convertedLink.setInlineChildren([Text(linkTitle)])
@@ -539,5 +595,19 @@ extension MarkdownOutputMarkupWalker {
             targetIdentifier.append("#\(urlReadableFragment(lastHeading))")
         }
         return MarkdownOutputManifest.Relationship(sourceIdentifier: source.path, relationshipType: type, subtype: subtype, targetIdentifier: targetIdentifier)
+    }
+}
+
+extension ResolvedTopicReference {
+    /// The destination for a link to this page in the markdown output.
+    ///
+    /// This is the page's path with a `.md` extension, followed by the fragment if the reference is to a section on the page.
+    /// Links to pages in other documentation archives use the same format.
+    var markdownOutputLinkDestination: String {
+        var destination = path + ".md"
+        if let fragment {
+            destination += "#" + fragment
+        }
+        return destination
     }
 }

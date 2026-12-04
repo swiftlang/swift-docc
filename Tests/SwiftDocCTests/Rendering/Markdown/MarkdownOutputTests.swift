@@ -12,7 +12,7 @@ import Foundation
 import Testing
 import DocCTestUtilities
 import SymbolKit
-@testable import SwiftDocC
+@_spi(ExternalLinks) @testable import SwiftDocC
 import DocCCommon
 
 struct MarkdownOutputTests {
@@ -234,19 +234,19 @@ struct MarkdownOutputTests {
             ])
         
         let (node, _) = try await markdownOutput(catalog: catalog, path: "Links")
-        let expectedInline = "inline link: [Rows and Columns](/documentation/MarkdownOutput/RowsAndColumns)"
+        let expectedInline = "inline link: [Rows and Columns](/documentation/MarkdownOutput/RowsAndColumns.md)"
         #expect(node.markdown.contains(expectedInline))
         
-        let expectedInlineAnchor = "inline link with a heading: [Overview](/documentation/MarkdownOutput/RowsAndColumns#Overview)"
+        let expectedInlineAnchor = "inline link with a heading: [Overview](/documentation/MarkdownOutput/RowsAndColumns.md#Overview)"
         #expect(node.markdown.contains(expectedInlineAnchor))
-        let expectedInlineAnchorMultiWord = "inline link with a multi-word heading: [Multi-word heading](/documentation/MarkdownOutput/RowsAndColumns#Multi-word-heading)"
+        let expectedInlineAnchorMultiWord = "inline link with a multi-word heading: [Multi-word heading](/documentation/MarkdownOutput/RowsAndColumns.md#Multi-word-heading)"
         #expect(node.markdown.contains(expectedInlineAnchorMultiWord))
         
-        let expectedLinkList = "[Rows and Columns](/documentation/MarkdownOutput/RowsAndColumns)\n\nAbstract rendered when curated"
+        let expectedLinkList = "[Rows and Columns](/documentation/MarkdownOutput/RowsAndColumns.md)\n\nAbstract rendered when curated"
         #expect(node.markdown.contains(expectedLinkList))
         
         // No abstract
-        let expectedLinkListAnchor = "[Overview](/documentation/MarkdownOutput/RowsAndColumns#Overview)\n\n###"
+        let expectedLinkListAnchor = "[Overview](/documentation/MarkdownOutput/RowsAndColumns.md#Overview)\n\n###"
         #expect(node.markdown.contains(expectedLinkListAnchor))
     }
 
@@ -281,19 +281,19 @@ struct MarkdownOutputTests {
             ])
 
         let (node, _) = try await markdownOutput(catalog: catalog, path: "Links")
-        let expectedInline = "- This is an inline link: [Rows and Columns](/documentation/MarkdownOutput/RowsAndColumns)"
+        let expectedInline = "- This is an inline link: [Rows and Columns](/documentation/MarkdownOutput/RowsAndColumns.md)"
         #expect(node.markdown.contains(expectedInline))
 
-        let expectedInlineAnchor = "  - This is a nested inline link with a heading: [Overview](/documentation/MarkdownOutput/RowsAndColumns#Overview)"
+        let expectedInlineAnchor = "  - This is a nested inline link with a heading: [Overview](/documentation/MarkdownOutput/RowsAndColumns.md#Overview)"
         #expect(node.markdown.contains(expectedInlineAnchor))
-        let expectedInlineAnchorMultiWord = "- This is an inline link with a multi-word heading: [Multi-word heading](/documentation/MarkdownOutput/RowsAndColumns#Multi-word-heading)"
+        let expectedInlineAnchorMultiWord = "- This is an inline link with a multi-word heading: [Multi-word heading](/documentation/MarkdownOutput/RowsAndColumns.md#Multi-word-heading)"
         #expect(node.markdown.contains(expectedInlineAnchorMultiWord))
 
         let expectedOrdered = """
-        1. This is an inline link: [Rows and Columns](/documentation/MarkdownOutput/RowsAndColumns)
-           1. This is a nested inline link with a heading: [Overview](/documentation/MarkdownOutput/RowsAndColumns#Overview)
-           2. Here is it again [Overview](/documentation/MarkdownOutput/RowsAndColumns#Overview)
-        2. This is an inline link with a multi-word heading: [Multi-word heading](/documentation/MarkdownOutput/RowsAndColumns#Multi-word-heading)
+        1. This is an inline link: [Rows and Columns](/documentation/MarkdownOutput/RowsAndColumns.md)
+           1. This is a nested inline link with a heading: [Overview](/documentation/MarkdownOutput/RowsAndColumns.md#Overview)
+           2. Here is it again [Overview](/documentation/MarkdownOutput/RowsAndColumns.md#Overview)
+        2. This is an inline link with a multi-word heading: [Multi-word heading](/documentation/MarkdownOutput/RowsAndColumns.md#Multi-word-heading)
         """
         #expect(node.markdown.contains(expectedOrdered))
     }
@@ -353,10 +353,10 @@ struct MarkdownOutputTests {
         ])
         
         let (node, _) = try await markdownOutput(catalog: catalog, path: "Links")
-        let expectedInline = "inline link: [`MarkdownSymbol`](/documentation/MarkdownOutput/MarkdownSymbol)"
+        let expectedInline = "inline link: [`MarkdownSymbol`](/documentation/MarkdownOutput/MarkdownSymbol.md)"
         #expect(node.markdown.contains(expectedInline))
         
-        let expectedLinkList = "[`MarkdownSymbol`](/documentation/MarkdownOutput/MarkdownSymbol)\n\nA basic symbol to test markdown output"
+        let expectedLinkList = "[`MarkdownSymbol`](/documentation/MarkdownOutput/MarkdownSymbol.md)\n\nA basic symbol to test markdown output"
         #expect(node.markdown.contains(expectedLinkList))
         
         let unresolvableLink = "[`Unresolvable`]"
@@ -364,7 +364,7 @@ struct MarkdownOutputTests {
         let unresolvableAsCodeVoice = "unresolvable link: `Unresolvable`"
         #expect(node.markdown.contains(unresolvableAsCodeVoice))
         #expect(node.markdown.contains("UnresolvableInList") == false)
-        let expectedUnorderedListContent = "- You can use [`MarkdownSymbol`](/documentation/MarkdownOutput/MarkdownSymbol) to do interesting things"
+        let expectedUnorderedListContent = "- You can use [`MarkdownSymbol`](/documentation/MarkdownOutput/MarkdownSymbol.md) to do interesting things"
         #expect(node.markdown.contains(expectedUnorderedListContent))
 
     }
@@ -395,10 +395,10 @@ struct MarkdownOutputTests {
         ])
         
         let (node, _) = try await markdownOutput(catalog: catalog, path: "Links")
-        let expectedInline = "inline link: [`MarkdownSymbol`](/documentation/MarkdownOutput/MarkdownSymbol)"
+        let expectedInline = "inline link: [`MarkdownSymbol`](/documentation/MarkdownOutput/MarkdownSymbol.md)"
         #expect(node.markdown.contains(expectedInline))
         
-        let expectedLinkList = "[`MarkdownSymbol`](/documentation/MarkdownOutput/MarkdownSymbol)\n\nA basic symbol to test markdown output. Different to [`OtherMarkdownSymbol`](/documentation/MarkdownOutput/OtherMarkdownSymbol)"
+        let expectedLinkList = "[`MarkdownSymbol`](/documentation/MarkdownOutput/MarkdownSymbol.md)\n\nA basic symbol to test markdown output. Different to [`OtherMarkdownSymbol`](/documentation/MarkdownOutput/OtherMarkdownSymbol.md)"
         #expect(node.markdown.contains(expectedLinkList))
     }
     
@@ -448,7 +448,7 @@ struct MarkdownOutputTests {
         ])
         
         let (node, _) = try await markdownOutput(catalog: catalog, path: "MarkdownSymbol")
-        #expect(node.markdown.contains("[`var property: Int`](/documentation/MarkdownOutput/MarkdownSymbol/property"))
+        #expect(node.markdown.contains("[`var property: Int`](/documentation/MarkdownOutput/MarkdownSymbol/property.md"))
         #expect(node.markdown.contains("@objc var property: Int { get set }") == false)
     }
     
@@ -488,13 +488,13 @@ struct MarkdownOutputTests {
         let (node, _) = try await markdownOutput(catalog: catalog, path: "RootDocument")
         
         let expectedLinks = [
-            "This is a [named *link*](/documentation/MarkdownOutput/LinkDestination",
-            "This is not [Link Destination](/documentation/MarkdownOutput/LinkDestination",
-            "This is a [named symbol link](/documentation/MarkdownOutput/MarkdownSymbol",
-            "This is not [`MarkdownSymbol`](/documentation/MarkdownOutput/MarkdownSymbol)",
-            "This has an empty title [Link Destination](/documentation/MarkdownOutput/LinkDestination",
-            "This is a reference link with an empty title [Link Destination](/documentation/MarkdownOutput/LinkDestination)",
-            "This is a reference link with a title [title](/documentation/MarkdownOutput/LinkDestination)",
+            "This is a [named *link*](/documentation/MarkdownOutput/LinkDestination.md",
+            "This is not [Link Destination](/documentation/MarkdownOutput/LinkDestination.md",
+            "This is a [named symbol link](/documentation/MarkdownOutput/MarkdownSymbol.md",
+            "This is not [`MarkdownSymbol`](/documentation/MarkdownOutput/MarkdownSymbol.md)",
+            "This has an empty title [Link Destination](/documentation/MarkdownOutput/LinkDestination.md",
+            "This is a reference link with an empty title [Link Destination](/documentation/MarkdownOutput/LinkDestination.md)",
+            "This is a reference link with a title [title](/documentation/MarkdownOutput/LinkDestination.md)",
         ]
         
         for expectedLink in expectedLinks {
@@ -1007,16 +1007,16 @@ struct MarkdownOutputTests {
         let (conformerNode, _) = try await markdownOutput(catalog: catalog, path: "LocalConformer")
         let conformerMarkdown = conformerNode.markdown
         #expect(conformerMarkdown.contains(RelationshipsGroup(kind: .conformsTo, destinations: []).sectionTitle))
-        let localProtocolLink = "\n[`LocalProtocol`](/documentation/MarkdownOutput/LocalProtocol)"
+        let localProtocolLink = "\n[`LocalProtocol`](/documentation/MarkdownOutput/LocalProtocol.md)"
         #expect(conformerMarkdown.contains(localProtocolLink))
-        let externalProtocolLink = "\n[`Hashable`](/documentation/Swift/Hashable)"
+        let externalProtocolLink = "\n[`Hashable`](/documentation/Swift/Hashable.md)"
         #expect(conformerMarkdown.contains(externalProtocolLink) == false)
         #expect(conformerMarkdown.contains("\n`Swift.Hashable`"))
         
         let (protocolNode, _) = try await markdownOutput(catalog: catalog, path: "LocalProtocol")
         let protocolMarkdown = protocolNode.markdown
         #expect(protocolMarkdown.contains(RelationshipsGroup(kind: .conformingTypes, destinations: []).sectionTitle))
-        let conformerLink = "\n[`LocalConformer`](/documentation/MarkdownOutput/LocalConformer)"
+        let conformerLink = "\n[`LocalConformer`](/documentation/MarkdownOutput/LocalConformer.md)"
         #expect(protocolMarkdown.contains(conformerLink))
     }
         
@@ -1039,13 +1039,13 @@ struct MarkdownOutputTests {
         let (inheritorNode, _) = try await markdownOutput(catalog: catalog, path: "LocalSub")
         let inheritorMarkdown = inheritorNode.markdown
         #expect(inheritorMarkdown.contains(RelationshipsGroup(kind: .inheritsFrom, destinations: []).sectionTitle))
-        let superclassLink = "\n[`LocalSuper`](/documentation/MarkdownOutput/LocalSuper)"
+        let superclassLink = "\n[`LocalSuper`](/documentation/MarkdownOutput/LocalSuper.md)"
         #expect(inheritorMarkdown.contains(superclassLink))
         
         let (superclassNode, _) = try await markdownOutput(catalog: catalog, path: "LocalSuper")
         let superclassMarkdown = superclassNode.markdown
         #expect(superclassMarkdown.contains(RelationshipsGroup(kind: .inheritedBy, destinations: []).sectionTitle))
-        let subclassLink = "\n[`LocalSub`](/documentation/MarkdownOutput/LocalSub)"
+        let subclassLink = "\n[`LocalSub`](/documentation/MarkdownOutput/LocalSub.md)"
         #expect(superclassMarkdown.contains(subclassLink))
     }
      
@@ -1113,7 +1113,482 @@ struct MarkdownOutputTests {
         #expect(childlessNode.markdown.contains("## Topics") == false)
         #expect(childlessNode.markdown.contains("## See Also") == false)
     }
-    
+
+    // MARK: - REST and property list sections
+
+    private func markdownOutput(onDiskCatalogNamed catalogName: String, path: String, sourceLocation: SourceLocation = #_sourceLocation) async throws -> MarkdownOutputNode {
+        let context = try await loadFromDisk(catalogName: catalogName)
+        let node = try context.entity(with: ResolvedTopicReference(bundleID: context.inputs.id, path: path, sourceLanguage: .data))
+        var visitor = MarkdownOutputSemanticVisitor(context: context, node: node)
+        let output = visitor.createOutput()
+        return try #require(output, sourceLocation: sourceLocation)
+    }
+
+    /// Asserts that each of the given strings appears in the markdown, in the given order.
+    private func expectInOrder(_ markdown: String, _ expected: [String], sourceLocation: SourceLocation = #_sourceLocation) {
+        var searchStart = markdown.startIndex
+        for text in expected {
+            guard let range = markdown.range(of: text, range: searchStart..<markdown.endIndex) else {
+                Issue.record("Expected to find, after the previous match:\n\(text)\n\nin:\n\(markdown)", sourceLocation: sourceLocation)
+                return
+            }
+            searchStart = range.upperBound
+        }
+    }
+
+    // The render JSON equivalent of this test is `SemaToRenderNodeHTTPRequestTests.testRestGetRequestRenderNodeHasExpectedContent`.
+    @Test
+    func httpRequestSectionsAreIncluded() async throws {
+        let node = try await markdownOutput(onDiskCatalogNamed: "HTTPRequests", path: "/documentation/HTTPRequests/Get_Artist")
+
+        expectInOrder(node.markdown, [
+            """
+            ## URL
+
+            ```
+            GET http://test.example.com/v1/artists/{id}
+            ```
+            """,
+            """
+            ## Sandbox URL
+
+            ```
+            GET http://sandbox.example.com/v1/artists/{id}
+            ```
+            """,
+            """
+            ## Path parameters
+
+            `id`: `int` (Required)
+
+            ID docs.
+            """,
+            """
+            ## Query parameters
+
+            `limit`: `int`
+
+            Limit query parameter.
+
+            - Minimum: `5`
+            - Maximum: `50`
+            """,
+            """
+            ## HTTP body
+
+            [`Artist`](/documentation/HTTPRequests/Artist.md) (`application/json`)
+
+            Simple body.
+            """,
+            """
+            ## Response codes
+
+            `200` Is OK: [`Artist`](/documentation/HTTPRequests/Artist.md) (`application/json`)
+
+            Everything is good with json.
+
+            `204` No Content
+
+            Success without content.
+            """,
+            // The discussion is after all the REST sections, like in the rendered page.
+            "The endpoint discussion.",
+        ])
+
+        // Documented parameters and responses that aren't in the symbol graph are omitted, like in the render JSON.
+        #expect(node.markdown.contains("ignored") == false)
+        #expect(node.markdown.contains("887") == false)
+    }
+
+    @Test
+    func httpBodyParametersAreIncluded() async throws {
+        let node = try await markdownOutput(onDiskCatalogNamed: "HTTPRequests", path: "/documentation/HTTPRequests/Create_Artist")
+
+        expectInOrder(node.markdown, [
+            """
+            ## URL
+
+            ```
+            POST http://test.example.com/v1/artists
+            ```
+            """,
+            """
+            ## HTTP body
+
+            `form-data` (`multipart/form-data`)
+
+            Uploaded payload.
+
+            ### Body parameters
+
+            `artist`: [`Artist`](/documentation/HTTPRequests/Artist.md) (Required)
+
+            Full artist definition.
+
+            - Content type: `application/json`
+
+            `userName`: `string`
+
+            User creating the artist.
+            """,
+        ])
+        // This endpoint has no sandbox URL
+        #expect(node.markdown.contains("## Sandbox URL") == false)
+    }
+
+    // The render JSON equivalent of this test is `SemaToRenderNodeDictionaryDataTests.testDictionaryRenderNodeHasExpectedContent`.
+    @Test
+    func dictionaryKeysAreIncludedAsProperties() async throws {
+        let node = try await markdownOutput(onDiskCatalogNamed: "DictionaryData", path: "/documentation/DictionaryData/Artist")
+
+        expectInOrder(node.markdown, [
+            """
+            ## Properties
+
+            `age`: `int` (Deprecated)
+
+            Artist’s age.
+
+            - Minimum: `0`
+            - Maximum: `125`
+            - Introduced: test 1.0.0
+
+            `genre`: [`Genre`](/documentation/DictionaryData/Genre.md) (Read-only)
+
+            - Default value: `Classic Rock`
+            - Possible values: `Classic Rock`, `Folk`, `null`
+
+            `monthOfBirth`: `*`
+
+            - Possible types: `integer`, `string`
+
+            `name`: `string` (Required)
+
+            Abstract for artist name.
+            """,
+            "The artist discussion.",
+        ])
+
+        // Documented keys that aren't in the symbol graph are omitted, like in the render JSON.
+        #expect(node.markdown.contains("badKey") == false)
+    }
+
+    @Test
+    func possibleValuesAndAttributesAreIncluded() async throws {
+        let node = try await markdownOutput(onDiskCatalogNamed: "DictionaryData", path: "/documentation/DictionaryData/Genre")
+
+        expectInOrder(node.markdown, [
+            """
+            ## Possible values
+
+            `Classic Rock`
+
+            `Folk`
+
+            `null`
+            """,
+            """
+            ## Attributes
+
+            - Maximum length: `40`
+            - Possible types: `string`, `GENCODE`
+            """,
+        ])
+    }
+
+    @Test
+    func documentedPossibleValuesAndPropertyListDetailsAreIncluded() async throws {
+        let catalog = catalog(files: [
+            JSONFile(name: "MarkdownOutput.symbols.json", content: makeSymbolGraph(
+                moduleName: "MarkdownOutput",
+                symbols: [
+                    makeSymbol(
+                        id: "plist:sortorder",
+                        language: .init(id: "plist"),
+                        kind: .typealias,
+                        pathComponents: ["SortOrder"],
+                        docComment: """
+                        The order to sort items in.
+
+                        - PossibleValues:
+                          - ascending: Sort the items from smallest to largest.
+                          - descending: Sort the items from largest to smallest.
+                        """,
+                        otherMixins: [
+                            SymbolGraph.Symbol.PlistDetails(rawKey: "SortOrderKey", customTitle: "Sort Order", baseType: "string", arrayMode: true),
+                            SymbolGraph.Symbol.AllowedValues([.string("ascending"), .string("descending"), .string("random")]),
+                        ]
+                    ),
+                ]
+            )),
+        ])
+        let context = try await load(catalog: catalog)
+        let documentationNode = try #require(context.documentationCache["plist:sortorder"])
+        var visitor = MarkdownOutputSemanticVisitor(context: context, node: documentationNode)
+        let output = visitor.createOutput()
+        let node = try #require(output)
+
+        expectInOrder(node.markdown, [
+            """
+            ## Details
+
+            - Key: `SortOrderKey`
+            - Name: Sort Order
+            - Type: array of `string`
+            """,
+            """
+            ## Possible values
+
+            `ascending`
+
+            Sort the items from smallest to largest.
+
+            `descending`
+
+            Sort the items from largest to smallest.
+
+            `random`
+            """,
+        ])
+        // The possible values aren't repeated in the discussion.
+        #expect(node.markdown.contains("## Discussion") == false)
+    }
+
+    /// A resolver that only knows about one external symbol, which has its own page.
+    private struct SingleExternalSymbolResolver: GlobalExternalSymbolResolver {
+        let symbolID: String
+
+        func symbolReferenceAndEntity(withPreciseIdentifier preciseIdentifier: String) -> (ResolvedTopicReference, LinkResolver.ExternalEntity)? {
+            guard preciseIdentifier == symbolID else { return nil }
+            let reference = ResolvedTopicReference(bundleID: "com.external.testbundle", path: "/documentation/External/URL", sourceLanguage: .data)
+            let entity = LinkResolver.ExternalEntity(
+                kind: .class,
+                language: .data,
+                relativePresentationURL: URL(string: "/documentation/External/URL")!,
+                referenceIdentifier: .init(reference.absoluteString),
+                title: "URL",
+                availableLanguages: [.data],
+                variants: []
+            )
+            return (reference, entity)
+        }
+    }
+
+    /// A source for another documentation archive, where every link resolves to a page named after the link's last path component.
+    private struct OtherArchiveDocumentationSource: ExternalDocumentationSource {
+        static let bundleID: DocumentationContext.Inputs.Identifier = "com.external.testbundle"
+
+        func resolve(_ reference: TopicReference) -> TopicReferenceResolutionResult {
+            guard case .unresolved(let unresolved) = reference else {
+                fatalError("Only unresolved references are expected to be resolved")
+            }
+            return .success(ResolvedTopicReference(bundleID: Self.bundleID, path: unresolved.topicURL.components.path, fragment: unresolved.topicURL.components.fragment, sourceLanguage: .swift))
+        }
+
+        func entity(with reference: ResolvedTopicReference) -> LinkResolver.ExternalEntity {
+            let isSymbol = reference.lastPathComponent == "URL"
+            return LinkResolver.ExternalEntity(
+                kind: isSymbol ? .structure : .article,
+                language: .swift,
+                relativePresentationURL: URL(string: reference.path)!,
+                referenceIdentifier: .init(reference.absoluteString),
+                title: reference.lastPathComponent,
+                abstract: [.text("\(reference.lastPathComponent) abstract.")],
+                availableLanguages: [.swift],
+                variants: []
+            )
+        }
+    }
+
+    // Symbol links (``doc://…``) to other archives aren't included because DocC doesn't resolve them, for the rendered pages either.
+    @Test
+    func proseLinksToOtherArchivesUseTheirMarkdownPaths() async throws {
+        let catalog = catalog(files: [
+            JSONFile(name: "MarkdownOutput.symbols.json", content: makeSymbolGraph(moduleName: "MarkdownOutput", symbols: [
+                makeSymbol(id: "artist", kind: .class, pathComponents: ["Artist"], docComment: "An artist."),
+                makeSymbol(id: "album", kind: .class, pathComponents: ["Album"], docComment: """
+                    An album.
+
+                    Local symbol link: ``Artist``.
+
+                    External link to a symbol: <doc://com.external.testbundle/documentation/External/URL>.
+
+                    External link: <doc://com.external.testbundle/documentation/External/Caching>.
+
+                    External link with text: [caching details](doc://com.external.testbundle/documentation/External/Caching).
+
+                    External link to a section: <doc://com.external.testbundle/documentation/External/Caching#Expiry>.
+
+                    Web link: [Swift](https://www.swift.org/documentation/).
+
+                    Web autolink: <https://www.swift.org>.
+
+                    ## Topics
+
+                    ### Related
+
+                    - <doc://com.external.testbundle/documentation/External/URL>
+                    - <doc://com.external.testbundle/documentation/External/Caching>
+                    """),
+            ])),
+        ])
+        var configuration = DocumentationContext.Configuration()
+        configuration.externalDocumentationConfiguration.sources = [OtherArchiveDocumentationSource.bundleID: OtherArchiveDocumentationSource()]
+        let context = try await load(catalog: catalog, configuration: configuration)
+        let documentationNode = try #require(context.documentationCache["album"])
+        var visitor = MarkdownOutputSemanticVisitor(context: context, node: documentationNode)
+        let output = visitor.createOutput()
+        let node = try #require(output)
+        let manifest = try #require(visitor.manifest)
+
+        expectInOrder(node.markdown, [
+            "Local symbol link: [`Artist`](/documentation/MarkdownOutput/Artist.md).",
+            "External link to a symbol: [`URL`](/documentation/External/URL.md).",
+            "External link: [Caching](/documentation/External/Caching.md).",
+            "External link with text: [caching details](/documentation/External/Caching.md).",
+            "External link to a section: [Caching](/documentation/External/Caching.md#Expiry).",
+            // Web links aren't DocC links, so they're unchanged and don't get a `.md` extension.
+            "Web link: [Swift](https://www.swift.org/documentation/).",
+            "Web autolink: <https://www.swift.org>.",
+            // Curated pages from other archives include their abstract.
+            """
+            ### Related
+
+            [`URL`](/documentation/External/URL.md)
+
+            URL abstract.
+
+            [Caching](/documentation/External/Caching.md)
+
+            Caching abstract.
+            """,
+        ])
+        #expect(node.markdown.contains("doc://") == false)
+
+        let curatedPaths = manifest.relationships.filter { $0.relationshipType == .belongsToTopic }.map(\.sourceIdentifier)
+        #expect(Set(curatedPaths).isSuperset(of: ["/documentation/External/URL", "/documentation/External/Caching"]))
+    }
+
+    @Test
+    func propertyTypesLinkToLocalAndExternalPages() async throws {
+
+        func key(_ name: String, declaration: [SymbolGraph.Symbol.DeclarationFragments.Fragment], otherMixins: [any Mixin] = [], availability: [SymbolGraph.Symbol.Availability.AvailabilityItem]? = nil) -> SymbolGraph.Symbol {
+            makeSymbol(id: "data:Artist@\(name)", language: .data, kind: .dictionaryKey, pathComponents: ["Artist", name], availability: availability, declaration: declaration, otherMixins: otherMixins)
+        }
+        let genre = SymbolGraph.Symbol.DeclarationFragments.Fragment(kind: .typeIdentifier, spelling: "Genre", preciseIdentifier: "data:Genre")
+        let externalURL = SymbolGraph.Symbol.DeclarationFragments.Fragment(kind: .typeIdentifier, spelling: "URL", preciseIdentifier: "external:URL")
+        let keys = [
+            key("genre", declaration: [genre]),
+            key("homepage", declaration: [externalURL]),
+            key("links", declaration: [.init(kind: .text, spelling: "[", preciseIdentifier: nil), genre, .init(kind: .text, spelling: ": ", preciseIdentifier: nil), externalURL, .init(kind: .text, spelling: "]", preciseIdentifier: nil)]),
+            key("tags", declaration: [.init(kind: .text, spelling: "string", preciseIdentifier: nil)], otherMixins: [
+                SymbolGraph.Symbol.TypeDetails([.init(fragments: [.init(kind: .text, spelling: "string", preciseIdentifier: nil)], baseType: "string", arrayMode: true)]),
+            ], availability: [
+                makeAvailabilityItem(domainName: "iOS", introduced: .init(major: 17, minor: 0, patch: 0)),
+                makeAvailabilityItem(domainName: "macOS", introduced: .init(major: 14, minor: 0, patch: 0)),
+            ]),
+        ]
+
+        let catalog = catalog(files: [
+            JSONFile(name: "MarkdownOutput.symbols.json", content: makeSymbolGraph(
+                moduleName: "MarkdownOutput",
+                symbols: [
+                    makeSymbol(id: "data:Artist", language: .data, kind: .dictionary, pathComponents: ["Artist"]),
+                    makeSymbol(id: "data:Genre", language: .data, kind: .dictionary, pathComponents: ["Genre"]),
+                ] + keys,
+                relationships: keys.map { .init(source: $0.identifier.precise, target: "data:Artist", kind: .memberOf, targetFallback: nil) }
+            )),
+        ])
+        var configuration = DocumentationContext.Configuration()
+        configuration.externalDocumentationConfiguration.globalSymbolResolver = SingleExternalSymbolResolver(symbolID: "external:URL")
+        let context = try await load(catalog: catalog, configuration: configuration)
+        let documentationNode = try #require(context.documentationCache["data:Artist"])
+        var visitor = MarkdownOutputSemanticVisitor(context: context, node: documentationNode)
+        let output = visitor.createOutput()
+        let node = try #require(output)
+
+        expectInOrder(node.markdown, [
+            """
+            ## Properties
+
+            `genre`: [`Genre`](/documentation/MarkdownOutput/Genre.md) (Required)
+            """,
+            // A type from another documentation archive links to that archive's page.
+            """
+            `homepage`: [`URL`](/documentation/External/URL.md) (Required)
+            """,
+            // A type that refers to more than one page lists the links after the type.
+            """
+            `links`: `[Genre: URL]` ([`Genre`](/documentation/MarkdownOutput/Genre.md), [`URL`](/documentation/External/URL.md)) (Required)
+            """,
+            // The base type adds that the value is an array, and each platform's introduced version is included.
+            """
+            `tags`: `string` (Required)
+
+            - Base type: `array of string`
+            - Introduced: iOS 17.0.0, macOS 14.0.0
+            """,
+        ])
+    }
+
+    // MARK: - Mentioned in
+
+    // The render JSON equivalent of this test is `MentionsRenderSectionTests.testMentionedInSectionFull`.
+    @Test(arguments: [true, false])
+    func mentionedInListsArticlesThatMentionTheSymbol(isMentionedInEnabled: Bool) async throws {
+        let catalog = catalog(files: [
+            JSONFile(name: "MarkdownOutput.symbols.json", content: makeSymbolGraph(moduleName: "MarkdownOutput", symbols: [
+                makeSymbol(id: "some-struct", kind: .struct, pathComponents: ["SomeStruct"], docComment: """
+                    A struct.
+
+                    The struct's discussion.
+                    """),
+            ])),
+            // Mentioning the symbol in the abstract counts for more than in the discussion, so this article is listed first.
+            TextFile(name: "GettingStarted.md", utf8Content: """
+                # Getting Started
+
+                Learn how to use ``SomeStruct``.
+                """),
+            TextFile(name: "AdvancedUsage.md", utf8Content: """
+                # Advanced Usage
+
+                Go further.
+
+                ## Overview
+
+                Combine ``SomeStruct`` with other types.
+                """),
+        ])
+        var configuration = DocumentationContext.Configuration()
+        configuration.featureFlags.isMentionedInEnabled = isMentionedInEnabled
+        let context = try await load(catalog: catalog, configuration: configuration)
+        let documentationNode = try #require(context.documentationCache["some-struct"])
+        var visitor = MarkdownOutputSemanticVisitor(context: context, node: documentationNode)
+        let output = visitor.createOutput()
+        let node = try #require(output)
+
+        if isMentionedInEnabled {
+            expectInOrder(node.markdown, [
+                """
+                ## Mentioned in
+
+                [Getting Started](/documentation/MarkdownOutput/GettingStarted.md)
+
+                [Advanced Usage](/documentation/MarkdownOutput/AdvancedUsage.md)
+                """,
+                // The section is before the discussion, like in the rendered page.
+                """
+                ## Overview
+
+                The struct’s discussion.
+                """,
+            ])
+        } else {
+            #expect(node.markdown.contains("Mentioned in") == false)
+        }
+    }
+
     // MARK: - Automatic curation
 
     // The render JSON equivalent of this test is `AutomaticCurationTests.testAutomaticTopicsGenerationForSameModuleTypes`,
@@ -1844,7 +2319,7 @@ struct MarkdownOutputTests {
         let expected = """
         > Deprecated
         >
-        > Use [`newProperty`](/documentation/SomeModule/SomeStruct/newProperty) (Directive Message)
+        > Use [`newProperty`](/documentation/SomeModule/SomeStruct/newProperty.md) (Directive Message)
         """
         #expect(node.markdown.contains(expected))
         #expect(node.markdown.contains("Use newProperty") == false)
