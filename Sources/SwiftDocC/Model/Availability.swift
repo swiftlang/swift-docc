@@ -280,9 +280,15 @@ struct Availability {
                 
                 // If the other platform (iPadOS or Catalyst) is available but we have more information about iOS, prefer the "fallback" information from iOS.
                 case .defaultFromPropertyList, .foundInSymbolGraph, .foundInSymbolGraphWithDefaultAvailability:
-                    if otherInfo.source < valueToCopy.source,
-                       (iOSHasVersions || !otherInfo.state.hasVersions)
-                    {
+                    guard valueToCopy.source != .notFoundInSymbolGraph else {
+                        return
+                    }
+                    let shouldFallback = switch (iOSHasVersions, otherInfo.state.hasVersions) {
+                        case (true, false): true
+                        case (false, true): false
+                        default:            otherInfo.source < valueToCopy.source
+                    }
+                    if shouldFallback {
                         knownPlatforms[platform] = valueToCopy
                     }
                 case .rolledBackToPropertyListAfterEncounteringDirective:
@@ -383,11 +389,21 @@ struct Availability {
     /// - Returns: A list of the final combined availability information for a each platform, in an order that's suitable for display on the rendered page, or `nil` if there's no availability information to display.
     func makePlatforms(_ currentPlatform: CurrentBetaPlatforms) -> [Platform]? {
         // The wildcard platform is never displayed
-        let knownPlatformsWithoutWildcard = knownPlatforms.dropLast()
+        let knownPlatforms = knownPlatforms.dropLast()
         // We don't want to display a list of _only_ platforms without version information.
         // If we have _some_ platforms with version information, or that come from "definite" sources of availability information,
         // then we want these versionless platforms to display but we don't want to display them if they're all there is.
-        guard knownPlatformsWithoutWildcard.contains(where: { $0.state.hasVersions || $0.source != .foundInSymbolGraph && $0.source != .initialValue }) || !customPlatformsByName.isEmpty else {
+        func hasReasonToDisplay(_ info: Information) -> Bool {
+            switch info.source {
+            case .initialValue, .notFoundInSymbolGraph, .markedUnavailableInPropertyList:
+                false
+            case .defaultFromPropertyList, .rolledBackToPropertyListAfterEncounteringDirective, .foundInSymbolGraphWithDefaultAvailability, .inSourceAttribute, .directiveOverride:
+                true
+            case .foundInSymbolGraph:
+                info.state.hasVersions
+            }
+        }
+        guard knownPlatforms.contains(where: { hasReasonToDisplay($0) }) || !customPlatformsByName.isEmpty else {
             return nil
         }
         
@@ -413,7 +429,7 @@ struct Availability {
             )
         }
         
-        for (offset, info) in knownPlatformsWithoutWildcard.enumerated() {
+        for (offset, info) in knownPlatforms.enumerated() {
             switch info.source {
                 case .initialValue, .markedUnavailableInPropertyList, .notFoundInSymbolGraph:
                     // Skip any information that's implicitly "unavailable" based on its source
