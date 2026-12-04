@@ -120,7 +120,7 @@ package enum ConvertActionConverter {
                                     plainDescription: (entity.semantic as? (any Abstracted))?.abstract?.plainText
                                 ), codeBlockLanguages: [])
                             }
-                            if let canonicalLocation = context.inputs.canonicalLocation {
+                            if let canonicalLocation = context.configuration.externalMetadata.canonicalLocation {
                                 let pagePath = NodeURLGenerator.fileSafeReferencePath(identifier, lowercased: true)
                                 pageInfo.metadata.canonicalURL = canonicalLocation.appendingPathComponent(pagePath, isDirectory: false)
                             }

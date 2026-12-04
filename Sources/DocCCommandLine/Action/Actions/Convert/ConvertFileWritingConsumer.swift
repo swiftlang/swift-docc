@@ -48,7 +48,7 @@ struct ConvertFileWritingConsumer: _WillBeMadeNonPublicConvertOutputConsumer, Ex
             targetFolder: targetFolder,
             fileManager: outputFileManager,
             transformForStaticHostingIndexHTML: transformForStaticHostingIndexHTML,
-            canonicalLocation: context.inputs.canonicalLocation
+            canonicalLocation: context.configuration.externalMetadata.canonicalLocation
         )
         self.indexer = indexer
         self.enableCustomTemplates = enableCustomTemplates

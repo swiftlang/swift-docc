@@ -27,7 +27,6 @@ extension DocumentationContext {
     ///
     /// ### Render customization
     ///
-    /// - ``canonicalLocation``
     /// - ``customHeader``
     /// - ``customFooter``
     /// - ``themeSettings``
@@ -103,17 +102,11 @@ extension DocumentationContext {
         /// This is used when a built documentation is hosted in a known location.
         public let baseURL: URL
 
-        /// The absolute base URL for canonical links in generated documentation pages.
-        ///
-        /// This identifies the preferred published location and doesn't change ``baseURL`` or the hosting base path.
-        public var canonicalLocation: URL?
-        
         /// Creates a new collection of build inputs for a unit of documentation.
         ///
         /// - Parameters:
         ///   - info: Non-content information or metadata about this unit of documentation.
         ///   - baseURL: A URL prefix to be appended to the relative presentation URL.
-        ///   - canonicalLocation: The absolute base URL for canonical links in generated documentation pages.
         ///   - symbolGraphURLs: Symbol graph JSON input files for the module that's represented by this unit of documentation.
         ///   - markupURLs: Documentation markup input files for this unit of documentation.
         ///   - miscResourceURLs: Miscellaneous resources (for example images, videos, or downloadable assets) for this unit of documentation.
@@ -124,7 +117,6 @@ extension DocumentationContext {
         public init(
             info: Info,
             baseURL: URL = URL(string: "/")!,
-            canonicalLocation: URL? = nil,
             symbolGraphURLs: [URL],
             markupURLs: [URL],
             miscResourceURLs: [URL],
@@ -135,7 +127,6 @@ extension DocumentationContext {
         ) {
             self.info = info
             self.baseURL = baseURL
-            self.canonicalLocation = canonicalLocation
             self.symbolGraphURLs = symbolGraphURLs
             self.markupURLs = markupURLs
             self.miscResourceURLs = miscResourceURLs

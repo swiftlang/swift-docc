@@ -179,6 +179,7 @@ public struct ConvertAction: AsyncAction {
         configuration.featureFlags = featureFlags
         configuration.externalMetadata.diagnosticLevel = filterLevel
         configuration.externalMetadata.currentPlatforms = currentPlatforms
+        configuration.externalMetadata.canonicalLocation = canonicalLocation
 
         // Inject user-set flags.
         configuration.externalMetadata.inheritDocs = inheritDocs
@@ -196,7 +197,7 @@ public struct ConvertAction: AsyncAction {
         }
         configuration.externalDocumentationConfiguration.dependencyArchives = dependencies
         
-        var (inputs, dataProvider) = try signposter.withIntervalSignpost("Discover inputs", id: signposter.makeSignpostID()) { [fileManager = self.inputFileManager] in
+        let (inputs, dataProvider) = try signposter.withIntervalSignpost("Discover inputs", id: signposter.makeSignpostID()) { [fileManager = self.inputFileManager] in
             try DocumentationContext.InputsProvider(fileManager: fileManager)
             .inputsAndDataProvider(
                 startingPoint: documentationBundleURL,
@@ -204,8 +205,6 @@ public struct ConvertAction: AsyncAction {
                 options: catalogDiscoveryOptions
             )
         }
-        inputs.canonicalLocation = canonicalLocation
-
         self.configuration = configuration
         
         self.inputs = inputs
