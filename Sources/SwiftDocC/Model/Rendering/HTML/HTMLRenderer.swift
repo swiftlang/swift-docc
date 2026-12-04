@@ -316,7 +316,10 @@ package struct HTMLRenderer {
         heroElements.append(hgroup(contents: consume hgroupElements))
         
         // Abstract
-        if let abstract = symbol.abstract {
+        let inheritDocs = context.configuration.externalMetadata.inheritDocs
+        let abstract = symbol.displayedAbstractVariants(inheritDocs: inheritDocs).firstValue
+
+        if let abstract {
             renderer.visit(abstract, into: &heroElements)
         }
         
@@ -497,7 +500,7 @@ package struct HTMLRenderer {
             content: article(contents: consume articleElements),
             metadata: .init(
                 title: symbol.title,
-                plainDescription: symbol.abstract?.plainText
+                plainDescription: abstract?.plainText
             ),
             codeBlockLanguages: renderer.encounteredCodeBlockLanguages
         )
