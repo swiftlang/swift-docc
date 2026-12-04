@@ -150,10 +150,12 @@ struct Availability {
                 continue
             }
             if knownPlatforms[selectorPlatform].source < .foundInSymbolGraph {
-                knownPlatforms[selectorPlatform].source = .foundInSymbolGraph
                 // Check that symbol doesn't have any "default" availability from the Info.plist before setting an empty "available" state
                 if case .unavailable = knownPlatforms[selectorPlatform].state {
+                    knownPlatforms[selectorPlatform].source = .foundInSymbolGraph
                     knownPlatforms[selectorPlatform].state = .available(introduced: nil, deprecated: nil, isUnconditionallyDeprecated: false)
+                } else {
+                    knownPlatforms[selectorPlatform].source = .foundInSymbolGraphWithDefaultAvailability
                 }
             }
             
@@ -259,10 +261,13 @@ struct Availability {
         }
         
         // !!!: Preserve the bug that "iPadOS" availability only fills from in-source availability when it either comes from the iOS symbol graph or when it has an introduced version (rdar://172280267)
-        if valueToCopy.source == .inSourceAttribute || valueToCopy.source == .foundInSymbolGraph {
+        switch valueToCopy.source {
+        case .inSourceAttribute, .foundInSymbolGraph, .foundInSymbolGraphWithDefaultAvailability:
             guard introduced != nil || _canFillFallbackPlatformsWithoutIntroducedVersion else {
                 return
             }
+        default:
+            break
         }
         
         let iOSHasVersions = introduced != nil || deprecated != nil
@@ -276,7 +281,7 @@ struct Availability {
                     knownPlatforms[platform] = valueToCopy
                 
                 // If the other platform (iPadOS or Catalyst) is available but we have more information about iOS, prefer the "fallback" information from iOS.
-                case .defaultFromPropertyList, .foundInSymbolGraph:
+                case .defaultFromPropertyList, .foundInSymbolGraph, .foundInSymbolGraphWithDefaultAvailability:
                     if otherInfo.source < valueToCopy.source,
                        (iOSHasVersions || !otherInfo.state.hasVersions)
                     {
@@ -414,7 +419,7 @@ struct Availability {
                     // Skip any information that's implicitly "unavailable" based on its source
                     continue
                 
-                case .defaultFromPropertyList, .rolledBackToPropertyListAfterEncounteringDirective, .foundInSymbolGraph, .inSourceAttribute, .directiveOverride:
+                case .defaultFromPropertyList, .rolledBackToPropertyListAfterEncounteringDirective, .foundInSymbolGraphWithDefaultAvailability, .foundInSymbolGraph, .inSourceAttribute, .directiveOverride:
                     addPlatformIfInBeta(for: info.state , name: Self.knownPlatformNames[offset], betaVersion: currentPlatform.knownBetaPlatforms[offset])
             }
         }
@@ -474,7 +479,7 @@ struct Availability {
                     // Skip any information that's implicitly "unavailable" based on its source
                     continue
                 
-                case .defaultFromPropertyList, .rolledBackToPropertyListAfterEncounteringDirective, .foundInSymbolGraph, .directiveOverride:
+                case .defaultFromPropertyList, .rolledBackToPropertyListAfterEncounteringDirective, .foundInSymbolGraphWithDefaultAvailability, .foundInSymbolGraph, .directiveOverride:
                     // !!!: Preserve the bug that symbol's render references are only considered in-beta when the introduced version is from in-source attributes (rdar://173773442)
                     return false
                 
@@ -692,6 +697,7 @@ private extension Availability {
             case rolledBackToPropertyListAfterEncounteringDirective
             case markedUnavailableInPropertyList
             case havePlatformForInSymbolGraph
+            case foundInSymbolGraphWithDefaultAvailability
             case foundInSymbolGraph
             case inSourceAttribute
             case directiveOverride
