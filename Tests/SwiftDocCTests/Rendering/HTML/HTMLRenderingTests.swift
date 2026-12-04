@@ -446,6 +446,74 @@ struct HTMLRenderingTests {
     }
     
     @Test
+    func includesAvailableWhenConstraintsUnderDeclaration() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            // public protocol Sequence {}
+            // public extension Sequence where Element: Equatable {
+            //     func doSomething() {}
+            // }
+            // public extension Sequence {
+            //     func doSomethingElse() {}
+            // }
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: [
+                makeSymbol(id: "protocol-id", kind: .protocol, pathComponents: ["Sequence"]),
+                makeSymbol(id: "constrained-id", kind: .method, pathComponents: ["Sequence", "doSomething()"], otherMixins: [
+                    SymbolGraph.Symbol.Swift.Extension(extendedModule: "ModuleName", typeKind: .protocol, constraints: [
+                        .init(kind: .conformance, leftTypeName: "Element", rightTypeName: "Equatable")
+                    ])
+                ]),
+                makeSymbol(id: "unconstrained-id", kind: .method, pathComponents: ["Sequence", "doSomethingElse()"]),
+            ], relationships: [
+                .init("constrained-id",   .memberOf, "protocol-id"),
+                .init("unconstrained-id", .memberOf, "protocol-id"),
+            ]))
+        }
+
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
+
+        func renderedHTML(symbolID: String) throws -> String {
+            let reference = try #require(context.documentationCache.reference(symbolID: symbolID))
+            let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
+            var renderer = makeHTMLRenderer(for: reference, in: context)
+            return try #require(renderer.renderSymbol(symbol).prettyHTMLString)
+        }
+
+        // The doSomething() function should show an "Available when.." + constraint.
+        let constrained = try renderedHTML(symbolID: "constrained-id")
+        #expect(constrained == """
+        <article>
+          <section>
+            <nav id="breadcrumbs">
+              <ul>
+                <li>
+                  <a href="../../index.html">ModuleName</a>
+                </li>
+                <li>
+                  <a href="../index.html">Sequence</a>
+                </li>
+                <li>doSomething()</li>
+              </ul>
+            </nav>
+            <hgroup>
+              <p>Instance Method</p>
+              <h1>
+                do<wbr>Something()
+              </h1>
+            </hgroup>
+            <p>
+              Available when <code>Element</code> conforms to <code>Equatable</code>.
+            </p>
+          </section>
+        </article>
+        """)
+
+        // The doSomethingElse() function should not show a constraint.
+        let unconstrained = try renderedHTML(symbolID: "unconstrained-id")
+        #expect(!unconstrained.contains("Available when"), "\(unconstrained)")
+    }
+
+    @Test
     func includesDefaultImplementationsAutomaticTopicsSection() async throws {
         let catalog = Folder(name: "unit-test.docc") {
             // public protocol SomeProtocol {}
