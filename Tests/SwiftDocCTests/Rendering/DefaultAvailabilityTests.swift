@@ -328,8 +328,8 @@ class DefaultAvailabilityTests: XCTestCase {
         let catalog = Folder(name: "unit-test.docc") {
             JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
-                    .init(domainName: "iOS",   introduced: .init(major: 13, minor: 0, patch: 0), deprecated: nil),
-                    .init(domainName: "tvOS",  introduced: .init(major: 13, minor: 0, patch: 0), deprecated: nil, isUnconditionallyUnavailable: true),
+                    .init(domainName: "iOS",   introduced: "13.0", deprecated: nil),
+                    .init(domainName: "tvOS",  introduced: "13.0", deprecated: nil, isUnconditionallyUnavailable: true),
                     .init(domainName: "macOS", introduced: nil,                                  deprecated: nil, isUnconditionallyUnavailable: true),
                 ])
             ]))
@@ -659,7 +659,7 @@ class DefaultAvailabilityTests: XCTestCase {
                 JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: [
                     makeSymbol(id: "some-symbol-without-availability", kind: .class, pathComponents: ["SymbolWithoutAvailability"], availability: []),
                     makeSymbol(id: "some-symbol-with-availability",    kind: .class, pathComponents: ["SymbolWithAvailability"],    availability: [
-                        .init(domainName: "iOS", introduced: .init(major: 10, minor: 0, patch: 0), deprecated: nil)
+                        .init(domainName: "iOS", introduced: "10.0", deprecated: nil)
                     ]),
                 ]))
                 InfoPlist(defaultAvailability: defaultAvailability)

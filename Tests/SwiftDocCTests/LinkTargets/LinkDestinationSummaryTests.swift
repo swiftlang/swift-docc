@@ -672,8 +672,8 @@ struct LinkDestinationSummaryTests {
                 }
                 """ : "")
                 """, availability: availabilitySource == .inSourceAttributes ? [
-                    .init(domainName: "macOS", introduced: .init(major: 1, minor: 2, patch: 3), deprecated: isDeprecated ? .init(major: 3, minor: 2, patch: 1) : nil),
-                    .init(domainName: "iOS",   introduced: .init(major: 2, minor: 3, patch: 4), deprecated: isDeprecated ? .init(major: 4, minor: 5, patch: 6) : nil),
+                    .init(domainName: "macOS", introduced: "1.2.3", deprecated: isDeprecated ? "3.2.1" : nil),
+                    .init(domainName: "iOS",   introduced: "2.3.4", deprecated: isDeprecated ? "4.5.6" : nil),
                 ] : [])
             ]))
             
@@ -1114,8 +1114,8 @@ struct LinkDestinationSummaryTests {
         let catalog = Folder(name: "unit-test.docc") {
             JSONFile(name: "ModuleName.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
-                    .init(domainName: "macOS", introduced: .init(major: 1, minor: 2, patch: 3), deprecated: .init(major: 3, minor: 2, patch: 1)),
-                    .init(domainName: "iOS",   introduced: .init(major: 2, minor: 3, patch: 4), deprecated: .init(major: 4, minor: 5, patch: 6)),
+                    .init(domainName: "macOS", introduced: "1.2.3", deprecated: "3.2.1"),
+                    .init(domainName: "iOS",   introduced: "2.3.4", deprecated: "4.5.6"),
                 ])
             ]))
             
