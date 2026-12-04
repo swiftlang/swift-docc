@@ -13,6 +13,7 @@ add_library(DocCCommon STATIC
   JSONDecoding/FastSymbolGraphJSONDecoder.swift
   JSONDecoding/SymbolGraph+FastJSONDecodable.swift
   JSONDecoding/UnsafeRawPointer+HasASCIIPrefix.swift
+  Language/EnglishLanguage.swift
   Mutex.swift
   SourceLanguage.swift
   TermListItem.swift
