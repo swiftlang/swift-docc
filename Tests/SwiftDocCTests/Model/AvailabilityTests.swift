@@ -2107,6 +2107,26 @@ struct AvailabilityTests {
     }
     
     @Test
+    func unconditionallyDeprecatedSymbolDisplaysPlatformsFromSymbolGraphs() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.macOS, symbols: [
+                makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
+                    .init(domainName: nil, introduced: nil, deprecated: nil, isUnconditionallyDeprecated: true)
+                ]),
+            ]))
+            InfoPlist(defaultAvailability: [
+                .init(platformName: .iOS, platformVersion: nil),
+            ])
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
+        #expect(renderNode.metadata.platforms?.compactMap(\.name) == ["iOS", "macOS"])
+        #expect(renderReference.isDeprecated)
+    }
+
+    @Test
     func symbolWithoutAnyPlatformAvailabilityIsNotConsideredDeprecated() async throws {
         let catalog = Folder(name: "unit-test.docc") {
             JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
