@@ -90,6 +90,7 @@ public struct ConvertAction: AsyncAction {
     ///   - transformForStaticHostingOptions: Options to configure how the convert action transforms the built documentation archive so that it supports a static hosting environment.
     ///   - allowArbitraryCatalogDirectories: `true` if the convert action should consider the root location as a documentation catalog if it doesn't discover another catalog, otherwise `false`.
     ///   - hostingBasePath: The base path where the built documentation archive will be hosted at.
+    ///   - canonicalLocation: The absolute base URL for canonical links in generated documentation pages.
     ///   - sourceRepository: The source repository where the documentation's sources are hosted.
     ///   - temporaryDirectory: The location where the convert action should write temporary files while converting the documentation.
     ///   - dependencies: A list of URLs to already built documentation archives that this documentation depends on.
@@ -122,6 +123,7 @@ public struct ConvertAction: AsyncAction {
         transformForStaticHostingOptions: TransformForStaticHostingOptions = .noTransform,
         allowArbitraryCatalogDirectories: Bool = false,
         hostingBasePath: String? = nil,
+        canonicalLocation: URL? = nil,
         sourceRepository: SourceRepository? = nil,
         dependencies: [URL] = []
     ) throws {
@@ -194,7 +196,7 @@ public struct ConvertAction: AsyncAction {
         }
         configuration.externalDocumentationConfiguration.dependencyArchives = dependencies
         
-        let (inputs, dataProvider) = try signposter.withIntervalSignpost("Discover inputs", id: signposter.makeSignpostID()) { [fileManager = self.inputFileManager] in
+        var (inputs, dataProvider) = try signposter.withIntervalSignpost("Discover inputs", id: signposter.makeSignpostID()) { [fileManager = self.inputFileManager] in
             try DocumentationContext.InputsProvider(fileManager: fileManager)
             .inputsAndDataProvider(
                 startingPoint: documentationBundleURL,
@@ -202,6 +204,7 @@ public struct ConvertAction: AsyncAction {
                 options: catalogDiscoveryOptions
             )
         }
+        inputs.canonicalLocation = canonicalLocation
 
         self.configuration = configuration
         

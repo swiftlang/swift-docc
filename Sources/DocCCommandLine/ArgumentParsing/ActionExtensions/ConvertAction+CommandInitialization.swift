@@ -87,6 +87,7 @@ extension ConvertAction {
             transformForStaticHostingOptions: convert.hostingOptions.transformForStaticHostingOptions,
             allowArbitraryCatalogDirectories: convert.featureFlags.allowArbitraryCatalogDirectories,
             hostingBasePath: convert.hostingOptions.hostingBasePath,
+            canonicalLocation: convert.hostingOptions.canonicalLocation,
             sourceRepository: SourceRepository(from: convert.sourceRepositoryArguments),
             dependencies: convert.linkResolutionOptions.dependencies
         )

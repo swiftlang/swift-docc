@@ -109,7 +109,7 @@ package enum ConvertActionConverter {
                                 featureFlags: featureFlags
                             )
                             
-                            let pageInfo: HTMLRenderer.RenderedPageInfo
+                            var pageInfo: HTMLRenderer.RenderedPageInfo
                             if let symbol = entity.semantic as? Symbol {
                                 pageInfo = renderer.renderSymbol(symbol)
                             } else if let article = entity.semantic as? Article {
@@ -119,6 +119,10 @@ package enum ConvertActionConverter {
                                     title: entity.name.plainText,
                                     plainDescription: (entity.semantic as? (any Abstracted))?.abstract?.plainText
                                 ), codeBlockLanguages: [])
+                            }
+                            if let canonicalLocation = context.inputs.canonicalLocation {
+                                let pagePath = NodeURLGenerator.fileSafeReferencePath(identifier, lowercased: true)
+                                pageInfo.metadata.canonicalURL = canonicalLocation.appendingPathComponent(pagePath, isDirectory: false)
                             }
                             try htmlContentConsumer.consume(pageInfo: pageInfo, forPage: identifier)
                             
