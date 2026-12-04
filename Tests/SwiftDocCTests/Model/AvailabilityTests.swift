@@ -2684,6 +2684,46 @@ struct AvailabilityTests {
         #expect(missingFromIOS.platformNamesAndIntroducedVersions() == ["visionOS 26.0"])
     }
     
+    @Test
+    func fallbackPlatformsPrefersMainPlatformsDirectiveAvailabilityOverDefaultAvailability() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.catalyst, symbols: [
+                makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], docComment: """
+                @Metadata {
+                    @Available(iOS, introduced: "2.2")
+                }
+                """),
+            ]))
+            InfoPlist(defaultAvailability: [
+                .init(platformName: .iOS, platformVersion: "1.1"),
+            ])
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
+        
+        #expect(renderNode.platformNamesAndIntroducedVersions() == ["iOS 2.2", "iPadOS 2.2", "Mac Catalyst 2.2"])
+    }
+    
+    @Test
+    func fallbackPlatformsPrefersMainPlatformsInSourceAvailabilityOverDefaultAvailability() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.catalyst, symbols: [
+                makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
+                    .init(domainName: "iOS", introduced: "2.2", deprecated: nil),
+                ]),
+            ]))
+            InfoPlist(defaultAvailability: [
+                .init(platformName: .iOS, platformVersion: "1.1"),
+            ])
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
+        
+        #expect(renderNode.platformNamesAndIntroducedVersions() == ["iOS 2.2", "iPadOS 2.2", "Mac Catalyst 2.2"])
+    }
+    
     // MARK: Test helpers
     
     private func makeRenderNode(symbolID: String, in context: DocumentationContext, sourceLocation: SourceLocation = #_sourceLocation) throws -> RenderNode {
