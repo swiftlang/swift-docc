@@ -865,7 +865,7 @@ struct AvailabilityTests {
                 makeSymbol(id: "mac-only-symbol-id", kind: .struct, pathComponents: ["SomeStruct"]),
             ]))
             JSONFile(name: "ModuleName-2.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
-                // symbol is not preset in this iOS symbol graph
+                // symbol is not present in this iOS symbol graph
             ]))
             InfoPlist(defaultAvailability: [
                 .init(platformName: .iOS, platformVersion: defaultVersion),
