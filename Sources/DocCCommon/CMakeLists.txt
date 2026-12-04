@@ -14,8 +14,14 @@ add_library(DocCCommon STATIC
   JSONDecoding/UnsafeRawPointer+HasASCIIPrefix.swift
   Mutex.swift
   SourceLanguage.swift
+  TermListItem.swift
   TreeStringRepresentation.swift)
 target_link_libraries(DocCCommon PRIVATE
-  DocC::SymbolKit)
+  DocC::SymbolKit
+  SwiftMarkdown::Markdown)
+# FIXME(compnerd) workaround leaking dependencies
+target_link_libraries(DocCCommon PRIVATE
+  libcmark-gfm
+  libcmark-gfm-extensions)
 set_target_properties(DocCCommon PROPERTIES
   Swift_LANGUAGE_VERSION 6)

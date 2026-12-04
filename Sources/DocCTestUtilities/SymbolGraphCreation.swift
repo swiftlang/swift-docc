@@ -10,7 +10,7 @@
 
 package import Foundation
 package import SymbolKit
-package import SwiftDocC
+@testable package import SwiftDocC
 import DocCCommon
 
 // MARK: - Symbol Graph objects
@@ -200,9 +200,9 @@ package func makeSymbolKind(_ kindID: SymbolGraph.Symbol.KindIdentifier) -> Symb
 package extension SymbolGraph.Symbol.Availability.AvailabilityItem {
     init(
         domainName: String?,
-        introduced: SymbolGraph.SemanticVersion?,
-        deprecated: SymbolGraph.SemanticVersion?,
-        obsoleted: SymbolGraph.SemanticVersion? = nil,
+        introduced: String?,
+        deprecated: String?,
+        obsoleted: String? = nil,
         message: String? = nil,
         renamed: String? = nil,
         isUnconditionallyDeprecated:  Bool = false,
@@ -211,9 +211,9 @@ package extension SymbolGraph.Symbol.Availability.AvailabilityItem {
     ) {
         self.init(
             domain: domainName.map { .init(rawValue: $0) },
-            introducedVersion: introduced,
-            deprecatedVersion: deprecated,
-            obsoletedVersion: obsoleted,
+            introducedVersion: introduced.flatMap { .init(string: $0) },
+            deprecatedVersion: deprecated.flatMap { .init(string: $0) },
+            obsoletedVersion:   obsoleted.flatMap { .init(string: $0) },
             message: message,
             renamed: renamed,
             isUnconditionallyDeprecated: isUnconditionallyDeprecated,

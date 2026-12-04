@@ -93,6 +93,9 @@ struct FileWritingHTMLContentConsumerTests {
                             .init(kind: .typeIdentifier,     spelling: "Bool",    preciseIdentifier: "s:Sb"),
                         ]
                     ),
+                    availability: [
+                        .init(domainName: nil, introduced: nil, deprecated: nil, isUnconditionallyDeprecated: true)
+                    ],
                     declaration: [
                         .init(kind: .keyword,           spelling: "func",       preciseIdentifier: nil),
                         .init(kind: .text,              spelling: " ",          preciseIdentifier: nil),
@@ -291,7 +294,7 @@ struct FileWritingHTMLContentConsumerTests {
           <h2>Topics</h2>
           <h3>Instance methods</h3>
           <ul>
-            <li>
+            <li class="deprecated-badge">
               <a href="somemethod(with:and:)/index.html">
                 <code>func someMethod(with first: Int, and second: String) -> Bool</code>
               </a>
@@ -343,11 +346,18 @@ struct FileWritingHTMLContentConsumerTests {
               <li>
                 <a href="../index.html">SomeClass</a>
               </li>
-              <li>someMethod(with:and:)</li>
+              <li class="deprecated-badge">
+                someMethod(with:and:)
+              </li>
             </ul>
             <hgroup>
               <p>Instance Method</p>
-              <h1>someMethod(with:and:)</h1>
+              <h1>
+                someMethod(with:and:)
+                <small class="deprecated-tag">
+                  Deprecated
+                </small>
+              </h1>
             </hgroup>
             <p>Some in-source description of this method.</p>
             <pre><code>func someMethod(with first: Int, and second: String) -> Bool</code></pre>
@@ -397,6 +407,7 @@ struct FileWritingHTMLContentConsumerTests {
         </html>
         """)
         
+        // BUG: The article is deprecated by a deprecation summary, but neither this page nor the links to the article in the pages above display it as deprecated.
         try assert(readHTML: fileSystem.contents(of: URL(fileURLWithPath: "/output-dir/documentation/modulename/somearticle/index.html")), matches: """
         <html>
           <head>
