@@ -1409,28 +1409,11 @@ public struct RenderNodeTranslator: SemanticVisitor {
         collectedTopicReferences.append(contentsOf: hierarchyTranslator.collectedTopicReferences)
         node.hierarchyVariants = hierarchyVariants
         
-        // In case `inheritDocs` is disabled and there is actually origin data for the symbol, then include origin information as abstract.
-        // Generate the placeholder abstract only in case there isn't an authored abstract coming from a doc extension.
-        if !context.configuration.externalMetadata.inheritDocs,
-            let origin = (documentationNode.semantic as! Symbol).origin,
-            symbol.abstractSection == nil
-        {
-            // Create automatic abstract for inherited symbols.
-            node.abstract = [.text("Inherited from "), .codeVoice(code: origin.displayName), .text(".")]
-        } else {
-            node.abstractVariants = VariantCollection<[RenderInlineContent]?>(
-                from: symbol.abstractSectionVariants
-            ) { _, abstractSection in
-                // Create an abstract as usual.
-                let abstract = abstractSection.content
-                
-                if let abstractContent = visitMarkup(abstract) as? [RenderInlineContent] {
-                    return abstractContent
-                } else {
-                    return nil
-                }
-            } ?? .init(defaultValue: nil)
-        }
+        node.abstractVariants = VariantCollection<[RenderInlineContent]?>(
+            from: symbol.displayedAbstractVariants(inheritDocs: context.configuration.externalMetadata.inheritDocs)
+        ) { _, abstract in
+            visitMarkup(AbstractSection(paragraph: abstract).content) as? [RenderInlineContent]
+        } ?? .init(defaultValue: nil)
         
         node.primaryContentSectionsVariants.append(
             contentsOf: createRenderSections(
