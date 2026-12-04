@@ -2961,6 +2961,26 @@ struct AvailabilityTests {
         #expect(renderNode.platformNamesAndIntroducedVersions() == ["iOS 2.2", "iPadOS 2.2", "Mac Catalyst 2.2"])
     }
     
+    @Test
+    func symbolDoesNotFillFallbackFromPlatformWhereSymbolIsMissingFromSymbolGraphFile() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(name: "ModuleName-1.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.catalyst, symbols: [
+                makeSymbol(id: "catalyst-only-symbol-id", kind: .class, pathComponents: ["SomeClass"]),
+            ]))
+            JSONFile(name: "ModuleName-2.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
+                // symbol is not present in this iOS symbol graph
+            ]))
+            InfoPlist(defaultAvailability: [
+                .init(platformName: .iOS, platformVersion: "1.1"),
+            ])
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        let renderNode = try makeRenderNode(symbolID: "catalyst-only-symbol-id", in: context)
+        
+        #expect(renderNode.platformNamesAndIntroducedVersions() == nil)
+    }
+    
     // MARK: Test helpers
     
     private func makeRenderNode(symbolID: String, in context: DocumentationContext, sourceLocation: SourceLocation = #_sourceLocation) throws -> RenderNode {
