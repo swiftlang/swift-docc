@@ -8,7 +8,7 @@
  See https://swift.org/CONTRIBUTORS.txt for Swift project authors
 */
 
-import struct Foundation.URL
+package import struct Foundation.URL
 package import DocCHTML
 private import Markdown
 private import SymbolKit
@@ -169,7 +169,7 @@ package struct HTMLRenderer {
         /// The string representation of this node hierarchy is intended to be inserted _somewhere_ inside the `<body>` HTML element.
         /// It _doesn't_ include a page header, footer, navigator, etc. and may be an insufficient representation of the "entire" page
         package var content: HTMLNode?
-        /// The title and description/abstract of the page.
+        /// The metadata for the page's HTML head, including title, description/abstract, and canonical link.
         package var metadata: Metadata
         /// Meta information about the page that belongs in the HTML `<head>` element.
         package struct Metadata {
@@ -177,6 +177,8 @@ package struct HTMLRenderer {
             package var title: String
             /// The plain text description/abstract of this page, suitable a data for a `<meta>` element for sharing purposes.
             package var plainDescription: String?
+            /// The absolute canonical URL for this page, if configured.
+            package var canonicalURL: URL? = nil
         }
         /// The supported syntax highlighting languages that can be found in ``content``.
         package var codeBlockLanguages: Set<HighlightLanguage>

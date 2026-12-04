@@ -58,6 +58,9 @@ package extension HTMLRenderer {
                 .name("description"),
             ))
         }
+        if let canonicalURL = pageInfo.metadata.canonicalURL {
+            headElements.append(link(.rel(.canonical), .href(canonicalURL.absoluteString)))
+        }
         if !pageInfo.codeBlockLanguages.isEmpty {
             headElements.append(
                 script(attributes: [.src("\(pathPrefixToArchiveRoot)\(StaticResources.highlightScript.filename)"), .type("module")], contents: []),

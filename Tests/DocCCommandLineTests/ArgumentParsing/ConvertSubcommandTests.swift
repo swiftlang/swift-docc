@@ -703,6 +703,27 @@ class ConvertSubcommandFlagParsingTests {
             try Docc.Convert.parse(["--output-format", "html"])
         }
     }
+
+    @Test
+    func parsingCanonicalLocationAlongsideHostingBasePath() throws {
+        let convert = try Docc.Convert.parse([
+            "--no-transform-for-static-hosting",
+            "--canonical-location", "https://docs.example.com:8443/Latest/",
+            "--hosting-base-path", "/6.4",
+        ])
+        #expect(convert.hostingOptions.canonicalLocation?.absoluteString == "https://docs.example.com:8443/Latest/")
+        #expect(convert.hostingOptions.hostingBasePath == "/6.4")
+    }
+
+    @Test(arguments: [
+        "/latest", "//docs.example.com/latest", "https:///latest", "ftp://docs.example.com",
+        "https://user@docs.example.com", "https://docs.example.com?version=6", "https://docs.example.com#latest",
+    ])
+    func rejectsInvalidCanonicalLocation(_ location: String) {
+        #expect(throws: (any Error).self) {
+            try Docc.Convert.parse(["--no-transform-for-static-hosting", "--canonical-location", location])
+        }
+    }
     
     @Test
     func parsingExternalLinkSupportFlag() throws {

@@ -8,6 +8,8 @@
  See https://swift.org/CONTRIBUTORS.txt for Swift project authors
 */
 
+public import struct Foundation.URL
+
 /// A semantic version-number triplet with major, minor, and patch components.
 public struct VersionTriplet: Equatable, Comparable {
     /// Returns a Boolean value that indicates whether the first version is less than the second version.
@@ -65,6 +67,11 @@ public struct PlatformVersion: Equatable {
 
 /// External metadata injected into the documentation compiler, for example via command line arguments.
 public struct ExternalMetadata {
+    /// The absolute base URL for canonical links in generated documentation pages.
+    ///
+    /// This identifies the preferred published location and doesn't change the hosting base path.
+    public var canonicalLocation: URL?
+
     /// The current version and beta information for platforms that may be encountered while processing symbol graph files.
     ///
     /// If the version that a symbol was introduced for a given platform (as indicated by the availability information in the symbol graph file) matches the

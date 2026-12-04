@@ -21,7 +21,7 @@ struct FileWritingHTMLContentConsumer: HTMLContentConsumer {
         var original: String
         var contentReplacementRange:     Range<String.Index>
         var titleReplacementRange:       Range<String.Index>
-        var descriptionReplacementRange: Range<String.Index>
+        var metadataInsertionRange:      Range<String.Index>
         
         struct CustomTemplate {
             var id, content: String
@@ -67,16 +67,15 @@ struct FileWritingHTMLContentConsumer: HTMLContentConsumer {
             }
                         
             original = content
-            descriptionReplacementRange = beforeEndOfHead ..< beforeEndOfHead
+            metadataInsertionRange = beforeEndOfHead ..< beforeEndOfHead
             
-            assert(titleReplacementRange.upperBound       < descriptionReplacementRange.lowerBound, "The title replacement range should be before the description replacement range")
-            assert(descriptionReplacementRange.upperBound < contentReplacementRange.lowerBound,     "The description replacement range should be before the content replacement range")
+            assert(titleReplacementRange.upperBound < metadataInsertionRange.lowerBound, "The title replacement range should be before the metadata insertion range")
+            assert(metadataInsertionRange.upperBound < contentReplacementRange.lowerBound, "The metadata insertion range should be before the content replacement range")
         }
         
         func makeContent(
             content: HTMLNode?,
-            title: String,
-            plainDescription: String?,
+            metadata: HTMLRenderer.RenderedPageInfo.Metadata,
             prettyPrint: Bool
         ) -> String {
             var copy = original
@@ -86,11 +85,10 @@ struct FileWritingHTMLContentConsumer: HTMLContentConsumer {
             if let content {
                 copy.replaceSubrange(contentReplacementRange, with: content.rendered(prettyPrinted: prettyPrint))
             }
-            if let plainDescription {
-                let metaDescription = meta(.content(plainDescription), .name("description"))
-                copy.replaceSubrange(descriptionReplacementRange, with: metaDescription.rendered(prettyPrinted: prettyPrint))
-            }
-            copy.replaceSubrange(titleReplacementRange, with: title)
+            let description = metadata.plainDescription.map { meta(.content($0), .name("description")).rendered(prettyPrinted: prettyPrint) }
+            let canonicalLink = metadata.canonicalURL.map { link(.rel(.canonical), .href($0.absoluteString)).rendered(prettyPrinted: prettyPrint) }
+            copy.replaceSubrange(metadataInsertionRange, with: [description, canonicalLink].compactMap { $0 }.joined(separator: "\n"))
+            copy.replaceSubrange(titleReplacementRange, with: metadata.title)
             
             return copy
         }
@@ -136,8 +134,7 @@ struct FileWritingHTMLContentConsumer: HTMLContentConsumer {
     func consume(pageInfo: HTMLRenderer.RenderedPageInfo, forPage reference: ResolvedTopicReference) throws {
         let htmlString = htmlTemplate.makeContent(
             content: pageInfo.content,
-            title: pageInfo.metadata.title,
-            plainDescription: pageInfo.metadata.plainDescription,
+            metadata: pageInfo.metadata,
             prettyPrint: prettyPrintOutput
         )
         
