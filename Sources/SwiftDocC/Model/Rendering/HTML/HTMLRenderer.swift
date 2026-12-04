@@ -74,11 +74,30 @@ private struct ContextLinkProvider: LinkProvider {
             .single(.conceptual(node.name.plainText))
         }
         
+        // Render links with a deprecated/beta status when applicable
+        let isDeprecated: Bool
+        let isBeta: Bool
+        switch node.semantic {
+        case let symbol as Symbol:
+            isDeprecated = symbol.consolidatedAvailability.firstValue?.isDeprecated == true
+            isBeta       = symbol.consolidatedAvailability.firstValue?.isBeta(context.currentBetaPlatforms) == true
+        case let article as Article:
+            // `isDeprecated` doesn't consider `@Available` directives (rdar://173761647) or a deprecation summary,
+            // so an article is currently never displayed as deprecated.
+            isDeprecated = article.availability.isDeprecated
+            isBeta       = false // Articles are never displayed as beta (rdar://173773442)
+        default:
+            isDeprecated = false
+            isBeta       = false
+        }
+        
         return .init(
             path: Self.filePath(for: node.reference),
             names: node.makeNames(goal: goal),
             subheadings: subheadings,
-            abstract: (node.semantic as? (any Abstracted))?.abstract
+            abstract: (node.semantic as? (any Abstracted))?.abstract,
+            isDeprecated: isDeprecated,
+            isBeta: isBeta
         )
     }
     
@@ -165,18 +184,20 @@ package struct HTMLRenderer {
     
     mutating func renderArticle(_ article: Article) -> RenderedPageInfo {
         let node = context.documentationCache[reference]!
-        
+        let isDeprecated = article.availability.isDeprecated
+        let hgroupElements: [HTMLNode] = [
+            p(contents: [.text(article.topics == nil ? "Article": "API collection")]),
+            h1(contents: [.text(node.name.plainText)] + (isDeprecated ? [small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])] : [])),
+        ]
         var heroElements = [
             // Breadcrumbs
             renderer.breadcrumbs(
                 references: (context.shortestFinitePath(to: reference) ?? [context.soleRootModuleReference!]).map { $0.absoluteString },
-                currentPageNames: .single(.conceptual(node.name.plainText))
+                currentPageNames: .single(.conceptual(node.name.plainText)),
+                isDeprecated: isDeprecated
             ),
-            // Eyebrow and title
-            hgroup(contents: [
-                p(contents: [.text(article.topics == nil ? "Article": "API collection")]),
-                h1(contents: [.text(node.name.plainText)]),
-            ]),
+            // Eyebrow, title and deprecated/beta status
+            hgroup(contents: hgroupElements),
         ]
         
         // Abstract
@@ -249,7 +270,8 @@ package struct HTMLRenderer {
     
     mutating func renderSymbol(_ symbol: Symbol) -> RenderedPageInfo {
         let node = context.documentationCache[reference]!
-        
+        let isDeprecated = symbol.consolidatedAvailability.firstValue?.isDeprecated == true
+        let isBeta = symbol.consolidatedAvailability.firstValue?.isBeta(context.currentBetaPlatforms) == true
         let isModule = symbol.kind.identifier == .module
         var heroElements: [HTMLNode] = []
         
@@ -257,35 +279,47 @@ package struct HTMLRenderer {
             // Breadcrumbs
             heroElements.append(renderer.breadcrumbs(
                 references: (context.linkResolver.localResolver.breadcrumbs(of: reference, in: reference.sourceLanguage) ?? []).map { $0.absoluteString },
-                currentPageNames: node.makeNames(goal: goal)
+                currentPageNames: node.makeNames(goal: goal),
+                isDeprecated: isDeprecated,
+                isBeta: isBeta
             ))
         }
         
-        // Eyebrow and title
+        // Eyebrow and title, and status tag if applicable.
+        let statusTag: [HTMLNode] = if isDeprecated {
+            [small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])]
+        } else if isBeta {
+            [small(attributes: [.class("beta-tag")], contents: [.text("Beta")])]
+        } else {
+            []
+        }
         var hgroupElements = [
             p(contents: [.text(symbol.roleHeading)])
         ]
         switch symbol.titleVariants.values(goal: goal) {
             case .single(let title):
                 hgroupElements.append(
-                    h1(contents: renderer.wordBreak(symbolName: title))
+                    h1(contents: renderer.wordBreak(symbolName: title) + statusTag)
                 )
             case .languageSpecific(let languageSpecificTitles):
                 for (language, languageSpecificTitle) in languageSpecificTitles.sorted(by: { $0.key < $1.key }) {
                     hgroupElements.append(
-                        h1(attributes: [language.filterAttribute], contents: renderer.wordBreak(symbolName: languageSpecificTitle))
+                        h1(attributes: [language.filterAttribute], contents: renderer.wordBreak(symbolName: languageSpecificTitle) + statusTag)
                     )
                 }
             case .empty:
                 // This shouldn't happen but because of a shortcoming in the API design of `DocumentationDataVariants`, it can't be guaranteed.
                 hgroupElements.append(
-                    h1(contents: renderer.wordBreak(symbolName: symbol.title /* This is internally force unwrapped */))
+                    h1(contents: renderer.wordBreak(symbolName: symbol.title /* This is internally force unwrapped */) + statusTag)
                 )
         }
         heroElements.append(hgroup(contents: consume hgroupElements))
         
         // Abstract
-        if let abstract = symbol.abstract {
+        let inheritDocs = context.configuration.externalMetadata.inheritDocs
+        let abstract = symbol.displayedAbstractVariants(inheritDocs: inheritDocs).firstValue
+
+        if let abstract {
             renderer.visit(abstract, into: &heroElements)
         }
         
@@ -469,7 +503,7 @@ package struct HTMLRenderer {
             content: article(contents: consume articleElements),
             metadata: .init(
                 title: symbol.title,
-                plainDescription: symbol.abstract?.plainText
+                plainDescription: abstract?.plainText
             ),
             codeBlockLanguages: renderer.encounteredCodeBlockLanguages
         )

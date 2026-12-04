@@ -148,14 +148,14 @@ class RenderNodeTranslatorSymbolVariantsTests: XCTestCase {
             Folder(name: "swift") {
                 JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: [
                     makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
-                        .init(domainName: "iOS", introduced: .init(major: 1, minor: 0, patch: 0), deprecated: nil, renamed: "Swift rename message", willEventuallyBeDeprecated: true),
+                        .init(domainName: "iOS", introduced: "1.0", deprecated: nil, renamed: "Swift rename message", willEventuallyBeDeprecated: true),
                     ])
                 ]))
             }
             Folder(name: "objc") {
                 JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: [
                     makeSymbol(id: "some-symbol-id", language: .objectiveC, kind: .class, pathComponents: ["SomeClass"], availability: [
-                        .init(domainName: "iOS", introduced: .init(major: 2, minor: 0, patch: 0), deprecated: nil, renamed: "Objective-C rename message", willEventuallyBeDeprecated: true),
+                        .init(domainName: "iOS", introduced: "2.0", deprecated: nil, renamed: "Objective-C rename message", willEventuallyBeDeprecated: true),
                     ])
                 ]))
             }
@@ -1040,12 +1040,12 @@ class RenderNodeTranslatorSymbolVariantsTests: XCTestCase {
     func testIncludesDeprecationSummaryOnlyInDeprecatedVariantOfSymbol() async throws {
         let deprecatedOnOnePlatform = SymbolGraph.Symbol.Availability.AvailabilityItem(
             domainName: "macOS",
-            introduced: .init(major: 15, minor: 0, patch: 0),
-            deprecated: .init(major: 15, minor: 1, patch: 0)
+            introduced: "15.0",
+            deprecated: "15.1"
         )
         let unconditionallyDeprecated = SymbolGraph.Symbol.Availability.AvailabilityItem(
             domainName: "macOS",
-            introduced: .init(major: 15, minor: 0, patch: 0),
+            introduced: "15.0",
             deprecated: nil,
             isUnconditionallyDeprecated: true,
         )

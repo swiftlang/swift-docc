@@ -791,6 +791,56 @@ struct HTMLRenderingTests {
     }
     
     @Test
+    func rendersInheritedFromAbstractForSymbolInheritedFromAnotherModule() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: [
+                makeSymbol(id: "struct-id",      kind: .struct, pathComponents: ["SomeStruct"]),
+                makeSymbol(id: "synthesized-id", kind: .method, pathComponents: ["SomeStruct", "doSomething()"], docComment: "Some documentation.", moduleName: "OtherModule"),
+            ], relationships: [
+                .init("synthesized-id", .memberOf, "struct-id", mixins: [
+                    SymbolGraph.Relationship.SourceOrigin(identifier: "other-module-id", displayName: "SomeProtocol.doSomething()")
+                ])
+            ]))
+        }
+
+        let context = try await load(catalog: catalog)
+        let reference = try #require(context.documentationCache.reference(symbolID: "synthesized-id"))
+        let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
+
+        var renderer = makeHTMLRenderer(for: reference, in: context)
+        let pageInfo = renderer.renderSymbol(symbol)
+        let html = try #require(pageInfo.prettyHTMLString)
+        #expect(html == """
+        <article>
+          <section>
+            <nav id="breadcrumbs">
+              <ul>
+                <li>
+                  <a href="../../index.html">ModuleName</a>
+                </li>
+                <li>
+                  <a href="../index.html">SomeStruct</a>
+                </li>
+                <li>doSomething()</li>
+              </ul>
+            </nav>
+            <hgroup>
+              <p>Instance Method</p>
+              <h1>
+                do<wbr>Something()
+              </h1>
+            </hgroup>
+            <p>
+              Inherited from <code>SomeProtocol.doSomething()</code>.
+            </p>
+          </section>
+        </article>
+        """)
+        // The same abstract is used for the page's `<meta name="description">`.
+        #expect(pageInfo.metadata.plainDescription == "Inherited from `SomeProtocol.doSomething()`.")
+    }
+
+    @Test
     func tabNavigatorRendersInHTML() async throws {
         let catalog = Folder(name: "unit-test.docc") {
             TextFile(name: "Root.md", utf8Content: """

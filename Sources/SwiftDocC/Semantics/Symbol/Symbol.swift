@@ -594,6 +594,19 @@ extension Symbol {
             }
         }
     }
+    
+    /// The symbol's abstract in each language variant, including the generated
+    /// "Inherited from `<origin>`." abstract for inherited symbols .
+    func displayedAbstractVariants(inheritDocs: Bool) -> DocumentationDataVariants<Paragraph> {
+        guard !inheritDocs, abstractSection == nil, let origin else {
+            return abstractVariants
+        }
+        return DocumentationDataVariants(defaultVariantValue: Paragraph([
+            Text("Inherited from ") as any InlineMarkup,
+            InlineCode(origin.displayName),
+            Text("."),
+        ]))
+    }
 }
 
 extension [String: Mixin] {

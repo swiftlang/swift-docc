@@ -72,7 +72,8 @@ package enum StaticResources {
   --color-fill-gray-secondary: #f5f5f5;
   --color-fill-gray-tertiary: #f0f0f0;
   
-  --color-badge-deprecated: #bf4800;
+  --color-badge-deprecated: rgb(204, 51, 0);
+  --color-badge-beta: rgb(102, 102, 102);
   
   --color-standard-blue: #06c;
   --color-standard-gray: #afafaf;
@@ -329,6 +330,19 @@ section:first-of-type > hgroup > p {
   }
 }
 
+h1 > .deprecated-tag,
+h1 > .beta-tag {
+  font-size: 24px;
+  line-height: 28px;
+  padding-inline-start: 10px;
+}
+h1 > .deprecated-tag {
+  color: var(--color-badge-deprecated);
+}
+h1 > .beta-tag {
+  color: var(--color-badge-beta);
+}
+
 #breadcrumbs > ul {
   padding: 0;
   margin-bottom: 20px;
@@ -378,6 +392,45 @@ section:first-of-type > hgroup > p {
       background-color: black; /* TODO: dark mode */
     }
   }
+}
+
+/* Status badges.
+A "beta-badge" or "deprecated-badge" class has two forms:
+- On a <span> that contains the badge text (used by the availability list).
+- On an <li> where the badge is generated after the item's content (used by Topics, See Also and breadcrumbs).
+A deprecated item also gets a strikethrough of the name. */
+span.deprecated-badge,
+span.beta-badge,
+li.deprecated-badge::after,
+li.beta-badge::after {
+  --badge-color: var(--color-badge-deprecated);
+
+  display: inline-block;
+  margin-inline-start: 5px;
+  padding: 2px 4px;
+  border-radius: 1px;
+
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  vertical-align: 1px;   /* center the badge on the 14px text of breadcrumbs and availability items */
+  color: rgb(255, 255, 255);
+  background-color: var(--badge-color);
+}
+span.beta-badge,
+li.beta-badge::after {
+  --badge-color: var(--color-badge-beta);
+}
+li.beta-badge::after {
+  content: "Beta";
+}
+li.deprecated-badge::after {
+  content: "Deprecated";
+}
+/* Strike through the name (the code link) of a deprecated item. */
+.deprecated-badge > a > code {
+  text-decoration: line-through;
+  text-decoration-color: var(--color-figure-blue);
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -552,36 +605,42 @@ p {
 /* Parameter and term definition lists */
 
 dl {
+  --term-spacing: var(--spacing-stacked-margin-large);
+  --definition-indent: 34px;
   margin-top: 0.85em;
   
-  dt {
-    font-weight: 600;
+  &> dt {
     font-size: 17px;
     line-height: 25px;
-    font-family: var(--font-mono);
-    padding-left: 17px;
-    padding-top: var(--spacing-param);
     
-    &:first-child {
-      padding-top: 0;
-    }
-    
-    @media only screen and (max-width: 735px) {
-      padding-left: 0;
+    &:not(:first-child) {
+      padding-top: var(--term-spacing);
     }
   }
   
-  dd {
-    padding-left: 34px;
-    
-    p {
-      margin: 0;
-      line-height: 23px;
-    }
-    
-    @media only screen and (max-width: 735px) {
-      padding-left: 0;
-    }
+  &> dd {
+    padding-left: var(--definition-indent);
+  }
+}
+
+#Parameters > dl {
+  --term-spacing: var(--spacing-param);
+  --term-indent: 17px;
+  
+  @media only screen and (max-width: 735px) {
+    --term-indent: 0px;
+    --definition-indent: 0px;
+  }
+  
+  &> dt {
+    font-weight: 600;
+    font-family: var(--font-mono);
+    padding-left: var(--term-indent);
+  }
+  
+  &> dd p {
+    margin: 0;
+    line-height: 23px;
   }
 }
 
@@ -652,6 +711,14 @@ dl {
   }
   &> p {
     margin-top: 15px;
+  }
+  /* Item with a summary: badge on its own line, aligned with the summary */
+  li.deprecated-badge:has(> p)::after,
+  li.beta-badge:has(> p)::after {
+    display: block;
+    width: fit-content;
+    margin-inline-start: 2.294rem; /* it's defined like this in DocC Render */
+    margin-top: 4px;
   }
 }
 
@@ -774,6 +841,11 @@ aside {
   
   &> p:nth-of-type(2) {
     margin-top: 0.4em;
+  }
+
+  &.deprecated {
+    background-color: rgb(255, 250, 246);
+    border-color: var(--color-badge-deprecated);
   }
 }
 
