@@ -1,5 +1,5 @@
 {
-  "originHash" : "0390bc171132f130124647214967f2a05fef9188ec6ea8045c01ed806eedbefd",
+  "originHash" : "eda15c345137fdaedaf88a9bc54cb2c318b78e7d4728ba0e680c9e51bf57b8b7",
   "pins" : [
     {
       "identity" : "swift-argument-parser",
@@ -79,7 +79,7 @@
       "location" : "https://github.com/swiftlang/swift-lmdb.git",
       "state" : {
         "branch" : "main",
-        "revision" : "a4bc87807721c1fd114bf35464457e2db0d0e6c0"
+        "revision" : "7f4ee94510991a1dd30afe62a632bdd169e1ea70"
       }
     },
     {
