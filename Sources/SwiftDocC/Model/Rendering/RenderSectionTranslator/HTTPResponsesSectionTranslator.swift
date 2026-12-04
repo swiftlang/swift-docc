@@ -71,7 +71,7 @@ struct HTTPResponsesSectionTranslator: RenderSectionTranslator {
     }
     
     // Default reason strings in case one not explicitly set.
-    private static let reasonForStatusCode: [UInt: String] = [
+    static let reasonForStatusCode: [UInt: String] = [
         100: "Continue",
         101: "Switching Protocols",
         200: "OK",
