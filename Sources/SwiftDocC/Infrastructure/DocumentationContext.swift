@@ -73,7 +73,7 @@ public class DocumentationContext {
     let dataProvider: any DataProvider
 
     /// The collection of input files that the context was created from.
-    package let inputs: DocumentationContext.Inputs
+    let inputs: DocumentationContext.Inputs
 
     /// A collection of configuration for this context.
     public let configuration: Configuration
