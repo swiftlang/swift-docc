@@ -984,6 +984,42 @@ struct AvailabilityTests {
         #expect(renderNode.metadata.platforms?.map(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "macOS", "tvOS"])
     }
     
+    @Test(arguments: [
+        // iOS behaves differently from other platforms and is tested separately below
+        (PlatformName.catalyst, Self.catalyst),
+        (PlatformName.macOS,    Self.macOS),
+        (PlatformName.watchOS,  Self.watchOS),
+        (PlatformName.tvOS,     Self.tvOS),
+        (PlatformName.visionOS, Self.visionOS),
+    ], [
+        "1.2.3", nil
+    ])
+    func symbolWithWildcardUnconditionalDeprecationDisplayDefaultAvailability(platformInfo: (name: PlatformName, platform: SymbolGraph.Platform), defaultVersion: String?) async throws {
+        let platformName = platformInfo.name
+        let platform     = platformInfo.platform
+        
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: [
+                makeSymbol(id: "symbol-id", kind: .struct, pathComponents: ["SomeStruct"], availability: [
+                    .init(domainName: nil, introduced: nil, deprecated: nil, isUnconditionallyDeprecated: true),
+                ]),
+            ]))
+            InfoPlist(defaultAvailability: [
+                .init(platformName: platformName, platformVersion: defaultVersion),
+            ])
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        let expectedVersionString = defaultVersion ?? "<no-version>"
+        
+        let moduleReference = try #require(context.soleRootModuleReference)
+        let moduleRenderNode = try makeRenderNode(for: moduleReference, in: context)
+        #expect(moduleRenderNode.platformNamesAndIntroducedVersions() == ["\(platformName.displayName) \(expectedVersionString)"])
+        
+        let renderNode = try makeRenderNode(symbolID: "symbol-id", in: context)
+        #expect(renderNode.platformNamesAndIntroducedVersions() == ["\(platformName.displayName) \(expectedVersionString)"])
+    }
+    
     // MARK: In-Source Availability
     
     @Test(arguments: Self.allMainPlatforms)
