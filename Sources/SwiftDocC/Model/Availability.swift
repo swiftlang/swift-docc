@@ -150,10 +150,12 @@ struct Availability {
                 continue
             }
             if knownPlatforms[selectorPlatform].source < .foundInSymbolGraph {
-                knownPlatforms[selectorPlatform].source = .foundInSymbolGraph
                 // Check that symbol doesn't have any "default" availability from the Info.plist before setting an empty "available" state
                 if case .unavailable = knownPlatforms[selectorPlatform].state {
+                    knownPlatforms[selectorPlatform].source = .foundInSymbolGraph
                     knownPlatforms[selectorPlatform].state = .available(introduced: nil, deprecated: nil, isUnconditionallyDeprecated: false)
+                } else {
+                    knownPlatforms[selectorPlatform].source = .foundInSymbolGraphWithDefaultAvailability
                 }
             }
             
@@ -192,18 +194,6 @@ struct Availability {
                     let canonicalName = Self.displayNameForCustomPlatform(domain.rawValue)
                     customPlatformsByName[canonicalName] = makeInformation(for: availability, currentIntroducedVersion: customPlatformsByName[canonicalName]?.state.introduced)
                 }
-            }
-        }
-        
-        // If "*" is unconditionally deprecated, reset all the found-in-symbol-graph platforms unless they have an introduced version from the Info.plist.
-        if case .available(_, _, true) = knownPlatforms[.wildcard].state {
-            for offset in 0 ..< KnownPlatform.wildcard.rawValue {
-                let info = knownPlatforms[offset]
-                guard info.source == .foundInSymbolGraph, !info.state.hasVersions else {
-                    continue
-                }
-                
-                knownPlatforms[offset] = .init(state: .unavailable, source: .initialValue)
             }
         }
     }
@@ -269,10 +259,13 @@ struct Availability {
         }
         
         // !!!: Preserve the bug that "iPadOS" availability only fills from in-source availability when it either comes from the iOS symbol graph or when it has an introduced version (rdar://172280267)
-        if valueToCopy.source == .inSourceAttribute || valueToCopy.source == .foundInSymbolGraph {
+        switch valueToCopy.source {
+        case .inSourceAttribute, .foundInSymbolGraph, .foundInSymbolGraphWithDefaultAvailability:
             guard introduced != nil || _canFillFallbackPlatformsWithoutIntroducedVersion else {
                 return
             }
+        default:
+            break
         }
         
         let iOSHasVersions = introduced != nil || deprecated != nil
@@ -286,10 +279,16 @@ struct Availability {
                     knownPlatforms[platform] = valueToCopy
                 
                 // If the other platform (iPadOS or Catalyst) is available but we have more information about iOS, prefer the "fallback" information from iOS.
-                case .defaultFromPropertyList, .foundInSymbolGraph:
-                    if otherInfo.source < valueToCopy.source,
-                       (iOSHasVersions || !otherInfo.state.hasVersions)
-                    {
+                case .defaultFromPropertyList, .foundInSymbolGraph, .foundInSymbolGraphWithDefaultAvailability:
+                    guard valueToCopy.source != .notFoundInSymbolGraph else {
+                        return
+                    }
+                    let shouldFallback = switch (iOSHasVersions, otherInfo.state.hasVersions) {
+                        case (true, false): true
+                        case (false, true): false
+                        default:            otherInfo.source < valueToCopy.source
+                    }
+                    if shouldFallback {
                         knownPlatforms[platform] = valueToCopy
                     }
                 case .rolledBackToPropertyListAfterEncounteringDirective:
@@ -389,10 +388,22 @@ struct Availability {
     /// - Parameter currentPlatform: The precomputed information regarding which platforms are considered in beta.
     /// - Returns: A list of the final combined availability information for a each platform, in an order that's suitable for display on the rendered page, or `nil` if there's no availability information to display.
     func makePlatforms(_ currentPlatform: CurrentBetaPlatforms) -> [Platform]? {
+        // The wildcard platform is never displayed
+        let knownPlatforms = knownPlatforms.dropLast()
         // We don't want to display a list of _only_ platforms without version information.
         // If we have _some_ platforms with version information, or that come from "definite" sources of availability information,
         // then we want these versionless platforms to display but we don't want to display them if they're all there is.
-        guard knownPlatforms.contains(where: { $0.state.hasVersions || $0.source != .foundInSymbolGraph && $0.source != .initialValue }) || !customPlatformsByName.isEmpty else {
+        func hasReasonToDisplay(_ info: Information) -> Bool {
+            switch info.source {
+            case .initialValue, .notFoundInSymbolGraph, .markedUnavailableInPropertyList:
+                false
+            case .defaultFromPropertyList, .rolledBackToPropertyListAfterEncounteringDirective, .foundInSymbolGraphWithDefaultAvailability, .inSourceAttribute, .directiveOverride:
+                true
+            case .foundInSymbolGraph:
+                info.state.hasVersions
+            }
+        }
+        guard knownPlatforms.contains(where: { hasReasonToDisplay($0) }) || !customPlatformsByName.isEmpty else {
             return nil
         }
         
@@ -418,13 +429,13 @@ struct Availability {
             )
         }
         
-        for (offset, info) in knownPlatforms.dropLast(/* don't display the wildcard */).enumerated() {
+        for (offset, info) in knownPlatforms.enumerated() {
             switch info.source {
                 case .initialValue, .markedUnavailableInPropertyList, .notFoundInSymbolGraph:
                     // Skip any information that's implicitly "unavailable" based on its source
                     continue
                 
-                case .defaultFromPropertyList, .rolledBackToPropertyListAfterEncounteringDirective, .foundInSymbolGraph, .inSourceAttribute, .directiveOverride:
+                case .defaultFromPropertyList, .rolledBackToPropertyListAfterEncounteringDirective, .foundInSymbolGraphWithDefaultAvailability, .foundInSymbolGraph, .inSourceAttribute, .directiveOverride:
                     addPlatformIfInBeta(for: info.state , name: Self.knownPlatformNames[offset], betaVersion: currentPlatform.knownBetaPlatforms[offset])
             }
         }
@@ -484,7 +495,7 @@ struct Availability {
                     // Skip any information that's implicitly "unavailable" based on its source
                     continue
                 
-                case .defaultFromPropertyList, .rolledBackToPropertyListAfterEncounteringDirective, .foundInSymbolGraph, .directiveOverride:
+                case .defaultFromPropertyList, .rolledBackToPropertyListAfterEncounteringDirective, .foundInSymbolGraphWithDefaultAvailability, .foundInSymbolGraph, .directiveOverride:
                     // !!!: Preserve the bug that symbol's render references are only considered in-beta when the introduced version is from in-source attributes (rdar://173773442)
                     return false
                 
@@ -702,6 +713,7 @@ private extension Availability {
             case rolledBackToPropertyListAfterEncounteringDirective
             case markedUnavailableInPropertyList
             case notFoundInSymbolGraph
+            case foundInSymbolGraphWithDefaultAvailability
             case foundInSymbolGraph
             case inSourceAttribute
             case directiveOverride
