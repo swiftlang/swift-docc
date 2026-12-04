@@ -732,6 +732,13 @@ dl {
         color: var(--color-figure-blue);
       }
     }
+    &> p.conditional-constraints {
+        font-size: .82rem;
+        margin: 3px 0 10px 20px;
+        &> code {
+            color: var(--color-secondary-label)
+        }
+    }
   }
   
   &> li:first-child {

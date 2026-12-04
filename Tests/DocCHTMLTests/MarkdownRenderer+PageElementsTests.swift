@@ -1085,6 +1085,116 @@ struct MarkdownRenderer_PageElementsTests {
     }
     
     @Test(arguments: RenderGoal.allCases)
+    func renderingRelationshipsWithConditionalConformance(goal: RenderGoal) throws {
+        let equatablePath = "documentation/Swift/Equatable/index.html".lowercased()
+        let hashablePath  = "documentation/Swift/Hashable/index.html".lowercased()
+        let sendablePath  = "documentation/Swift/Sendable/index.html".lowercased()
+
+        let elements = [equatablePath: "Equatable", hashablePath: "Hashable", sendablePath: "Sendable"].map { path, name in
+            LinkedElement(
+                path: path,
+                names: .single(.symbol(name)),
+                subheadings: .single(.symbol([
+                    .init(text: "protocol ", kind: .decorator),
+                    .init(text: name, kind: .identifier),
+                ])),
+                abstract: nil
+            )
+        }
+
+        let options = ConditionalConformance.ConstraintRenderOptions(isLeaf: false, parentName: nil, selfName: "Something")
+
+        // All constraints on the same type and relationship are folded into a single clause.
+        let singleConstraint = try #require(ConditionalConformance(
+            conformanceConstraints: [.init(kind: .conformance, leftTypeName: "Element", rightTypeName: "Equatable")],
+            availabilityConstraints: nil,
+            options: options
+        ))
+        // Constraints on different types are rendered as a list.
+        let multipleConstraints = try #require(ConditionalConformance(
+            conformanceConstraints: [
+                .init(kind: .conformance, leftTypeName: "Element", rightTypeName: "Hashable"),
+                .init(kind: .sameType,    leftTypeName: "Key",     rightTypeName: "Int"),
+            ],
+            availabilityConstraints: nil,
+            options: options
+        ))
+
+        var renderer = makeRenderer(goal: goal, elementsToReturn: elements)
+        let section = renderer.groupedListSection(named: "Relationships", groups: [
+            .swift: [
+                .init(title: "Conforms To", references: [(equatablePath, singleConstraint), (hashablePath, multipleConstraints), (sendablePath, nil)])
+            ]
+        ])
+
+        // The conditional constraints are rendered after the link (and are not part of it) for the symbols that have them.
+        switch goal {
+        case .richness:
+            section.assertMatches(prettyFormatted: true, expected: """
+            <section id="Relationships">
+              <h2>
+                <a href="#Relationships">Relationships</a>
+              </h2>
+              <h3 id="Conforms-To">
+                <a href="#Conforms-To">Conforms To</a>
+              </h3>
+              <ul>
+                <li>
+                  <a href="../../../swift/equatable/index.html">
+                    <code>Equatable</code>
+                  </a>
+                  <p class="conditional-constraints">
+                    Conforms when <code>Element</code> conforms to <code>Equatable</code>.
+                  </p>
+                </li>
+                <li>
+                  <a href="../../../swift/hashable/index.html">
+                    <code>Hashable</code>
+                  </a>
+                  <p class="conditional-constraints">
+                    Conforms when <code>Element</code> conforms to <code>Hashable</code> and <code>Key</code> is <code>Int</code>.
+                  </p>
+                </li>
+                <li>
+                  <a href="../../../swift/sendable/index.html">
+                    <code>Sendable</code>
+                  </a>
+                </li>
+              </ul>
+            </section>
+            """)
+        case .conciseness:
+            section.assertMatches(prettyFormatted: true, expected: """
+            <h2>Relationships</h2>
+            <h3>Conforms To</h3>
+            <ul>
+              <li>
+                <a href="../../../swift/equatable/index.html">
+                  <code>Equatable</code>
+                </a>
+                <p>
+                  Conforms when <code>Element</code> conforms to <code>Equatable</code>.
+                </p>
+              </li>
+              <li>
+                <a href="../../../swift/hashable/index.html">
+                  <code>Hashable</code>
+                </a>
+                <p>
+                  Conforms when <code>Element</code> conforms to <code>Hashable</code> and <code>Key</code> is <code>Int</code>.
+                </p>
+              </li>
+              <li>
+                <a href="../../../swift/sendable/index.html">
+                  <code>Sendable</code>
+                </a>
+              </li>
+            </ul>
+            """)
+        }
+    }
+
+    @Test(arguments: RenderGoal.allCases)
     func testEmptyDiscussionSection(goal: RenderGoal) {
         var renderer = makeRenderer(goal: goal)
         let discussion = renderer.discussion([], fallbackSectionName: "Fallback")

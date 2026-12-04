@@ -401,7 +401,7 @@ package struct HTMLRenderer {
         if featureFlags.isMentionedInEnabled {
             articleElements.append(contentsOf:
                 renderer.groupedListSection(named: "Mentioned in", groups: [
-                    .swift: [.init(title: nil, references: context.articleSymbolMentions.articlesMentioning(reference).map(\.absoluteString))]
+                    .swift: [.init(title: nil, references: context.articleSymbolMentions.articlesMentioning(reference).map({ ($0.absoluteString, nil) }))]
                 ])
             )
         }
@@ -459,13 +459,16 @@ package struct HTMLRenderer {
         {
             articleElements.append(contentsOf:
                 renderer.groupedListSection(named: "Relationships", groups: relationships.mapValues { section in
-                    section.groups.sorted(by: \.sectionOrder).map {
-                        .init(title: $0.sectionTitle, references: $0.destinations.compactMap { topic in
-                            switch topic {
-                                case .resolved(.success(let reference)): reference.absoluteString
-                                case .unresolved, .resolved(.failure):   nil
-                            }
-                        })
+                    section.groups.sorted(by: \.sectionOrder).map { group in
+                        var references = [(String, ConditionalConformance?)]()
+                        
+                        for topic in group.destinations {
+                            guard case .resolved(.success(let reference)) = topic else { continue }
+                            let conditionalConformance = ConditionalConformance(for: reference, collectedConstraints: section.constraints, context: context)
+                            references.append((reference.absoluteString, conditionalConformance))
+                        }
+                        
+                        return .init(title: group.sectionTitle, references: references)
                     }
                 })
             )
