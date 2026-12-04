@@ -101,7 +101,7 @@ extension DocumentationContext {
         ///
         /// This is used when a built documentation is hosted in a known location.
         public let baseURL: URL
-
+        
         /// Creates a new collection of build inputs for a unit of documentation.
         ///
         /// - Parameters:

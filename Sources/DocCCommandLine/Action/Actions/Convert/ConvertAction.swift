@@ -205,6 +205,7 @@ public struct ConvertAction: AsyncAction {
                 options: catalogDiscoveryOptions
             )
         }
+        
         self.configuration = configuration
         
         self.inputs = inputs
