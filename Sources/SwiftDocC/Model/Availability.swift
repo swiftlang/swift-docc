@@ -287,9 +287,12 @@ struct Availability {
                 
                 // If the other platform (iPadOS or Catalyst) is available but we have more information about iOS, prefer the "fallback" information from iOS.
                 case .defaultFromPropertyList, .foundInSymbolGraph:
-                    if otherInfo.source < valueToCopy.source,
-                       (iOSHasVersions || !otherInfo.state.hasVersions)
-                    {
+                    let shouldFallback = switch (iOSHasVersions, otherInfo.state.hasVersions) {
+                        case (true, false): true
+                        case (false, true): false
+                        default:            otherInfo.source < valueToCopy.source
+                    }
+                    if shouldFallback {
                         knownPlatforms[platform] = valueToCopy
                     }
                 case .rolledBackToPropertyListAfterEncounteringDirective:
