@@ -21,8 +21,8 @@
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<html>` element.
-package func html(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
-    ._element(.html, attributes: attributes , contents: contents)
+package func html(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    ._element(.html, attributes: attributes , contents: contents())
 }
 
 // MARK: - Metadata
@@ -35,8 +35,8 @@ package func html(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<head>` element.
-package func head(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
-    ._element(.head, attributes: attributes, contents: contents)
+package func head(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    ._element(.head, attributes: attributes, contents: contents())
 }
 
 /// Creates a new `<base>` element with the given attributes.
@@ -94,8 +94,8 @@ package func title(attributes: [HTMLNode.Attribute] = [], text: String) -> HTMLN
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<body>` element.
-package func body(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
-    ._element(.body, attributes: attributes, contents: contents)
+package func body(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    ._element(.body, attributes: attributes, contents: contents())
 }
 
 /// Creates a new `<address>` element with the given attributes and contents.
@@ -142,8 +142,8 @@ package func aside(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) 
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<footer>` element.
-package func footer(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
-    ._element(.footer, attributes: attributes, contents: contents)
+package func footer(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    ._element(.footer, attributes: attributes, contents: contents())
 }
 
 /// Creates a new `<h1>` element with the given attributes and contents.
@@ -154,8 +154,8 @@ package func footer(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode])
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<h1>` element.
-package func h1(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
-    ._element(.h1, attributes: attributes, contents: contents)
+package func h1(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    ._element(.h1, attributes: attributes, contents: contents())
 }
 
 /// Creates a new `<h2>` element with the given attributes and contents.
@@ -166,8 +166,8 @@ package func h1(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> 
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<h2>` element.
-package func h2(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
-    ._element(.h2, attributes: attributes, contents: contents)
+package func h2(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    ._element(.h2, attributes: attributes, contents: contents())
 }
 
 /// Creates a new heading element of a given level with the given attributes and contents.
@@ -200,7 +200,8 @@ func heading(level: Int, attributes: [HTMLNode.Attribute] = [], contents: [HTMLN
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<hgroup>` element.
-package func hgroup(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
+package func hgroup(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    let contents = contents()
     assert(contents.allSatisfy {
         switch $0._tag {
             case .p, .h1, .h2, .h3, .h4, .h5, .h6: true
@@ -218,8 +219,8 @@ package func hgroup(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode])
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<header>` element.
-package func header(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
-    ._element(.header, attributes: attributes, contents: contents)
+package func header(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    ._element(.header, attributes: attributes, contents: contents())
 }
 
 /// Creates a new `<nav>` element with the given attributes and contents.
@@ -460,8 +461,8 @@ package func ul(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> 
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<a>` element.
-package func a(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
-    ._element(.a, attributes: attributes, contents: contents)
+package func a(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    ._element(.a, attributes: attributes, contents: contents())
 }
 
 /// Creates a new `<abbr>` element with the given attributes and contents.
@@ -1110,8 +1111,8 @@ func dataList(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HT
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<fieldset>` element.
-package func fieldSet(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
-    ._element(.fieldset, attributes: attributes, contents: contents)
+package func fieldSet(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    ._element(.fieldset, attributes: attributes, contents: contents())
 }
 
 /// Creates a new `<form>` element with the given attributes and contents.
@@ -1147,8 +1148,8 @@ package func input(_ attributes: HTMLNode.Attribute...) -> HTMLNode {
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<label>` element.
-package func label(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
-    ._element(.label, attributes: attributes, contents: contents)
+package func label(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    ._element(.label, attributes: attributes, contents: contents())
 }
 
 /// Creates a new `<legend>` element with the given attributes and contents.
@@ -1160,8 +1161,8 @@ package func label(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) 
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<legend>` element.
-package func legend(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
-    ._element(.legend, attributes: attributes, contents: contents)
+package func legend(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    ._element(.legend, attributes: attributes, contents: contents())
 }
 
 /// Creates a new `<meter>` element with the given attributes and contents.

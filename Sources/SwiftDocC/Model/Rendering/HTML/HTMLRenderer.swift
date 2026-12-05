@@ -185,10 +185,6 @@ package struct HTMLRenderer {
     mutating func renderArticle(_ article: Article) -> RenderedPageInfo {
         let node = context.documentationCache[reference]!
         let isDeprecated = article.availability.isDeprecated
-        let hgroupElements: [HTMLNode] = [
-            p(contents: [.text(article.topics == nil ? "Article": "API collection")]),
-            h1(contents: [.text(node.name.plainText)] + (isDeprecated ? [small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])] : [])),
-        ]
         var heroElements = [
             // Breadcrumbs
             renderer.breadcrumbs(
@@ -196,8 +192,17 @@ package struct HTMLRenderer {
                 currentPageNames: .single(.conceptual(node.name.plainText)),
                 isDeprecated: isDeprecated
             ),
-            // Eyebrow, title and deprecated/beta status
-            hgroup(contents: hgroupElements),
+            // Eyebrow and title
+            hgroup {
+                p(contents: [.text(article.topics == nil ? "Article": "API collection")])
+                h1 {
+                    node.name.plainText
+                    if isDeprecated {
+                        small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])
+                    }
+                }
+
+            }
         ]
         
         // Abstract
@@ -286,34 +291,38 @@ package struct HTMLRenderer {
         }
         
         // Eyebrow and title, and status tag if applicable.
-        let statusTag: [HTMLNode] = if isDeprecated {
-            [small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])]
+        let statusTag: HTMLNode? = if isDeprecated {
+            small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])
         } else if isBeta {
-            [small(attributes: [.class("beta-tag")], contents: [.text("Beta")])]
+            small(attributes: [.class("beta-tag")], contents: [.text("Beta")])
         } else {
-            []
+            nil
         }
-        var hgroupElements = [
+        heroElements.append(hgroup {
             p(contents: [.text(symbol.roleHeading)])
-        ]
-        switch symbol.titleVariants.values(goal: goal) {
-            case .single(let title):
-                hgroupElements.append(
-                    h1(contents: renderer.wordBreak(symbolName: title) + statusTag)
-                )
-            case .languageSpecific(let languageSpecificTitles):
-                for (language, languageSpecificTitle) in languageSpecificTitles.sorted(by: { $0.key < $1.key }) {
-                    hgroupElements.append(
-                        h1(attributes: [language.filterAttribute], contents: renderer.wordBreak(symbolName: languageSpecificTitle) + statusTag)
-                    )
-                }
-            case .empty:
-                // This shouldn't happen but because of a shortcoming in the API design of `DocumentationDataVariants`, it can't be guaranteed.
-                hgroupElements.append(
-                    h1(contents: renderer.wordBreak(symbolName: symbol.title /* This is internally force unwrapped */) + statusTag)
-                )
-        }
-        heroElements.append(hgroup(contents: consume hgroupElements))
+            
+            switch symbol.titleVariants.values(goal: goal) {
+                case .single(let title):
+                    h1 {
+                        renderer.wordBreak(symbolName: title)
+                        if let statusTag { statusTag }
+                    }
+                    
+                case .languageSpecific(let languageSpecificTitles):
+                    for (language, languageSpecificTitle) in languageSpecificTitles.sorted(by: { $0.key < $1.key }) {
+                        h1(language.filterAttribute) {
+                            renderer.wordBreak(symbolName: languageSpecificTitle)
+                            if let statusTag { statusTag }
+                        }
+                    }
+                case .empty:
+                    // This shouldn't happen but because of a shortcoming in the API design of `DocumentationDataVariants`, it can't be guaranteed.
+                    h1 {
+                        renderer.wordBreak(symbolName: symbol.title /* This is internally force unwrapped */)
+                        if let statusTag { statusTag }
+                    }
+            }
+        })
         
         // Abstract
         let inheritDocs = context.configuration.externalMetadata.inheritDocs
