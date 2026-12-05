@@ -353,8 +353,15 @@ package struct HTMLRenderer {
             }
         }
         
-        // TODO: Constraints
-        
+        // Constraints ("Available when...")
+        if let conditionalConformance = ConditionalConformance(for: reference, collectedConstraints: [:], context: context) {
+            var sentence: [HTMLNode] = [.text("\(conditionalConformance.availabilityPrefix) ")]
+            for markup in conditionalConformance.conformanceText {
+                renderer.visit(markup, into: &sentence)
+            }
+            heroElements.append(p(contents: sentence))
+        }
+
         // Deprecation message
         if let deprecationMessage = symbol.deprecatedSummary?.content {
             heroElements.append(makeDeprecationSummaryAside(for: deprecationMessage))
