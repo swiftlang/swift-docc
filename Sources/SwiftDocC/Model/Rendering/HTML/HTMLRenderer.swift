@@ -354,7 +354,7 @@ package struct HTMLRenderer {
         }
         
         // Constraints ("Available when...")
-        if let conditionalConformance = ConditionalConformance(for: reference, collectedConstraints: [:], context: context) {
+        if let conditionalConformance = ConditionalConformance(for: reference, collectedConstraints: nil, context: context) {
             var sentence: [HTMLNode] = [.text("\(conditionalConformance.availabilityPrefix) ")]
             for markup in conditionalConformance.conformanceText {
                 renderer.visit(markup, into: &sentence)
