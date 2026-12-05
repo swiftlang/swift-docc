@@ -906,6 +906,32 @@ struct MarkdownOutputTests {
         #expect(node.markdown == content)
     }
     
+    @Test(arguments: [
+        // A block quote aside
+        ("> Tip: This aside is the first content in the discussion.", "> Tip: This aside is the first content in the discussion."),
+        // A tagged list item, which is rendered as an aside (for example, AnyColumn.encoded(_:using:) in TabularData)
+        ("- Throws: This is the first content in the discussion.", "> Throws: This is the first content in the discussion."),
+    ])
+    func asideAtStartOfSectionIsNotAppendedToSectionHeading(source: String, expectedAside: String) async throws {
+        // The "Overview" heading isn't authored. It's added when the symbol's discussion section is rendered.
+        let catalog = catalog(files: [
+            JSONFile(name: "MarkdownOutput.symbols.json", content: makeSymbolGraph(moduleName: "MarkdownOutput", symbols: [
+                makeSymbol(id: "markdown-symbol-id", kind: .struct, pathComponents: ["MarkdownSymbol"], docComment: """
+                    Abstract.
+
+                    \(source)
+                    """)
+            ]))
+        ])
+
+        let (node, _) = try await markdownOutput(catalog: catalog, path: "MarkdownSymbol")
+        #expect(node.markdown.contains("""
+            ## Overview
+
+            \(expectedAside)
+            """))
+    }
+    
     @Test
     func rawHTMLBlocksAndCommentsAreRemoved() async throws {
         let catalog = catalog(files: [
@@ -1112,6 +1138,53 @@ struct MarkdownOutputTests {
         let (childlessNode, _) = try await markdownOutput(catalog: catalog, path: "ChildlessSymbol")
         #expect(childlessNode.markdown.contains("## Topics") == false)
         #expect(childlessNode.markdown.contains("## See Also") == false)
+    }
+        
+    // Doxygen support is intentionally limited. Currently, the @abstract is added to the discussion (rdar://152423453). If that changes, this test will need to be updated.
+    @Test
+    func doxygenCommandsAreRepresentedInContent() async throws {
+        // Every command that swift-markdown's `.parseMinimalDoxygen` option recognizes:
+        // `@abstract` (or `@brief`), `@discussion`, `@note`, `@param`, and `@returns` (or `@return` / `@result`).
+        let catalog = catalog(files: [
+            JSONFile(name: "MarkdownOutput.symbols.json", content: makeSymbolGraph(moduleName: "MarkdownOutput", symbols: [
+                makeSymbol(id: "doxygen-function-id", kind: .func, pathComponents: ["doxygenFunction(_:)"], docComment: """
+                    @abstract The abstract.
+                    @discussion The discussion.
+                    @note The note.
+                    @param arg The argument.
+                    @returns The return value.
+                    """)
+            ]))
+        ])
+
+        let (node, _) = try await markdownOutput(catalog: catalog, path: "doxygenFunction(_:)")
+        
+        let expectedParameters = """
+        ## Parameters
+
+        `arg`
+
+        The argument.
+        """
+        
+        let expectedReturn = """
+        ## Return value
+
+        The return value.
+        """
+
+        let expectedDiscussion = """
+        ## Discussion
+        
+        The abstract.
+        
+        The discussion.
+        
+        > Note: The note.
+        """
+        #expect(node.markdown.contains(expectedParameters))
+        #expect(node.markdown.contains(expectedReturn))
+        #expect(node.markdown.contains(expectedDiscussion))
     }
     
     // MARK: - Automatic curation
