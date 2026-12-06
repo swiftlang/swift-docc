@@ -1766,11 +1766,13 @@ public class DocumentationContext {
         registeredAssets(inContexts: [DataAsset.Context.download], forBundleID: bundleID)
     }
 
-    /// Returns a list of all the custom scripts that registered for a given `bundleID`.
+    /// Returns a list of all the JavaScript assets that registered for a given `bundleID`.
     ///
-    /// - Parameter bundleID: The identifier of the bundle to return custom scripts for.
-    /// - Returns: A list of all the custom scripts for the given bundle.
-    public func registeredCustomScripts(for bundleID: DocumentationContext.Inputs.Identifier) -> [DataAsset] {
+    /// These are the JavaScript files that the catalog's `custom.js` file can import.
+    ///
+    /// - Parameter bundleID: The identifier of the bundle to return JavaScript assets for.
+    /// - Returns: A list of all the JavaScript assets for the given bundle.
+    public func registeredScriptAssets(for bundleID: DocumentationContext.Inputs.Identifier) -> [DataAsset] {
         return registeredAssets(withExtensions: DocumentationContext.supportedScriptExtensions, forBundleID: bundleID)
     }
     

@@ -490,7 +490,7 @@ extension Docc {
             @Flag(
                 name: .customLong("custom-scripts"),
                 inversion: .prefixedEnableDisable,
-                help: ArgumentHelp("Support custom scripts, configured with a `custom-scripts.json` file in the documentation catalog.", discussion: """
+                help: ArgumentHelp("Support custom scripts in the documentation catalog (entry point: `\(DocumentationCatalogFileTypes.customScriptsEntryPointFileName)`).", discussion: """
                 Pass '--disable-custom-scripts' when building documentation from sources you don't trust, for example on a documentation hosting service.
                 """)
             )

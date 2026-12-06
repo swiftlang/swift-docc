@@ -8,7 +8,6 @@
  See https://swift.org/CONTRIBUTORS.txt for Swift project authors
 */
 
-import Foundation
 import Testing
 import DocCHTML
 @testable import SwiftDocC
@@ -228,8 +227,8 @@ struct HTMLRenderFullPageTests {
         }
     }
     
-    @Test
-    func includesCustomScriptsAtEndOfFullPageBody() async throws {
+    @Test(arguments: [true, false])
+    func includesCustomScriptsEntryPointAtEndOfFullPageBody(includesCustomScripts: Bool) async throws {
         let fullPage = HTMLRenderer.makeFullPage(
             pageInfo: .init(
                 content: article(contents: []),
@@ -239,51 +238,16 @@ struct HTMLRenderFullPageTests {
             for: reference,
             hasFaviconICO: false,
             hasFaviconSVG: false,
-            customScripts: [
-                .init(name: "local-script"),
-                .init(name: "async-local-script.js", async: true),
-                .init(url: "https://example.com/external-script.js", type: "module", integrity: "sha384-abc"),
-            ]
+            includesCustomScripts: includesCustomScripts
         )
         
         let formattedPage = String(decoding: HTMLFormatter.format(fullPage, options: .prettyPrint), as: UTF8.self)
         #expect(formattedPage.contains("""
             </footer>
-            <script src="../../../../custom-scripts/local-script.js"></script>
-            <script async src="../../../../custom-scripts/async-local-script.js"></script>
-            <script crossorigin="anonymous" integrity="sha384-abc" src="https://example.com/external-script.js" type="module"></script>
+            <script src="../../../../custom-scripts/custom.js" type="module"></script>
           </body>
-        """))
-    }
-    
-    @Test
-    func preparesCustomScriptsFromFile() async throws {
-        let fileSystem = try TestFileSystem(folders: [
-            Folder(name: "path", content: [
-                TextFile(name: "custom-scripts.json", utf8Content: """
-                [
-                    { "name": "local-script", "run": "on-navigate" },
-                    { "url": "https://example.com/external-script.js", "integrity": "sha384-abc" },
-                    { "url": "https://example.com/invalid.js", "name": "invalid" },
-                    { "async": true }
-                ]
-                """),
-            ]),
-        ])
-        
-        let customScripts = try HTMLRenderer.prepareForFullPage(
-            customHeader: nil,
-            customFooter: nil,
-            customScripts: URL(fileURLWithPath: "/path/custom-scripts.json"),
-            fileManager: fileSystem
-        ).customScripts
-        // Custom scripts without exactly one of a `url` or a `name` are skipped.
-        #expect(customScripts == [
-            .init(name: "local-script"),
-            .init(url: "https://example.com/external-script.js", integrity: "sha384-abc"),
-        ])
-        
-        #expect(try HTMLRenderer.prepareForFullPage(customHeader: nil, customFooter: nil, fileManager: fileSystem).customScripts.isEmpty)
+        """) == includesCustomScripts)
+        #expect(formattedPage.contains("custom-scripts") == includesCustomScripts)
     }
 }
 

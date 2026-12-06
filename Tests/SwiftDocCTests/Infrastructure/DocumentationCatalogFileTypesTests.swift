@@ -24,8 +24,8 @@ class DocumentationCatalogFileTypesTests: XCTestCase {
         assertThat(DocumentationCatalogFileTypes.isThemeSettingsFile, matchesFilesNamed: "theme-settings", withExtension: "json")
     }
     
-    func testIsCustomScriptsFile() {
-        assertThat(DocumentationCatalogFileTypes.isCustomScriptsFile, matchesFilesNamed: "custom-scripts", withExtension: "json")
+    func testIsCustomScriptsEntryPoint() {
+        assertThat(DocumentationCatalogFileTypes.isCustomScriptsEntryPoint, matchesFilesNamed: "custom", withExtension: "js")
     }
     
     func testIsCustomFavicon() {

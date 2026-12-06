@@ -254,7 +254,7 @@ Most notably:
 - ``PageColor`` allows you to set an accent color of a page.
 
 @Comment {
-    TODO: Add user-facing documentation for custom scripts (`custom-scripts.json`),
+    TODO: Add user-facing documentation for custom scripts (`custom.js`),
     either here or in a new article, once the feature has been tested by early
     adopters.
 }

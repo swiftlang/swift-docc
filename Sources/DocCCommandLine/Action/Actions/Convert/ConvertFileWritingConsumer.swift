@@ -143,21 +143,30 @@ struct ConvertFileWritingConsumer: _WillBeMadeNonPublicConvertOutputConsumer, Ex
             try copyAsset(downloadAsset, to: downloadsDirectory)
         }
         
-        // Copy custom scripts to the archive if this feature is enabled.
-        if enableCustomScripts {
-            // Create custom-scripts directory in the archive if needed. Do not append
-            // the catalog identifier: when merging archives, only the first archive's
-            // custom-scripts.json and custom-scripts directory survive (mirroring the
-            // behavior of theme-settings.json and the favicon), so there is no need
-            // to namespace the custom-scripts directory with a catalog identifier.
+        // If the catalog has a `custom.js` file and this feature is enabled, copy `custom.js`
+        // into the archive's custom-scripts directory, along with the catalog's other
+        // JavaScript files so `custom.js` can import them.
+        if inputs.customScriptsEntryPoint != nil, enableCustomScripts {
+            // Do not append the catalog identifier: when merging archives, only the first
+            // archive's custom-scripts directory survives (mirroring the behavior of
+            // theme-settings.json and the favicon), so there is no need to namespace the
+            // custom-scripts directory with a catalog identifier.
             let scriptsDirectory = targetFolder
                 .appendingPathComponent(NodeURLGenerator.Path.customScriptsFolderName, isDirectory: true)
             if !outputFileManager.directoryExists(atPath: scriptsDirectory.path) {
                 try outputFileManager.createDirectory(at: scriptsDirectory, withIntermediateDirectories: true, attributes: nil)
             }
-        
-            for customScript in context.registeredCustomScripts(for: inputsID) {
-                try copyAsset(customScript, to: scriptsDirectory)
+            
+            // The renderer template may already contain an empty `custom.js`, which prevents a 404
+            // on websites without custom scripts. If so, remove it so that the catalog's `custom.js`
+            // replaces it.
+            let templateEntryPoint = scriptsDirectory.appendingPathComponent(DocumentationCatalogFileTypes.customScriptsEntryPointFileName, isDirectory: false)
+            if outputFileManager.fileExists(atPath: templateEntryPoint.path) {
+                try outputFileManager.removeItem(at: templateEntryPoint)
+            }
+            
+            for scriptAsset in context.registeredScriptAssets(for: inputsID) {
+                try copyAsset(scriptAsset, to: scriptsDirectory)
             }
         }
 
@@ -194,16 +203,6 @@ struct ConvertFileWritingConsumer: _WillBeMadeNonPublicConvertOutputConsumer, Ex
                 try outputFileManager.removeItem(at: targetFile)
             }
             try inputFileManager.copyItem(at: customFavicon, to: targetFile, writingUsing: outputFileManager)
-        }
-        
-        // Copy the `custom-scripts.json` file to the archive if one is provided
-        // and the feature is enabled.
-        if let customScripts = inputs.customScripts, enableCustomScripts {
-            let targetFile = targetFolder.appendingPathComponent(customScripts.lastPathComponent, isDirectory: false)
-            if outputFileManager.fileExists(atPath: targetFile.path) {
-                try outputFileManager.removeItem(at: targetFile)
-            }
-            try inputFileManager.copyItem(at: customScripts, to: targetFile, writingUsing: outputFileManager)
         }
     }
     

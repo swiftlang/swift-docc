@@ -9,7 +9,6 @@
 */
 
 package import struct Foundation.URL
-private import class Foundation.JSONDecoder
 package import DocCHTML
 
 package extension HTMLRenderer {
@@ -22,7 +21,7 @@ package extension HTMLRenderer {
     ///   - customFooter: A custom HTML footer that the renderer will include in the full-page output.
     ///   - hasFaviconICO: A Boolean value indicating that the documentation has a "favicon.ico" file that the page should link to.
     ///   - hasFaviconSVG: A Boolean value indicating that the documentation has a "favicon.svg" file that the page should link to.
-    ///   - customScripts: Custom scripts that the renderer will include, in order, in the full-page output.
+    ///   - includesCustomScripts: Whether the full-page output should run the catalog's custom scripts, starting from their entry point (`custom.js`).
     /// - Returns: A full-page static HTML document.
     static func makeFullPage(
         pageInfo: RenderedPageInfo,
@@ -31,7 +30,7 @@ package extension HTMLRenderer {
         customFooter: HTMLNode? = nil,
         hasFaviconICO: Bool,
         hasFaviconSVG: Bool,
-        customScripts: [CustomScript] = []
+        includesCustomScripts: Bool = false
     ) -> HTMLNode {
         // Use relative paths to shared assets like a style sheet or favicon.
         let pathPrefixToArchiveRoot = String(repeating: "../", count: reference.url.pathComponents.count - 1)
@@ -130,46 +129,37 @@ package extension HTMLRenderer {
                     customFooter
                 }
                 
-                // 6. Any custom scripts, which go at the end of the <body> so the documentation content exists (and can be manipulated by the scripts) by the time they run
-                for customScript in customScripts {
-                    HTMLNode(
-                        from: customScript,
-                        localScriptsPath: "\(pathPrefixToArchiveRoot)\(NodeURLGenerator.Path.customScriptsFolderName)/"
-                    )
+                // 6. An optional `custom.js` script, which goes at the end of the <body> so the documentation content exists (and can be manipulated by the script) by the time it runs
+                if includesCustomScripts {
+                    script(attributes: [
+                        .src("\(pathPrefixToArchiveRoot)\(NodeURLGenerator.Path.customScriptsFolderName)/\(DocumentationCatalogFileTypes.customScriptsEntryPointFileName)"),
+                        .type("module"),
+                    ], contents: [])
                 }
             }
         }
     }
     
-    /// Prepares the provided custom header, footer, and scripts files to be included in the full-page structure.
+    /// Prepares the provided custom header and footer files to be included in the full-page structure.
     ///
     /// - Parameters:
     ///   - customHeader: A custom HTML file that the renderer will include as a header in the full-page output.
     ///   - customFooter: A custom HTML file that the renderer will include as a footer in the full-page output.
-    ///   - customScripts: A `custom-scripts.json` file that declares custom scripts to include in the full-page output.
-    ///     Custom scripts that don't have exactly one of a `url` or a `name` are skipped.
-    ///   - fileManager: The file manager that the HTML renderer uses to read the custom files.
-    /// - Returns: The custom header, custom footer, and valid custom scripts in the order in which they're declared, ready to be included in the full-page output.
+    ///   - fileManager: The file manager that the HTML renderer uses to read the custom header and footer files.
+    /// - Returns: The transformed custom header and parsed custom footer, ready to be included in the full-page output.
     static func prepareForFullPage(
         customHeader: URL?,
         customFooter: URL?,
-        customScripts: URL? = nil,
         fileManager: some ReadOnlyFileManagerProtocol
-    ) throws -> (customHeader: HTMLNode?, customFooter: HTMLNode?, customScripts: [CustomScript]) {
+    ) throws -> (customHeader: HTMLNode?, customFooter: HTMLNode?) {
         func parse(contentsOf url: URL) throws -> HTMLNode? {
             let content = String(decoding: try fileManager.contents(of: url), as: UTF8.self)
             return HTMLNode(verbatimCustomHeaderOrFooter: content)
         }
         
-        func parseCustomScripts(contentsOf url: URL) throws -> [CustomScript] {
-            try JSONDecoder().decode([CustomScript].self, from: try fileManager.contents(of: url))
-                .filter { ($0.url == nil) != ($0.name == nil) }
-        }
-        
         return (
             customHeader: try customHeader.flatMap(parse(contentsOf:)),
-            customFooter: try customFooter.flatMap(parse(contentsOf:)),
-            customScripts: try customScripts.map(parseCustomScripts(contentsOf:)) ?? []
+            customFooter: try customFooter.flatMap(parse(contentsOf:))
         )
     }
 }

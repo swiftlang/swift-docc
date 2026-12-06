@@ -93,12 +93,12 @@ public enum DocumentationCatalogFileTypes {
         return url.lastPathComponent.lowercased() == customFaviconFileName
     }
     
-    private static let customScriptsFileName = "custom-scripts.json"
-    /// Checks if a file is `custom-scripts.json`.
+    package static let customScriptsEntryPointFileName = "custom.js"
+    /// Checks if a file is the custom scripts' entry point, `custom.js`.
     /// - Parameter url: The file to check.
-    /// - Returns: Whether or not the file at `url` is `custom-scripts.json`.
-    public static func isCustomScriptsFile(_ url: URL) -> Bool {
-        return url.lastPathComponent == customScriptsFileName
+    /// - Returns: Whether or not the file at `url` is a `custom.js` file.
+    public static func isCustomScriptsEntryPoint(_ url: URL) -> Bool {
+        return url.lastPathComponent == customScriptsEntryPointFileName
     }
 }
 

@@ -9,7 +9,7 @@
 */
 
 extension Array {
-    mutating func sort(by propertyKeyPath: KeyPath<Element, some Comparable>) {
+    package mutating func sort(by propertyKeyPath: KeyPath<Element, some Comparable>) {
         sort { (first, second) in
             return first[keyPath: propertyKeyPath] < second[keyPath: propertyKeyPath]
         }
@@ -17,7 +17,7 @@ extension Array {
 }
 
 extension Sequence {
-    func sorted(by propertyKeyPath: KeyPath<Element, some Comparable>) -> [Element] {
+    package func sorted(by propertyKeyPath: KeyPath<Element, some Comparable>) -> [Element] {
         return sorted { (first, second) in
             return first[keyPath: propertyKeyPath] < second[keyPath: propertyKeyPath]
         }
