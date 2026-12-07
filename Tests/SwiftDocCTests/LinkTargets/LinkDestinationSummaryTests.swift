@@ -1148,6 +1148,38 @@ struct LinkDestinationSummaryTests {
             #expect(linkSummary.platforms == nil)
         }
     }
+
+    @Test(arguments: [true, false])
+    func moduleIsBetaWhenItsDirectiveOrDefaultAvailabilityIsInBeta(fromDirective: Bool) async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: []))
+            if fromDirective {
+                TextFile(name: "ModuleName.md", utf8Content: """
+                # ``ModuleName``
+
+                @Metadata {
+                  @Available(iOS, introduced: "2.0")
+                }
+
+                Some module.
+                """)
+            } else {
+                InfoPlist(defaultAvailability: [
+                    .init(platformName: .iOS, platformVersion: "2.0"),
+                ])
+            }
+        }
+        var configuration = DocumentationContext.Configuration()
+        configuration.externalMetadata.currentPlatforms = ["iOS": .init(.init(2, 0, 0), beta: true)]
+        let context = try await load(catalog: catalog, configuration: configuration)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        let moduleReference = try #require(context.soleRootModuleReference)
+        let node = try context.entity(with: moduleReference)
+        let renderNode = DocumentationNodeConverter(context: context).convert(node)
+        let summary = try #require(node.externallyLinkableElementSummaries(context: context, renderNode: renderNode).first)
+
+        #expect(summary.isBeta)
+    }
 }
 
 private extension SymbolGraph.Symbol.Availability.AvailabilityItem {
