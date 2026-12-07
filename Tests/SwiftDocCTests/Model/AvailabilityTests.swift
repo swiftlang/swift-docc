@@ -2218,11 +2218,33 @@ struct AvailabilityTests {
         
         #expect(renderNode.metadata.isBeta)
         
-        try withKnownIssue("Symbols are only considered in-beta when the introduced version is from in-source attributes (rdar://173773442)", {
+        withKnownIssue("Symbols are only considered in-beta when the introduced version is from in-source attributes (rdar://173773442)", {
             #expect(renderReference.isBeta)
         }, when: { availabilitySource != .inSourceAttribute })
     }
     
+    @Test(arguments: [true, false])
+    func symbolIsConsideredInBetaWhenCustomPlatformIsCurrentlyInBeta(isInBeta: Bool) async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: [
+                makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
+                    .init(domainName: "CustomOS", introduced: "2.0", deprecated: nil)
+                ])
+            ]))
+        }
+
+        var configuration = DocumentationContext.Configuration()
+        configuration.externalMetadata.currentPlatforms = [
+            "CustomOS": .init(.init(2, 0, 0), beta: isInBeta),
+        ]
+        let context = try await load(catalog: catalog, configuration: configuration)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let (_, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
+
+        #expect(renderReference.isBeta == isInBeta)
+    }
+
     // FIXME: Articles don't display default availability (rdar://173688303)
     // FIXME: Articles are not considered in-beta for any source of availability (rdar://173773442)
     @Test(.bug("rdar://173773442&173688303"), arguments: [AvailabilitySource.infoPlist, .directiveInExtensionFile])
