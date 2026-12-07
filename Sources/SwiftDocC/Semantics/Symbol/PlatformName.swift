@@ -90,7 +90,7 @@ public struct PlatformName: Codable, Hashable, Comparable, Sendable {
         .catalyst, .catalystOSAppExtension,
         .macOS, .macOSAppExtension,
         .tvOS, .tvOSAppExtension,
-        .visionOS, visionOSAppExtension,
+        .visionOS, .visionOSAppExtension,
         .watchOS, .watchOSAppExtension,
         .swift
     ]

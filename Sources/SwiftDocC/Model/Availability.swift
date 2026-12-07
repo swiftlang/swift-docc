@@ -196,18 +196,6 @@ struct Availability {
                 }
             }
         }
-        
-        // If "*" is unconditionally deprecated, reset all the found-in-symbol-graph platforms unless they have an introduced version from the Info.plist.
-        if case .available(_, _, true) = knownPlatforms[.wildcard].state {
-            for offset in 0 ..< KnownPlatform.wildcard.rawValue {
-                let info = knownPlatforms[offset]
-                guard info.source == .foundInSymbolGraph, !info.state.hasVersions else {
-                    continue
-                }
-                
-                knownPlatforms[offset] = .init(state: .unavailable, source: .initialValue)
-            }
-        }
     }
     
     // MARK: Directive availability
@@ -384,10 +372,12 @@ struct Availability {
     /// - Parameter currentPlatform: The precomputed information regarding which platforms are considered in beta.
     /// - Returns: A list of the final combined availability information for a each platform, in an order that's suitable for display on the rendered page, or `nil` if there's no availability information to display.
     func makePlatforms(_ currentPlatform: CurrentBetaPlatforms) -> [Platform]? {
+        // The wildcard platform is never displayed
+        let knownPlatformsWithoutWildcard = knownPlatforms.dropLast()
         // We don't want to display a list of _only_ platforms without version information.
         // If we have _some_ platforms with version information, or that come from "definite" sources of availability information,
         // then we want these versionless platforms to display but we don't want to display them if they're all there is.
-        guard knownPlatforms.contains(where: { $0.state.hasVersions || $0.source != .foundInSymbolGraph && $0.source != .initialValue }) || !customPlatformsByName.isEmpty else {
+        guard knownPlatformsWithoutWildcard.contains(where: { $0.state.hasVersions || $0.source != .foundInSymbolGraph && $0.source != .initialValue }) || !customPlatformsByName.isEmpty else {
             return nil
         }
         
@@ -413,7 +403,7 @@ struct Availability {
             )
         }
         
-        for (offset, info) in knownPlatforms.dropLast(/* don't display the wildcard */).enumerated() {
+        for (offset, info) in knownPlatformsWithoutWildcard.enumerated() {
             switch info.source {
                 case .initialValue, .markedUnavailableInPropertyList, .havePlatformForInSymbolGraph:
                     // Skip any information that's implicitly "unavailable" based on its source
