@@ -383,7 +383,63 @@ struct HTMLRendererSymbolAvailabilityTests {
         }
     }
 
+    // MARK: Tests for the modules in the availability list
+
+    @Test
+    func testSymbolDeclaredInExtensionOfAnotherModuleListsBothModules() async throws {
+        let html = try await renderMethodDeclaredInExtensionOfAnotherModule()
+        let rows = try availabilityRows(in: html)
+        #expect(rows.count == 2, "The list has the symbol's module and the extended module: \(html)")
+        #expect(rows[0].contains("ModuleName") && rows[0].contains(#"class="module""#), "\(rows[0])")
+        #expect(rows[1].contains("OtherModule") && rows[1].contains(#"class="module""#), "\(rows[1])")
+    }
+
+    @Test
+    func testModulesAreListedBeforePlatformsInTheSameList() async throws {
+        let html = try await renderMethodDeclaredInExtensionOfAnotherModule(availability: [
+            makeAvailabilityItem(domainName: "macOS", introduced: .init(major: 1, minor: 0, patch: 0)),
+        ])
+        let rows = try availabilityRows(in: html)
+        #expect(rows.count == 3, "The modules and the platform are in one list: \(html)")
+        #expect(rows[0].contains("ModuleName"), "\(rows[0])")
+        #expect(rows[1].contains("OtherModule"), "\(rows[1])")
+        #expect(rows[2].contains("macOS") && !rows[2].contains(#"class="module""#), "\(rows[2])")
+    }
+
+    @Test
+    func testSymbolDeclaredInItsOwnModuleListsNoModules() async throws {
+        let (html, _) = try await renderSomeClass(availability: [
+            makeAvailabilityItem(domainName: "macOS", introduced: .init(major: 1, minor: 0, patch: 0)),
+        ])
+        #expect(!html.contains(#"class="module""#), "Only a symbol with a related module lists modules: \(html)")
+    }
+
     // MARK: Helpers
+
+    /// Renders the page for a method that's declared in this module, in an extension of a type from `OtherModule`.
+    private func renderMethodDeclaredInExtensionOfAnotherModule(
+        availability: [SymbolGraph.Symbol.Availability.AvailabilityItem] = [],
+        goal: RenderGoal = .richness
+    ) async throws -> String {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: [
+                makeSymbol(id: "struct-id", kind: .struct, pathComponents: ["SomeStruct"]),
+                makeSymbol(id: "method-id", kind: .method, pathComponents: ["SomeStruct", "someMethod()"], availability: availability, otherMixins: [
+                    SymbolGraph.Symbol.Swift.Extension(extendedModule: "OtherModule", typeKind: .struct, constraints: [])
+                ]),
+            ], relationships: [
+                .init("method-id", .memberOf, "struct-id"),
+            ]))
+        }
+
+        let context = try await load(catalog: catalog)
+        let reference = try #require(context.documentationCache.reference(symbolID: "method-id"))
+        let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
+
+        var renderer = HTMLRenderer(reference: reference, context: context, jsonRenderContext: .init(documentationContext: context), goal: goal, featureFlags: context.configuration.featureFlags)
+        let content = try #require(renderer.renderSymbol(symbol).content)
+        return String(decoding: HTMLFormatter.format(content, options: .prettyPrint), as: UTF8.self)
+    }
 
     /// Renders the page for `SomeClass` in a catalog with a single symbol that has the given in-source availability and doc comment.
     private func renderSomeClass(

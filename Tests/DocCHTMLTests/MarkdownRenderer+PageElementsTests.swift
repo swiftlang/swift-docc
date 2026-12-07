@@ -125,7 +125,39 @@ struct MarkdownRenderer_PageElementsTests {
             """)
         }
     }
-    
+
+    @Test(arguments: RenderGoal.allCases)
+    func renderingAvailabilityWithModules(goal: RenderGoal) {
+        // The modules are listed before the platforms, in the same list.
+        let availability = makeRenderer(goal: goal).availability([
+            .init(name: "First", introduced: "1.2", isUnconditionallyDeprecated: false, isBeta: false),
+        ], modules: ["ModuleName", "OtherModule"])
+        switch goal {
+        case .richness:
+            availability.assertMatches(prettyFormatted: true, expected: """
+            <ul id="availability">
+              <li class="module">
+                ModuleName
+              </li>
+              <li class="module">
+                OtherModule
+              </li>
+              <li aria-label="First 1.2+, Available on First 1.2 and later" title="Available on First 1.2 and later">
+                First 1.2+
+              </li>
+            </ul>
+            """)
+        case .conciseness:
+            availability.assertMatches(prettyFormatted: true, expected: """
+            <ul id="availability">
+              <li>ModuleName</li>
+              <li>OtherModule</li>
+              <li>First 1.2+</li>
+            </ul>
+            """)
+        }
+    }
+
     @Test(arguments: RenderGoal.allCases)
     func renderingAvailabilityWithDeprecatedAndBetaPlatforms(goal: RenderGoal) {
         // Deprecated takes precedence over beta, both in the badge and in the concise text.
