@@ -2202,6 +2202,41 @@ struct AvailabilityTests {
         #expect(renderReference.isDeprecated)
     }
 
+    @Test(arguments: Self.platformIndependentDomains)
+    func platformIndependentDomainIsNotReasonToDisplaySymbolGraphPlatforms(_ domainName: String) async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            for platform in [Self.iOS, Self.macOS] {
+                JSONFile(name: "ModuleName-\(platform.operatingSystem!.name).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: [
+                    makeSymbol(id: "some-symbol-id", kind: .func, pathComponents: ["someFunction()"], availability: [
+                        makeAvailabilityItem(domainName: domainName, introduced: .init(major: 5, minor: 6, patch: 0))
+                    ]),
+                ]))
+            }
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
+        #expect(renderNode.platformNamesAndIntroducedVersions() == ["\(domainName) 5.6"])
+    }
+
+    @Test
+    func platformsWithInformationAreDisplayedAlongsidePlatformIndependentDomains() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            for platform in [Self.iOS, Self.macOS] {
+                JSONFile(name: "ModuleName-\(platform.operatingSystem!.name).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: [
+                    makeSymbol(id: "some-symbol-id", kind: .func, pathComponents: ["someFunction()"], availability: [
+                        makeAvailabilityItem(domainName: "Swift", introduced: .init(major: 5, minor: 6, patch: 0)),
+                        makeAvailabilityItem(domainName: "iOS", introduced: .init(major: 13, minor: 0, patch: 0)),
+                    ]),
+                ]))
+            }
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
+        #expect(renderNode.platformNamesAndIntroducedVersions() == ["iOS 13.0", "iPadOS 13.0", "Mac Catalyst 13.0", "macOS <no-version>", "Swift 5.6"])
+    }
+
     @Test
     func symbolWithoutAnyPlatformAvailabilityIsNotConsideredDeprecated() async throws {
         let catalog = Folder(name: "unit-test.docc") {

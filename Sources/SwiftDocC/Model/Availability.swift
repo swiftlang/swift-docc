@@ -405,7 +405,8 @@ struct Availability {
                 info.state.hasVersions
             }
         }
-        guard knownPlatforms.contains(where: { hasReasonToDisplay($0) }) || !customPlatformsByName.isEmpty else {
+        let hasReasonToDisplayKnownPlatforms = knownPlatforms.contains(where: { hasReasonToDisplay($0) })
+        guard hasReasonToDisplayKnownPlatforms || !customPlatformsByName.isEmpty else {
             return nil
         }
         
@@ -431,8 +432,16 @@ struct Availability {
             )
         }
         
-        for (offset, info) in knownPlatforms.enumerated() where info.isAvailable {
-            addPlatformIfInBeta(for: info.state , name: Self.knownPlatformNames[offset], betaVersion: currentPlatform.knownBetaPlatforms[offset])
+        // Platform-independent domains (Swift and SwiftPM) apply to all platforms, so they don't say anything about a specific platform.
+        // Unlike other custom platforms, they aren't a reason to display versionless platforms found in symbol graphs.
+        // If any known platform has a reason to display, or if there's any custom platform that is not a platform-independent domain,
+        // display all available known platforms, including versionless ones.
+        // Otherwise, only display custom platforms, which are all platform-independent domains.
+        let hasCustomPlatformOtherThanPlatformIndependentDomains = customPlatformsByName.keys.contains(where: { !Self.platformIndependentDomainNames.contains($0) })
+        if hasReasonToDisplayKnownPlatforms || hasCustomPlatformOtherThanPlatformIndependentDomains {
+            for (offset, info) in knownPlatforms.enumerated() where info.isAvailable {
+                addPlatformIfInBeta(for: info.state , name: Self.knownPlatformNames[offset], betaVersion: currentPlatform.knownBetaPlatforms[offset])
+            }
         }
                 
         var needsToIntersperseExtensionPlatforms = false
