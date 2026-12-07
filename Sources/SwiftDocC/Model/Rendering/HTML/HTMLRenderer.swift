@@ -21,15 +21,27 @@ private struct ContextLinkProvider: LinkProvider {
     let goal: RenderGoal
     
     func element(for reference: String) -> LinkedElement? {
-        guard let url = URL(string: reference),
-              url.scheme == "doc",
-              let rawBundleID = url.host,
-              // TODO: Support returning information about external pages (rdar://165912415)
-              let node = context.documentationCache[ResolvedTopicReference(bundleID: .init(rawValue: rawBundleID), path: url.path, fragment: url.fragment, sourceLanguage: .swift /* The reference's language doesn't matter */)]
-        else {
+        guard let url = URL(string: reference), url.scheme == "doc", let rawBundleID = url.host else {
             return nil
         }
-        
+        let reference = ResolvedTopicReference(bundleID: .init(rawValue: rawBundleID), path: url.path, fragment: url.fragment, sourceLanguage: .swift /* The reference's language doesn't matter */)
+        if let node = context.documentationCache[reference] {
+            return makeLocalPageElement(for: node)
+        } else if let anchor = context.nodeAnchorSections[reference] {
+            return .init(
+                path: "\(Self.filePath(for: reference))#\(urlReadableFragment(anchor.title))",
+                names: .single(.conceptual(anchor.title)),
+                subheadings: .single(.conceptual(anchor.title)),
+                abstract: nil,
+                isDeprecated: false,
+                isBeta: false
+            )
+        }
+        // TODO: Support returning information about external pages (rdar://165912415)
+        return nil
+    }
+    
+    private func makeLocalPageElement(for node: DocumentationNode) -> LinkedElement {
         // A helper function that transforms SymbolKit fragments into renderable identifier/decorator fragments
         func convert(_ fragments: [SymbolGraph.Symbol.DeclarationFragments.Fragment]) -> [LinkedElement.SymbolNameFragment] {
             func convert(_ fragment: SymbolGraph.Symbol.DeclarationFragments.Fragment) -> LinkedElement.SymbolNameFragment.Kind {
