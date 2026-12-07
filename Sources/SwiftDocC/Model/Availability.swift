@@ -348,7 +348,7 @@ struct Availability {
                 if let knownPlatform  {
                     knownBetaPlatforms[knownPlatform.rawValue] = version
                 } else {
-                    customBetaPlatforms[name] = version
+                    customBetaPlatforms[Availability.displayNameForCustomPlatform(name)] = version
                 }
             }
             
@@ -429,15 +429,8 @@ struct Availability {
             )
         }
         
-        for (offset, info) in knownPlatforms.enumerated() {
-            switch info.source {
-                case .initialValue, .markedUnavailableInPropertyList, .notFoundInSymbolGraph:
-                    // Skip any information that's implicitly "unavailable" based on its source
-                    continue
-                
-                case .defaultFromPropertyList, .rolledBackToPropertyListAfterEncounteringDirective, .foundInSymbolGraphWithDefaultAvailability, .foundInSymbolGraph, .inSourceAttribute, .directiveOverride:
-                    addPlatformIfInBeta(for: info.state , name: Self.knownPlatformNames[offset], betaVersion: currentPlatform.knownBetaPlatforms[offset])
-            }
+        for (offset, info) in knownPlatforms.enumerated() where info.isAvailable {
+            addPlatformIfInBeta(for: info.state , name: Self.knownPlatformNames[offset], betaVersion: currentPlatform.knownBetaPlatforms[offset])
         }
                 
         var needsToIntersperseExtensionPlatforms = false
@@ -478,44 +471,41 @@ struct Availability {
     ///
     /// - Parameter currentPlatform: The precomputed information regarding which platforms are considered in beta.
     func isBeta(_ currentPlatforms: CurrentBetaPlatforms) -> Bool {
-        // The previous implementation didn't consider custom platforms when determining if a page is in beta.
-        // It may be good to add that as a future improvement.
-        
-        guard !currentPlatforms.knownBetaPlatforms.isEmpty else {
+        guard !currentPlatforms.knownBetaPlatforms.isEmpty || !currentPlatforms.customBetaPlatforms.isEmpty else {
             return false // Exit early if no platforms are currently in beta.
         }
         
+        func isBeta(_ info: Information, betaVersion: Information.Version?) -> Bool {
+            guard let betaVersion else {
+                return false
+            }
+            guard case .available(let introduced, _, _) = info.state else {
+                return false
+            }
+            guard let introduced else {
+                // A symbol is not in considered in beta if it doesn't have a specific introduced _version_.
+                // Instead, it is assumed to have existed since the version of that module.
+                return false
+            }
+            return betaVersion <= introduced
+        }
+
         // If a page is unavailable on some platforms it doesn't count against its beta status,
         // but if the symbol is unavailable on "all" platforms it shouldn't be considered to be in beta.
         var foundBetaPlatforms = false
-        
-        for (offset, info) in knownPlatforms.enumerated() {
-            switch info.source {
-                case .initialValue, .markedUnavailableInPropertyList, .notFoundInSymbolGraph:
-                    // Skip any information that's implicitly "unavailable" based on its source
-                    continue
-                
-                case .defaultFromPropertyList, .rolledBackToPropertyListAfterEncounteringDirective, .foundInSymbolGraphWithDefaultAvailability, .foundInSymbolGraph, .directiveOverride:
-                    // !!!: Preserve the bug that symbol's render references are only considered in-beta when the introduced version is from in-source attributes (rdar://173773442)
-                    return false
-                
-                case .inSourceAttribute:
-                    if case .available(let introduced, _, _) = info.state {
-                        guard let introduced else {
-                            // A symbol is not in considered in beta if it doesn't have a specific introduced _version_.
-                            // Instead, it is assumed to have existed since the version version of that module.
-                            return false
-                        }
-                        if let betaVersion = currentPlatforms.knownBetaPlatforms[offset], betaVersion <= introduced {
-                            foundBetaPlatforms = true
-                            continue
-                        } else {
-                            return false
-                        }
-                    }
+        for (offset, info) in knownPlatforms.enumerated() where info.isAvailable {
+            guard isBeta(info, betaVersion: currentPlatforms.knownBetaPlatforms[offset]) else {
+                return false
             }
+            foundBetaPlatforms = true
         }
-        
+        for (name, info) in customPlatformsByName where info.isAvailable {
+            guard isBeta(info, betaVersion: currentPlatforms.customBetaPlatforms[name]) else {
+                return false
+            }
+            foundBetaPlatforms = true
+        }
+
         return foundBetaPlatforms
     }
     
@@ -554,7 +544,7 @@ struct Availability {
         
         // Filter platforms were this symbol is not available at 
         // so it doesn't count against the page's deprecated status.
-        for platform in knownPlatforms where platform.source != .notFoundInSymbolGraph {
+        for platform in knownPlatforms where platform.isAvailable {
             if let earlyExitResult = checkPlatform(platform) {
                 return earlyExitResult
             }
@@ -706,6 +696,17 @@ private extension Availability {
         
         var state: State
         var source: Source
+
+        /// Whether this information makes the page available on the platform.
+        var isAvailable: Bool {
+            switch source {
+                case .initialValue, .markedUnavailableInPropertyList, .notFoundInSymbolGraph:
+                    // These sources are implicitly "unavailable"
+                    false
+                case .defaultFromPropertyList, .rolledBackToPropertyListAfterEncounteringDirective, .foundInSymbolGraphWithDefaultAvailability, .foundInSymbolGraph, .inSourceAttribute, .directiveOverride:
+                    if case .available = state { true } else { false }
+            }
+        }
         
         enum Source: Comparable {
             case initialValue

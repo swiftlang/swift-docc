@@ -85,7 +85,7 @@ private struct ContextLinkProvider: LinkProvider {
             // `isDeprecated` doesn't consider `@Available` directives (rdar://173761647) or a deprecation summary,
             // so an article is currently never displayed as deprecated.
             isDeprecated = article.availability.isDeprecated
-            isBeta       = false // Articles are never displayed as beta (rdar://173773442)
+            isBeta       = false // Articles are never displayed as beta (rdar://189415274)
         default:
             isDeprecated = false
             isBeta       = false
