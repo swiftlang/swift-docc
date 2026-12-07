@@ -607,6 +607,30 @@ extension Symbol {
             Text("."),
         ]))
     }
+
+    /// The module that the symbol is related to.
+    ///
+    /// A symbol is related to another module if it's declared in an extension of that module's type, or if it's declared by a cross-import overlay.
+    ///
+    /// - Parameters:
+    ///   - moduleName: The names of the module that the symbol belongs to.
+    ///   - extendedModule: The name of the module that the symbol extends, if it's declared in an extension.
+    /// - Returns: The module name and its related modules, or `nil` for the related modules if there aren't any.
+    func modules(
+        moduleName: (displayName: String, symbolName: String),
+        extendedModule: String?
+    ) -> (name: String, relatedModules: [String]?) {
+        if let crossImportOverlayModule {
+            // The bystander modules are complementary modules that need to be imported in order to
+            // make use of that symbol.
+            return (crossImportOverlayModule.declaringModule, crossImportOverlayModule.bystanderModules)
+        }
+        // Don't add the module name of extensions made in the compiled module.
+        if let extendedModule, extendedModule != moduleName.displayName, extendedModule != moduleName.symbolName {
+            return (moduleName.displayName, [extendedModule])
+        }
+        return (moduleName.displayName, nil)
+    }
 }
 
 extension [String: Mixin] {
