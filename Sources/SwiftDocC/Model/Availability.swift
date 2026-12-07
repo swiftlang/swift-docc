@@ -348,7 +348,7 @@ struct Availability {
                 if let knownPlatform  {
                     knownBetaPlatforms[knownPlatform.rawValue] = version
                 } else {
-                    customBetaPlatforms[name] = version
+                    customBetaPlatforms[Availability.displayNameForCustomPlatform(name)] = version
                 }
             }
             
@@ -471,10 +471,7 @@ struct Availability {
     ///
     /// - Parameter currentPlatform: The precomputed information regarding which platforms are considered in beta.
     func isBeta(_ currentPlatforms: CurrentBetaPlatforms) -> Bool {
-        // The previous implementation didn't consider custom platforms when determining if a page is in beta.
-        // It may be good to add that as a future improvement.
-        
-        guard !currentPlatforms.knownBetaPlatforms.isEmpty else {
+        guard !currentPlatforms.knownBetaPlatforms.isEmpty || !currentPlatforms.customBetaPlatforms.isEmpty else {
             return false // Exit early if no platforms are currently in beta.
         }
         
@@ -503,6 +500,13 @@ struct Availability {
             }
             foundBetaPlatforms = true
         }
+        for (name, info) in customPlatformsByName where info.isAvailable {
+            guard isBeta(info, betaVersion: currentPlatforms.customBetaPlatforms[name]) else {
+                return false
+            }
+            foundBetaPlatforms = true
+        }
+
         return foundBetaPlatforms
     }
     
