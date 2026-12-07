@@ -465,7 +465,13 @@ struct Availability {
         "visionOS",
         "watchOS",
     ]
-    
+    /// The names of availability domains that aren't platforms but apply on every platform.
+    private static let platformIndependentDomainNames = [
+        // Swift language mode
+        "Swift",
+        // SwiftPM tools version
+        "SwiftPM",
+    ]
     
     /// Determines whether or not a page as a whole is considered to be in beta given the precomputed information about beta platforms.
     ///
@@ -524,6 +530,18 @@ struct Availability {
         if case .available(_, _, true) = knownPlatforms[.wildcard].state {
             // A symbol with wildcard unconditional availability is considered deprecated
             return true
+        }
+        // Deprecation and obsolescence in platform-independent domains apply to all platforms
+        for name in Self.platformIndependentDomainNames {
+            guard let info = customPlatformsByName[name], info.source == .inSourceAttribute else {
+                continue
+            }
+            switch info.state {
+                case .available(_, nil, false), .unavailable:
+                    continue
+                case .available, .obsoleted:
+                    return true
+            }
         }
         
         var foundDeprecatedPlatforms = false
