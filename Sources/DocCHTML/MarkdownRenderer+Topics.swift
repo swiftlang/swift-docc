@@ -120,6 +120,11 @@ package extension MarkdownRenderer {
             visitParagraph(abstract, into: &content)
         }
         
+        // Label protocol requirements, mentioning if they have default implementations.
+        if let label = makeRequirementLabel(element.requirementLabel) {
+            content.append(label)
+        }
+        
         // The style sheet displays a status badge for the linked element. Deprecated takes precedence over beta.
         var attributes = [HTMLNode.Attribute]()
         if element.isDeprecated {
@@ -127,6 +132,7 @@ package extension MarkdownRenderer {
         } else if element.isBeta {
             attributes.append(.class("beta-badge"))
         }
+
         return li(attributes: attributes, contents: content)
     }
     
