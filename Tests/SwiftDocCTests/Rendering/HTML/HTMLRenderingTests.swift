@@ -108,7 +108,7 @@ struct HTMLRenderingTests {
                 <nav id="breadcrumbs">
                   <ul>
                     <li>
-                      <a href="../index.html">ModuleName</a>
+                      <a href="..">ModuleName</a>
                     </li>
                     <li>SomeStruct</li>
                   </ul>
@@ -129,7 +129,7 @@ struct HTMLRenderingTests {
                 </h3>
                 <ul>
                   <li>
-                    <a href="../someprotocol/index.html">
+                    <a href="../someprotocol">
                       <code>
                         Some<wbr>Protocol
                       </code>
@@ -155,7 +155,7 @@ struct HTMLRenderingTests {
                 <nav id="breadcrumbs">
                   <ul>
                     <li>
-                      <a href="../index.html">ModuleName</a>
+                      <a href="..">ModuleName</a>
                     </li>
                     <li>SomeProtocol</li>
                   </ul>
@@ -176,7 +176,7 @@ struct HTMLRenderingTests {
                 </h3>
                 <ul>
                   <li>
-                    <a href="../somestruct/index.html">
+                    <a href="../somestruct">
                       <code>
                         Some<wbr>Struct
                       </code>
@@ -219,7 +219,7 @@ struct HTMLRenderingTests {
                 <nav id="breadcrumbs">
                   <ul>
                     <li>
-                      <a href="../index.html">ModuleName</a>
+                      <a href="..">ModuleName</a>
                     </li>
                     <li>SubClass</li>
                   </ul>
@@ -240,7 +240,7 @@ struct HTMLRenderingTests {
                 </h3>
                 <ul>
                   <li>
-                    <a href="../baseclass/index.html">
+                    <a href="../baseclass">
                       <code>
                         Base<wbr>Class
                       </code>
@@ -266,7 +266,7 @@ struct HTMLRenderingTests {
                 <nav id="breadcrumbs">
                   <ul>
                     <li>
-                      <a href="../index.html">ModuleName</a>
+                      <a href="..">ModuleName</a>
                     </li>
                     <li>BaseClass</li>
                   </ul>
@@ -287,7 +287,7 @@ struct HTMLRenderingTests {
                 </h3>
                 <ul>
                   <li>
-                    <a href="../subclass/index.html">
+                    <a href="../subclass">
                       <code>
                         Sub<wbr>Class
                       </code>
@@ -332,7 +332,7 @@ struct HTMLRenderingTests {
             <nav id="breadcrumbs">
               <ul>
                 <li>
-                  <a href="../index.html">ModuleName</a>
+                  <a href="..">ModuleName</a>
                 </li>
                 <li>SubClass</li>
               </ul>
@@ -353,7 +353,7 @@ struct HTMLRenderingTests {
             </h3>
             <ul>
               <li>
-                <a href="../baseclass/index.html">
+                <a href="../baseclass">
                   <code>
                     Base<wbr>Class
                   </code>
@@ -365,7 +365,7 @@ struct HTMLRenderingTests {
             </h3>
             <ul>
               <li>
-                <a href="../someprotocol/index.html">
+                <a href="../someprotocol">
                   <code>
                     Some<wbr>Protocol
                   </code>
@@ -406,10 +406,10 @@ struct HTMLRenderingTests {
             <nav id="breadcrumbs">
               <ul>
                 <li>
-                  <a href="../../index.html">ModuleName</a>
+                  <a href="../..">ModuleName</a>
                 </li>
                 <li>
-                  <a href="../index.html">SomeProtocol</a>
+                  <a href="..">SomeProtocol</a>
                 </li>
                 <li>doSomething()</li>
               </ul>
@@ -430,7 +430,7 @@ struct HTMLRenderingTests {
             </h3>
             <ul>
               <li>
-                <a href="../dosomething()-88gib/index.html">
+                <a href="../dosomething()-88gib">
                   <code>
                     <b>
                       do<wbr>Something()
@@ -487,7 +487,7 @@ struct HTMLRenderingTests {
             <nav id="breadcrumbs">
               <ul>
                 <li>
-                  <a href="../index.html">ModuleName</a>
+                  <a href="..">ModuleName</a>
                 </li>
                 <li>SomeStruct</li>
               </ul>
@@ -508,7 +508,7 @@ struct HTMLRenderingTests {
             </h3>
             <ul>
               <li>
-                <a href="someprotocol-implementations/index.html">
+                <a href="someprotocol-implementations">
                   <p class="api-collection">
                     SomeProtocol implementations
                   </p>
@@ -525,7 +525,7 @@ struct HTMLRenderingTests {
             </h3>
             <ul>
               <li>
-                <a href="../someprotocol/index.html">
+                <a href="../someprotocol">
                   <code>
                     Some<wbr>Protocol
                   </code>
@@ -592,7 +592,7 @@ struct HTMLRenderingTests {
             </h3>
             <ul>
               <li>
-                <a href="secondclass/index.html">
+                <a href="secondclass">
                   <code>
                     <b>
                       Second<wbr>Class
@@ -606,7 +606,7 @@ struct HTMLRenderingTests {
             </h3>
             <ul>
               <li>
-                <a href="../unit-test/article/index.html">
+                <a href="../unit-test/article">
                   <p class="api-collection">
                     Some article
                   </p>
@@ -619,7 +619,7 @@ struct HTMLRenderingTests {
             </h3>
             <ul>
               <li>
-                <a href="firstclass/index.html">
+                <a href="firstclass">
                   <code>
                     <b>
                       First<wbr>Class
@@ -679,10 +679,10 @@ struct HTMLRenderingTests {
                 <nav id="breadcrumbs">
                   <ul>
                     <li>
-                      <a href="../../index.html">ModuleName</a>
+                      <a href="../..">ModuleName</a>
                     </li>
                     <li>
-                      <a href="../index.html">Something</a>
+                      <a href="..">Something</a>
                     </li>
                     <li>first</li>
                   </ul>
@@ -701,14 +701,14 @@ struct HTMLRenderingTests {
                 </h3>
                 <ul>
                   <li>
-                    <a href="../second/index.html">
+                    <a href="../second">
                       <code>
                         <b>second</b>
                       </code>
                     </a>
                   </li>
                   <li>
-                    <a href="../../../unit-test/article/index.html">
+                    <a href="../../../unit-test/article">
                       <p class="api-collection">
                         Some article
                       </p>
@@ -735,10 +735,10 @@ struct HTMLRenderingTests {
                 <nav id="breadcrumbs">
                   <ul>
                     <li>
-                      <a href="../../modulename/index.html">ModuleName</a>
+                      <a href="../../modulename">ModuleName</a>
                     </li>
                     <li>
-                      <a href="../../modulename/something/index.html">Something</a>
+                      <a href="../../modulename/something">Something</a>
                     </li>
                     <li>Some article</li>
                   </ul>
@@ -758,7 +758,7 @@ struct HTMLRenderingTests {
                 </h3>
                 <ul>
                   <li>
-                    <a href="../../modulename/something/third/index.html">
+                    <a href="../../modulename/something/third">
                       <code>
                         <b>third</b>
                       </code>
@@ -770,14 +770,14 @@ struct HTMLRenderingTests {
                 </h3>
                 <ul>
                   <li>
-                    <a href="../../modulename/something/first/index.html">
+                    <a href="../../modulename/something/first">
                       <code>
                         <b>first</b>
                       </code>
                     </a>
                   </li>
                   <li>
-                    <a href="../../modulename/something/second/index.html">
+                    <a href="../../modulename/something/second">
                       <code>
                         <b>second</b>
                       </code>
@@ -816,10 +816,10 @@ struct HTMLRenderingTests {
             <nav id="breadcrumbs">
               <ul>
                 <li>
-                  <a href="../../index.html">ModuleName</a>
+                  <a href="../..">ModuleName</a>
                 </li>
                 <li>
-                  <a href="../index.html">SomeStruct</a>
+                  <a href="..">SomeStruct</a>
                 </li>
                 <li>doSomething()</li>
               </ul>

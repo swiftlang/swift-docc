@@ -260,7 +260,7 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     /// ```
     /// into nodes representing this HTML structure
     /// ```
-    /// <a href="../somearticle/index.html">
+    /// <a href="../somearticle">
     ///   Some Article Title
     /// </a>
     /// ```
@@ -333,7 +333,7 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     /// ```
     /// into nodes representing this HTML structure
     /// ```
-    /// <a href="../somemethod(with:and:)/index.html">
+    /// <a href="../somemethod(with:and:)">
     ///   <code>some<wbr>Method(<wbr>with:<wbr>and:)</code>
     /// </a>
     /// ```
@@ -371,7 +371,7 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
 
         let commonPrefixLength = Array(zip(fromComponents, toComponents).prefix { lhs, rhs in lhs == rhs }).count
 
-        let relativeComponents = repeatElement("..", count: fromComponents.count - commonPrefixLength - 1 /* the "index.html" component doesn't count in a web server */)
+        let relativeComponents = repeatElement("..", count: fromComponents.count - commonPrefixLength)
             + toComponents.dropFirst(commonPrefixLength)
        
         return relativeComponents.joined(separator: "/")
