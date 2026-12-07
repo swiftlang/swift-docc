@@ -479,6 +479,43 @@ struct MarkdownRendererTests {
             """
         )
     }
+    
+    @Test
+    func eachTabNavigatorDirectiveHasUniqueNameAttribute() {
+        assert(
+            rendering: """
+            @TabNavigator {
+                @Tab("First") {}
+            }
+            @TabNavigator {            
+                @Tab("First") {}
+            }
+            @TabNavigator {  
+                @Tab("First") {}
+            }
+            """,
+            directiveToReturn: .tabNavigator(tabs: [
+                (title: "First",  content: []),
+            ]),
+            matches: """
+            <div class="tabnavigator" style="--count: 1">
+              <details name="tabnavigator-1" style="--index: 1" open>
+                <summary>First</summary>
+              </details>
+            </div>
+            <div class="tabnavigator" style="--count: 1">
+              <details name="tabnavigator-4" style="--index: 1" open>
+                <summary>First</summary>
+              </details>
+            </div>
+            <div class="tabnavigator" style="--count: 1">
+              <details name="tabnavigator-7" style="--index: 1" open>
+                <summary>First</summary>
+              </details>
+            </div>
+            """
+        )
+    }
 
     @Test
     func renderingImageDirective() {
