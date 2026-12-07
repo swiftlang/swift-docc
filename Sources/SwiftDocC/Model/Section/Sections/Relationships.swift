@@ -160,3 +160,39 @@ public struct RelationshipsSection {
         }
     }
 }
+
+extension RelationshipsSection {
+    /// Returns the destinations of one of the section's groups, in the order that pages list them.
+    func destinationsInTitleOrder(
+        of group: RelationshipsGroup,
+        for trait: DocumentationDataVariantsTrait,
+        in context: DocumentationContext
+    ) -> [TopicReference] {
+        group.destinations
+            .compactMap { destination in
+                title(of: destination, for: trait, in: context).map { title in
+                    (destination: destination, title: title, url: destination.url?.absoluteString ?? "")
+                }
+            }
+            .sorted { ($0.title, $0.url) < ($1.title, $1.url) }
+            .map(\.destination)
+    }
+    
+    private func title(
+        of destination: TopicReference,
+        for trait: DocumentationDataVariantsTrait,
+        in context: DocumentationContext
+    ) -> String? {
+        switch destination {
+        case .resolved(.success(let reference)):
+            if let node = context.documentationCache[reference] {
+                LinkTitleResolver(context: context, source: reference.url)
+                    .title(for: node)?[trait]
+            } else {
+                context.externalCache[reference]?.title
+            }
+        case .unresolved, .resolved(.failure):
+            targetFallbacks[destination]
+        }
+    }
+}
