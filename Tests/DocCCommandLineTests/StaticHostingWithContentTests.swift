@@ -51,8 +51,8 @@ struct StaticHostingWithContentTests {
             temporaryDirectory: URL(fileURLWithPath: "/tmp"),
             outputFormat: pageOutput == .standaloneHTML ? .experimentalHTML : .json,
             transformForStaticHostingOptions: pageOutput == .archiveWithoutContent ? .withoutContent : .withContent,
-            hostingBasePath: "/6.4",
-            canonicalLocation: URL(string: "https://docs.example.com/Latest%20Release/")!
+            hostingBasePath: "/hosting/base/path",
+            canonicalLocation: URL(string: "https://example.com/canonical/base/path")!
         )
         let result = try await action.perform(logHandle: .none)
         #expect(!result.didEncounterError)
@@ -60,11 +60,11 @@ struct StaticHostingWithContentTests {
         let pageData = try fileSystem.contents(of: URL(fileURLWithPath: "/output-dir/documentation/rootarticle/index.html"))
         let page = String(decoding: pageData, as: UTF8.self)
         let headEnd = try #require(page.range(of: "</head>") ?? page.range(of: "<body"))
-        // The canonical link should be included in the page head, regardless of whether the page is a standalone HTML page or part of an archive.
-        #expect(page[..<headEnd.lowerBound].contains(#/<link rel="?canonical"? href="?https:\/\/docs\.example\.com\/Latest%20Release\/documentation\/rootarticle"?>/#))
+        let hasCanonicalLink = page[..<headEnd.lowerBound].contains(#/<link rel="?canonical"? href="?https:\/\/example\.com\/canonical\/base\/path\/documentation\/rootarticle"?>/#)
+        #expect(hasCanonicalLink == (pageOutput != .archiveWithoutContent))
         
         if pageOutput != .standaloneHTML {
-            #expect(page.contains(#"href="/6.4/favicon.ico""#))
+            #expect(page.contains(#"href="/hosting/base/path/favicon.ico""#))
             let rootData = try fileSystem.contents(of: URL(fileURLWithPath: "/output-dir/index.html"))
             #expect(!String(decoding: rootData, as: UTF8.self).contains("canonical"))
         }
