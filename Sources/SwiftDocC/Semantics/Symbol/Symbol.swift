@@ -594,6 +594,61 @@ extension Symbol {
             }
         }
     }
+    
+    /// The symbol's abstract in each language variant, including the generated
+    /// "Inherited from `<origin>`." abstract for inherited symbols .
+    func displayedAbstractVariants(inheritDocs: Bool) -> DocumentationDataVariants<Paragraph> {
+        guard !inheritDocs, abstractSection == nil, let origin else {
+            return abstractVariants
+        }
+        return DocumentationDataVariants(defaultVariantValue: Paragraph([
+            Text("Inherited from ") as any InlineMarkup,
+            InlineCode(origin.displayName),
+            Text("."),
+        ]))
+    }
+
+    /// The module that the symbol is related to.
+    ///
+    /// A symbol is related to another module if it's declared in an extension of that module's type, or if it's declared by a cross-import overlay.
+    ///
+    /// - Parameters:
+    ///   - moduleName: The names of the module that the symbol belongs to.
+    ///   - extendedModule: The name of the module that the symbol extends, if it's declared in an extension.
+    /// - Returns: The module name and its related modules, or `nil` for the related modules if there aren't any.
+    func modules(
+        moduleName: (displayName: String, symbolName: String),
+        extendedModule: String?
+    ) -> Modules {
+        if let crossImportOverlayModule {
+            // The bystander modules are complementary modules that need to be imported in order to
+            // make use of that symbol.
+            return Modules(name: crossImportOverlayModule.declaringModule, relatedModules: crossImportOverlayModule.bystanderModules)
+        }
+        // Don't add the module name of extensions made in the compiled module.
+        if let extendedModule, extendedModule != moduleName.displayName, extendedModule != moduleName.symbolName {
+            return Modules(name: moduleName.displayName, relatedModules: [extendedModule])
+        }
+        return Modules(name: moduleName.displayName, relatedModules: nil)
+    }
+
+    /// The module that a symbol is listed under and the modules that it's related to.
+    struct Modules: Equatable {
+        /// The name of the module that the symbol is listed under.
+        let name: String
+        /// The names of the modules that the symbol is related to, or `nil` if there aren't any.
+        let relatedModules: [String]?
+
+        /// The names of the modules to list for the symbol.
+        ///
+        /// This is empty for a symbol that isn't related to any other modules.
+        var moduleNames: [String] {
+            guard let relatedModules, !relatedModules.isEmpty else {
+                return []
+            }
+            return [name] + relatedModules
+        }
+    }
 }
 
 extension [String: Mixin] {
