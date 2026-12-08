@@ -124,7 +124,7 @@ package extension HTMLRenderer {
     ///   - customHeader: A custom HTML file that the renderer will include as a header in the full-page output.
     ///   - customFooter: A custom HTML file that the renderer will include as a footer in the full-page output.
     ///   - fileManager: The file manager that the HTML renderer uses to read the custom header and footer files.
-    /// - Returns: The parsed custom header and parsed custom footer, ready to be included in the full-page output.
+    /// - Returns: The transformed custom header and parsed custom footer, ready to be included in the full-page output.
     static func prepareForFullPage(
         customHeader: URL?,
         customFooter: URL?,
