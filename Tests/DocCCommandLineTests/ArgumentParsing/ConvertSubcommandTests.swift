@@ -707,12 +707,13 @@ class ConvertSubcommandFlagParsingTests {
     @Test
     func parsingCanonicalLocationAlongsideHostingBasePath() throws {
         let convert = try Docc.Convert.parse([
+            // Avoid validating the index template.
             "--no-transform-for-static-hosting",
-            "--canonical-location", "https://docs.example.com:8443/Latest/",
-            "--hosting-base-path", "/6.4",
+            "--canonical-location", "https://example.com/canonical/base/path",
+            "--hosting-base-path", "/hosting/base/path",
         ])
-        #expect(convert.hostingOptions.canonicalLocation?.absoluteString == "https://docs.example.com:8443/Latest/")
-        #expect(convert.hostingOptions.hostingBasePath == "/6.4")
+        #expect(convert.hostingOptions.canonicalLocation?.absoluteString == "https://example.com/canonical/base/path")
+        #expect(convert.hostingOptions.hostingBasePath == "/hosting/base/path")
     }
 
     @Test(arguments: [
