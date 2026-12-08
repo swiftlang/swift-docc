@@ -10,7 +10,6 @@
 
 import Foundation
 import SwiftDocC
-import DocCHTML
 
 /// An object that writes render nodes, as JSON files, into a target folder.
 ///
@@ -18,7 +17,6 @@ import DocCHTML
 class JSONEncodingRenderNodeWriter {
     private let targetFolder: URL
     private let transformForStaticHostingIndexHTML: URL?
-    private let canonicalLocation: URL?
     private let fileManager: any FileManagerProtocol
     private let renderReferenceCache = RenderReferenceCache([:])
     
@@ -27,10 +25,9 @@ class JSONEncodingRenderNodeWriter {
     /// - Parameters:
     ///   - targetFolder: The folder to which the writer object writes the files.
     ///   - fileManager: The file manager with which the writer object writes data to files.
-    init(targetFolder: URL, fileManager: any FileManagerProtocol, transformForStaticHostingIndexHTML: URL?, canonicalLocation: URL? = nil) {
+    init(targetFolder: URL, fileManager: any FileManagerProtocol, transformForStaticHostingIndexHTML: URL?) {
         self.targetFolder = targetFolder
         self.transformForStaticHostingIndexHTML = transformForStaticHostingIndexHTML
-        self.canonicalLocation = canonicalLocation
         self.fileManager = fileManager
     }
     
@@ -58,21 +55,6 @@ class JSONEncodingRenderNodeWriter {
         )
         
         guard let indexHTML = transformForStaticHostingIndexHTML else {
-            return
-        }
-
-        if let canonicalLocation {
-            var html = String(decoding: try fileManager.contents(of: indexHTML), as: UTF8.self)
-            guard let endOfHead = html.range(of: "</head>", options: .caseInsensitive) else {
-                struct MissingHeadEndTagError: DescribedError {
-                    let errorDescription = "Missing required `</head>` tag in \"index.html\" for '--canonical-location'."
-                }
-                throw MissingHeadEndTagError()
-            }
-            let canonicalURL = canonicalLocation.appendingPathComponent(fileSafePath, isDirectory: false)
-            let canonicalLink = HTMLFormatter.format(link(.rel(.canonical), .href(canonicalURL.absoluteString)))
-            html.insert(contentsOf: String(decoding: canonicalLink, as: UTF8.self), at: endOfHead.lowerBound)
-            try write(Data(html.utf8), toFileSafePath: "\(fileSafePath)/index.html")
             return
         }
         

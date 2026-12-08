@@ -47,8 +47,7 @@ struct ConvertFileWritingConsumer: _WillBeMadeNonPublicConvertOutputConsumer, Ex
         self.renderNodeWriter = JSONEncodingRenderNodeWriter(
             targetFolder: targetFolder,
             fileManager: outputFileManager,
-            transformForStaticHostingIndexHTML: transformForStaticHostingIndexHTML,
-            canonicalLocation: context.configuration.externalMetadata.canonicalLocation
+            transformForStaticHostingIndexHTML: transformForStaticHostingIndexHTML
         )
         self.indexer = indexer
         self.enableCustomTemplates = enableCustomTemplates
