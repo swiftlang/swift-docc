@@ -448,7 +448,9 @@ struct HTMLRenderingTests {
     @Test
     func includesAvailableWhenConstraintsUnderDeclaration() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            // public protocol Sequence {}
+            // public protocol Sequence {
+            //     associatedtype Element
+            // }
             // public extension Sequence where Element: Equatable {
             //     func doSomething() {}
             // }
@@ -457,15 +459,21 @@ struct HTMLRenderingTests {
             // }
             JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: [
                 makeSymbol(id: "protocol-id", kind: .protocol, pathComponents: ["Sequence"]),
+                makeSymbol(id: "element-id",  kind: .protocol, pathComponents: ["Sequence", "Element"]),
+                
                 makeSymbol(id: "constrained-id", kind: .method, pathComponents: ["Sequence", "doSomething()"], otherMixins: [
                     SymbolGraph.Symbol.Swift.Extension(extendedModule: "ModuleName", typeKind: .protocol, constraints: [
-                        .init(kind: .conformance, leftTypeName: "Element", rightTypeName: "Equatable")
+                        .init(kind: .conformance, leftTypeName: "Self.Element", rightTypeName: "Equatable")
+                    ]),
+                    SymbolGraph.Symbol.Swift.Generics(parameters: [], constraints: [
+                        .init(kind: .conformance, leftTypeName: "Self.Element", rightTypeName: "Equatable")
                     ])
                 ]),
                 makeSymbol(id: "unconstrained-id", kind: .method, pathComponents: ["Sequence", "doSomethingElse()"]),
             ], relationships: [
-                .init("constrained-id",   .memberOf, "protocol-id"),
-                .init("unconstrained-id", .memberOf, "protocol-id"),
+                .init("element-id",       .requirementOf, "protocol-id"),
+                .init("constrained-id",   .memberOf,      "protocol-id"),
+                .init("unconstrained-id", .memberOf,      "protocol-id"),
             ]))
         }
 
