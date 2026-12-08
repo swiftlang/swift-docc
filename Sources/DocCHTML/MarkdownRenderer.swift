@@ -102,17 +102,20 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     /// Transforms a markdown heading into a`<h[1...6]>` HTML element whose content is wrapped in an `<a>` HTML element that references the heading itself.
     ///
     /// As part of transforming the heading, the renderer also transforms all of the its content recursively.
+    ///
+    /// Because DocC only expects a single first-level heading on each page---with the symbol's name or article's title---
+    /// the renderer identifies any first-level heading and offsets it and all subsequent heading levels by `1`.
     /// For example, the renderer transforms this markdown
     /// ```md
     /// # Some _Formatted_ text
     /// ```
     /// into nodes representing this HTML structure
     /// ```
-    /// <h1 id="some-formatted-text">
+    /// <h2 id="some-formatted-text">
     ///   <a href="#some-formatted-text">
     ///     Some <em>formatted</em>text
     ///   </a>
-    /// </h1>
+    /// </h2>
     /// ```
     ///
     /// - Note: When the renderer has a ``RenderGoal/conciseness`` goal, it doesn't wrap the heading's content in an anchor.
