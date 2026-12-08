@@ -383,9 +383,11 @@ struct HTMLRenderingTests {
                 makeSymbol(id: "protocol-id",     kind: .protocol, pathComponents: ["SomeProtocol"]),
                 makeSymbol(id: "requirement-id",  kind: .method,   pathComponents: ["SomeProtocol", "doSomething()"]),
                 makeSymbol(id: "default-impl-id", kind: .method,   pathComponents: ["SomeProtocol", "doSomething()"], docComment: "Some documentation"),
+                makeSymbol(id: "other-default-impl-id", kind: .method, pathComponents: ["SomeProtocol", "doSomething()"], docComment: "Other documentation"),
             ], relationships: [
                 .init("requirement-id",  .requirementOf,           "protocol-id"),
                 .init("default-impl-id", .defaultImplementationOf, "requirement-id"),
+                .init("other-default-impl-id", .defaultImplementationOf, "requirement-id"),
             ]))
         }
         
@@ -419,6 +421,9 @@ struct HTMLRenderingTests {
                 do<wbr>Something()
               </h1>
             </hgroup>
+            <p class="requirement-label">
+              <strong>Required</strong> Default implementations provided.
+            </p>
           </section>
           <section id="Default-implementations">
             <h2>
@@ -428,6 +433,16 @@ struct HTMLRenderingTests {
               <a href="#SomeProtocol-implementations">SomeProtocol implementations</a>
             </h3>
             <ul>
+              <li>
+                <a href="../dosomething()-23op1/index.html">
+                  <code>
+                    <b>
+                      do<wbr>Something()
+                    </b>
+                  </code>
+                </a>
+                <p>Other documentation</p>
+              </li>
               <li>
                 <a href="../dosomething()-88gib/index.html">
                   <code>
@@ -518,6 +533,167 @@ struct HTMLRenderingTests {
         // The doSomethingElse() function should not show a constraint.
         let unconstrained = try renderedHTML(symbolID: "unconstrained-id")
         #expect(!unconstrained.contains("Available when"), "\(unconstrained)")
+    }
+
+    @Test
+    func labelsProtocolRequirementsOnTheirPageAndInTheParentsTopics() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            // public protocol SomeProtocol {
+            //     func required()
+            //     func requiredWithDefault()
+            // }
+            // public extension SomeProtocol {
+            //     func requiredWithDefault() {}
+            // }
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: [
+                makeSymbol(id: "protocol-id",             kind: .protocol, pathComponents: ["SomeProtocol"]),
+                makeSymbol(id: "required-id",             kind: .method,   pathComponents: ["SomeProtocol", "required()"]),
+                makeSymbol(id: "required-with-default-id", kind: .method,  pathComponents: ["SomeProtocol", "requiredWithDefault()"]),
+                makeSymbol(id: "default-impl-id",         kind: .method,   pathComponents: ["SomeProtocol", "requiredWithDefault()"], docComment: "Some documentation"),
+            ], relationships: [
+                .init("required-id",              .requirementOf,         "protocol-id"),
+                .init("required-with-default-id", .requirementOf,         "protocol-id"),
+                .init("default-impl-id",          .defaultImplementationOf, "required-with-default-id"),
+            ]))
+        }
+
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
+
+        func renderedHTML(symbolID: String) throws -> String {
+            let reference = try #require(context.documentationCache.reference(symbolID: symbolID))
+            let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
+            var renderer = makeHTMLRenderer(for: reference, in: context)
+            return try #require(renderer.renderSymbol(symbol).prettyHTMLString)
+        }
+
+        // A protocol requirement's page says "Required".
+        #expect(try renderedHTML(symbolID: "required-id") == """
+        <article>
+          <section>
+            <nav id="breadcrumbs">
+              <ul>
+                <li>
+                  <a href="../../index.html">ModuleName</a>
+                </li>
+                <li>
+                  <a href="../index.html">SomeProtocol</a>
+                </li>
+                <li>required()</li>
+              </ul>
+            </nav>
+            <hgroup>
+              <p>Instance Method</p>
+              <h1>required()</h1>
+            </hgroup>
+            <p class="requirement-label">
+              <strong>Required</strong>
+            </p>
+          </section>
+        </article>
+        """)
+
+        // A protocol requirement with a default implementation also mentions that.
+        #expect(try renderedHTML(symbolID: "required-with-default-id") == """
+        <article>
+          <section>
+            <nav id="breadcrumbs">
+              <ul>
+                <li>
+                  <a href="../../index.html">ModuleName</a>
+                </li>
+                <li>
+                  <a href="../index.html">SomeProtocol</a>
+                </li>
+                <li>requiredWithDefault()</li>
+              </ul>
+            </nav>
+            <hgroup>
+              <p>Instance Method</p>
+              <h1>
+                required<wbr>With<wbr>Default()
+              </h1>
+            </hgroup>
+            <p class="requirement-label">
+              <strong>Required</strong> Default implementation provided.
+            </p>
+          </section>
+          <section id="Default-implementations">
+            <h2>
+              <a href="#Default-implementations">Default implementations</a>
+            </h2>
+            <h3 id="SomeProtocol-implementations">
+              <a href="#SomeProtocol-implementations">SomeProtocol implementations</a>
+            </h3>
+            <ul>
+              <li>
+                <a href="../requiredwithdefault()-88gib/index.html">
+                  <code>
+                    <b>
+                      required<wbr>With<wbr>Default()
+                    </b>
+                  </code>
+                </a>
+                <p>Some documentation</p>
+              </li>
+            </ul>
+          </section>
+        </article>
+        """)
+
+        // The protocol itself has no label, and each of its Topics entries is labeled according to its requirement.
+        #expect(try renderedHTML(symbolID: "protocol-id") == """
+        <article>
+          <section>
+            <nav id="breadcrumbs">
+              <ul>
+                <li>
+                  <a href="../index.html">ModuleName</a>
+                </li>
+                <li>SomeProtocol</li>
+              </ul>
+            </nav>
+            <hgroup>
+              <p>Protocol</p>
+              <h1>
+                Some<wbr>Protocol
+              </h1>
+            </hgroup>
+          </section>
+          <section id="Topics">
+            <h2>
+              <a href="#Topics">Topics</a>
+            </h2>
+            <h3 id="Instance-methods">
+              <a href="#Instance-methods">Instance methods</a>
+            </h3>
+            <ul>
+              <li>
+                <a href="required()/index.html">
+                  <code>
+                    <b>required()</b>
+                  </code>
+                </a>
+                <p class="requirement-label">
+                  <strong>Required</strong>
+                </p>
+              </li>
+              <li>
+                <a href="requiredwithdefault()/index.html">
+                  <code>
+                    <b>
+                      required<wbr>With<wbr>Default()
+                    </b>
+                  </code>
+                </a>
+                <p class="requirement-label">
+                  <strong>Required</strong> Default implementation provided.
+                </p>
+              </li>
+            </ul>
+          </section>
+        </article>
+        """)
     }
 
     @Test
@@ -1142,5 +1318,12 @@ private extension HTMLRenderer.RenderedPageInfo {
             let data = HTMLFormatter.format($0, options: .prettyPrint)
             return String(decoding: data, as: UTF8.self)
         }
+    }
+}
+
+private extension String {
+    /// The string with each line trimmed and the lines joined, so that pretty-printed elements can be matched as a single line.
+    var withoutLineBreaksAndIndentation: String {
+        split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.joined()
     }
 }
