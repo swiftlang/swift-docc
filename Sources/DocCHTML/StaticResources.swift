@@ -847,6 +847,12 @@ aside {
     background-color: rgb(255, 250, 246);
     border-color: var(--color-badge-deprecated);
   }
+
+  /* Other kinds, like note and tip, use the default colors. */
+  &.warning {
+    background-color: rgb(255, 240, 245);
+    border-color: rgb(255, 0, 0);
+  }
 }
 
 /* Links */
