@@ -131,7 +131,7 @@ struct MarkdownRenderer_PageElementsTests {
         // The modules are listed before the platforms, in the same list.
         let availability = makeRenderer(goal: goal).availability([
             .init(name: "First", introduced: "1.2", isUnconditionallyDeprecated: false, isBeta: false),
-        ], modules: ["ModuleName", "OtherModule"])
+        ], moduleNames: ["ModuleName", "OtherModule"])
         switch goal {
         case .richness:
             availability.assertMatches(prettyFormatted: true, expected: """

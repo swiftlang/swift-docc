@@ -325,9 +325,7 @@ package struct HTMLRenderer {
         
         // Modules and availability
         let moduleName = context.moduleName(forModuleReference: symbol.moduleReference)
-        let modules = symbol.modules(moduleName: moduleName, extendedModule: symbol.extendedModuleVariants.firstValue)
-        // Only list the modules for a symbol that is related to other modules.
-        let moduleNames = modules.relatedModules.flatMap { $0.isEmpty ? nil : [modules.name] + $0 } ?? []
+        let moduleNames = symbol.modules(moduleName: moduleName, extendedModule: symbol.extendedModuleVariants.firstValue).moduleNames
         let availability = symbol.consolidatedAvailability.firstValue?.makePlatforms(context.currentBetaPlatforms) ?? []
 
         if !availability.isEmpty || !moduleNames.isEmpty {

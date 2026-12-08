@@ -619,17 +619,35 @@ extension Symbol {
     func modules(
         moduleName: (displayName: String, symbolName: String),
         extendedModule: String?
-    ) -> (name: String, relatedModules: [String]?) {
+    ) -> Modules {
         if let crossImportOverlayModule {
             // The bystander modules are complementary modules that need to be imported in order to
             // make use of that symbol.
-            return (crossImportOverlayModule.declaringModule, crossImportOverlayModule.bystanderModules)
+            return Modules(name: crossImportOverlayModule.declaringModule, relatedModules: crossImportOverlayModule.bystanderModules)
         }
         // Don't add the module name of extensions made in the compiled module.
         if let extendedModule, extendedModule != moduleName.displayName, extendedModule != moduleName.symbolName {
-            return (moduleName.displayName, [extendedModule])
+            return Modules(name: moduleName.displayName, relatedModules: [extendedModule])
         }
-        return (moduleName.displayName, nil)
+        return Modules(name: moduleName.displayName, relatedModules: nil)
+    }
+
+    /// The module that a symbol is listed under and the modules that it's related to.
+    struct Modules: Equatable {
+        /// The name of the module that the symbol is listed under.
+        let name: String
+        /// The names of the modules that the symbol is related to, or `nil` if there aren't any.
+        let relatedModules: [String]?
+
+        /// The names of the modules to list for the symbol.
+        ///
+        /// This is empty for a symbol that isn't related to any other modules.
+        var moduleNames: [String] {
+            guard let relatedModules, !relatedModules.isEmpty else {
+                return []
+            }
+            return [name] + relatedModules
+        }
     }
 }
 

@@ -1504,6 +1504,16 @@ class SymbolTests: XCTestCase {
         assertModules(extendedModule: "OtherModule", expectedName: "Declaring", expectedRelatedModules: ["Bystander"])
     }
 
+    func testModuleNamesAreOnlyListedForSymbolsRelatedToOtherModules() {
+        // A symbol that isn't related to any other modules doesn't list its module.
+        XCTAssertEqual(Symbol.Modules(name: "ModuleName", relatedModules: nil).moduleNames, [])
+        XCTAssertEqual(Symbol.Modules(name: "ModuleName", relatedModules: []).moduleNames, [])
+
+        // A symbol that's related to other modules lists its module, followed by the related modules.
+        XCTAssertEqual(Symbol.Modules(name: "ModuleName", relatedModules: ["First"]).moduleNames, ["ModuleName", "First"])
+        XCTAssertEqual(Symbol.Modules(name: "ModuleName", relatedModules: ["First", "Second"]).moduleNames, ["ModuleName", "First", "Second"])
+    }
+
 
     // MARK: - Helpers
     
