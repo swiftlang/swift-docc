@@ -421,6 +421,7 @@ li.beta-badge::after,
   --badge-color: var(--color-badge-deprecated);
 
   display: inline-block;
+  margin-block: auto;
   margin-inline-start: 5px;
   padding: 2px 4px;
   border-radius: 1px;
@@ -1165,7 +1166,7 @@ body > header {
   /*
    The module's title, or an item's list item, has a "beta" or "deprecated" class for a badge after the title.
    The row draws it: the module's title, an item's list item, or for an item with children, its `<summary>`.
-   It looks like the page's other status badges, and is centered in the row.
+   It looks like the page's other status badges.
    */
   .technology-title:is(.beta, .deprecated)::after,
   li:is(.beta, .deprecated):has(> a)::after,
@@ -1173,7 +1174,6 @@ body > header {
     --badge-color: var(--color-badge-beta);
     
     content: "Beta";
-    margin-block: auto;
   }
   
   .technology-title.deprecated::after,
