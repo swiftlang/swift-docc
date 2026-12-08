@@ -409,15 +409,14 @@ h1 > .beta-tag {
 A "beta-badge" or "deprecated-badge" class has two forms:
 - On a <span> that contains the badge text (used by the availability list).
 - On an <li> where the badge is generated after the item's content (used by Topics, See Also and breadcrumbs).
-The navigator's badges look the same, but its items and module title have a "beta" or "deprecated" class instead.
+The navigator also has the badge's class on the module's title, and draws an item's badge on its row (see #navigator).
 A deprecated item also gets a strikethrough of the name. */
 span.deprecated-badge,
 span.beta-badge,
 li.deprecated-badge::after,
 li.beta-badge::after,
-#navigator .technology-title:is(.beta, .deprecated)::after,
-#navigator li:is(.beta, .deprecated):has(> a)::after,
-#navigator li:is(.beta, .deprecated) > details > summary::after {
+#navigator .technology-title:is(.beta-badge, .deprecated-badge)::after,
+#navigator li:is(.beta-badge, .deprecated-badge) > details > summary::after {
   --badge-color: var(--color-badge-deprecated);
 
   display: inline-block;
@@ -1164,23 +1163,23 @@ body > header {
   }
   
   /*
-   The module's title, or an item's list item, has a "beta" or "deprecated" class for a badge after the title.
-   The row draws it: the module's title, an item's list item, or for an item with children, its `<summary>`.
-   It looks like the page's other status badges.
+   The module's title, or an item's list item, has a "beta-badge" or "deprecated-badge" class, like the page's other status badges.
+   The row draws the badge: the module's title, an item's list item, or for an item with children, its `<summary>`,
+   so that the badge stays next to the title instead of after the item's children.
    */
-  .technology-title:is(.beta, .deprecated)::after,
-  li:is(.beta, .deprecated):has(> a)::after,
-  li:is(.beta, .deprecated) > details > summary::after {
+  li:is(.beta-badge, .deprecated-badge):has(> details)::after {
+    content: none;
+  }
+  
+  .technology-title.beta-badge::after,
+  li.beta-badge > details > summary::after {
     --badge-color: var(--color-badge-beta);
     
     content: "Beta";
   }
   
-  .technology-title.deprecated::after,
-  li.deprecated:has(> a)::after,
-  li.deprecated > details > summary::after {
-    --badge-color: var(--color-badge-deprecated);
-    
+  .technology-title.deprecated-badge::after,
+  li.deprecated-badge > details > summary::after {
     content: "Deprecated";
   }
   
@@ -1205,7 +1204,7 @@ body > header {
     }
     
     /* A row with a badge displays it after the title, which shortens with an ellipsis. */
-    li:is(.beta, .deprecated):has(> a), li:is(.beta, .deprecated) > details > summary {
+    li:is(.beta-badge, .deprecated-badge):has(> a), li:is(.beta-badge, .deprecated-badge) > details > summary {
       display: flex;
     }
     
@@ -1505,7 +1504,7 @@ figcaption {
   
   // The style sheet displays a "Deprecated" or "Beta" badge after the title of the module or an item with that class.
   // If the item's parent or the module is beta, the item doesn't display its own "Beta" badge.
-  const badgeClass = (item, isInBetaItem) => item.deprecated ? "deprecated" : item.beta && !isInBetaItem ? "beta" : null;
+  const badgeClass = (item, isInBetaItem) => item.deprecated ? "deprecated-badge" : item.beta && !isInBetaItem ? "beta-badge" : null;
   
   // Each item is a list item with a link to its page, or with a heading for a group of pages.
   // An item with children holds a `<details>` element whose `<summary>` holds the link, and the script creates the item's children the first time it opens, so that large hierarchies stay fast.
