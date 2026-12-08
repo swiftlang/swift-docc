@@ -8,15 +8,7 @@
  See https://swift.org/CONTRIBUTORS.txt for Swift project authors
 */
 
-#if canImport(FoundationXML)
-// TODO: Consider other HTML rendering options as a future improvement (rdar://165755530)
-// XML nodes are still used to parse the raw HTML for the header and footer files.
-private import FoundationXML
-#else
-package import class Foundation.XMLElement
-#endif
 package import struct Foundation.URL
-
 package import DocCHTML
 
 package extension HTMLRenderer {
