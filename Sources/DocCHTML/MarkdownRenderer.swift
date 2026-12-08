@@ -121,16 +121,16 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     /// - Note: When the renderer has a ``RenderGoal/conciseness`` goal, it doesn't wrap the heading's content in an anchor.
     mutating func visitHeading(_ heading: Heading, into output: inout [HTMLNode]) {
         if heading.level == 1 {
-            headingOffset = 1
+            _headingOffset = 1
         }
-        output.append(selfReferencingHeading(level: heading.level &+ headingOffset, content: _visitSequenceIntoNewAllocation(heading.children), plainTextTitle: heading.plainText))
+        output.append(selfReferencingHeading(level: heading.level &+ _headingOffset, content: _visitSequenceIntoNewAllocation(heading.children), plainTextTitle: heading.plainText))
     }
     
     /// Any offset that should be applied to headings levels when mapping their Markdown levels to `<h[1...6]>` HTML elements.
     ///
     /// If DocC's core Markdown validation and rewriting was organized a bit differently then it'd be easy to perform this transformation in a central place that'd benefit all out formats.
     /// Until then, it's very easy to fix up the heading levels in the HTML like this.
-    private var headingOffset = 0
+    var _headingOffset = 0
     
     /// Returns a `<h[1...6]>` HTML element whose content is wrapped in an `<a>` HTML element that references the heading itself.
     ///
