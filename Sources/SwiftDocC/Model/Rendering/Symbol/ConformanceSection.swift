@@ -10,20 +10,10 @@
 
 import Foundation
 import SymbolKit
+import DocCCommon
+import Markdown
 
 typealias Constraint = SymbolGraph.Symbol.Swift.GenericConstraint
-
-extension Constraint.Kind {
-    /// The spelling to use when rendering this kind of constraint.
-    var spelling: String {
-        switch self {
-        case .conformance: return "conforms to"
-        case .sameType: return "is"
-        case .superclass: return "inherits"
-        case .sameShape: return "is the same shape as"
-        }
-    }
-}
 
 /// A section that contains a list of generic constraints for a symbol.
 ///
@@ -32,24 +22,12 @@ extension Constraint.Kind {
 /// "Available when `Element` conforms to `Equatable` and `S` conforms to `StringLiteral`."
 public struct ConformanceSection: Codable, Equatable {
     /// A prefix with which to prepend availability constraints.
-    public var availabilityPrefix: [RenderInlineContent] = [.text("Available when")]
+    public var availabilityPrefix: [RenderInlineContent]
     /// A prefix with which to prepend conformance constraints.
-    public var conformancePrefix: [RenderInlineContent] = [.text("Conforms when")]
+    public var conformancePrefix: [RenderInlineContent]
     
     /// The section constraints rendered as inline content.
     public var constraints: [RenderInlineContent]
-    
-    /// Additional parameters to consider when rendering conformance constraints.
-    struct ConstraintRenderOptions {
-        /// Whether the symbol is a leaf symbol, such as a function or a property.
-        let isLeaf: Bool
-        
-        /// The name of the parent symbol.
-        let parentName: String?
-        
-        /// The symbol name of `Self`.
-        let selfName: String
-    }
     
     init(
         constraints: [RenderInlineContent],
@@ -60,127 +38,78 @@ public struct ConformanceSection: Codable, Equatable {
         self.availabilityPrefix = availabilityPrefix
         self.conformancePrefix = conformancePrefix
     }
-    
-    /// Creates a new conformance section.
-    /// - Parameter constraints: The list of constraints to render.
-    /// - Parameter options: The list of options to apply while rendering.
-    ///
-    /// Returns `nil` if the given constraints list is empty.
-    init?(constraints: [Constraint], options: ConstraintRenderOptions) {
-        // Groom somewhat a constraint list coming from the Swift compiler.
-        let constraints = ConformanceSection.filterConstraints(constraints, options: options)
 
-        // If no valid constraints are left return `nil`.
-        guard !constraints.isEmpty else { return nil }
-        
-        // Checks if all requirements are on the same type & relation.
-        let areRequirementsSameTypeAndRelation = constraints.allSatisfy { constraint in
-            return (constraints[0].leftTypeName == constraint.leftTypeName)
-                && (constraints[0].kind == constraint.kind)
-        }
-        
-        // If all constraints are on the same type, fold the sentence and return
-        if areRequirementsSameTypeAndRelation {
-            self.constraints = ConformanceSection.groupRequirements(constraints) + [RenderInlineContent.text(".")]
-            return
-        }
+    /// Creates a new conformance section from a conditional conformance.
+    init(_ conditionalConformance: ConditionalConformance) {
+        self.conformancePrefix = [ .text(conditionalConformance.conformancePrefix ) ]
+        self.availabilityPrefix = [ .text(conditionalConformance.availabilityPrefix) ]
 
-        // Render all constraints as a sentence.
-        let separators = NativeLanguage.english.listSeparators(itemsCount: constraints.count, listType: .union)
-            .map { RenderInlineContent.text($0) }
-
-        let rendered = constraints.map { constraint -> [RenderInlineContent] in
-            return [
-                RenderInlineContent.codeVoice(code: ConformanceSection.displayNameForConformingType(constraint.leftTypeName)),
-                RenderInlineContent.text(constraint.kind.spelling.spaceDelimited),
-                RenderInlineContent.codeVoice(code: constraint.rightTypeName)
-            ]
-        }
-        
-        // Adds "," or ", and" to the requirements wherever necessary.
-        var merged: [RenderInlineContent] = []
-        merged.reserveCapacity(rendered.count * 4) // 3 for each constraint and 1 for each separator
-        for (constraint, separator) in zip(rendered, separators) {
-            merged.append(contentsOf: constraint)
-            merged.append(separator)
-        }
-        merged.append(contentsOf: rendered.last!)
-        merged.append(.text("."))
-        
-        self.constraints = merged
-    }
-    
-    private static let selfPrefix = "Self."
-    
-    /// Returns, modified if necessary, a conforming type's name for rendering.
-    static func displayNameForConformingType(_ typeName: String) -> String {
-        if typeName.hasPrefix(selfPrefix) {
-            return String(typeName.dropFirst(selfPrefix.count))
-        }
-        return typeName
-    }
-    
-    /// Filters the list of constraints to the significant constraints only.
-    ///
-    /// This method removes symbol graph constraints on `Self` that are always fulfilled.
-    static func filterConstraints(_ constraints: [Constraint], options: ConstraintRenderOptions) -> [Constraint] {
-        return constraints
-            .filter { constraint -> Bool in
-                if options.isLeaf {
-                    // Leaf symbol.
-                    if constraint.leftTypeName == "Self" && constraint.rightTypeName == options.parentName {
-                        // The Swift compiler will sometimes include a constraint's to `Self`'s type,
-                        // filter those generic constraints out.
-                        return false
-                    }
-                    return true
-                } else {
-                    // Non-leaf symbol.
-                    if constraint.leftTypeName == "Self" && constraint.rightTypeName == options.selfName {
-                        // The Swift compiler will sometimes include a constraint's to `Self`'s type,
-                        // filter those generic constraints out.
-                        return false
-                    }
-                    return true
-                }
+        self.constraints = conditionalConformance.conformanceText.compactMap { markup -> RenderInlineContent? in
+            switch markup {
+            case let text as Text:
+                return .text(text.string)
+            case let code as InlineCode:
+                return .codeVoice(code: code.code)
+            default:
+                return nil
             }
-    }
-    
-    /// Groups all input requirements into a single multipart requirement.
-    ///
-    /// For example, converts the following repetitive constraints:
-    /// ```
-    /// Key conforms to Hashable, Key conforms to Equatable, Key conforms to Codable
-    /// ```
-    /// to the shorter version of:
-    /// ```
-    /// Key conforms to Hashable, Equatable, and Codable
-    /// ```
-    /// All requirements must be on the same type and with the same
-    /// relation kind, for example, "is a" or "conforms to". The `conformances` parameter
-    /// contains at least one requirement.
-    static func groupRequirements(_ constraints: [Constraint]) -> [RenderInlineContent] {
-        precondition(!constraints.isEmpty)
-        
-        let constraintTypeNames = constraints.map { constraint in
-            return RenderInlineContent.codeVoice(code: constraint.rightTypeName)
         }
-        let separators = NativeLanguage.english.listSeparators(itemsCount: constraints.count, listType: .union)
-            .map { return RenderInlineContent.text($0) }
-        
-        let constraintCompoundName = zip(constraintTypeNames, separators).flatMap { [$0, $1] }
-            + constraintTypeNames[separators.count...]
-        
-        return [
-            RenderInlineContent.codeVoice(code: ConformanceSection.displayNameForConformingType(constraints[0].leftTypeName)),
-            RenderInlineContent.text(constraints[0].kind.spelling.spaceDelimited)
-        ] + constraintCompoundName
     }
 }
 
-private extension String {
-    /// Returns the string surrounded by spaces.
-    var spaceDelimited: String { return " \(self) "}
+extension ConditionalConformance {
+    /// Creates the conditional conformance for the given symbol reference using information from the DocumentationContext.
+    ///
+    /// Returns `nil` if the reference isn't a known symbol, if it has no constraints,
+    /// or if none of its constraints are render-significant (e.g. always true constraints on `Self`).
+    ///
+    /// - Parameters:
+    ///   - reference: The reference to the symbol to create the conditional conformance for.
+    ///   - collectedConstraints: The constraints that were collected from relationships, keyed by the related topic reference.
+    ///   - context: The context that the symbol is a part of.
+    init?(
+        for reference: ResolvedTopicReference,
+        collectedConstraints: [TopicReference: [SymbolGraph.Symbol.Swift.GenericConstraint]],
+        context: DocumentationContext
+    ) {
+        let collected = collectedConstraints[.successfullyResolved(reference)]
+
+        guard let node = try? context.entity(with: reference), let symbol = node.symbol else {
+            // Couldn't find a local node for this reference. If it's an external symbol, such as a protocol from a dependency,
+            // the constraints that were collected from the conforming type's relationship can still be rendered.
+            guard let external = context.externalCache[reference] else {
+                return nil
+            }
+            // The only external symbols that appear in a relationship with constraints are protocols and other types that can have children.
+            self.init(
+                conformanceConstraints: collected,
+                availabilityConstraints: nil,
+                options: ConstraintRenderOptions(
+                    isLeaf: false,
+                    parentName: nil,
+                    selfName: external.title.components(separatedBy: .punctuationCharacters)[0]
+                )
+            )
+            return
+        }
+
+        // A symbol can be reached in the topic graph through one or more parent nodes.
+        // To ensure stable ordering, use the parent with the shortest path to the symbol.
+        let parentName = context.shortestFinitePath(to: reference)?.last
+            .flatMap { try? context.entity(with: $0).symbol?.names.title }
+
+        let options = ConstraintRenderOptions(
+            isLeaf: SymbolReference.isLeaf(symbol),
+            parentName: parentName,
+            selfName: symbol.names.title.components(separatedBy: .punctuationCharacters)[0]
+        )
+
+        self.init(
+            conformanceConstraints: collected,
+            availabilityConstraints: (node.semantic as? Symbol)?.constraints,
+            options: options
+        )
+    }
 }
 
 // Diffable conformance

@@ -8,15 +8,7 @@
  See https://swift.org/CONTRIBUTORS.txt for Swift project authors
 */
 
-#if canImport(FoundationXML)
-// TODO: Consider other HTML rendering options as a future improvement (rdar://165755530)
-// XML nodes are still used to parse the raw HTML for the header and footer files.
-private import FoundationXML
-#else
-package import class Foundation.XMLElement
-#endif
 package import struct Foundation.URL
-
 package import DocCHTML
 
 package extension HTMLRenderer {
@@ -128,7 +120,7 @@ package extension HTMLRenderer {
     ///   - customHeader: A custom HTML file that the renderer will include as a header in the full-page output.
     ///   - customFooter: A custom HTML file that the renderer will include as a footer in the full-page output.
     ///   - fileManager: The file manager that the HTML renderer uses to read the custom header and footer files.
-    /// - Returns: The parsed custom header and parsed custom footer, ready to be included in the full-page output.
+    /// - Returns: The transformed custom header and parsed custom footer, ready to be included in the full-page output.
     static func prepareForFullPage(
         customHeader: URL?,
         customFooter: URL?,
@@ -136,8 +128,7 @@ package extension HTMLRenderer {
     ) throws -> (customHeader: HTMLNode?, customFooter: HTMLNode?) {
         func parse(contentsOf url: URL) throws -> HTMLNode? {
             let content = String(decoding: try fileManager.contents(of: url), as: UTF8.self)
-            let xmlElement = try XMLElement(xmlString: content)
-            return HTMLNode(from: xmlElement)
+            return HTMLNode(verbatimCustomHeaderOrFooter: content)
         }
         
         return (

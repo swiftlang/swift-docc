@@ -1312,27 +1312,11 @@ public struct RenderNodeTranslator: SemanticVisitor {
         
         let moduleName = context.moduleName(forModuleReference: symbol.moduleReference)
 
-        if let crossImportOverlayModule = symbol.crossImportOverlayModule {
-            node.metadata.modulesVariants = VariantCollection(defaultValue: [RenderMetadata.Module(name: crossImportOverlayModule.declaringModule, relatedModules: crossImportOverlayModule.bystanderModules)])
+        let extendedModules = symbol.crossImportOverlayModule == nil ? symbol.extendedModuleVariants : .init()
 
-        } else if let moduleVariants = VariantCollection<[RenderMetadata.Module]?>(
-            from: symbol.extendedModuleVariants,
-            transform: { (_, value) in
-                let relatedModules: [String]?
-                // Don't add the module name of extensions made in the compiled module.
-                if (value != moduleName.displayName) && (value != moduleName.symbolName) {
-                    relatedModules = [value]
-                } else {
-                    relatedModules = nil
-                }
-                return [
-                    RenderMetadata.Module(name: moduleName.displayName, relatedModules: relatedModules)
-                ]
-            }
-        ) {
-            node.metadata.modulesVariants = moduleVariants
-        } else {
-            node.metadata.modulesVariants = VariantCollection(defaultValue: [RenderMetadata.Module(name: moduleName.displayName, relatedModules: nil)])
+        node.metadata.modulesVariants = VariantCollection<[RenderMetadata.Module]?>(from: extendedModules) { extended in
+            let modules = symbol.modules(moduleName: moduleName, extendedModule: extended?.1)
+            return [RenderMetadata.Module(name: modules.name, relatedModules: modules.relatedModules)]
         }
 
         node.metadata.extendedModuleVariants = VariantCollection<String?>(from: symbol.extendedModuleVariants)
@@ -1409,28 +1393,11 @@ public struct RenderNodeTranslator: SemanticVisitor {
         collectedTopicReferences.append(contentsOf: hierarchyTranslator.collectedTopicReferences)
         node.hierarchyVariants = hierarchyVariants
         
-        // In case `inheritDocs` is disabled and there is actually origin data for the symbol, then include origin information as abstract.
-        // Generate the placeholder abstract only in case there isn't an authored abstract coming from a doc extension.
-        if !context.configuration.externalMetadata.inheritDocs,
-            let origin = (documentationNode.semantic as! Symbol).origin,
-            symbol.abstractSection == nil
-        {
-            // Create automatic abstract for inherited symbols.
-            node.abstract = [.text("Inherited from "), .codeVoice(code: origin.displayName), .text(".")]
-        } else {
-            node.abstractVariants = VariantCollection<[RenderInlineContent]?>(
-                from: symbol.abstractSectionVariants
-            ) { _, abstractSection in
-                // Create an abstract as usual.
-                let abstract = abstractSection.content
-                
-                if let abstractContent = visitMarkup(abstract) as? [RenderInlineContent] {
-                    return abstractContent
-                } else {
-                    return nil
-                }
-            } ?? .init(defaultValue: nil)
-        }
+        node.abstractVariants = VariantCollection<[RenderInlineContent]?>(
+            from: symbol.displayedAbstractVariants(inheritDocs: context.configuration.externalMetadata.inheritDocs)
+        ) { _, abstract in
+            visitMarkup(AbstractSection(paragraph: abstract).content) as? [RenderInlineContent]
+        } ?? .init(defaultValue: nil)
         
         node.primaryContentSectionsVariants.append(
             contentsOf: createRenderSections(

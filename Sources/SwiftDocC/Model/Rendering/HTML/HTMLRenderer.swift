@@ -85,7 +85,7 @@ private struct ContextLinkProvider: LinkProvider {
             // `isDeprecated` doesn't consider `@Available` directives (rdar://173761647) or a deprecation summary,
             // so an article is currently never displayed as deprecated.
             isDeprecated = article.availability.isDeprecated
-            isBeta       = false // Articles are never displayed as beta (rdar://173773442)
+            isBeta       = false // Articles are never displayed as beta (rdar://189415274)
         default:
             isDeprecated = false
             isBeta       = false
@@ -185,6 +185,7 @@ package struct HTMLRenderer {
     mutating func renderArticle(_ article: Article) -> RenderedPageInfo {
         let node = context.documentationCache[reference]!
         let isDeprecated = article.availability.isDeprecated
+        let hasTopics = article.topics != nil || !article.automaticTaskGroups.isEmpty
         var heroElements = [
             // Breadcrumbs
             renderer.breadcrumbs(
@@ -194,7 +195,7 @@ package struct HTMLRenderer {
             ),
             // Eyebrow and title
             hgroup {
-                p(contents: [.text(article.topics == nil ? "Article": "API collection")])
+                p(contents: [.text(hasTopics ? "API collection" : "Article")])
                 h1 {
                     node.name.plainText
                     if isDeprecated {
@@ -232,7 +233,7 @@ package struct HTMLRenderer {
         
         // Draw a background color for the hero section and an article/collection glyph
         let hero = section(
-            attributes: goal == .richness ? [.id("hero"), .class(article.topics == nil ? "article" : "api-collection")] : [],
+            attributes: goal == .richness ? [.id("hero"), .class(hasTopics ? "api-collection" : "article")] : [],
             contents: consume heroElements
         )
         
@@ -244,19 +245,32 @@ package struct HTMLRenderer {
         }
         
         // Topics
-        if let topics = article.topics {
+        if hasTopics {
+            typealias TaskGroupInfo = MarkdownRenderer<ContextLinkProvider, ContextDirectiveParser>.TaskGroupInfo
+            
             // TODO: Support language specific topic sections, indicated using @SupportedLanguage directives (rdar://166308418)
+            var taskGroupInfo = [TaskGroupInfo]()
+            
+            if let topics = article.topics {
+                taskGroupInfo.append(contentsOf: topics.taskGroups.map { group in
+                    .init(title: group.heading?.title, content: group.content, references: group.links.compactMap {
+                        $0.destination
+                    })
+                })
+            }
+            // The only "articles" with automatic topics are the synthesized default implementation collection pages.
+            taskGroupInfo.append(contentsOf: article.automaticTaskGroups.map { group in
+                .init(title: group.title, content: [], references: group.references.compactMap {
+                    $0.absoluteString
+                })
+            })
+            
             articleElements.append(contentsOf:
                 renderer.groupedSection(named: "Topics", groups: [
-                    .swift: topics.taskGroups.map { group in
-                        .init(title: group.heading?.title, content: group.content, references: group.links.compactMap {
-                            $0.destination
-                        })
-                    }
+                    .swift: taskGroupInfo
                 ])
             )
         }
-        // Articles don't have _automatic_ topic sections.
         
         // See Also
         if let seeAlsoSection = makeSeeAlsoSection(authored: article.seeAlso, node: node) {
@@ -325,12 +339,19 @@ package struct HTMLRenderer {
         })
         
         // Abstract
-        if let abstract = symbol.abstract {
+        let inheritDocs = context.configuration.externalMetadata.inheritDocs
+        let abstract = symbol.displayedAbstractVariants(inheritDocs: inheritDocs).firstValue
+
+        if let abstract {
             renderer.visit(abstract, into: &heroElements)
         }
         
-        // Availability
-        if let availability = symbol.consolidatedAvailability.firstValue?.makePlatforms(context.currentBetaPlatforms) {
+        // Modules and availability
+        let moduleName = context.moduleName(forModuleReference: symbol.moduleReference)
+        let moduleNames = symbol.modules(moduleName: moduleName, extendedModule: symbol.extendedModuleVariants.firstValue).moduleNames
+        let availability = symbol.consolidatedAvailability.firstValue?.makePlatforms(context.currentBetaPlatforms) ?? []
+
+        if !availability.isEmpty || !moduleNames.isEmpty {
             heroElements.append(
                 renderer.availability(availability.map { item in
                     .init(
@@ -340,7 +361,7 @@ package struct HTMLRenderer {
                         isUnconditionallyDeprecated: item.isUnconditionallyDeprecated,
                         isBeta: item.isBeta
                     )
-                })
+                }, moduleNames: moduleNames)
             )
         }
         
@@ -407,7 +428,7 @@ package struct HTMLRenderer {
         if featureFlags.isMentionedInEnabled {
             articleElements.append(contentsOf:
                 renderer.groupedListSection(named: "Mentioned in", groups: [
-                    .swift: [.init(title: nil, references: context.articleSymbolMentions.articlesMentioning(reference).map(\.absoluteString))]
+                    .swift: [.init(title: nil, references: context.articleSymbolMentions.articlesMentioning(reference).map({ ($0.absoluteString, nil) }))]
                 ])
             )
         }
@@ -465,13 +486,16 @@ package struct HTMLRenderer {
         {
             articleElements.append(contentsOf:
                 renderer.groupedListSection(named: "Relationships", groups: relationships.mapValues { section in
-                    section.groups.sorted(by: \.sectionOrder).map {
-                        .init(title: $0.sectionTitle, references: $0.destinations.compactMap { topic in
-                            switch topic {
-                                case .resolved(.success(let reference)): reference.absoluteString
-                                case .unresolved, .resolved(.failure):   nil
-                            }
-                        })
+                    section.groups.sorted(by: \.sectionOrder).map { group in
+                        var references = [(String, ConditionalConformance?)]()
+                        
+                        for topic in group.destinations {
+                            guard case .resolved(.success(let reference)) = topic else { continue }
+                            let conditionalConformance = ConditionalConformance(for: reference, collectedConstraints: section.constraints, context: context)
+                            references.append((reference.absoluteString, conditionalConformance))
+                        }
+                        
+                        return .init(title: group.sectionTitle, references: references)
                     }
                 })
             )
@@ -506,7 +530,7 @@ package struct HTMLRenderer {
             content: article(contents: consume articleElements),
             metadata: .init(
                 title: symbol.title,
-                plainDescription: symbol.abstract?.plainText
+                plainDescription: abstract?.plainText
             ),
             codeBlockLanguages: renderer.encounteredCodeBlockLanguages
         )
