@@ -103,19 +103,22 @@ package func makeSymbol(
     if let availability {
         mixins.append(SymbolGraph.Symbol.Availability(availability: availability))
     }
+    let title = pathComponents.last! // Verified above to exist
     if let declaration {
         mixins.append(SymbolGraph.Symbol.DeclarationFragments(declarationFragments: declaration))
+    } else {
+        mixins.append(SymbolGraph.Symbol.DeclarationFragments(declarationFragments: makeSimplifiedSubHeading(name: title, kind: kindID)))
     }
     
     let names = if let declaration {
         SymbolGraph.Symbol.Names(
-            title: pathComponents.last!, // Verified above to exist
+            title: title,
             navigator: declaration,
             subHeading: subHeading ?? declaration,
             prose: nil
         )
     } else {
-        makeSymbolNames(name: pathComponents.last!) // Verified above to exist
+        makeSymbolNames(name: title, kind: kindID)
     }
     
     return SymbolGraph.Symbol(
@@ -148,13 +151,41 @@ package func makeAvailabilityItem(
     return SymbolGraph.Symbol.Availability.AvailabilityItem(domain: .init(rawValue: domainName), introducedVersion: introduced, deprecatedVersion: deprecated, obsoletedVersion: obsoleted, message: nil, renamed: renamed, isUnconditionallyDeprecated: unconditionallyDeprecated, isUnconditionallyUnavailable: unconditionallyUnavailable, willEventuallyBeDeprecated: false)
 }
 
-package func makeSymbolNames(name: String) -> SymbolGraph.Symbol.Names {
+package func makeSymbolNames(name: String, kind: SymbolGraph.Symbol.KindIdentifier) -> SymbolGraph.Symbol.Names {
     SymbolGraph.Symbol.Names(
         title: name,
         navigator: [.init(kind: .identifier, spelling: name, preciseIdentifier: nil)],
-        subHeading: [.init(kind: .identifier, spelling: name, preciseIdentifier: nil)],
+        subHeading: makeSimplifiedSubHeading(name: name, kind: kind),
         prose: nil
     )
+}
+
+private func makeSimplifiedSubHeading(name: String, kind: SymbolGraph.Symbol.KindIdentifier) -> [SymbolGraph.Symbol.DeclarationFragments.Fragment] {
+    let kindSpelling: String? = switch kind {
+        case .class:          "class"
+        case .struct:         "class"
+        case .enum:           "enum"
+        case .protocol:       "protocol"
+        case .case:           "case"
+        case .typealias:      "typealias"
+        case .associatedtype: "associatedtype"
+        case .property, .typeProperty:               "var"
+        case .method, .typeMethod, .func, .operator: "func"
+        case .subscript, .typeSubscript:             "subscript"
+        case .extension:                             "extension"
+        default:              nil
+    }
+    
+    guard let kindSpelling else {
+        return [.init(kind: .identifier, spelling: name, preciseIdentifier: nil)]
+    }
+    
+    // This is a big simplification but for most tests it's close enough to be useful.
+    return [
+        .init(kind: .keyword,    spelling: kindSpelling, preciseIdentifier: nil),
+        .init(kind: .text,       spelling: " ",          preciseIdentifier: nil),
+        .init(kind: .identifier, spelling: name,         preciseIdentifier: nil),
+    ]
 }
 
 package func makeSymbolKind(_ kindID: SymbolGraph.Symbol.KindIdentifier) -> SymbolGraph.Symbol.Kind {

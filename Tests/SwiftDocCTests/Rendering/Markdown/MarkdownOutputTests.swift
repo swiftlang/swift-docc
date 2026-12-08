@@ -356,7 +356,7 @@ struct MarkdownOutputTests {
         let expectedInline = "inline link: [`MarkdownSymbol`](/documentation/MarkdownOutput/MarkdownSymbol)"
         #expect(node.markdown.contains(expectedInline))
         
-        let expectedLinkList = "[`MarkdownSymbol`](/documentation/MarkdownOutput/MarkdownSymbol)\n\nA basic symbol to test markdown output"
+        let expectedLinkList = "[`class MarkdownSymbol`](/documentation/MarkdownOutput/MarkdownSymbol)\n\nA basic symbol to test markdown output"
         #expect(node.markdown.contains(expectedLinkList))
         
         let unresolvableLink = "[`Unresolvable`]"
@@ -398,7 +398,7 @@ struct MarkdownOutputTests {
         let expectedInline = "inline link: [`MarkdownSymbol`](/documentation/MarkdownOutput/MarkdownSymbol)"
         #expect(node.markdown.contains(expectedInline))
         
-        let expectedLinkList = "[`MarkdownSymbol`](/documentation/MarkdownOutput/MarkdownSymbol)\n\nA basic symbol to test markdown output. Different to [`OtherMarkdownSymbol`](/documentation/MarkdownOutput/OtherMarkdownSymbol)"
+        let expectedLinkList = "[`class MarkdownSymbol`](/documentation/MarkdownOutput/MarkdownSymbol)\n\nA basic symbol to test markdown output. Different to [`OtherMarkdownSymbol`](/documentation/MarkdownOutput/OtherMarkdownSymbol)"
         #expect(node.markdown.contains(expectedLinkList))
     }
     

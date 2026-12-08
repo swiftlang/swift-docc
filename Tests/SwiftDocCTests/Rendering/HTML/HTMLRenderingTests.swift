@@ -119,6 +119,7 @@ struct HTMLRenderingTests {
                     Some<wbr>Struct
                   </h1>
                 </hgroup>
+                <pre id="declaration"><code><span class="keyword">class</span> SomeStruct</code></pre>
               </section>
               <section id="Relationships">
                 <h2>
@@ -166,6 +167,7 @@ struct HTMLRenderingTests {
                     Some<wbr>Protocol
                   </h1>
                 </hgroup>
+                <pre id="declaration"><code><span class="keyword">protocol</span> SomeProtocol</code></pre>
               </section>
               <section id="Relationships">
                 <h2>
@@ -230,6 +232,7 @@ struct HTMLRenderingTests {
                     Sub<wbr>Class
                   </h1>
                 </hgroup>
+                <pre id="declaration"><code><span class="keyword">class</span> SubClass</code></pre>
               </section>
               <section id="Relationships">
                 <h2>
@@ -277,6 +280,7 @@ struct HTMLRenderingTests {
                     Base<wbr>Class
                   </h1>
                 </hgroup>
+                <pre id="declaration"><code><span class="keyword">class</span> BaseClass</code></pre>
               </section>
               <section id="Relationships">
                 <h2>
@@ -343,6 +347,7 @@ struct HTMLRenderingTests {
                 Sub<wbr>Class
               </h1>
             </hgroup>
+            <pre id="declaration"><code><span class="keyword">class</span> SubClass</code></pre>
           </section>
           <section id="Relationships">
             <h2>
@@ -420,6 +425,7 @@ struct HTMLRenderingTests {
                 do<wbr>Something()
               </h1>
             </hgroup>
+            <pre id="declaration"><code><span class="keyword">func</span> doSomething()</code></pre>
           </section>
           <section id="Default-implementations">
             <h2>
@@ -432,7 +438,7 @@ struct HTMLRenderingTests {
               <li>
                 <a href="../dosomething()-88gib/index.html">
                   <code>
-                    <b>
+                    func <b>
                       do<wbr>Something()
                     </b>
                   </code>
@@ -498,6 +504,7 @@ struct HTMLRenderingTests {
                 Some<wbr>Struct
               </h1>
             </hgroup>
+            <pre id="declaration"><code><span class="keyword">class</span> SomeStruct</code></pre>
           </section>
           <section id="Topics">
             <h2>
@@ -573,7 +580,7 @@ struct HTMLRenderingTests {
               <li>
                 <a href="../dosomething()/index.html">
                   <code>
-                    <b>
+                    func <b>
                       do<wbr>Something()
                     </b>
                   </code>
@@ -642,7 +649,7 @@ struct HTMLRenderingTests {
               <li>
                 <a href="secondclass/index.html">
                   <code>
-                    <b>
+                    class <b>
                       Second<wbr>Class
                     </b>
                   </code>
@@ -669,7 +676,7 @@ struct HTMLRenderingTests {
               <li>
                 <a href="firstclass/index.html">
                   <code>
-                    <b>
+                    class <b>
                       First<wbr>Class
                     </b>
                   </code>
@@ -739,6 +746,7 @@ struct HTMLRenderingTests {
                   <p>Instance Property</p>
                   <h1>first</h1>
                 </hgroup>
+                <pre id="declaration"><code><span class="keyword">var</span> first</code></pre>
               </section>
               <section id="See-also">
                 <h2>
@@ -751,7 +759,7 @@ struct HTMLRenderingTests {
                   <li>
                     <a href="../second/index.html">
                       <code>
-                        <b>second</b>
+                        var <b>second</b>
                       </code>
                     </a>
                   </li>
@@ -808,7 +816,7 @@ struct HTMLRenderingTests {
                   <li>
                     <a href="../../modulename/something/third/index.html">
                       <code>
-                        <b>third</b>
+                        var <b>third</b>
                       </code>
                     </a>
                   </li>
@@ -820,14 +828,14 @@ struct HTMLRenderingTests {
                   <li>
                     <a href="../../modulename/something/first/index.html">
                       <code>
-                        <b>first</b>
+                        var <b>first</b>
                       </code>
                     </a>
                   </li>
                   <li>
                     <a href="../../modulename/something/second/index.html">
                       <code>
-                        <b>second</b>
+                        var <b>second</b>
                       </code>
                     </a>
                   </li>
@@ -881,6 +889,7 @@ struct HTMLRenderingTests {
             <p>
               Inherited from <code>SomeProtocol.doSomething()</code>.
             </p>
+            <pre id="declaration"><code><span class="keyword">func</span> doSomething()</code></pre>
           </section>
         </article>
         """)
@@ -935,6 +944,7 @@ struct HTMLRenderingTests {
                 OtherModule
               </li>
             </ul>
+            <pre id="declaration"><code><span class="keyword">func</span> doSomething()</code></pre>
           </section>
         </article>
         """)
