@@ -172,6 +172,7 @@ let package = Package(
                 // This target shouldn't have any local dependencies so that all other targets can depend on it.
                 // Dependencies on SymbolKit and Markdown are find to add if they're needed for any functionality.
                 .product(name: "SymbolKit", package: "swift-docc-symbolkit"),
+                .product(name: "Markdown", package: "swift-markdown"),
             ],
             exclude: ["CMakeLists.txt"],
             swiftSettings: swiftSettings(.v6)
@@ -182,6 +183,7 @@ let package = Package(
             dependencies: [
                 .target(name: "DocCCommon"),
                 .target(name: "DocCTestUtilities"),
+                .product(name: "Markdown", package: "swift-markdown"),
             ],
             swiftSettings: swiftSettings(.v6)
         ),
@@ -244,7 +246,7 @@ if useLocalDependencies {
         .package(url: "https://github.com/apple/swift-nio.git", from: "2.92.2"),
         .package(url: "https://github.com/swiftlang/swift-markdown.git", branch: "main"),
         .package(url: "https://github.com/swiftlang/swift-lmdb.git", branch: "main"),
-        .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.2.2"),
+        .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.8.2"),
         .package(url: "https://github.com/swiftlang/swift-docc-symbolkit.git", branch: "main"),
         .package(url: "https://github.com/apple/swift-crypto.git", from: "3.0.0"),
         .package(url: "https://github.com/swiftlang/swift-docc-plugin.git", from: "1.2.0"),

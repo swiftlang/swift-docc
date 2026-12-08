@@ -90,7 +90,7 @@ public struct PlatformName: Codable, Hashable, Comparable, Sendable {
         .catalyst, .catalystOSAppExtension,
         .macOS, .macOSAppExtension,
         .tvOS, .tvOSAppExtension,
-        .visionOS, visionOSAppExtension,
+        .visionOS, .visionOSAppExtension,
         .watchOS, .watchOSAppExtension,
         .swift
     ]
@@ -110,7 +110,7 @@ public struct PlatformName: Codable, Hashable, Comparable, Sendable {
         return result
     }()
 
-    /// A static, lazily created index to lookup the priority of a platform name in the ordering heirarchy.
+    /// A static, lazily created index to lookup the priority of a platform name in the ordering hierarchy.
     private static let platformOrderIndex: [String: Int] = {
         var result = [String: Int]()
         for (offset, name) in sortedPlatforms.enumerated() {

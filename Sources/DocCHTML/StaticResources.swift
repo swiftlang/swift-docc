@@ -42,6 +42,7 @@ package enum StaticResources {
         referenceStyleSheet,
         // Scripts
         navigatorScript,
+        highlightScript,
         // Page kind icons
         apiCollectionIcon,
         articleIcon,
@@ -71,7 +72,8 @@ package enum StaticResources {
   --color-fill-gray-secondary: #f5f5f5;
   --color-fill-gray-tertiary: #f0f0f0;
   
-  --color-badge-deprecated: #bf4800;
+  --color-badge-deprecated: rgb(204, 51, 0);
+  --color-badge-beta: rgb(102, 102, 102);
   
   --color-standard-blue: #06c;
   --color-standard-gray: #afafaf;
@@ -328,6 +330,19 @@ section:first-of-type > hgroup > p {
   }
 }
 
+h1 > .deprecated-tag,
+h1 > .beta-tag {
+  font-size: 24px;
+  line-height: 28px;
+  padding-inline-start: 10px;
+}
+h1 > .deprecated-tag {
+  color: var(--color-badge-deprecated);
+}
+h1 > .beta-tag {
+  color: var(--color-badge-beta);
+}
+
 #breadcrumbs > ul {
   padding: 0;
   margin-bottom: 20px;
@@ -364,19 +379,69 @@ section:first-of-type > hgroup > p {
     font-size: 14px;
     line-height: 20px;
     height: 20px;
-    
+
+    /* Center the content of each item on the same line. */
+    display: flex;
+    align-items: center;
+
+    /* A module icon before the name of a module. */
+    &.module:before {
+      content: "";
+      width: 12px;
+      height: 12px;
+      margin-inline-end: 5px;
+
+      background: url(module.svg) no-repeat center / contain;
+    }
+
     &:not(:last-child):after {
       content: "";
-      display: inline-block;
       height: 14px;
       width: 1px;
-      position: relative;
-      top: 2px;
       margin-left: 10px;
-      
+
       background-color: black; /* TODO: dark mode */
     }
   }
+}
+
+/* Status badges.
+A "beta-badge" or "deprecated-badge" class has two forms:
+- On a <span> that contains the badge text (used by the availability list).
+- On an <li> where the badge is generated after the item's content (used by Topics, See Also and breadcrumbs).
+A deprecated item also gets a strikethrough of the name. */
+span.deprecated-badge,
+span.beta-badge,
+li.deprecated-badge::after,
+li.beta-badge::after {
+  --badge-color: var(--color-badge-deprecated);
+
+  display: inline-block;
+  margin-inline-start: 5px;
+  padding: 2px 4px;
+  border-radius: 1px;
+
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  vertical-align: 1px;   /* center the badge on the 14px text of breadcrumbs and availability items */
+  color: rgb(255, 255, 255);
+  background-color: var(--badge-color);
+}
+span.beta-badge,
+li.beta-badge::after {
+  --badge-color: var(--color-badge-beta);
+}
+li.beta-badge::after {
+  content: "Beta";
+}
+li.deprecated-badge::after {
+  content: "Deprecated";
+}
+/* Strike through the name (the code link) of a deprecated item. */
+.deprecated-badge > a > code {
+  text-decoration: line-through;
+  text-decoration-color: var(--color-figure-blue);
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -472,57 +537,69 @@ section:first-of-type > p {
   padding: var(--code-block-style-elements-padding);
   line-height: 25px;
   
-  /* We probably don't need most of these colors because they don't appear in declarations */
-  --color-syntax-attributes: rgb(148, 113, 0);
-  --color-syntax-characters: rgb(39, 42, 216);
-  --color-syntax-comments: rgb(112, 127, 140);
-  --color-syntax-deletion: var(--color-figure-red);
-  --color-syntax-documentation-markup: rgb(80, 99, 117);
-  --color-syntax-documentation-markup-keywords: rgb(80, 99, 117);
-  --color-syntax-heading: rgb(186, 45, 162);
-  --color-syntax-highlighted: rgba(0, 113, 227, 0.2);
-  --color-syntax-keywords: rgb(173, 61, 164);
-  --color-syntax-marks: rgb(0, 0, 0);
-  --color-syntax-numbers: rgb(39, 42, 216);
-  --color-syntax-other-class-names: rgb(112, 61, 170);
-  --color-syntax-other-constants: rgb(75, 33, 176);
-  --color-syntax-other-declarations: rgb(4, 124, 176);
-  --color-syntax-other-function-and-method-names: rgb(75, 33, 176);
-  --color-syntax-other-instance-variables-and-globals: rgb(112, 61, 170);
-  --color-syntax-other-preprocessor-macros: rgb(120, 73, 42);
-  --color-syntax-other-type-names: rgb(112, 61, 170);
-  --color-syntax-param-internal-name: rgb(64, 64, 64);
-  --color-syntax-plain-text: rgb(0, 0, 0);
-  --color-syntax-preprocessor-statements: rgb(120, 73, 42);
-  --color-syntax-project-class-names: rgb(62, 128, 135);
-  --color-syntax-project-constants: rgb(45, 100, 105);
-  --color-syntax-project-function-and-method-names: rgb(45, 100, 105);
-  --color-syntax-project-instance-variables-and-globals: rgb(62, 128, 135);
-  --color-syntax-project-preprocessor-macros: rgb(120, 73, 42);
-  --color-syntax-project-type-names: rgb(62, 128, 135);
-  --color-syntax-strings: rgb(209, 47, 27);
-  --color-syntax-type-declarations: rgb(3, 99, 140);
-  --color-syntax-urls: rgb(19, 55, 255);
+  --color-comment: rgb(112, 127, 140);
+  --color-keyword: rgb(173, 61, 164);
+  --color-number: rgb(39, 42, 216);
+  --color-type-name: rgb(112, 61, 170);
+  --color-param-name: rgb(64, 64, 64);
+  --color-meta: var(--color-number);
+  --color-string: rgb(209, 47, 27);
+  --color-addition: rgb(0, 128, 0);
+  --color-deletion: rgb(255, 0, 0);
   
   &> code {
     display: block;
     
     font-size: 15px;
     line-height: 25px;
-    
-    .keyword, .attribute {
-      color: var(--color-syntax-keywords);
-    }
-    .internalParam {
-      color: var(--color-syntax-param-internal-name);
-    }
-    .typeIdentifier {
-      color: var(--color-syntax-other-type-names);
-      &:not(:hover) {
-        text-decoration: none;
-      }
-    }
   }
+}
+pre>code {
+  .keyword, .attribute, .literal { color: var(--color-keyword); }
+  .internalParam { color: var(--color-param-name); }
+  .typeIdentifier, .type, .built_in, .title { color: var(--color-type-name); }
+  .comment { color: var(--color-comment); }
+  .number { color: var(--color-number); }
+  .string { color: var(--color-string); }
+  .meta, .meta>.keyword { color: var(--color-meta); }
+}
+pre.css {
+  .attribute { color: var(--color-type-name); }
+  .selector-tag, .selector-id { color: var(--color-keyword); }
+}
+pre.diff {
+  .addition { color: var(--color-addition); }
+  .deletion { color: var(--color-deletion); }
+}
+pre.java, pre.javascript {
+  .attr, .params { color: var(--color-type-name); }
+}
+pre.json {
+  .attr { color: var(--color-string); }
+}
+pre.http {
+  .attribute { color: var(--color-type-name); }
+}
+pre.scss {
+  .attribute { color: var(--color-keyword); }
+}
+pre.swift {
+  .meta { color: var(--color-keyword); }
+}
+pre.xml {
+  .attr { color: var(--color-type-name); }
+  .tag { color: var(--color-number); }
+}
+pre.markdown {
+  .section { color: var(--color-type-name); }
+  .bullet { color: var(--color-number); }
+  .string { color: var(--color-string); }
+  .strong { font-weight: bold; }
+  .emphasis, .link { font-style: italic; }
+}
+
+#declaration > code >.typeIdentifier:not(:hover) {
+  text-decoration: none;
 }
 
 pre {
@@ -539,36 +616,42 @@ p {
 /* Parameter and term definition lists */
 
 dl {
+  --term-spacing: var(--spacing-stacked-margin-large);
+  --definition-indent: 34px;
   margin-top: 0.85em;
   
-  dt {
-    font-weight: 600;
+  &> dt {
     font-size: 17px;
     line-height: 25px;
-    font-family: var(--font-mono);
-    padding-left: 17px;
-    padding-top: var(--spacing-param);
     
-    &:first-child {
-      padding-top: 0;
-    }
-    
-    @media only screen and (max-width: 735px) {
-      padding-left: 0;
+    &:not(:first-child) {
+      padding-top: var(--term-spacing);
     }
   }
   
-  dd {
-    padding-left: 34px;
-    
-    p {
-      margin: 0;
-      line-height: 23px;
-    }
-    
-    @media only screen and (max-width: 735px) {
-      padding-left: 0;
-    }
+  &> dd {
+    padding-left: var(--definition-indent);
+  }
+}
+
+#Parameters > dl {
+  --term-spacing: var(--spacing-param);
+  --term-indent: 17px;
+  
+  @media only screen and (max-width: 735px) {
+    --term-indent: 0px;
+    --definition-indent: 0px;
+  }
+  
+  &> dt {
+    font-weight: 600;
+    font-family: var(--font-mono);
+    padding-left: var(--term-indent);
+  }
+  
+  &> dd p {
+    margin: 0;
+    line-height: 23px;
   }
 }
 
@@ -640,6 +723,14 @@ dl {
   &> p {
     margin-top: 15px;
   }
+  /* Item with a summary: badge on its own line, aligned with the summary */
+  li.deprecated-badge:has(> p)::after,
+  li.beta-badge:has(> p)::after {
+    display: block;
+    width: fit-content;
+    margin-inline-start: 2.294rem; /* it's defined like this in DocC Render */
+    margin-top: 4px;
+  }
 }
 
 #Relationships > ul {
@@ -651,6 +742,13 @@ dl {
         line-height: 25px;
         color: var(--color-figure-blue);
       }
+    }
+    &> p.conditional-constraints {
+        font-size: .82rem;
+        margin: 3px 0 10px 20px;
+        &> code {
+            color: var(--color-secondary-label)
+        }
     }
   }
   
@@ -754,6 +852,17 @@ aside {
   
   &> p:nth-of-type(2) {
     margin-top: 0.4em;
+  }
+
+  &.deprecated {
+    background-color: rgb(255, 250, 246);
+    border-color: var(--color-badge-deprecated);
+  }
+
+  /* Other kinds, like note and tip, use the default colors. */
+  &.warning {
+    background-color: rgb(255, 240, 245);
+    border-color: rgb(255, 0, 0);
   }
 }
 
@@ -1483,6 +1592,18 @@ figcaption {
 })();
 
 """.utf8))
+    
+    package static let highlightScript = File(filename: "highlight.mjs", data: Data(#"""
+    import hljs from 'https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.12.0/build/es/highlight.min.js';
+    hljs.configure({
+      languageDetectRe: /\b([\w-]+)\b/i, // no language name prefix
+      classPrefix: '',
+      cssSelector: 'main pre[class]:not(#declaration) > code'
+    });
+    document.addEventListener('DOMContentLoaded', () => {
+        hljs.highlightAll();
+    });
+    """#.utf8))
     
     // MARK: Icons
 

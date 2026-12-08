@@ -92,39 +92,107 @@ struct MarkdownRenderer_PageElementsTests {
         case .richness:
             availability.assertMatches(prettyFormatted: true, expected: """
             <ul id="availability">
-              <li aria-label="First 1.2–3.4, Introduced in First 1.2 and deprecated in First 3.4" class="deprecated" title="Introduced in First 1.2 and deprecated in First 3.4">
+              <li aria-label="First 1.2–3.4, Introduced in First 1.2 and deprecated in First 3.4" title="Introduced in First 1.2 and deprecated in First 3.4">
                 First 1.2–3.4
+                <span class="deprecated-badge">Deprecated</span>
               </li>
               <li aria-label="Second 1.2.3+, Available on Second 1.2.3 and later" title="Available on Second 1.2.3 and later">
                 Second 1.2.3+
               </li>
-              <li aria-label="Third 4.5+, Available on Third 4.5 and later" class="beta" title="Available on Third 4.5 and later">
+              <li aria-label="Third 4.5+, Available on Third 4.5 as beta" title="Available on Third 4.5 as beta">
                 Third 4.5+
+                <span class="beta-badge">Beta</span>
               </li>
-              <li aria-label="Fourth 5.6+, Unconditionally deprecated on Fourth 5.6 and later" class="deprecated" title="Unconditionally deprecated on Fourth 5.6 and later">
+              <li aria-label="Fourth 5.6+, Unconditionally deprecated on Fourth 5.6 and later" title="Unconditionally deprecated on Fourth 5.6 and later">
                 Fourth 5.6+
+                <span class="deprecated-badge">Deprecated</span>
               </li>
-              <li aria-label="Fifth, Unconditionally deprecated on Fifth" class="deprecated" title="Unconditionally deprecated on Fifth">
+              <li aria-label="Fifth, Unconditionally deprecated on Fifth" title="Unconditionally deprecated on Fifth">
                 Fifth
+                <span class="deprecated-badge">Deprecated</span>
               </li>
             </ul>
             """)
         case .conciseness:
             availability.assertMatches(prettyFormatted: true, expected: """
             <ul id="availability">
-              <li>First 1.2–3.4</li>
+              <li>First 1.2–3.4 (Deprecated)</li>
               <li>Second 1.2.3+</li>
-              <li>Third 4.5+</li>
-              <li>Fourth 5.6+</li>
-              <li>Fifth</li>
+              <li>Third 4.5+ (Beta)</li>
+              <li>Fourth 5.6+ (Deprecated)</li>
+              <li>Fifth (Deprecated)</li>
             </ul>
             """)
         }
     }
-    
+
+    @Test(arguments: RenderGoal.allCases)
+    func renderingAvailabilityWithModules(goal: RenderGoal) {
+        // The modules are listed before the platforms, in the same list.
+        let availability = makeRenderer(goal: goal).availability([
+            .init(name: "First", introduced: "1.2", isUnconditionallyDeprecated: false, isBeta: false),
+        ], moduleNames: ["ModuleName", "OtherModule"])
+        switch goal {
+        case .richness:
+            availability.assertMatches(prettyFormatted: true, expected: """
+            <ul id="availability">
+              <li class="module">
+                ModuleName
+              </li>
+              <li class="module">
+                OtherModule
+              </li>
+              <li aria-label="First 1.2+, Available on First 1.2 and later" title="Available on First 1.2 and later">
+                First 1.2+
+              </li>
+            </ul>
+            """)
+        case .conciseness:
+            availability.assertMatches(prettyFormatted: true, expected: """
+            <ul id="availability">
+              <li>ModuleName</li>
+              <li>OtherModule</li>
+              <li>First 1.2+</li>
+            </ul>
+            """)
+        }
+    }
+
+    @Test(arguments: RenderGoal.allCases)
+    func renderingAvailabilityWithDeprecatedAndBetaPlatforms(goal: RenderGoal) {
+        // Deprecated takes precedence over beta, both in the badge and in the concise text.
+        let availability = makeRenderer(goal: goal).availability([
+            .init(name: "First",  introduced: "1.2", deprecated: "3.4", isUnconditionallyDeprecated: false, isBeta: true),
+            .init(name: "Second", introduced: "4.5",                    isUnconditionallyDeprecated: true,  isBeta: true),
+        ])
+        switch goal {
+        case .richness:
+            availability.assertMatches(prettyFormatted: true, expected: """
+            <ul id="availability">
+              <li aria-label="First 1.2–3.4, Introduced in First 1.2 and deprecated in First 3.4" title="Introduced in First 1.2 and deprecated in First 3.4">
+                First 1.2–3.4
+                <span class="deprecated-badge">Deprecated</span>
+              </li>
+              <li aria-label="Second 4.5+, Unconditionally deprecated on Second 4.5 as beta" title="Unconditionally deprecated on Second 4.5 as beta">
+                Second 4.5+
+                <span class="deprecated-badge">Deprecated</span>
+              </li>
+            </ul>
+            """)
+        case .conciseness:
+            availability.assertMatches(prettyFormatted: true, expected: """
+            <ul id="availability">
+              <li>First 1.2–3.4 (Deprecated)</li>
+              <li>Second 4.5+ (Deprecated)</li>
+            </ul>
+            """)
+        }
+    }
+
     @Test(arguments: RenderGoal.allCases)
     func renderingSingleLanguageParameters(goal: RenderGoal) {
-        let parameters = makeRenderer(goal: goal).parameters([
+        var renderer = makeRenderer(goal: goal)
+        let parameters = renderer.parameters([
             .swift: [
                 .init(name: "First", content: parseMarkup(string: "Some _formatted_ description with `code`")),
                 .init(name: "Second", content: parseMarkup(string: """
@@ -183,7 +251,8 @@ struct MarkdownRenderer_PageElementsTests {
     
     @Test
     func renderingLanguageSpecificParameters() {
-        let parameters = makeRenderer(goal: .richness).parameters([
+        var renderer = makeRenderer(goal: .richness)
+        let parameters = renderer.parameters([
             .swift: [
                 .init(name: "FirstCommon", content: parseMarkup(string: "Available in both languages")),
                 .init(name: "SwiftOnly", content: parseMarkup(string: "Only available in Swift")),
@@ -224,7 +293,8 @@ struct MarkdownRenderer_PageElementsTests {
     
     @Test
     func renderingManyLanguageSpecificParameters() {
-        let parameters = makeRenderer(goal: .richness).parameters([
+        var renderer = makeRenderer(goal: .richness)
+        let parameters = renderer.parameters([
             .swift: [
                 .init(name: "First", content: parseMarkup(string: "Some description")),
             ],
@@ -264,7 +334,8 @@ struct MarkdownRenderer_PageElementsTests {
     
     @Test(arguments: RenderGoal.allCases)
     func renderingSingleLanguageReturnSections(goal: RenderGoal) {
-        let returns = makeRenderer(goal: goal).returns([
+        var renderer = makeRenderer(goal: goal)
+        let returns = renderer.returns([
             .swift: parseMarkup(string: "First paragraph\n\nSecond paragraph")
         ])
         
@@ -293,7 +364,8 @@ struct MarkdownRenderer_PageElementsTests {
     
     @Test(arguments: RenderGoal.allCases)
     func renderingLanguageSpecificReturnSections(goal: RenderGoal) {
-        let returns = makeRenderer(goal: goal).returns([
+        var renderer = makeRenderer(goal: goal)
+        let returns = renderer.returns([
             .swift:      parseMarkup(string: "First paragraph\n\nSecond paragraph"),
             .objectiveC: parseMarkup(string: "Other language's paragraph"),
         ])
@@ -944,7 +1016,7 @@ struct MarkdownRenderer_PageElementsTests {
             ),
         ]
         
-        let renderer = makeRenderer(goal: goal, elementsToReturn: elements)
+        var renderer = makeRenderer(goal: goal, elementsToReturn: elements)
         let expectedSectionID = expectedGroupTitle.replacingOccurrences(of: " ", with: "-")
         let groupedSection = renderer.groupedSection(named: expectedGroupTitle, groups: [
             .swift: [
@@ -1045,15 +1117,125 @@ struct MarkdownRenderer_PageElementsTests {
     }
     
     @Test(arguments: RenderGoal.allCases)
+    func renderingRelationshipsWithConditionalConformance(goal: RenderGoal) throws {
+        let equatablePath = "documentation/Swift/Equatable/index.html".lowercased()
+        let hashablePath  = "documentation/Swift/Hashable/index.html".lowercased()
+        let sendablePath  = "documentation/Swift/Sendable/index.html".lowercased()
+
+        let elements = [equatablePath: "Equatable", hashablePath: "Hashable", sendablePath: "Sendable"].map { path, name in
+            LinkedElement(
+                path: path,
+                names: .single(.symbol(name)),
+                subheadings: .single(.symbol([
+                    .init(text: "protocol ", kind: .decorator),
+                    .init(text: name, kind: .identifier),
+                ])),
+                abstract: nil
+            )
+        }
+
+        let options = ConditionalConformance.ConstraintRenderOptions(isLeaf: false, parentName: nil, selfName: "Something")
+
+        // All constraints on the same type and relationship are folded into a single clause.
+        let singleConstraint = try #require(ConditionalConformance(
+            conformanceConstraints: [.init(kind: .conformance, leftTypeName: "Element", rightTypeName: "Equatable")],
+            availabilityConstraints: nil,
+            options: options
+        ))
+        // Constraints on different types are rendered as a list.
+        let multipleConstraints = try #require(ConditionalConformance(
+            conformanceConstraints: [
+                .init(kind: .conformance, leftTypeName: "Element", rightTypeName: "Hashable"),
+                .init(kind: .sameType,    leftTypeName: "Key",     rightTypeName: "Int"),
+            ],
+            availabilityConstraints: nil,
+            options: options
+        ))
+
+        var renderer = makeRenderer(goal: goal, elementsToReturn: elements)
+        let section = renderer.groupedListSection(named: "Relationships", groups: [
+            .swift: [
+                .init(title: "Conforms To", references: [(equatablePath, singleConstraint), (hashablePath, multipleConstraints), (sendablePath, nil)])
+            ]
+        ])
+
+        // The conditional constraints are rendered after the link (and are not part of it) for the symbols that have them.
+        switch goal {
+        case .richness:
+            section.assertMatches(prettyFormatted: true, expected: """
+            <section id="Relationships">
+              <h2>
+                <a href="#Relationships">Relationships</a>
+              </h2>
+              <h3 id="Conforms-To">
+                <a href="#Conforms-To">Conforms To</a>
+              </h3>
+              <ul>
+                <li>
+                  <a href="../../../swift/equatable/index.html">
+                    <code>Equatable</code>
+                  </a>
+                  <p class="conditional-constraints">
+                    Conforms when <code>Element</code> conforms to <code>Equatable</code>.
+                  </p>
+                </li>
+                <li>
+                  <a href="../../../swift/hashable/index.html">
+                    <code>Hashable</code>
+                  </a>
+                  <p class="conditional-constraints">
+                    Conforms when <code>Element</code> conforms to <code>Hashable</code> and <code>Key</code> is <code>Int</code>.
+                  </p>
+                </li>
+                <li>
+                  <a href="../../../swift/sendable/index.html">
+                    <code>Sendable</code>
+                  </a>
+                </li>
+              </ul>
+            </section>
+            """)
+        case .conciseness:
+            section.assertMatches(prettyFormatted: true, expected: """
+            <h2>Relationships</h2>
+            <h3>Conforms To</h3>
+            <ul>
+              <li>
+                <a href="../../../swift/equatable/index.html">
+                  <code>Equatable</code>
+                </a>
+                <p>
+                  Conforms when <code>Element</code> conforms to <code>Equatable</code>.
+                </p>
+              </li>
+              <li>
+                <a href="../../../swift/hashable/index.html">
+                  <code>Hashable</code>
+                </a>
+                <p>
+                  Conforms when <code>Element</code> conforms to <code>Hashable</code> and <code>Key</code> is <code>Int</code>.
+                </p>
+              </li>
+              <li>
+                <a href="../../../swift/sendable/index.html">
+                  <code>Sendable</code>
+                </a>
+              </li>
+            </ul>
+            """)
+        }
+    }
+
+    @Test(arguments: RenderGoal.allCases)
     func testEmptyDiscussionSection(goal: RenderGoal) {
-        let renderer = makeRenderer(goal: goal)
+        var renderer = makeRenderer(goal: goal)
         let discussion = renderer.discussion([], fallbackSectionName: "Fallback")
         #expect(discussion.isEmpty)
     }
     
     @Test(arguments: RenderGoal.allCases)
     func testDiscussionSectionWithoutHeading(goal: RenderGoal) {
-        let renderer = makeRenderer(goal: goal)
+        var renderer = makeRenderer(goal: goal)
         let discussion = renderer.discussion(parseMarkup(string: """
         First paragraph
         
@@ -1085,7 +1267,7 @@ struct MarkdownRenderer_PageElementsTests {
     
     @Test(arguments: RenderGoal.allCases)
     func testDiscussionSectionWithHeading(goal: RenderGoal) {
-        let renderer = makeRenderer(goal: goal)
+        var renderer = makeRenderer(goal: goal)
         let discussion = renderer.discussion(parseMarkup(string: """
         ## Some Heading
         
@@ -1148,7 +1330,8 @@ struct MarkdownRenderer_PageElementsTests {
             pathsToReturn: pathsToReturn,
             assetsToReturn: assetsToReturn,
             fallbackLinkTextsToReturn: fallbackLinkTextsToReturn
-        ), renderableDirectiveParser: SingleValueDirectiveParser())
+        ), renderableDirectiveParser: SingleValueDirectiveParser(),
+        defaultCodeListingLanguage: nil)
     }
     
     private func parseMarkup(string: String) -> [any Markup] {
@@ -1193,6 +1376,8 @@ private extension HTMLNode {
                 case .text(let text): result.append(text)
                 case .element:        result.append(child.plainTextForTesting)
                 case .voidElement:    continue
+                
+                case .verbatimCustomHeaderOrFooter(let text): result.append(text)
             }
         }
         return result
@@ -1202,6 +1387,8 @@ private extension HTMLNode {
         switch _storage {
             case .element(_, _, let contents): contents
             case .text, .voidElement:          []
+            
+            case .verbatimCustomHeaderOrFooter: []
         }
     }
     

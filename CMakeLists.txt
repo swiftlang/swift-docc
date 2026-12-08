@@ -7,7 +7,7 @@ Licensed under Apache License v2.0 with Runtime Library Exception
 See https://swift.org/LICENSE.txt for license information
 #]]
 
-cmake_minimum_required(VERSION 3.24)
+cmake_minimum_required(VERSION 3.29)
 
 # FIXME: The C language is enabled as `GNUInstallDirs` requires the language to
 # function properly.  We must further enable the language in the initial set to
@@ -38,6 +38,13 @@ find_package(SwiftMarkdown)
 find_package(LMDB)
 find_package(SymbolKit)
 find_package(cmark-gfm)
+
+# SwiftDocC passes all its sources to one swiftc call, which goes over the
+# Windows command-line limit. CMake only uses Swift response files when forced.
+# https://gitlab.kitware.com/cmake/cmake/-/work_items/28041
+if(CMAKE_HOST_WIN32)
+  set(CMAKE_NINJA_FORCE_RESPONSE_FILE YES)
+endif()
 
 add_compile_options("$<$<COMPILE_LANGUAGE:Swift>:-package-name;SwiftDocC>")
 

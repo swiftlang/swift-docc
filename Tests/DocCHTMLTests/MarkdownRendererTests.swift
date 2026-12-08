@@ -297,6 +297,96 @@ struct MarkdownRendererTests {
     }
     
     @Test
+    func termListsRenderAsDescriptionLists() {
+        assert(
+            rendering: """
+            - term First term: Definition of the first term.
+            - term `Second`: Definition with more content.
+
+              A second paragraph in the same definition.
+            """,
+            matches: """
+            <dl>
+              <dt>First term</dt>
+              <dd>
+                <p>Definition of the first term.</p>
+              </dd>
+              <dt>
+                <code>Second</code>
+              </dt>
+              <dd>
+                <p>Definition with more content.</p>
+                <p>A second paragraph in the same definition.</p>
+              </dd>
+            </dl>
+            """
+        )
+    }
+    
+    @Test
+    func listsThatMixTermListItemsAndOtherItemsRenderAsSiblingLists() {
+        assert(
+            rendering: """
+            - term Ice: Thrives below freezing.
+            - A normal bullet.
+            - term Fire: Thrives at boiling.
+            """,
+            matches: """
+            <dl>
+              <dt>Ice</dt>
+              <dd>
+                <p>Thrives below freezing.</p>
+              </dd>
+            </dl>
+            <ul>
+              <li>
+                <p>A normal bullet.</p>
+              </li>
+            </ul>
+            <dl>
+              <dt>Fire</dt>
+              <dd>
+                <p>Thrives at boiling.</p>
+              </dd>
+            </dl>
+            """
+        )
+    }
+    
+    @Test
+    func orderedListsAreNeverTermLists() {
+        assert(
+            rendering: "1. term Ordered term: Ordered description.",
+            prettyFormatted: false,
+            matches: "<ol><li><p>term Ordered term: Ordered description.</p></li></ol>"
+        )
+    }
+    
+    @Test
+    func termListsNestedInDefinitionsRenderAsNestedDescriptionLists() {
+        assert(
+            rendering: """
+            - term Outer term: Outer description.
+              - term Inner term: Inner description.
+            """,
+            matches: """
+            <dl>
+              <dt>Outer term</dt>
+              <dd>
+                <p>Outer description.</p>
+                <dl>
+                  <dt>Inner term</dt>
+                  <dd>
+                    <p>Inner description.</p>
+                  </dd>
+                </dl>
+              </dd>
+            </dl>
+            """
+        )
+    }
+    
+    @Test
     func nestedAsidesRenderAsSemanticElements() {
         assert(
             rendering: """
@@ -498,7 +588,7 @@ struct MarkdownRendererTests {
     
     @Test
     func codeBlocksRenderAsSemanticElements() {
-        assert(
+        var renderer = assert(
             rendering: """
             ~~~
             Some block of code
@@ -509,8 +599,9 @@ struct MarkdownRendererTests {
             </code></pre>
             """
         )
+        #expect(renderer.encounteredCodeBlockLanguages.isEmpty)
         
-        assert(
+        renderer = assert(
             rendering: """
                 Some block of code
             """,
@@ -519,21 +610,38 @@ struct MarkdownRendererTests {
             </code></pre>
             """
         )
+        #expect(renderer.encounteredCodeBlockLanguages.isEmpty)
     }
     
     @Test
     func codeBlockRepresentSyntaxHighlightingAsClassName() {
-        assert(
+        var renderer = assert(
             rendering: """
-            ```lang
+            ```swift
             Some block of code
             ```
             """,
             matches: """
-            <pre class="lang"><code>Some block of code
+            <pre class="swift"><code>Some block of code
             </code></pre>
             """
         )
+        #expect(renderer.encounteredCodeBlockLanguages == [.swift])
+        
+        renderer = assert(
+            rendering: """
+            ```
+            Some block of code
+            ```
+            """,
+            prettyFormatted: true,
+            defaultCodeListingLanguage: "json",
+            matches: """
+            <pre class="json"><code>Some block of code
+            </code></pre>
+            """
+        )
+        #expect(renderer.encounteredCodeBlockLanguages == [.json])
     }
     
     @Test
@@ -916,6 +1024,7 @@ struct MarkdownRendererTests {
         )
     }
     
+    @discardableResult
     private func assert(
         rendering markdownContent: String,
         elementToReturn: LinkedElement? = nil,
@@ -923,10 +1032,11 @@ struct MarkdownRendererTests {
         fallbackLinkTextToReturn: String? = nil,
         prettyFormatted: Bool = true,
         directiveToReturn: RenderableDirective? = nil,
+        defaultCodeListingLanguage: String? = nil,
         matches expectedHTML: String,
         sourceLocation: Testing.SourceLocation = #_sourceLocation
-    ) {
-        let renderer = MarkdownRenderer(
+    ) -> MarkdownRenderer<SingleValueLinkProvider, SingleValueDirectiveParser> {
+        var renderer = MarkdownRenderer(
             path: "documentation/Something/ThisPage/index.html".lowercased(),
             goal: .richness,
             linkProvider: SingleValueLinkProvider(
@@ -934,13 +1044,16 @@ struct MarkdownRendererTests {
                 assetToReturn: assetToReturn,
                 fallbackLinkTextToReturn: fallbackLinkTextToReturn
             ),
-            renderableDirectiveParser: SingleValueDirectiveParser(directiveToReturn: directiveToReturn)
+            renderableDirectiveParser: SingleValueDirectiveParser(directiveToReturn: directiveToReturn),
+            defaultCodeListingLanguage: defaultCodeListingLanguage
         )
         var htmlNodes = [HTMLNode]()
         for markup in Document(parsing: markdownContent, options: [.parseSymbolLinks, .parseBlockDirectives]).children {
             renderer.visit(markup, into: &htmlNodes)
         }
         htmlNodes.assertMatches(prettyFormatted: prettyFormatted, expected: expectedHTML, sourceLocation: sourceLocation)
+        
+        return renderer
     }
     
     private func makeExampleMethodWithDifferentLanguageRepresentations() -> LinkedElement {

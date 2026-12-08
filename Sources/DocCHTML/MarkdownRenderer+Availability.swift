@@ -31,41 +31,81 @@ package extension MarkdownRenderer {
         }
     }
     
-    /// Creates an HTML element that describes the versions that a piece of API is available for the platforms described in the given availability information.
-    func availability(_ info: [AvailabilityInfo]) -> HTMLNode {
-        let items: [HTMLNode] = info.map {
+    /// Creates an HTML element that describes the versions that a piece of API is available for the platforms and modules described in the given availability information.
+    ///
+    /// - Parameters:
+    ///   - info: The availability information for each platform.
+    ///   - moduleNames: The names of the modules that the API belongs to or is related to.
+    func availability(_ info: [AvailabilityInfo], moduleNames: [String] = []) -> HTMLNode {
+        // Add the modules
+        var items: [HTMLNode] = moduleNames.map {
+            li(attributes: goal == .richness ? [.class("module")] : [], contents: [.text($0)])
+        }
+        // Add the availability
+        items += info.map {
             var text = $0.name
             
             let availablePhrase = $0.isUnconditionallyDeprecated ? "Unconditionally deprecated" : "Available"
-            let description: String
+            var description: String
             if let introduced = $0.introduced {
                 if let deprecated  = $0.deprecated {
                     text += " \(introduced)–\(deprecated)"
                     description = "Introduced in \($0.name) \(introduced) and deprecated in \($0.name) \(deprecated)"
                 } else {
                     text += " \(introduced)+"
-                    description = "\(availablePhrase) on \($0.name) \(introduced) and later"
+                    description = "\(availablePhrase) on \($0.name) \(introduced)"
+                    if $0.isBeta {
+                        description += " as beta"
+                    } else {
+                        description += " and later"
+                    }
                 }
             } else {
                 description = "\(availablePhrase) on \($0.name)"
             }
             
-            var attributes: [HTMLNode.Attribute] = [
+            let status: Badge? = if $0.isUnconditionallyDeprecated || $0.deprecated != nil {
+                .deprecated
+            } else if $0.isBeta {
+                .beta
+            } else {
+                nil
+            }
+            let attributes: [HTMLNode.Attribute] = [
                 .init(name: "aria-label", value: "\(text), \(description)"),
                 .title(description),
             ]
-            if $0.isBeta {
-                attributes.insert(.class("beta"),       at: 1)
-            } else if $0.isUnconditionallyDeprecated || $0.deprecated != nil {
-                attributes.insert(.class("deprecated"), at: 1)
-            }
             
+            let contents: [HTMLNode]
+            
+            // The rich output emits the available status as an styled inline element
+            // The concise output emits the available status as part of the text without style
+            if goal == .richness {
+                contents = [.text(text)] + (status.map { [badge($0)] } ?? [])
+            } else {
+                contents = [.text(text + (status.map { " (\($0.rawValue))" } ?? ""))]
+            }
+
             return li(
                 attributes: goal == .richness ? attributes : [],
-                contents: [.text(text)]
+                contents: contents
             )
         }
         
         return ul(attributes: [.id("availability")], contents: items)
+    }
+
+    /// An availability state that the renderer can display as a badge.
+    enum Badge: String {
+        case beta = "Beta"
+        case deprecated = "Deprecated"
+    }
+
+    /// Creates a small inline element that the style sheet displays as a status badge.
+    func badge(_ badge: Badge) -> HTMLNode {
+        switch badge {
+            case .beta:       span(attributes: [.class("beta-badge")],       contents: [.text(Badge.beta.rawValue)])
+            case .deprecated: span(attributes: [.class("deprecated-badge")], contents: [.text(Badge.deprecated.rawValue)])
+        }
     }
 }

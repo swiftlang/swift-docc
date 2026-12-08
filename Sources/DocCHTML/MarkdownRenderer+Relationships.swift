@@ -16,9 +16,11 @@ package extension MarkdownRenderer {
         /// The title of this group of API
         package var title: String?
         /// A list of already resolved references that the renderer should display, in order, for this group.
-        package var references: [String]
+        ///
+        /// If text describing the conformance constraints should be shown, include the ConditionalConformance in the tuple.
+        package var references: [(String, ConditionalConformance?)]
         
-        package init(title: String?, references: [String]) {
+        package init(title: String?, references: [(String, ConditionalConformance?)] = []) {
             self.title = title
             self.references = references
         }
@@ -30,7 +32,7 @@ package extension MarkdownRenderer {
     ///
     /// If the API has the _same_ lists in all language representations, only pass the lists for one language.
     /// This produces a named section that doesn't hide any lists for any of the languages (the same as if the symbol only had one language representation).
-    func groupedListSection(named sectionName: String, groups lists: [SourceLanguage: [ListInfo]]) -> [HTMLNode] {
+    mutating func groupedListSection(named sectionName: String, groups lists: [SourceLanguage: [ListInfo]]) -> [HTMLNode] {
         let lists = RenderHelpers.sortedLanguageSpecificValues(lists)
         
         let items: [HTMLNode] = if lists.count == 1 {
@@ -53,9 +55,11 @@ package extension MarkdownRenderer {
         return selfReferencingSection(named: sectionName, content: items)
     }
     
-    private func _singleListGroupElements(for list: ListInfo) -> [HTMLNode] {
-        let listItems = list.references.compactMap { reference in
-            linkProvider.element(for: reference).map { _listItem(for: $0) }
+    private mutating func _singleListGroupElements(for list: ListInfo) -> [HTMLNode] {
+        let listItems = list.references.compactMap { reference, constraints in
+            linkProvider.element(for: reference).map {
+                _listItem(for: $0, constraints: constraints)
+            }
         }
         // Don't return a title or abstract/discussion if this group has no links to display.
         guard !listItems.isEmpty else { return [] }
@@ -71,7 +75,7 @@ package extension MarkdownRenderer {
         return items
     }
     
-    private func _listItem(for element: LinkedElement) -> HTMLNode {
+    private mutating func _listItem(for element: LinkedElement, constraints: ConditionalConformance?) -> HTMLNode {
         var items: [HTMLNode]
         switch element.names {
         case .single(.conceptual(let title)):
@@ -91,6 +95,13 @@ package extension MarkdownRenderer {
             }
         }
         
-        return li(contents: [anchor(linkingTo: element, contents: items)])
+        var listItemContents = [anchor(linkingTo: element, contents: items)]
+        if let constraints {
+            var sentence: [HTMLNode] = [.text("\(constraints.conformancePrefix) ")]
+            constraints.conformanceText.forEach { visit($0, into: &sentence) }
+            let attributes: [HTMLNode.Attribute] = goal == .richness ? [.class("conditional-constraints")] : []
+            listItemContents.append(p(attributes: attributes, contents: sentence))
+        }
+        return li(contents: listItemContents)
     }
 }

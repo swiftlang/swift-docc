@@ -8,30 +8,20 @@
  See https://swift.org/CONTRIBUTORS.txt for Swift project authors
 */
 
-#if canImport(FoundationXML)
-// TODO: Consider other HTML rendering options as a future improvement (rdar://165755530)
-// XML nodes are still used to parse the raw HTML for the header and footer files.
-private import FoundationXML
-#else
-package import class Foundation.XMLElement
-#endif
 package import struct Foundation.URL
-
 package import DocCHTML
 
 package extension HTMLRenderer {
     /// Wraps the unique rendered documentation content and its metadata into a full-page document.
     ///
     /// - Parameters:
-    ///   - mainContent: The unique rendered documentation content for this page.
-    ///   - metadata: The title and plain text description to use as metadata for this page.
+    ///   - pageInfo: The rendered documentation content and meta information for this page.
     ///   - reference: The reference that the content and metadata is associated with.
     ///   - customHeader: A custom HTML header that the renderer will include in the full-page output.
     ///   - customFooter: A custom HTML footer that the renderer will include in the full-page output.
     /// - Returns: A full-page static HTML document.
     static func makeFullPage(
-        mainContent: HTMLNode,
-        metadata: (title: String, description: String?),
+        pageInfo: RenderedPageInfo,
         for reference: ResolvedTopicReference,
         customHeader: HTMLNode? = nil,
         customFooter: HTMLNode? = nil
@@ -50,15 +40,20 @@ package extension HTMLRenderer {
                 .href("\(pathPrefixToArchiveRoot)reference.css"),
                 .rel(.stylesheet),
             ),
-            title(text: metadata.title),
+            title(text: pageInfo.metadata.title),
             // The navigator script adds a navigator sidebar to the page once the browser has parsed it.
             script(attributes: [.src("\(pathPrefixToArchiveRoot)\(StaticResources.navigatorScript.filename)"), .defer], contents: []),
         ]
-        if let description = metadata.description {
+        if let description = pageInfo.metadata.plainDescription {
             headElements.append(meta(
                 .content(description),
                 .name("description"),
             ))
+        }
+        if !pageInfo.codeBlockLanguages.isEmpty {
+            headElements.append(
+                script(attributes: [.src("\(pathPrefixToArchiveRoot)\(StaticResources.highlightScript.filename)"), .type("module")], contents: []),
+            )
         }
         
         // The full page body consists of 5 elements, in order;
@@ -80,7 +75,7 @@ package extension HTMLRenderer {
         
         // 3. The unique documentation content for this page, in a container that the navigator sidebar displays next to
         bodyElements.append(div(attributes: [.class("full-width-container")], contents: [
-            main(contents: [mainContent]),
+            main(contents: pageInfo.content.map { [$0] } ?? []),
         ]))
         
         // 4. The default footer
@@ -121,7 +116,7 @@ package extension HTMLRenderer {
     ///   - customHeader: A custom HTML file that the renderer will include as a header in the full-page output.
     ///   - customFooter: A custom HTML file that the renderer will include as a footer in the full-page output.
     ///   - fileManager: The file manager that the HTML renderer uses to read the custom header and footer files.
-    /// - Returns: The parsed custom header and parsed custom footer, ready to be included in the full-page output.
+    /// - Returns: The transformed custom header and parsed custom footer, ready to be included in the full-page output.
     static func prepareForFullPage(
         customHeader: URL?,
         customFooter: URL?,
@@ -129,8 +124,7 @@ package extension HTMLRenderer {
     ) throws -> (customHeader: HTMLNode?, customFooter: HTMLNode?) {
         func parse(contentsOf url: URL) throws -> HTMLNode? {
             let content = String(decoding: try fileManager.contents(of: url), as: UTF8.self)
-            let xmlElement = try XMLElement(xmlString: content)
-            return HTMLNode(from: xmlElement)
+            return HTMLNode(verbatimCustomHeaderOrFooter: content)
         }
         
         return (

@@ -84,29 +84,29 @@ struct StaticHostingWithContentTests {
         // Because the TestOutputConsumer below, doesn't create any files, we only expect the HTML files in the output directory
         #expect(fileSystem.dump(subHierarchyFrom: "/output-dir") == """
         output-dir/
-        ├─ data/
-        │  ╰─ documentation/
-        │     ╰─ rootarticle.json
-        ├─ documentation/
-        │  ╰─ rootarticle/
-        │     ╰─ index.html
-        ├─ downloads/
-        │  ╰─ Something/
-        ├─ images/
-        │  ╰─ Something/
-        ├─ index.html
-        ├─ index/
-        │  ╰─ index.json
-        ├─ link-hierarchy.json
-        ├─ linkable-entities.json
-        ├─ metadata.json
-        ╰─ videos/
-           ╰─ Something/
+        ├╴data/
+        │ ╰╴documentation/
+        │   ╰╴rootarticle.json
+        ├╴documentation/
+        │ ╰╴rootarticle/
+        │   ╰╴index.html
+        ├╴downloads/
+        │ ╰╴Something/
+        ├╴images/
+        │ ╰╴Something/
+        ├╴index.html
+        ├╴index/
+        │ ╰╴index.json
+        ├╴link-hierarchy.json
+        ├╴linkable-entities.json
+        ├╴metadata.json
+        ╰╴videos/
+          ╰╴Something/
         """)
         
         let expectedTitleAndMetaContent = includeHTMLContent ? """
           <title>A single article</title>
-          <meta content="This is a formatted article that becomes the root page (because there is only one page)." name="description">
+          <meta content="This is a formatted article that becomes the root page (because there is only one page)." name=description>
         """ : "  <title>Documentation</title>\n  "
         
         let expectedNoScriptContent = includeHTMLContent ? """
@@ -114,13 +114,13 @@ struct StaticHostingWithContentTests {
         <article>\
         <section>\
         <ul>\
-        <li>RootArticle</li>\
+        <li>RootArticle\
         </ul>\
         <hgroup>\
-        <p>Article</p>\
+        <p>Article\
         <h1>RootArticle</h1>\
         </hgroup>\
-        <p>This is a <em>formatted</em> article that becomes the root page (because there is only one page).</p>\
+        <p>This is a <em>formatted</em> article that becomes the root page (because there is only one page).\
         </section>\
         </article>\
         </noscript>

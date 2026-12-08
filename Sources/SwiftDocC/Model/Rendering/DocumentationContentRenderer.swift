@@ -9,6 +9,7 @@
 */
 
 import Foundation
+import DocCCommon
 @preconcurrency import SymbolKit
 private import Markdown
 
@@ -173,39 +174,10 @@ public class DocumentationContentRenderer {
     
     // Generates a generic conformance section for the given reference.
     func conformanceSectionFor(_ reference: ResolvedTopicReference, collectedConstraints: [TopicReference: [SymbolGraph.Symbol.Swift.GenericConstraint]]) -> ConformanceSection? {
-        guard let node = try? context.entity(with: reference),
-            let symbol = node.symbol else {
-            // Couldn't find the node for this reference
-            return nil
-        }
-        
-        // Render references can have either availability or conformance data
-        let constraints: [SymbolGraph.Symbol.Swift.GenericConstraint]
-        
-        if let conformanceConstraints = collectedConstraints[.successfullyResolved(reference)], !conformanceConstraints.isEmpty {
-            // Collected conformance constraints
-            constraints = conformanceConstraints
-        } else if let availabilityConstraints = (node.semantic as? Symbol)?.constraints, !availabilityConstraints.isEmpty {
-            // Availability constraints
-            constraints = availabilityConstraints
-        } else {
-            // No constraints for the given reference
-            return nil
-        }
-        
-        let isLeaf = SymbolReference.isLeaf(symbol)
-        // A symbol can be reached in the topic graph through one or more parent nodes.
-        // To ensure stable ordering, use the parent with the shortest path to the symbol.
-        let parentName = context.shortestFinitePath(to: reference)?.last
-            .flatMap { try? context.entity(with: $0).symbol?.names.title }
-        
-        let options = ConformanceSection.ConstraintRenderOptions(
-            isLeaf: isLeaf,
-            parentName: parentName,
-            selfName: symbol.names.title.components(separatedBy: .punctuationCharacters)[0])
-        
-        // This can still return `nil` if the constraints aren't render significant (aka always true constraints on `Self`)
-        return ConformanceSection(constraints: constraints, options: options)
+        // This returns `nil` if there are no constraints, or if they aren't render significant (aka always true constraints on `Self`).
+        // It handles both local and external symbols.
+        return ConditionalConformance(for: reference, collectedConstraints: collectedConstraints, context: context)
+            .map(ConformanceSection.init)
     }
     
     /// Given a node, returns if it's a beta documentation symbol or not.

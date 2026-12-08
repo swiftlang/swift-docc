@@ -2072,10 +2072,10 @@ Document
                 JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "iOS")), symbols: [
                     makeSymbol(id: "some-class-id", kind: .class, pathComponents: ["SomeClass"]),
                     makeSymbol(id: "some-member-id", kind: .method, pathComponents: ["SomeClass", "doSomething()"], availability: [
-                        .init(domainName: "macOS",   introduced: .init(major: 10, minor: 15, patch: 0), deprecated: nil),
-                        .init(domainName: "watchOS", introduced: .init(major:  6, minor:  0, patch: 0), deprecated: nil),
-                        .init(domainName: "tvOS",    introduced: .init(major: 13, minor:  0, patch: 0), deprecated: nil),
-                        .init(domainName: "iOS",     introduced: .init(major: 13, minor:  0, patch: 0), deprecated: nil),
+                        .init(domainName: "macOS",   introduced: "10.15", deprecated: nil),
+                        .init(domainName: "watchOS", introduced:  "6.0",  deprecated: nil),
+                        .init(domainName: "tvOS",    introduced: "13.0",  deprecated: nil),
+                        .init(domainName: "iOS",     introduced: "13.0",  deprecated: nil),
                         // Make the method unconditionally unavailable for one of the custom platforms.
                         .init(domainName: "ImaginaryOS", introduced: nil, deprecated: nil, isUnconditionallyUnavailable: true)
                     ]),
@@ -2151,7 +2151,7 @@ Document
                 makeSymbol(id: "some-class-id", kind: .class, pathComponents: ["SomeClass"]),
                 makeSymbol(id: "some-member-id", kind: .method, pathComponents: ["SomeClass", "doSomething()"], availability: [
                     // Make the method symbol deprecated
-                    .init(domainName: "iOS", introduced: nil, deprecated: .init(major: 13, minor: 0, patch: 0)),
+                    .init(domainName: "iOS", introduced: nil, deprecated: "13.0"),
                 ]),
             ], relationships: [
                 .init(source: "some-member-id", target: "some-class-id", kind: .memberOf, targetFallback: nil)
@@ -2176,8 +2176,8 @@ Document
             JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "iOS")), symbols: [
                 makeSymbol(id: "some-class-id", kind: .class, pathComponents: ["SomeClass"]),
                 makeSymbol(id: "some-member-id", kind: .method, pathComponents: ["SomeClass", "doSomething()"], availability: [
-                    .init(domainName: "iOS",   introduced: .init(major: 13, minor: 0, patch: 0), deprecated: nil,                                    isUnconditionallyUnavailable: false),
-                    .init(domainName: "macOS", introduced: nil,                                  deprecated: .init(major: 10, minor: 15, patch: 0),  isUnconditionallyUnavailable: true),
+                    .init(domainName: "iOS",   introduced: "13.0", deprecated: nil,     isUnconditionallyUnavailable: false),
+                    .init(domainName: "macOS", introduced: nil,    deprecated: "10.15", isUnconditionallyUnavailable: true),
                 ]),
             ], relationships: [
                 .init(source: "some-member-id", target: "some-class-id", kind: .memberOf, targetFallback: nil)
@@ -2203,8 +2203,8 @@ Document
                 makeSymbol(id: "some-class-id", kind: .class, pathComponents: ["SomeClass"]),
                 makeSymbol(id: "some-member-id", kind: .method, pathComponents: ["SomeClass", "doSomething()"], availability: [
                     // Make the method symbol deprecated
-                    .init(domainName: "iOS", introduced: .init(major: 13, minor: 0, patch: 0), deprecated: nil, isUnconditionallyDeprecated: true),
-                    .init(domainName: "macOS", introduced: .init(major: 11, minor: 0, patch: 0), deprecated: nil, isUnconditionallyUnavailable: true),
+                    .init(domainName: "iOS",   introduced: "13.0", deprecated: nil, isUnconditionallyDeprecated: true),
+                    .init(domainName: "macOS", introduced: "11.0", deprecated: nil, isUnconditionallyUnavailable: true),
                 ]),
             ], relationships: [
                 .init(source: "some-member-id", target: "some-class-id", kind: .memberOf, targetFallback: nil)
