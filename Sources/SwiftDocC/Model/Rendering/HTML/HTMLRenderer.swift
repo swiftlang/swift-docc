@@ -359,7 +359,8 @@ package struct HTMLRenderer {
             for markup in conditionalConformance.conformanceText {
                 renderer.visit(markup, into: &sentence)
             }
-            heroElements.append(p(contents: sentence))
+            let attributes: [HTMLNode.Attribute] = goal == .richness ? [.class("conditional-constraints")] : []
+            heroElements.append(p(attributes: attributes, contents: sentence))
         }
 
         // Deprecation message

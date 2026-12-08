@@ -501,7 +501,7 @@ struct HTMLRenderingTests {
                 do<wbr>Something()
               </h1>
             </hgroup>
-            <p>
+            <p class="conditional-constraints">
               Available when <code>Element</code> conforms to <code>Equatable</code>.
             </p>
           </section>
