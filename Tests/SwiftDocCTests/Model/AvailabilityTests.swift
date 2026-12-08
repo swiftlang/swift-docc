@@ -2218,9 +2218,7 @@ struct AvailabilityTests {
         
         #expect(renderNode.metadata.isBeta)
         
-        withKnownIssue("Symbols are only considered in-beta when the introduced version is from in-source attributes (rdar://173773442)", {
-            #expect(renderReference.isBeta)
-        }, when: { availabilitySource != .inSourceAttribute })
+        #expect(renderReference.isBeta)
     }
     
     @Test(arguments: [true, false])
@@ -2246,8 +2244,8 @@ struct AvailabilityTests {
     }
 
     // FIXME: Articles don't display default availability (rdar://173688303)
-    // FIXME: Articles are not considered in-beta for any source of availability (rdar://173773442)
-    @Test(.bug("rdar://173773442&173688303"), arguments: [AvailabilitySource.infoPlist, .directiveInExtensionFile])
+    // FIXME: Articles are not considered in-beta for any source of availability (rdar://189415274)
+    @Test(.bug("rdar://189415274&173688303"), arguments: [AvailabilitySource.infoPlist, .directiveInExtensionFile])
     func articleIsConsideredInBetaWhenOnlyPlatformIsCurrentlyInBeta(_ availabilitySource: AvailabilitySource) async throws {
         let availableDirective = """
         @Metadata {
@@ -2281,7 +2279,7 @@ struct AvailabilityTests {
         let reference = try #require(context.knownPages.first(where: { $0.lastPathComponent == "SomeArticle" }))
         let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
         
-        withKnownIssue("Articles don't display default availability (rdar://173688303) and don't consider in-beta from any source of availability (rdar://173773442)") {
+        withKnownIssue("Articles don't display default availability (rdar://173688303) and don't consider in-beta from any source of availability (rdar://189415274)") {
             let renderPlatforms = try #require(renderNode.metadata.platforms)
             
             #expect(renderPlatforms.compactMap(\.name) == ["macOS"])

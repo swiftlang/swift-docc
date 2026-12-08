@@ -40,8 +40,6 @@ struct HTMLRendererSymbolAvailabilityTests {
         }
     }
 
-    // BUG: Beta from the Info.plist default availability displays a badge in the availability list but no tag next to the title,
-    // because `isBeta(_:)` doesn't consider default availability (rdar://173773442).
     @Test
     func testBetaFromInfoPlistDefaultAvailabilityDisplaysBadgeAndTag() async throws {
         // The symbol has no in-source availability.
@@ -55,13 +53,9 @@ struct HTMLRendererSymbolAvailabilityTests {
         let title = try title(in: html)
         let macOSRow = try availabilityRow(for: "macOS", in: html)
         #expect(macOSRow.contains("beta-badge"), "The macOS item shows the badge: \(macOSRow)")
-        withKnownIssue("Default availability from the Info.plist isn't considered by `isBeta(_:)` (rdar://173773442)") {
-            #expect(title.contains(#"<small class="beta-tag">"#), "\(html)")
-        }
+        #expect(title.contains(#"<small class="beta-tag">"#), "\(html)")
     }
 
-    // BUG: Beta from an `@Available` directive displays a badge in the availability list but no tag next to the title,
-    // because `isBeta(_:)` doesn't consider directives (rdar://173773442).
     @Test
     func testBetaFromDirectiveDisplaysBetaBadgeAndTag() async throws {
         let (html, _) = try await renderSomeClass(
@@ -77,9 +71,7 @@ struct HTMLRendererSymbolAvailabilityTests {
         let title = try title(in: html)
         let macOSRow = try availabilityRow(for: "macOS", in: html)
         #expect(macOSRow.contains("beta-badge"), "The macOS item shows the badge: \(macOSRow)")
-        withKnownIssue("Available directive isn't considered by `isBeta(_:)` (rdar://173773442)") {
-            #expect(title.contains(#"<small class="beta-tag">"#), "\(html)")
-        }
+        #expect(title.contains(#"<small class="beta-tag">"#), "\(html)")
     }
 
     @Test

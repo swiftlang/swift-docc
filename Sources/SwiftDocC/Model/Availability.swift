@@ -479,8 +479,7 @@ struct Availability {
             guard let betaVersion else {
                 return false
             }
-            // !!!: Preserve the bug that symbol's render references are only considered in-beta when the introduced version is from in-source attributes (rdar://173773442)
-            guard info.source == .inSourceAttribute, case .available(let introduced, _, _) = info.state else {
+            guard case .available(let introduced, _, _) = info.state else {
                 return false
             }
             guard let introduced else {
