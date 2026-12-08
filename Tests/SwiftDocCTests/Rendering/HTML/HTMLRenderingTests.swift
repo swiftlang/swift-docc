@@ -550,14 +550,14 @@ struct HTMLRenderingTests {
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
         
-        let reference = try #require(context.documentationCache.reference(symbolID: "struct-id"))
-        let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
+        let symbolReference = try #require(context.documentationCache.reference(symbolID: "struct-id"))
+        let symbol = try #require(context.documentationCache[symbolReference]?.semantic as? Symbol)
         
-        var renderer = makeHTMLRenderer(for: reference, in: context)
-        let pageInfo = renderer.renderSymbol(symbol)
+        var symbolRenderer = makeHTMLRenderer(for: symbolReference, in: context)
+        let symbolPageInfo = symbolRenderer.renderSymbol(symbol)
         
-        let html = try #require(pageInfo.prettyHTMLString)
-        #expect(html == """
+        let symbolHTML = try #require(symbolPageInfo.prettyHTMLString)
+        #expect(symbolHTML == """
         <article>
           <section>
             <nav id="breadcrumbs">
@@ -604,6 +604,54 @@ struct HTMLRenderingTests {
                 <a href="../someprotocol/index.html">
                   <code>
                     Some<wbr>Protocol
+                  </code>
+                </a>
+              </li>
+            </ul>
+          </section>
+        </article>
+        """)
+        
+        let collectionReference = try #require(context.documentationCache.allReferences.first(where: { $0.lastPathComponent == "SomeProtocol-implementations" }))
+        let article = try #require(context.documentationCache[collectionReference]?.semantic as? Article)
+        
+        var collectionRenderer = makeHTMLRenderer(for: collectionReference, in: context)
+        let collectionPageInfo = collectionRenderer.renderArticle(article)
+        
+        let collectionHTML = try #require(collectionPageInfo.prettyHTMLString)
+        #expect(collectionHTML == """
+        <article>
+          <section id="hero" class="api-collection">
+            <nav id="breadcrumbs">
+              <ul>
+                <li>
+                  <a href="../../index.html">ModuleName</a>
+                </li>
+                <li>
+                  <a href="../index.html">SomeStruct</a>
+                </li>
+                <li>SomeProtocol implementations</li>
+              </ul>
+            </nav>
+            <hgroup>
+              <p>API collection</p>
+              <h1>SomeProtocol implementations</h1>
+            </hgroup>
+          </section>
+          <section id="Topics">
+            <h2>
+              <a href="#Topics">Topics</a>
+            </h2>
+            <h3 id="Instance-methods">
+              <a href="#Instance-methods">Instance methods</a>
+            </h3>
+            <ul>
+              <li>
+                <a href="../dosomething()/index.html">
+                  <code>
+                    <b>
+                      do<wbr>Something()
+                    </b>
                   </code>
                 </a>
               </li>
@@ -914,6 +962,58 @@ struct HTMLRenderingTests {
         """)
         // The same abstract is used for the page's `<meta name="description">`.
         #expect(pageInfo.metadata.plainDescription == "Inherited from `SomeProtocol.doSomething()`.")
+    }
+
+    @Test
+    func listsRelatedModuleForSymbolDeclaredInExtensionOfAnotherModule() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: [
+                makeSymbol(id: "struct-id", kind: .struct, pathComponents: ["SomeStruct"]),
+                makeSymbol(id: "extension-member-id", kind: .method, pathComponents: ["SomeStruct", "doSomething()"], otherMixins: [
+                    SymbolGraph.Symbol.Swift.Extension(extendedModule: "OtherModule", typeKind: .struct, constraints: [])
+                ]),
+            ], relationships: [
+                .init("extension-member-id", .memberOf, "struct-id")
+            ]))
+        }
+
+        let context = try await load(catalog: catalog)
+        let reference = try #require(context.documentationCache.reference(symbolID: "extension-member-id"))
+        let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
+
+        var renderer = makeHTMLRenderer(for: reference, in: context)
+        let html = try #require(renderer.renderSymbol(symbol).prettyHTMLString)
+        #expect(html == """
+        <article>
+          <section>
+            <nav id="breadcrumbs">
+              <ul>
+                <li>
+                  <a href="../../index.html">ModuleName</a>
+                </li>
+                <li>
+                  <a href="../index.html">SomeStruct</a>
+                </li>
+                <li>doSomething()</li>
+              </ul>
+            </nav>
+            <hgroup>
+              <p>Instance Method</p>
+              <h1>
+                do<wbr>Something()
+              </h1>
+            </hgroup>
+            <ul id="availability">
+              <li class="module">
+                ModuleName
+              </li>
+              <li class="module">
+                OtherModule
+              </li>
+            </ul>
+          </section>
+        </article>
+        """)
     }
 
     @Test

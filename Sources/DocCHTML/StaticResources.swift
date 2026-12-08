@@ -379,16 +379,27 @@ h1 > .beta-tag {
     font-size: 14px;
     line-height: 20px;
     height: 20px;
-    
+
+    /* Center the content of each item on the same line. */
+    display: flex;
+    align-items: center;
+
+    /* A module icon before the name of a module. */
+    &.module:before {
+      content: "";
+      width: 12px;
+      height: 12px;
+      margin-inline-end: 5px;
+
+      background: url(module.svg) no-repeat center / contain;
+    }
+
     &:not(:last-child):after {
       content: "";
-      display: inline-block;
       height: 14px;
       width: 1px;
-      position: relative;
-      top: 2px;
       margin-left: 10px;
-      
+
       background-color: black; /* TODO: dark mode */
     }
   }
@@ -848,6 +859,12 @@ aside {
   &.deprecated {
     background-color: rgb(255, 250, 246);
     border-color: var(--color-badge-deprecated);
+  }
+
+  /* Other kinds, like note and tip, use the default colors. */
+  &.warning {
+    background-color: rgb(255, 240, 245);
+    border-color: rgb(255, 0, 0);
   }
 }
 
