@@ -70,7 +70,7 @@ public struct ExternalMetadata {
     /// The absolute base URL for canonical links in generated documentation pages.
     ///
     /// This identifies the preferred published location and doesn't change the hosting base path.
-    public var canonicalLocation: URL?
+    package var canonicalLocation: URL?
 
     /// The current version and beta information for platforms that may be encountered while processing symbol graph files.
     ///
