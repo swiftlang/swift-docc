@@ -1344,6 +1344,8 @@ private extension HTMLNode {
                 case .text(let text): result.append(text)
                 case .element:        result.append(child.plainTextForTesting)
                 case .voidElement:    continue
+                
+                case .verbatimCustomHeaderOrFooter(let text): result.append(text)
             }
         }
         return result
@@ -1353,6 +1355,8 @@ private extension HTMLNode {
         switch _storage {
             case .element(_, _, let contents): contents
             case .text, .voidElement:          []
+            
+            case .verbatimCustomHeaderOrFooter: []
         }
     }
     

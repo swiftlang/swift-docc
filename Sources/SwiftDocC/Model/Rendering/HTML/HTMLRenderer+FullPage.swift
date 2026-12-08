@@ -132,8 +132,7 @@ package extension HTMLRenderer {
     ) throws -> (customHeader: HTMLNode?, customFooter: HTMLNode?) {
         func parse(contentsOf url: URL) throws -> HTMLNode? {
             let content = String(decoding: try fileManager.contents(of: url), as: UTF8.self)
-            let xmlElement = try XMLElement(xmlString: content)
-            return HTMLNode(from: xmlElement)
+            return HTMLNode(verbatimCustomHeaderOrFooter: content)
         }
         
         return (
