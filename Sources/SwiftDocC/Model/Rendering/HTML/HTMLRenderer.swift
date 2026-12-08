@@ -323,8 +323,12 @@ package struct HTMLRenderer {
             renderer.visit(abstract, into: &heroElements)
         }
         
-        // Availability
-        if let availability = symbol.consolidatedAvailability.firstValue?.makePlatforms(context.currentBetaPlatforms) {
+        // Modules and availability
+        let moduleName = context.moduleName(forModuleReference: symbol.moduleReference)
+        let moduleNames = symbol.modules(moduleName: moduleName, extendedModule: symbol.extendedModuleVariants.firstValue).moduleNames
+        let availability = symbol.consolidatedAvailability.firstValue?.makePlatforms(context.currentBetaPlatforms) ?? []
+
+        if !availability.isEmpty || !moduleNames.isEmpty {
             heroElements.append(
                 renderer.availability(availability.map { item in
                     .init(
@@ -334,7 +338,7 @@ package struct HTMLRenderer {
                         isUnconditionallyDeprecated: item.isUnconditionallyDeprecated,
                         isBeta: item.isBeta
                     )
-                })
+                }, moduleNames: moduleNames)
             )
         }
         
