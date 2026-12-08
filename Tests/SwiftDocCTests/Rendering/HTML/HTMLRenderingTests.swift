@@ -53,15 +53,7 @@ struct HTMLRenderingTests {
         #expect(html == """
         <article>
           <section id="hero" class="article">
-            <nav id="breadcrumbs">
-              <ul>
-                <li>Root</li>
-              </ul>
-            </nav>
-            <hgroup>
-              <p>Article</p>
-              <h1>Root</h1>
-            </hgroup>
+            <h1>Root</h1>
             <p>A root page with an image.</p>
           </section>
           <section id="Overview">

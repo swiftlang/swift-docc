@@ -185,20 +185,29 @@ package struct HTMLRenderer {
     mutating func renderArticle(_ article: Article) -> RenderedPageInfo {
         let node = context.documentationCache[reference]!
         let isDeprecated = article.availability.isDeprecated
-        let hgroupElements: [HTMLNode] = [
-            p(contents: [.text(article.topics == nil ? "Article": "API collection")]),
-            h1(contents: [.text(node.name.plainText)] + (isDeprecated ? [small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])] : [])),
-        ]
-        var heroElements = [
-            // Breadcrumbs
-            renderer.breadcrumbs(
-                references: (context.shortestFinitePath(to: reference) ?? [context.soleRootModuleReference!]).map { $0.absoluteString },
-                currentPageNames: .single(.conceptual(node.name.plainText)),
-                isDeprecated: isDeprecated
-            ),
-            // Eyebrow, title and deprecated/beta status
-            hgroup(contents: hgroupElements),
-        ]
+        
+        var heroElements: [HTMLNode]
+        if node.kind == .collection {
+            // Root pages don't display breadcrumbs. Additionally, root _articles_ don't display an "eyebrow"
+            heroElements = [
+                h1(contents: [.text(node.name.plainText)] + (isDeprecated ? [small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])] : [])),
+            ]
+        } else {
+            let hgroupElements: [HTMLNode] = [
+                p(contents: [.text(article.topics == nil ? "Article": "API collection")]),
+                h1(contents: [.text(node.name.plainText)] + (isDeprecated ? [small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])] : [])),
+            ]
+            heroElements = [
+                // Breadcrumbs
+                renderer.breadcrumbs(
+                    references: (context.shortestFinitePath(to: reference) ?? [context.soleRootModuleReference!]).map { $0.absoluteString },
+                    currentPageNames: .single(.conceptual(node.name.plainText)),
+                    isDeprecated: isDeprecated
+                ),
+                // Eyebrow, title and deprecated/beta status
+                hgroup(contents: hgroupElements),
+            ]
+        }
         
         // Abstract
         if let abstract = article.abstract {
