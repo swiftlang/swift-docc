@@ -409,11 +409,15 @@ h1 > .beta-tag {
 A "beta-badge" or "deprecated-badge" class has two forms:
 - On a <span> that contains the badge text (used by the availability list).
 - On an <li> where the badge is generated after the item's content (used by Topics, See Also and breadcrumbs).
+The navigator's badges look the same, but its items and module title have a "beta" or "deprecated" class instead.
 A deprecated item also gets a strikethrough of the name. */
 span.deprecated-badge,
 span.beta-badge,
 li.deprecated-badge::after,
-li.beta-badge::after {
+li.beta-badge::after,
+#navigator .technology-title:is(.beta, .deprecated)::after,
+#navigator li:is(.beta, .deprecated):has(> a)::after,
+#navigator li:is(.beta, .deprecated) > details > summary::after {
   --badge-color: var(--color-badge-deprecated);
 
   display: inline-block;
@@ -1161,27 +1165,23 @@ body > header {
   /*
    The module's title, or an item's list item, has a "beta" or "deprecated" class for a badge after the title.
    The row draws it: the module's title, an item's list item, or for an item with children, its `<summary>`.
+   It looks like the page's other status badges, and is centered in the row.
    */
   .technology-title:is(.beta, .deprecated)::after,
   li:is(.beta, .deprecated):has(> a)::after,
   li:is(.beta, .deprecated) > details > summary::after {
+    --badge-color: var(--color-badge-beta);
+    
     content: "Beta";
     margin-block: auto;
-    margin-inline-start: 5px;
-    padding: 2px 4px;
-    border-radius: 1px;
-    color: white;
-    background-color: var(--color-badge-beta);
-    font-size: 12px;
-    line-height: 16px;
-    white-space: nowrap;
   }
   
   .technology-title.deprecated::after,
   li.deprecated:has(> a)::after,
   li.deprecated > details > summary::after {
+    --badge-color: var(--color-badge-deprecated);
+    
     content: "Deprecated";
-    background-color: var(--color-badge-deprecated);
   }
   
   &> ul {
