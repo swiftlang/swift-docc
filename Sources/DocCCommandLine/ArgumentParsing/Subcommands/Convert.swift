@@ -219,7 +219,7 @@ extension Docc {
                 if canonicalLocation?.lastPathComponent.lowercased() == "documentation" {
                     warnAboutDiagnostic(.init(
                         severity: .warning,
-                        identifier: "org.swift.docc.CanonicalLocationIncludesDocumentationPath",
+                        identifier: "CanonicalLocationValidation.IncludesDocumentationPath",
                         summary: "'--canonical-location' ends with '/documentation'. DocC appends each page's path, including '/documentation' or '/tutorials'; remove the trailing '/documentation' component."
                     ))
                 }
@@ -637,7 +637,7 @@ extension Docc {
                inputsAndOutputs.outputFormat == .json {
                 Convert.warnAboutDiagnostic(Diagnostic(
                     severity: .warning,
-                    identifier: "CanonicalLocationIgnoredForStaticHostingWithoutContent",
+                    identifier: "CanonicalLocationValidation.IgnoredForStaticHostingWithoutContent",
                     summary: "Passing '--canonical-location' has no effect when combined with '--transform-for-static-hosting-without-content'."
                 ))
                 
