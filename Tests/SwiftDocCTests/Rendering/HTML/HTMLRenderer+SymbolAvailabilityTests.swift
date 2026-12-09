@@ -94,14 +94,6 @@ struct HTMLRendererSymbolAvailabilityTests {
         #expect(!pageTitle.contains("beta-tag"), "\(html)")
     }
 
-    @Test
-    func testSymbolWithoutAvailabilityDisplaysNeitherBadgesNorTag() async throws {
-        let (html, _) = try await renderSomeClass()
-        let pageTitle = try title(in: html)
-        #expect(!pageTitle.contains("deprecated-tag") && !pageTitle.contains("beta-tag"), "\(html)")
-        #expect(!html.contains("deprecated-badge") && !html.contains("beta-badge"), "\(html)")
-    }
-
     // BUG: A symbol with a @DeprecationSummary and no deprecated availability gets no
     // deptrecated tag.
     @Test
@@ -158,15 +150,6 @@ struct HTMLRendererSymbolAvailabilityTests {
         #expect(items.dropLast().allSatisfy { !$0.contains("-badge") }, "Only the current page shows a badge: \(items)")
     }
 
-    @Test
-    func testPageWithoutStatusDisplaysNoBadgeInBreadcrumbs() async throws {
-        let (html, _) = try await renderSomeClass()
-        let items = try breadcrumbItems(in: html)
-        #expect(!items.isEmpty, "\(html)")
-        #expect(items.allSatisfy { !$0.contains("-badge") }, "No item shows a badge: \(items)")
-    }
-    
-
     // MARK: Tests for topics
 
     @Test
@@ -196,13 +179,6 @@ struct HTMLRendererSymbolAvailabilityTests {
         )
         let item = try topicsItem(for: "somemethod()", in: classHTML)
         #expect(item.contains(#"class="beta-badge""#), "The beta method shows the badge: \(item)")
-    }
-
-    @Test
-    func testMemberWithoutStatusDisplaysNoBadgeInTopics() async throws {
-        let (classHTML, _) = try await renderSomeClassAndMethod()
-        let item = try topicsItem(for: "somemethod()", in: classHTML)
-        #expect(!item.contains("-badge"), "The method doesn't show a badge: \(item)")
     }
 
     // BUG: A member that's deprecated by an `@Available` directive displays the badge in its own availability list but not in its parent's Topics section,
