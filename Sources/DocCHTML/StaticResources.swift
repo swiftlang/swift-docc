@@ -40,6 +40,9 @@ package enum StaticResources {
     
     package static let allFiles = [
         referenceStyleSheet,
+        // Favicons
+        faviconICO,
+        faviconSVG,
         // Scripts
         navigatorScript,
         highlightScript,

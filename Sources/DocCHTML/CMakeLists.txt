@@ -27,6 +27,7 @@ add_library(DocCHTML STATIC
   MarkdownRenderer.swift
   RenderableDirectiveParser.swift
   StaticResources.swift
+  StaticResources+Favicon.swift
   SourceLanguage+Attribute.swift
   WordBreak.swift)
 target_link_libraries(DocCHTML PRIVATE
