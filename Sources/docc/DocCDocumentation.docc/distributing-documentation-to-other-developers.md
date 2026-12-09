@@ -150,13 +150,11 @@ or HTTPS base URL to `--canonical-location`. DocC appends each page's path to
 that URL and adds a canonical link to the page's HTML. This doesn't change
 where the archive looks for its assets or how it's hosted.
 
-For example, build a version of the documentation hosted at `/6.4` while
-pointing search engines to the canonical version at `/latest`:
+For example, if you deploy your site to `https://example.com/my_name/my_project/documentation` or `http://example.com/documentaion`, pass that location without the trailing "documentation" path component (`https://example.com/my_name/my_project/` and `http://example.com/` respectively)
 
 ```shell
 docc convert MyNewPackage.docc \
-  --hosting-base-path /6.4 \
-  --canonical-location https://docs.example.com/latest
+  --canonical-location https://example.com/my_name/my_project
 ```
 
 #### Host a Documentation Archive Using Custom Routing
