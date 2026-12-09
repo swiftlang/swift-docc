@@ -1474,6 +1474,42 @@ struct AvailabilityTests {
         #expect(renderReference.isDeprecated == false)
     }
 
+    @Test
+    func symbolObsoletedOnAllPlatformsIsConsideredDeprecated() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
+                makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
+                    makeAvailabilityItem(domainName: "iOS", introduced: .init(major: 4, minor: 0, patch: 0), deprecated: nil, obsoleted: .init(major: 26, minor: 0, patch: 0)),
+                    makeAvailabilityItem(domainName: "macOS", introduced: .init(major: 4, minor: 0, patch: 0), deprecated: nil, obsoleted: .init(major: 26, minor: 0, patch: 0)),
+                ]),
+            ]))
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
+        #expect(renderNode.metadata.platforms == nil)
+        #expect(renderReference.isDeprecated)
+    }
+
+    @Test
+    func symbolObsoletedOnOnePlatformIsNotConsideredDeprecated() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: [
+                makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
+                    makeAvailabilityItem(domainName: "iOS", introduced: .init(major: 4, minor: 0, patch: 0), obsoleted: .init(major: 26, minor: 0, patch: 0)),
+                    makeAvailabilityItem(domainName: "macOS", introduced: .init(major: 10, minor: 7, patch: 0)),
+                ]),
+            ]))
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
+        #expect(renderNode.metadata.platforms?.compactMap(\.name) == ["macOS"])
+        #expect(renderReference.isDeprecated == false)
+    }
+
     // MARK: Module availability
     
     @Test(arguments: Self.allMainPlatforms)
