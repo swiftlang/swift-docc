@@ -184,15 +184,6 @@ extension Docc {
                 guard let host = components.host, !host.isEmpty else {
                     throw ValidationError("A URL without a host doesn't identify where the documentation is published. Include a host in '--canonical-location', for example 'https://example.com/canonical'.")
                 }
-                guard components.user == nil, components.password == nil else {
-                    throw ValidationError("A username or password in '--canonical-location' would be included in every generated canonical link. Remove the username and password from the URL.")
-                }
-                guard components.query == nil else {
-                    throw ValidationError("A query in '--canonical-location' would apply to every page's canonical URL. Remove the query to provide a base URL for DocC to append each page's path.")
-                }
-                guard components.fragment == nil else {
-                    throw ValidationError("A fragment in '--canonical-location' identifies a section of a page, but DocC uses this URL as a base for all pages. Remove the fragment from the URL.")
-                }
                 return url
             }
             
@@ -216,6 +207,43 @@ extension Docc {
             var omitContentFromStaticHostingOutput = false
             
             mutating func validate() throws {
+                if let canonicalLocation {
+                    guard var components = URLComponents(url: canonicalLocation, resolvingAgainstBaseURL: false) else {
+                        throw ValidationError("The URL for '--canonical-location' couldn't be read. Provide an absolute HTTP or HTTPS URL, for example 'https://example.com/canonical'.")
+                    }
+                    if components.user != nil || components.password != nil {
+                        components.user = nil
+                        components.password = nil
+                        warnAboutDiagnostic(.init(
+                            severity: .warning,
+                            identifier: "CanonicalLocationValidation.IncludesUserInfo",
+                            summary: "Ignoring username and password in '--canonical-location'",
+                            explanation: "DocC removes credentials so they aren't included in generated canonical links."
+                        ))
+                    }
+                    if components.query != nil {
+                        components.query = nil
+                        warnAboutDiagnostic(.init(
+                            severity: .warning,
+                            identifier: "CanonicalLocationValidation.IncludesQuery",
+                            summary: "Ignoring query in '--canonical-location'",
+                            explanation: "DocC uses this URL as a base for appending each page's path and removes the query instead of applying it to every page."
+                        ))
+                    }
+                    if components.fragment != nil {
+                        components.fragment = nil
+                        warnAboutDiagnostic(.init(
+                            severity: .warning,
+                            identifier: "CanonicalLocationValidation.IncludesFragment",
+                            summary: "Ignoring fragment in '--canonical-location'",
+                            explanation: "DocC removes the fragment because the canonical location is a base URL for all pages, not a link to a section of one page."
+                        ))
+                    }
+                    guard let normalizedLocation = components.url else {
+                        throw ValidationError("Removing credentials, the query, and the fragment from '--canonical-location' didn't produce a valid URL. Provide an absolute HTTP or HTTPS URL, for example 'https://example.com/canonical'.")
+                    }
+                    self.canonicalLocation = normalizedLocation
+                }
                 if let canonicalLocation, canonicalLocation.lastPathComponent.lowercased() == "documentation" {
                     self.canonicalLocation = canonicalLocation.deletingLastPathComponent()
                     warnAboutDiagnostic(.init(
@@ -645,7 +673,7 @@ extension Docc {
                 
                 hostingOptions.canonicalLocation = nil
             }
-                
+            
             if let templateURL = templateOption.templateURL {
                 let requiredFileName = if hostingOptions.hostingBasePath != nil {
                     HTMLTemplate.templateFileName.rawValue

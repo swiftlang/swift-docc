@@ -728,10 +728,6 @@ class ConvertSubcommandFlagParsingTests {
         (location: "/canonical", message: "A relative URL isn't valid for '--canonical-location'. Canonical links identify the preferred published location independently of where the documentation is viewed. Provide an absolute HTTP or HTTPS URL with a scheme and host, for example 'https://example.com/canonical'."),
         (location: "https:///canonical", message: "A URL without a host doesn't identify where the documentation is published. Include a host in '--canonical-location', for example 'https://example.com/canonical'."),
         (location: "ftp://example.com", message: "Canonical links identify web pages served over HTTP or HTTPS. Use an 'http' or 'https' URL for '--canonical-location'."),
-        (location: "https://user@example.com", message: "A username or password in '--canonical-location' would be included in every generated canonical link. Remove the username and password from the URL."),
-        (location: "https://user:password@example.com", message: "A username or password in '--canonical-location' would be included in every generated canonical link. Remove the username and password from the URL."),
-        (location: "https://example.com?version=canonical", message: "A query in '--canonical-location' would apply to every page's canonical URL. Remove the query to provide a base URL for DocC to append each page's path."),
-        (location: "https://example.com#canonical", message: "A fragment in '--canonical-location' identifies a section of a page, but DocC uses this URL as a base for all pages. Remove the fragment from the URL."),
         (location: "https://[invalid", message: "The value 'https://[invalid' is not a valid URL for '--canonical-location'. Provide an absolute HTTP or HTTPS URL, for example 'https://example.com/canonical'."),
     ])
     func rejectsInvalidCanonicalLocation(location: String, message: String) throws {
@@ -740,7 +736,62 @@ class ConvertSubcommandFlagParsingTests {
         }
         #expect(Docc.Convert.message(for: error) == "The value '\(location)' is invalid for '--canonical-location <canonical-location>': \(message)")
     }
-
+    
+    @Test(arguments: [
+        (location: "https://user@example.com", expectedLocation: "https://example.com", warningKinds: ["UserInfo"]),
+        (location: "https://:password@example.com", expectedLocation: "https://example.com", warningKinds: ["UserInfo"]),
+        (location: "https://user:password@example.com", expectedLocation: "https://example.com", warningKinds: ["UserInfo"]),
+        (location: "https://example.com?version=canonical", expectedLocation: "https://example.com", warningKinds: ["Query"]),
+        (location: "https://example.com#canonical", expectedLocation: "https://example.com", warningKinds: ["Fragment"]),
+        (location: "https://@example.com?#", expectedLocation: "https://example.com", warningKinds: ["UserInfo", "Query", "Fragment"]),
+        (location: "https://user:password@example.com:8443/canonical%20base/documentation/?version=canonical#section",
+         expectedLocation: "https://example.com:8443/canonical%20base/",
+         warningKinds: ["UserInfo", "Query", "Fragment", "DocumentationPath"]),
+        (location: "http://example.com:8080/canonical%20base", expectedLocation: "http://example.com:8080/canonical%20base", warningKinds: []),
+    ])
+    func recoversFromUnexpectedCanonicalLocationComponents(location: String, expectedLocation: String, warningKinds: [String]) throws {
+        let originalErrorLogHandle = Docc.Convert._errorLogHandle
+        let originalDiagnosticFormattingOptions = Docc.Convert._diagnosticFormattingOptions
+        defer {
+            Docc.Convert._errorLogHandle = originalErrorLogHandle
+            Docc.Convert._diagnosticFormattingOptions = originalDiagnosticFormattingOptions
+        }
+        let logStorage = LogHandle.LogStorage()
+        Docc.Convert._errorLogHandle = .memory(logStorage)
+        Docc.Convert._diagnosticFormattingOptions = .formatConsoleOutputForTools
+        
+        var convert = try Docc.Convert.parse(["--canonical-location", location])
+        #expect(convert.hostingOptions.canonicalLocation?.absoluteString == expectedLocation)
+        let warningMessages = [
+            "UserInfo": """
+            warning: Ignoring username and password in '--canonical-location' [CanonicalLocationValidation.IncludesUserInfo]
+            DocC removes credentials so they aren't included in generated canonical links.
+            
+            """,
+            "Query": """
+            warning: Ignoring query in '--canonical-location' [CanonicalLocationValidation.IncludesQuery]
+            DocC uses this URL as a base for appending each page's path and removes the query instead of applying it to every page.
+            
+            """,
+            "Fragment": """
+            warning: Ignoring fragment in '--canonical-location' [CanonicalLocationValidation.IncludesFragment]
+            DocC removes the fragment because the canonical location is a base URL for all pages, not a link to a section of one page.
+            
+            """,
+            "DocumentationPath": """
+            warning: '--canonical-location' ends with '/documentation'. [CanonicalLocationValidation.IncludesDocumentationPath]
+            DocC ignores the '/documentation' suffix to avoid creating repeated '/documentation/documentation' paths for pages.
+            
+            """,
+        ]
+        let expectedWarnings = try warningKinds.map { try #require(warningMessages[$0]) }.joined()
+        #expect(logStorage.text == expectedWarnings)
+        
+        try convert.hostingOptions.validate()
+        #expect(convert.hostingOptions.canonicalLocation?.absoluteString == expectedLocation)
+        #expect(logStorage.text == expectedWarnings)
+    }
+    
     @Test(arguments: [
         (path: "/canonical/base/path/documentation", expectedPath: "/canonical/base/path/"),
         (path: "/canonical/base/path/documentation/", expectedPath: "/canonical/base/path/"),
@@ -758,14 +809,14 @@ class ConvertSubcommandFlagParsingTests {
         let logStorage = LogHandle.LogStorage()
         Docc.Convert._errorLogHandle = .memory(logStorage)
         Docc.Convert._diagnosticFormattingOptions = .formatConsoleOutputForTools
-
+        
         let location = "https://example.com\(path)"
         let convert = try Docc.Convert.parse(["--canonical-location", location])
         #expect(convert.hostingOptions.canonicalLocation?.absoluteString == "https://example.com\(expectedPath)")
         #expect(logStorage.text == ("""
         warning: '--canonical-location' ends with '/documentation'. [CanonicalLocationValidation.IncludesDocumentationPath]
         DocC ignores the '/documentation' suffix to avoid creating repeated '/documentation/documentation' paths for pages.
-
+        
         """))
     }
     
