@@ -652,6 +652,14 @@ class ConvertSubcommandFlagParsingTests {
         warning: Passing '--transform-for-static-hosting-without-content' has no effect when combined with '--no-transform-for-static-hosting'.
         
         """)
+        
+        let convertForStaticHostingWithoutContent = try Docc.Convert.parse([
+            "--canonical-location", "https://example.com/canonical/base/path",
+            "--transform-for-static-hosting-without-content",
+        ])
+        #expect(convertForStaticHostingWithoutContent.hostingOptions.transformForStaticHostingOptions == .withoutContent)
+        #expect(convertForStaticHostingWithoutContent.hostingOptions.canonicalLocation == nil)
+        #expect(logStorage.text.contains("Passing '--canonical-location' has no effect when combined with '--transform-for-static-hosting-without-content'."))
     }
     
     @Test
@@ -717,13 +725,14 @@ class ConvertSubcommandFlagParsingTests {
     }
 
     @Test(arguments: [
-        "/latest", "//docs.example.com/latest", "https:///latest", "ftp://docs.example.com",
-        "https://user@docs.example.com", "https://docs.example.com?version=6", "https://docs.example.com#latest",
+        "/canonical", "//example.com/canonical", "https:///canonical", "ftp://example.com",
+        "https://user@example.com", "https://example.com?version=6", "https://example.com#canonical",
     ])
-    func rejectsInvalidCanonicalLocation(_ location: String) {
-        #expect(throws: (any Error).self) {
-            try Docc.Convert.parse(["--no-transform-for-static-hosting", "--canonical-location", location])
+    func rejectsInvalidCanonicalLocation(_ location: String) throws {
+        let error = try #require(throws: (any Error).self) {
+            try Docc.Convert.parse(["--canonical-location", location])
         }
+        #expect(Docc.Convert.fullMessage(for: error).contains("'--canonical-location' requires an absolute HTTP or HTTPS URL with a host and without other subcomponents."))
     }
     
     @Test
