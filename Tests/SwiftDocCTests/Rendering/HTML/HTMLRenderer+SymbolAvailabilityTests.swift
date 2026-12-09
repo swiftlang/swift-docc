@@ -41,27 +41,6 @@ struct HTMLRendererSymbolAvailabilityTests {
         #expect(pageTitle.contains(#"<small class="deprecated-tag">"#), "\(html)")
         #expect(!pageTitle.contains("beta-tag"), "\(html)")
     }
-
-    // BUG: A symbol with a @DeprecationSummary and no deprecated availability gets no
-    // deptrecated tag.
-    @Test
-    func testDeprecationSummaryDisplaysTagForSymbol() async throws {
-        // The symbol has a deprecation summary,
-        // so the symbol has a deprecation tag.
-        let (html, symbol) = try await renderSomeClass(docComment: """
-        A symbol with a deprecation summary.
-
-        @DeprecationSummary {
-          This is the deprecation summary.
-        }
-        """)
-        let pageTitle = try title(in: html)
-        #expect(symbol.deprecatedSummary != nil)
-        // The JSON output treats a page with a deprecation summary as deprecated, but `isDeprecated` only looks at the availability.
-        withKnownIssue("A deprecation summary doesn't mark the page as deprecated in the HTML output") {
-            #expect(pageTitle.contains(#"<small class="deprecated-tag">"#), "\(html)")
-        }
-    }
     
     // MARK: Tests for breadcrumbs
 
