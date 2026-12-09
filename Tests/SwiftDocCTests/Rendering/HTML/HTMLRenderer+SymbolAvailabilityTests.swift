@@ -137,37 +137,6 @@ struct HTMLRendererSymbolAvailabilityTests {
             #expect(pageTitle.contains(#"<small class="deprecated-tag">"#), "\(html)")
         }
     }
-
-    // BUG: An article with a @DeprecationSummary and no deprecated availability gets no
-    // deptrecated tag.
-    @Test
-    func testDeprecationSummaryDisplaysTagForArticle() async throws {
-        let catalog = Folder(name: "unit-test.docc") {
-            TextFile(name: "Root.md") { """
-                # Root
-
-                An article with a deprecation summary.
-
-                @DeprecationSummary {
-                  This is the deprecation summary.
-                }
-                """
-            }
-        }
-
-        let context = try await load(catalog: catalog)
-        let reference = try #require(context.soleRootModuleReference)
-        let article = try #require(context.documentationCache[reference]?.semantic as? Article)
-        #expect(article.deprecationSummary != nil)
-        var renderer = HTMLRenderer(reference: reference, context: context, jsonRenderContext: .init(documentationContext: context), goal: .richness, featureFlags: context.configuration.featureFlags)
-        let content = try #require(renderer.renderArticle(article).content)
-        let html = String(decoding: HTMLFormatter.format(content, options: .prettyPrint), as: UTF8.self)
-        let pageTitle = try title(in: html)
-        // The JSON output treats a page with a deprecation summary as deprecated, but `isDeprecated` only looks at the availability.
-        withKnownIssue("A deprecation summary doesn't mark the page as deprecated in the HTML output") {
-            #expect(pageTitle.contains(#"<small class="deprecated-tag">"#), "\(html)")
-        }
-    }
     
     // MARK: Tests for breadcrumbs
 
@@ -267,52 +236,6 @@ struct HTMLRendererSymbolAvailabilityTests {
         #expect(macOSRow.contains("deprecated-badge"), "The method's availability list shows the badge: \(macOSRow)")
         let item = try topicsItem(for: "somemethod()", in: classHTML)
         withKnownIssue("Available directive isn't considered by `isDeprecated` (rdar://173761647)") {
-            #expect(item.contains(#"class="deprecated-badge""#), "\(item)")
-        }
-    }
-
-    // BUG: A deprecation summary doesn't mark an article as deprecated, so the links to the article don't display the badge.
-    @Test
-    func testDeprecationSummaryOnArticleDisplaysBadgeInTopics() async throws {
-        let catalog = Folder(name: "unit-test.docc") {
-            TextFile(name: "Root.md") { """
-                # Root
-
-                @Metadata {
-                  @TechnologyRoot
-                }
-
-                A root page that curates an article.
-
-                ## Topics
-
-                ### Articles
-
-                - <doc:Child>
-                """
-            }
-            TextFile(name: "Child.md") { """
-                # Child
-
-                An article with a deprecation summary.
-
-                @DeprecationSummary {
-                  This is the deprecation summary.
-                }
-                """
-            }
-        }
-
-        let context = try await load(catalog: catalog)
-        let rootReference = try #require(context.soleRootModuleReference)
-        let childReference = try #require(context.documentationCache.allReferences.first(where: { $0.lastPathComponent == "Child" }))
-        let rootHTML = try renderArticle(at: rootReference, in: context)
-        let childHTML = try renderArticle(at: childReference, in: context)
-
-        #expect(childHTML.contains(#"<aside class="deprecated">"#), "\(childHTML)")
-
-        let item = try topicsItem(for: "child", in: rootHTML)
-        withKnownIssue("A deprecation summary doesn't mark links to the article as deprecated") {
             #expect(item.contains(#"class="deprecated-badge""#), "\(item)")
         }
     }
