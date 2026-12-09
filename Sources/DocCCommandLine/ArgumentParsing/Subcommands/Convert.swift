@@ -165,7 +165,7 @@ extension Docc {
             
             @Option(
                 help: ArgumentHelp("The absolute base URL for canonical links in generated documentation pages.", discussion: """
-                For example, pass 'https://docs.example.com/latest' to point each page to its preferred published location. This option is independent of '--hosting-base-path'.
+                For example, pass 'https://example.com/my_name/my_project/' to point each page to its preferred published location. This option is independent of '--hosting-base-path'.
                 """),
                 transform: { try parseCanonicalLocation($0) }
             )
