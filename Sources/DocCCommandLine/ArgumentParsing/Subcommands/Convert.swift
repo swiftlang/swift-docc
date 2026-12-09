@@ -608,6 +608,18 @@ extension Docc {
             guard hostingOptions.transformForStaticHosting, inputsAndOutputs.outputFormat == .json else {
                 return
             }
+            
+            if hostingOptions.canonicalLocation != nil,
+               hostingOptions.omitContentFromStaticHostingOutput,
+               inputsAndOutputs.outputFormat == .json {
+                Convert.warnAboutDiagnostic(Diagnostic(
+                    severity: .warning,
+                    identifier: "CanonicalLocationIgnoredForStaticHostingWithoutContent",
+                    summary: "Passing '--canonical-location' has no effect when combined with '--transform-for-static-hosting-without-content'."
+                ))
+                
+                hostingOptions.canonicalLocation = nil
+            }
                 
             if let templateURL = templateOption.templateURL {
                 let requiredFileName = if hostingOptions.hostingBasePath != nil {
