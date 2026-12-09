@@ -63,7 +63,7 @@ package struct ConditionalConformance {
         availabilityConstraints: [Constraint]?,
         options: ConstraintRenderOptions
     ) {
-        var genericConstraints = conformanceConstraints ?? availabilityConstraints ?? []
+        let genericConstraints = conformanceConstraints ?? availabilityConstraints ?? []
         
         guard !genericConstraints.isEmpty else { return nil }
         

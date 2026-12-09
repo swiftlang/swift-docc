@@ -1472,6 +1472,48 @@ class SymbolTests: XCTestCase {
         XCTAssertEqual(lines.joined(), expectedDiscussion)
     }
 
+    // MARK: - Modules
+
+    func testModulesAndRelatedModules() async throws {
+        let (symbol, _) = try await makeDocumentationNodeSymbol(docComment: "A cool API to call.", extensionFileContent: nil)
+        let moduleName = (displayName: "ModuleName", symbolName: "SymbolName")
+
+        func assertModules(
+            extendedModule: String?,
+            expectedName: String,
+            expectedRelatedModules: [String]?,
+        ) {
+            let modules = symbol.modules(moduleName: moduleName, extendedModule: extendedModule)
+            XCTAssertEqual(modules.name, expectedName)
+            XCTAssertEqual(modules.relatedModules, expectedRelatedModules)
+        }
+
+        // A symbol that isn't declared in an extension.
+        assertModules(extendedModule: nil, expectedName: "ModuleName", expectedRelatedModules: nil)
+
+        // A symbol that's declared in an extension of another module's type.
+        assertModules(extendedModule: "OtherModule", expectedName: "ModuleName", expectedRelatedModules: ["OtherModule"])
+
+        // Extensions made in the symbol's own module aren't related, whether the extended module is named by its display name or its symbol name.
+        assertModules(extendedModule: "ModuleName", expectedName: "ModuleName", expectedRelatedModules: nil)
+        assertModules(extendedModule: "SymbolName", expectedName: "ModuleName", expectedRelatedModules: nil)
+
+        // A symbol that's declared by a cross-import overlay uses the overlay's modules, whether or not it's also declared in an extension.
+        symbol.crossImportOverlayModule = (declaringModule: "Declaring", bystanderModules: ["Bystander"])
+        assertModules(extendedModule: nil,           expectedName: "Declaring", expectedRelatedModules: ["Bystander"])
+        assertModules(extendedModule: "OtherModule", expectedName: "Declaring", expectedRelatedModules: ["Bystander"])
+    }
+
+    func testModuleNamesAreOnlyListedForSymbolsRelatedToOtherModules() {
+        // A symbol that isn't related to any other modules doesn't list its module.
+        XCTAssertEqual(Symbol.Modules(name: "ModuleName", relatedModules: nil).moduleNames, [])
+        XCTAssertEqual(Symbol.Modules(name: "ModuleName", relatedModules: []).moduleNames, [])
+
+        // A symbol that's related to other modules lists its module, followed by the related modules.
+        XCTAssertEqual(Symbol.Modules(name: "ModuleName", relatedModules: ["First"]).moduleNames, ["ModuleName", "First"])
+        XCTAssertEqual(Symbol.Modules(name: "ModuleName", relatedModules: ["First", "Second"]).moduleNames, ["ModuleName", "First", "Second"])
+    }
+
 
     // MARK: - Helpers
     
