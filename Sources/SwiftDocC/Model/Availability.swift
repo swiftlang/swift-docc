@@ -166,8 +166,10 @@ struct Availability {
         }
         
         func makeInformation(for availability: SymbolGraph.Symbol.Availability.AvailabilityItem, currentIntroducedVersion: @autoclosure () -> Information.Version?) -> Information {
-            let state: Information.State = if availability.isUnconditionallyUnavailable || availability.obsoletedVersion != nil {
+            let state: Information.State = if availability.isUnconditionallyUnavailable {
                 .unavailable
+            } else if availability.obsoletedVersion != nil {
+                .obsoleted
             } else {
                 .available(
                     // If the in-source attribute doesn't specify an introduced version, fall back to a possible value from the Info.plist
@@ -243,7 +245,7 @@ struct Availability {
         
         switch (valueToCopy.source, valueToCopy.state) {
             // iPadOS and Mac Catalyst inherit from iOS, so their default availability does not apply if a symbol is not available on iOS
-            case (.notFoundInSymbolGraph, _), (.inSourceAttribute, .unavailable):
+            case (.notFoundInSymbolGraph, _), (.inSourceAttribute, .unavailable), (.inSourceAttribute, .obsoleted):
                 for platform in [KnownPlatform.iPadOS, .macCatalyst] where knownPlatforms[platform].source == .defaultFromPropertyList {
                     knownPlatforms[platform] = .init(state: .unavailable, source: .initialValue)
                 }
@@ -517,6 +519,7 @@ struct Availability {
     ///
     /// Platforms that the API isn't available for don't count against the page's deprecated status.
     /// This includes platforms that are marked as unavailable and platforms that have a symbol graph file that the API was excluded from.
+    /// Platforms that the API is obsoleted on count as deprecated.
     var isDeprecated: Bool {
         if case .available(_, _, true) = knownPlatforms[.wildcard].state {
             // A symbol with wildcard unconditional availability is considered deprecated
@@ -537,14 +540,17 @@ struct Availability {
                     }
                     foundDeprecatedPlatforms = true
                     return nil
+                case .obsoleted:
+                    foundDeprecatedPlatforms = true
+                    return nil
                 case .unavailable:
                     return nil // Unavailable platforms don't count against a page's deprecated status
             }
         }
         
-        // Filter platforms were this symbol is not available at 
+        // Filter platforms on which this symbol is not available
         // so it doesn't count against the page's deprecated status.
-        for platform in knownPlatforms where platform.isAvailable {
+        for platform in knownPlatforms where platform.isAvailable || platform.state.isObsoleted {
             if let earlyExitResult = checkPlatform(platform) {
                 return earlyExitResult
             }
@@ -723,12 +729,17 @@ private extension Availability {
         enum State {
             case available(introduced: Version?, deprecated: Version?, isUnconditionallyDeprecated: Bool)
             case unavailable
+            case obsoleted
+
+            var isObsoleted: Bool {
+                if case .obsoleted = self { true } else { false }
+            }
             
             var hasVersions: Bool {
                 switch self {
                     case .available(let introduced, let deprecated, _):
                         introduced != nil || deprecated != nil
-                    case .unavailable:
+                    case .unavailable, .obsoleted:
                         false
                 }
             }
@@ -737,7 +748,7 @@ private extension Availability {
                 switch self {
                     case .available(let introduced, let deprecated, _):
                         introduced == nil && deprecated == nil
-                    case .unavailable:
+                    case .unavailable, .obsoleted:
                         false
                 }
             }
@@ -745,14 +756,14 @@ private extension Availability {
             var introduced: Version? {
                 switch self {
                     case .available(let introduced, _, _): introduced
-                    case .unavailable: nil
+                    case .unavailable, .obsoleted: nil
                 }
             }
             
             var deprecated: Version? {
                 switch self {
                     case .available(_, let deprecated, _,): deprecated
-                    case .unavailable: nil
+                    case .unavailable, .obsoleted: nil
                 }
             }
         }
