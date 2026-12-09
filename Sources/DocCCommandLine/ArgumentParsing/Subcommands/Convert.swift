@@ -90,7 +90,7 @@ extension Docc {
                 help: ArgumentHelp("The format that the documentation compiler writes the built documentation in", discussion: """
                 The JSON format (default) creates per-page JSON files and is intended to be used together with the DocC-Render single page web application.
                 
-                The HTML format creates per-page HTML files and is suitable for hosting your documentation on the web. 
+                The experimental HTML format creates per-page HTML files and is suitable for hosting your documentation on the web. 
                 """)
             )
             var outputFormat: OutputFormat = .json
