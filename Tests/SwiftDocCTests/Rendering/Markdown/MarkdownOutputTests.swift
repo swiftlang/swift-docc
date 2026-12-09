@@ -453,6 +453,43 @@ struct MarkdownOutputTests {
     }
     
     @Test
+    func curatedSymbolIsMarkedAsDeprecatedInLink() async throws {
+        let catalog = catalog(files: [
+            TextFile(name: "Links.md", utf8Content: """
+                # Links
+
+                Checks that deprecation notices appear in link lists
+
+                ## Topics
+
+                ### Links with abstracts
+
+                - ``DeprecatedSymbol``
+                - ``DeprecatedSymbolNoMessage``
+                - ``DeprecatedSymbolWithDirective``
+                
+                """),
+            JSONFile(name: "MarkdownOutput.symbols.json", content: makeSymbolGraph(moduleName: "MarkdownOutput", platform: macOSPlatform, symbols: [
+                makeSymbol(id: "deprecated-symbol-id", kind: .struct, pathComponents: ["DeprecatedSymbol"], docComment: "One.", availability: [.init(domainName: "macOS", introduced: "11.0", deprecated: "15.0", message: "Use something else instead")]),
+                makeSymbol(id: "deprecated-no-message-symbol-id", kind: .struct, pathComponents: ["DeprecatedSymbolNoMessage"], docComment: "Two.", availability: [.init(domainName: "macOS", introduced: "11.0", deprecated: "15.0")]),
+                makeSymbol(id: "deprecated-via-directive-symbol-id", kind: .struct, pathComponents: ["DeprecatedSymbolWithDirective"], docComment: #"""
+                    Three. 
+                    
+                    @DeprecationSummary {
+                        Use ``UndeprecatedSymbol``
+                    }
+                    """#),
+                makeSymbol(id: "undeprecated-symbol-id", kind: .struct, pathComponents: ["UndeprecatedSymbol"])
+            ]))
+        ])
+        
+        let (node, _) = try await markdownOutput(catalog: catalog, path: "Links")
+        #expect(node.markdown.contains("One. (Deprecated: Use something else instead)"))
+        #expect(node.markdown.contains("Two. (Deprecated)"))
+        #expect(node.markdown.contains("Three. (Deprecated: Use [`UndeprecatedSymbol`](/documentation/MarkdownOutput/UndeprecatedSymbol)"))
+    }
+    
+    @Test
     func linkTitlesAreRetained() async throws {
         let catalog = catalog(files: [
             TextFile(name: "RootDocument.md", utf8Content: """
