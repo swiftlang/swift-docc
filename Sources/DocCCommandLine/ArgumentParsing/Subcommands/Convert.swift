@@ -167,19 +167,34 @@ extension Docc {
                 help: ArgumentHelp("The absolute base URL for canonical links in generated documentation pages.", discussion: """
                 For example, pass 'https://docs.example.com/latest' to point each page to its preferred published location. This option is independent of '--hosting-base-path'.
                 """),
-                transform: { value in
-                    guard let components = URLComponents(string: value),
-                          let scheme = components.scheme?.lowercased(), scheme == "http" || scheme == "https",
-                          let host = components.host, !host.isEmpty,
-                          components.user == nil, components.password == nil,
-                          components.query == nil, components.fragment == nil,
-                          let url = components.url else {
-                        throw ValidationError("'--canonical-location' requires an absolute HTTP or HTTPS URL with a host and without other subcomponents.")
-                    }
-                    return url
-                }
+                transform: { try parseCanonicalLocation($0) }
             )
             var canonicalLocation: URL?
+            
+            private static func parseCanonicalLocation(_ value: String) throws -> URL {
+                guard let components = URLComponents(string: value), let url = components.url else {
+                    throw ValidationError("The value '\(value)' is not a valid URL for '--canonical-location'.")
+                }
+                guard let scheme = components.scheme?.lowercased() else {
+                    throw ValidationError("A relative URL isn't valid for '--canonical-location'. Canonical links identify the preferred published location independently of where the documentation is viewed. Provide an absolute HTTP or HTTPS URL with a scheme and host, for example 'https://example.com/canonical'.")
+                }
+                guard scheme == "http" || scheme == "https" else {
+                    throw ValidationError("The URL for '--canonical-location' must use the 'http' or 'https' scheme.")
+                }
+                guard let host = components.host, !host.isEmpty else {
+                    throw ValidationError("The URL for '--canonical-location' must include a host.")
+                }
+                guard components.user == nil, components.password == nil else {
+                    throw ValidationError("The URL for '--canonical-location' must not include a username or password.")
+                }
+                guard components.query == nil else {
+                    throw ValidationError("The URL for '--canonical-location' must not include a query.")
+                }
+                guard components.fragment == nil else {
+                    throw ValidationError("The URL for '--canonical-location' must not include a fragment.")
+                }
+                return url
+            }
             
             /// A Boolean value that is true if the DocC archive produced by this conversion will support static hosting environments and will support minimal browsing without JavaScript enabled.
             ///
@@ -201,6 +216,14 @@ extension Docc {
             var omitContentFromStaticHostingOutput = false
             
             func validate() throws {
+                if canonicalLocation?.lastPathComponent.lowercased() == "documentation" {
+                    warnAboutDiagnostic(.init(
+                        severity: .warning,
+                        identifier: "org.swift.docc.CanonicalLocationIncludesDocumentationPath",
+                        summary: "'--canonical-location' ends with '/documentation'. DocC appends each page's path, including '/documentation' or '/tutorials'; remove the trailing '/documentation' component."
+                    ))
+                }
+
                 if omitContentFromStaticHostingOutput, !transformForStaticHosting {
                     warnAboutDiagnostic(.init(
                         severity: .warning,

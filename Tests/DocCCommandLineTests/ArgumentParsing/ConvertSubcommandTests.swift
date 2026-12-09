@@ -725,14 +725,44 @@ class ConvertSubcommandFlagParsingTests {
     }
 
     @Test(arguments: [
-        "/canonical", "//example.com/canonical", "https:///canonical", "ftp://example.com",
-        "https://user@example.com", "https://example.com?version=6", "https://example.com#canonical",
+        (location: "/canonical", message: "A relative URL isn't valid for '--canonical-location'. Canonical links identify the preferred published location independently of where the documentation is viewed. Provide an absolute HTTP or HTTPS URL with a scheme and host, for example 'https://example.com/canonical'."),
+        (location: "https:///canonical", message: "The URL for '--canonical-location' must include a host."),
+        (location: "ftp://example.com", message: "The URL for '--canonical-location' must use the 'http' or 'https' scheme."),
+        (location: "https://user@example.com", message: "The URL for '--canonical-location' must not include a username or password."),
+        (location: "https://user:password@example.com", message: "The URL for '--canonical-location' must not include a username or password."),
+        (location: "https://example.com?version=canonical", message: "The URL for '--canonical-location' must not include a query."),
+        (location: "https://example.com#canonical", message: "The URL for '--canonical-location' must not include a fragment."),
+        (location: "https://[invalid", message: "The value 'https://[invalid' is not a valid URL for '--canonical-location'."),
     ])
-    func rejectsInvalidCanonicalLocation(_ location: String) throws {
+    func rejectsInvalidCanonicalLocation(location: String, message: String) throws {
         let error = try #require(throws: (any Error).self) {
             try Docc.Convert.parse(["--canonical-location", location])
         }
-        #expect(Docc.Convert.fullMessage(for: error).contains("'--canonical-location' requires an absolute HTTP or HTTPS URL with a host and without other subcomponents."))
+        #expect(Docc.Convert.message(for: error) == "The value '\(location)' is invalid for '--canonical-location <canonical-location>': \(message)")
+    }
+
+    @Test(arguments: [
+        "/canonical/base/path/documentation",
+        "/canonical/base/path/documentation/",
+    ])
+    func warnsAboutTrailingDocumentationInCanonicalLocation(path: String) throws {
+        let originalErrorLogHandle = Docc.Convert._errorLogHandle
+        let originalDiagnosticFormattingOptions = Docc.Convert._diagnosticFormattingOptions
+        defer {
+            Docc.Convert._errorLogHandle = originalErrorLogHandle
+            Docc.Convert._diagnosticFormattingOptions = originalDiagnosticFormattingOptions
+        }
+        let logStorage = LogHandle.LogStorage()
+        Docc.Convert._errorLogHandle = .memory(logStorage)
+        Docc.Convert._diagnosticFormattingOptions = .formatConsoleOutputForTools
+
+        let location = "https://example.com\(path)"
+        let convert = try Docc.Convert.parse(["--canonical-location", location])
+        #expect(convert.hostingOptions.canonicalLocation?.absoluteString == location)
+        #expect(logStorage.text == ("""
+        warning: '--canonical-location' ends with '/documentation'. DocC appends each page's path, including '/documentation' or '/tutorials'; remove the trailing '/documentation' component.
+
+        """))
     }
     
     @Test
