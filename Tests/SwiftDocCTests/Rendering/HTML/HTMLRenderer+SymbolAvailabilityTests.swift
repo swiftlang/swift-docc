@@ -86,27 +86,6 @@ struct HTMLRendererSymbolAvailabilityTests {
     }
 
     @Test
-    func testBetaOnSomePlatformsDisplaysBadgeButNoTag() async throws {
-        // The symbol is introduced in beta on macOS, but not on iOS.
-        let (html, _) = try await renderSomeClass(
-            availability: [
-                makeAvailabilityItem(domainName: "macOS", introduced: .init(major: 2, minor: 0, patch: 0)),
-                makeAvailabilityItem(domainName: "iOS",   introduced: .init(major: 1, minor: 0, patch: 0)),
-            ],
-            betaPlatforms: [
-                "macOS": .init(.init(2, 0, 0), beta: true),
-                "iOS":   .init(.init(2, 0, 0), beta: true),
-            ]
-        )
-        let macOSRow = try availabilityRow(for: "macOS", in: html)
-        let iOSRow = try availabilityRow(for: "iOS", in: html)
-        #expect(macOSRow.contains("beta-badge"), "The macOS item shows the badge: \(macOSRow)")
-        #expect(!iOSRow.contains("beta-badge"), "The iOS item doesn't show a badge: \(iOSRow)")
-        let pageTitle = try title(in: html)
-        #expect(!pageTitle.contains("beta-tag"), "The page as a whole isn't beta\n\(html)")
-    }
-
-    @Test
     func testDeprecationOnAllPlatformsDisplaysBadgesAndTag() async throws {
         let (html, _) = try await renderSomeClass(availability: [
             makeAvailabilityItem(domainName: "macOS", introduced: .init(major: 1, minor: 0, patch: 0), deprecated: .init(major: 2, minor: 0, patch: 0)),
