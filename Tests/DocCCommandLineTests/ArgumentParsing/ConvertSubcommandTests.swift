@@ -726,13 +726,13 @@ class ConvertSubcommandFlagParsingTests {
 
     @Test(arguments: [
         (location: "/canonical", message: "A relative URL isn't valid for '--canonical-location'. Canonical links identify the preferred published location independently of where the documentation is viewed. Provide an absolute HTTP or HTTPS URL with a scheme and host, for example 'https://example.com/canonical'."),
-        (location: "https:///canonical", message: "The URL for '--canonical-location' must include a host."),
-        (location: "ftp://example.com", message: "The URL for '--canonical-location' must use the 'http' or 'https' scheme."),
-        (location: "https://user@example.com", message: "The URL for '--canonical-location' must not include a username or password."),
-        (location: "https://user:password@example.com", message: "The URL for '--canonical-location' must not include a username or password."),
-        (location: "https://example.com?version=canonical", message: "The URL for '--canonical-location' must not include a query."),
-        (location: "https://example.com#canonical", message: "The URL for '--canonical-location' must not include a fragment."),
-        (location: "https://[invalid", message: "The value 'https://[invalid' is not a valid URL for '--canonical-location'."),
+        (location: "https:///canonical", message: "A URL without a host doesn't identify where the documentation is published. Include a host in '--canonical-location', for example 'https://example.com/canonical'."),
+        (location: "ftp://example.com", message: "Canonical links identify web pages served over HTTP or HTTPS. Use an 'http' or 'https' URL for '--canonical-location'."),
+        (location: "https://user@example.com", message: "A username or password in '--canonical-location' would be included in every generated canonical link. Remove the username and password from the URL."),
+        (location: "https://user:password@example.com", message: "A username or password in '--canonical-location' would be included in every generated canonical link. Remove the username and password from the URL."),
+        (location: "https://example.com?version=canonical", message: "A query in '--canonical-location' would apply to every page's canonical URL. Remove the query to provide a base URL for DocC to append each page's path."),
+        (location: "https://example.com#canonical", message: "A fragment in '--canonical-location' identifies a section of a page, but DocC uses this URL as a base for all pages. Remove the fragment from the URL."),
+        (location: "https://[invalid", message: "The value 'https://[invalid' is not a valid URL for '--canonical-location'. Provide an absolute HTTP or HTTPS URL, for example 'https://example.com/canonical'."),
     ])
     func rejectsInvalidCanonicalLocation(location: String, message: String) throws {
         let error = try #require(throws: (any Error).self) {

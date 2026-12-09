@@ -173,25 +173,25 @@ extension Docc {
             
             private static func parseCanonicalLocation(_ value: String) throws -> URL {
                 guard let components = URLComponents(string: value), let url = components.url else {
-                    throw ValidationError("The value '\(value)' is not a valid URL for '--canonical-location'.")
+                    throw ValidationError("The value '\(value)' is not a valid URL for '--canonical-location'. Provide an absolute HTTP or HTTPS URL, for example 'https://example.com/canonical'.")
                 }
                 guard let scheme = components.scheme?.lowercased() else {
                     throw ValidationError("A relative URL isn't valid for '--canonical-location'. Canonical links identify the preferred published location independently of where the documentation is viewed. Provide an absolute HTTP or HTTPS URL with a scheme and host, for example 'https://example.com/canonical'.")
                 }
                 guard scheme == "http" || scheme == "https" else {
-                    throw ValidationError("The URL for '--canonical-location' must use the 'http' or 'https' scheme.")
+                    throw ValidationError("Canonical links identify web pages served over HTTP or HTTPS. Use an 'http' or 'https' URL for '--canonical-location'.")
                 }
                 guard let host = components.host, !host.isEmpty else {
-                    throw ValidationError("The URL for '--canonical-location' must include a host.")
+                    throw ValidationError("A URL without a host doesn't identify where the documentation is published. Include a host in '--canonical-location', for example 'https://example.com/canonical'.")
                 }
                 guard components.user == nil, components.password == nil else {
-                    throw ValidationError("The URL for '--canonical-location' must not include a username or password.")
+                    throw ValidationError("A username or password in '--canonical-location' would be included in every generated canonical link. Remove the username and password from the URL.")
                 }
                 guard components.query == nil else {
-                    throw ValidationError("The URL for '--canonical-location' must not include a query.")
+                    throw ValidationError("A query in '--canonical-location' would apply to every page's canonical URL. Remove the query to provide a base URL for DocC to append each page's path.")
                 }
                 guard components.fragment == nil else {
-                    throw ValidationError("The URL for '--canonical-location' must not include a fragment.")
+                    throw ValidationError("A fragment in '--canonical-location' identifies a section of a page, but DocC uses this URL as a base for all pages. Remove the fragment from the URL.")
                 }
                 return url
             }
