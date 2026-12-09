@@ -164,6 +164,7 @@ struct MarkdownRenderer_PageElementsTests {
         let availability = makeRenderer(goal: goal).availability([
             .init(name: "First",  introduced: "1.2", deprecated: "3.4", isUnconditionallyDeprecated: false, isBeta: true),
             .init(name: "Second", introduced: "4.5",                    isUnconditionallyDeprecated: true,  isBeta: true),
+            .init(name: "Third",  introduced: "5.6",                    isUnconditionallyDeprecated: false, isBeta: true),
         ])
         switch goal {
         case .richness:
@@ -177,6 +178,10 @@ struct MarkdownRenderer_PageElementsTests {
                 Second 4.5+
                 <span class="deprecated-badge">Deprecated</span>
               </li>
+              <li aria-label="Third 5.6+, Available on Third 5.6 as beta" title="Available on Third 5.6 as beta">
+                Third 5.6+
+                <span class="beta-badge">Beta</span>
+              </li>
             </ul>
             """)
         case .conciseness:
@@ -184,6 +189,7 @@ struct MarkdownRenderer_PageElementsTests {
             <ul id="availability">
               <li>First 1.2–3.4 (Deprecated)</li>
               <li>Second 4.5+ (Deprecated)</li>
+              <li>Third 5.6+ (Beta)</li>
             </ul>
             """)
         }
