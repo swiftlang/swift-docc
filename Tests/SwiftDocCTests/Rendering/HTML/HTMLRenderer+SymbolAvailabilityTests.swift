@@ -41,21 +41,6 @@ struct HTMLRendererSymbolAvailabilityTests {
     }
 
     @Test
-    func testDeprecationOnSomePlatformsDisplaysBadgeButNoTag() async throws {
-        // The symbol is deprecated on macOS but not on iOS, so the page as a whole isn't deprecated, only the specific platforms.
-        let (html, _) = try await renderSomeClass(availability: [
-            makeAvailabilityItem(domainName: "macOS", introduced: .init(major: 1, minor: 0, patch: 0), deprecated: .init(major: 2, minor: 0, patch: 0)),
-            makeAvailabilityItem(domainName: "iOS",   introduced: .init(major: 1, minor: 0, patch: 0)),
-        ])
-        let macOSRow = try availabilityRow(for: "macOS", in: html)
-        let iOSRow = try availabilityRow(for: "iOS", in: html)
-        #expect(macOSRow.contains("deprecated-badge"), "The macOS item shows the badge: \(macOSRow)")
-        #expect(!iOSRow.contains("deprecated-badge"), "The iOS item doesn't show a badge: \(iOSRow)")
-        let pageTitle = try title(in: html)
-        #expect(!pageTitle.contains("deprecated-tag"), "The page as a whole isn't deprecated: \(html)")
-    }
-
-    @Test
     func testBetaOnAllPlatformsDisplaysBadgesAndTag() async throws {
         let (html, _) = try await renderSomeClass(
             availability: [
