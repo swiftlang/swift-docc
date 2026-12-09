@@ -518,7 +518,7 @@ section :first-child {
 }
 
 /* Abstract */
-section:first-of-type > p {
+section:first-of-type > p:not(.conditional-constraints) {
   font-size: 21px;
   line-height: 29px;
   
@@ -615,6 +615,11 @@ p {
   line-height: 24px;
   
   margin-top: 0.8em;
+}
+
+/* The "Available when…" and "Conforms when…" sentences that describe a conditional conformance's constraints */
+p.conditional-constraints > code {
+  color: var(--color-secondary-label);
 }
 
 /* Parameter and term definition lists */
@@ -750,9 +755,6 @@ dl {
     &> p.conditional-constraints {
         font-size: .82rem;
         margin: 3px 0 10px 20px;
-        &> code {
-            color: var(--color-secondary-label)
-        }
     }
   }
   
