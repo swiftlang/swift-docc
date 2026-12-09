@@ -211,7 +211,7 @@
         "doc:\/\/SwiftDocC\/SQ"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -268,30 +268,30 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/VariantCollection\/defaultValue",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/VariantCollection\/variants"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/VariantCollection\/encode(to:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/VariantCollection\/mapValues(_:)"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     },
     {
-      "anchor" : "Default-Implementations",
+      "anchor" : "Default-implementations",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/VariantCollection\/Equatable-Implementations"
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/VariantCollection\/Equatable-implementations"
       ],
-      "title" : "Default Implementations"
+      "title" : "Default implementations"
     }
   ],
   "variants" : [
@@ -514,14 +514,14 @@
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/variantcollection"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/VariantCollection/Equatable-Implementations": {
+"doc://SwiftDocC/documentation/SwiftDocC/VariantCollection/Equatable-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/VariantCollection\/Equatable-Implementations",
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/VariantCollection\/Equatable-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "Equatable Implementations",
+  "title" : "Equatable implementations",
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/variantcollection\/equatable-implementations"
 },

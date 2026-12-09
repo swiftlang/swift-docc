@@ -123,7 +123,7 @@
         "doc:\/\/SwiftDocC\/s16SendableMetatypeP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -154,7 +154,7 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/SemanticVersion\/buildMetadata",
@@ -164,7 +164,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/SemanticVersion\/patch",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/SemanticVersion\/prerelease"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     }
   ],
   "variants" : [

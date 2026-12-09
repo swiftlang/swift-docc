@@ -55,7 +55,7 @@
     ],
     "remoteSource" : {
       "fileName" : "LinkProvider.swift",
-      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/DocCHTML\/LinkProvider.swift#L70"
+      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/DocCHTML\/LinkProvider.swift#L78"
     },
     "role" : "symbol",
     "roleHeading" : "Enumeration",
@@ -97,7 +97,7 @@
         "doc:\/\/DocCHTML\/s8SendableP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -111,13 +111,13 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Enumeration-Cases",
+      "anchor" : "Enumeration-cases",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/Subheadings-swift.enum\/languageSpecificSymbol(_:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/Subheadings-swift.enum\/single(_:)"
       ],
-      "title" : "Enumeration Cases"
+      "title" : "Enumeration cases"
     }
   ],
   "variants" : [

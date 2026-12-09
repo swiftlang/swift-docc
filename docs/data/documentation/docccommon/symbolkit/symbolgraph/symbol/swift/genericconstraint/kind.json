@@ -161,7 +161,7 @@
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/FastJSONDecodable"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -175,12 +175,20 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Default-Implementations",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SymbolKit\/SymbolGraph\/Symbol\/Swift\/GenericConstraint\/Kind\/FastJSONDecodable-Implementations"
+        "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SymbolKit\/SymbolGraph\/Symbol\/Swift\/GenericConstraint\/Kind\/spelling"
       ],
-      "title" : "Default Implementations"
+      "title" : "Instance properties"
+    },
+    {
+      "anchor" : "Default-implementations",
+      "generated" : true,
+      "identifiers" : [
+        "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SymbolKit\/SymbolGraph\/Symbol\/Swift\/GenericConstraint\/Kind\/FastJSONDecodable-implementations"
+      ],
+      "title" : "Default implementations"
     }
   ],
   "variants" : [
@@ -478,16 +486,53 @@
   "type" : "topic",
   "url" : "\/documentation\/docccommon\/symbolkit\/symbolgraph\/symbol\/swift\/genericconstraint\/kind"
 },
-"doc://DocCCommon/documentation/DocCCommon/SymbolKit/SymbolGraph/Symbol/Swift/GenericConstraint/Kind/FastJSONDecodable-Implementations": {
+"doc://DocCCommon/documentation/DocCCommon/SymbolKit/SymbolGraph/Symbol/Swift/GenericConstraint/Kind/FastJSONDecodable-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SymbolKit\/SymbolGraph\/Symbol\/Swift\/GenericConstraint\/Kind\/FastJSONDecodable-Implementations",
+  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SymbolKit\/SymbolGraph\/Symbol\/Swift\/GenericConstraint\/Kind\/FastJSONDecodable-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "FastJSONDecodable Implementations",
+  "title" : "FastJSONDecodable implementations",
   "type" : "topic",
   "url" : "\/documentation\/docccommon\/symbolkit\/symbolgraph\/symbol\/swift\/genericconstraint\/kind\/fastjsondecodable-implementations"
+},
+"doc://DocCCommon/documentation/DocCCommon/SymbolKit/SymbolGraph/Symbol/Swift/GenericConstraint/Kind/spelling": {
+  "abstract" : [
+    {
+      "text" : "The spelling to use when rendering this kind of constraint.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "spelling"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:SS",
+      "text" : "String"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SymbolKit\/SymbolGraph\/Symbol\/Swift\/GenericConstraint\/Kind\/spelling",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "spelling",
+  "type" : "topic",
+  "url" : "\/documentation\/docccommon\/symbolkit\/symbolgraph\/symbol\/swift\/genericconstraint\/kind\/spelling"
 }
 }
 }

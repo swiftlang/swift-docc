@@ -416,13 +416,13 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Type-Aliases",
+      "anchor" : "Type-aliases",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationContext\/InputsProvider\/InputsAndDataProvider",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationContext\/InputsProvider\/Options"
       ],
-      "title" : "Type Aliases"
+      "title" : "Type aliases"
     }
   ],
   "variants" : [

@@ -33,20 +33,20 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Extended-Classes",
+      "anchor" : "Extended-classes",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/FoundationEssentials\/FileManager"
       ],
-      "title" : "Extended Classes"
+      "title" : "Extended classes"
     },
     {
-      "anchor" : "Extended-Structures",
+      "anchor" : "Extended-structures",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/FoundationEssentials\/Data"
       ],
-      "title" : "Extended Structures"
+      "title" : "Extended structures"
     }
   ],
   "variants" : [

@@ -14,7 +14,7 @@
   "kind" : "symbol",
   "metadata" : {
     "extendedModule" : "SymbolKit",
-    "externalID" : "s:e:s:e:s:e:s:9SymbolKit0A5GraphV0A0V14KindIdentifierV9SwiftDocCE05swiftA17CouldHaveChildrenSbvp",
+    "externalID" : "s:e:s:e:s:9SymbolKit0A5GraphV15SemanticVersionV9SwiftDocCE1loiySbAE_AEtFZ",
     "modules" : [
       {
         "name" : "SwiftDocC",
@@ -44,20 +44,20 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Extended-Structures",
+      "anchor" : "Extended-structures",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/SymbolKit\/SymbolGraph\/SemanticVersion"
       ],
-      "title" : "Extended Structures"
+      "title" : "Extended structures"
     },
     {
-      "anchor" : "Extended-Types",
+      "anchor" : "Extended-types",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/SymbolKit\/SymbolGraph\/Symbol"
       ],
-      "title" : "Extended Types"
+      "title" : "Extended types"
     }
   ],
   "variants" : [

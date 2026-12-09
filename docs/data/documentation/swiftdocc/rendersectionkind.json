@@ -86,7 +86,7 @@
         "doc:\/\/SwiftDocC\/SY"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -115,7 +115,7 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Enumeration-Cases",
+      "anchor" : "Enumeration-cases",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderSectionKind\/articleBody",
@@ -147,7 +147,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderSectionKind\/tile",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderSectionKind\/volume"
       ],
-      "title" : "Enumeration Cases"
+      "title" : "Enumeration cases"
     },
     {
       "anchor" : "Initializers",

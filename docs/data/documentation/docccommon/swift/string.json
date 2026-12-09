@@ -85,7 +85,7 @@
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/FastJSONDecodable"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -99,12 +99,12 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Default-Implementations",
+      "anchor" : "Default-implementations",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/DocCCommon\/documentation\/DocCCommon\/Swift\/String\/FastJSONDecodable-Implementations"
+        "doc:\/\/DocCCommon\/documentation\/DocCCommon\/Swift\/String\/FastJSONDecodable-implementations"
       ],
-      "title" : "Default Implementations"
+      "title" : "Default implementations"
     }
   ],
   "variants" : [
@@ -217,14 +217,14 @@
   "type" : "topic",
   "url" : "\/documentation\/docccommon\/swift\/string"
 },
-"doc://DocCCommon/documentation/DocCCommon/Swift/String/FastJSONDecodable-Implementations": {
+"doc://DocCCommon/documentation/DocCCommon/Swift/String/FastJSONDecodable-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/Swift\/String\/FastJSONDecodable-Implementations",
+  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/Swift\/String\/FastJSONDecodable-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "FastJSONDecodable Implementations",
+  "title" : "FastJSONDecodable implementations",
   "type" : "topic",
   "url" : "\/documentation\/docccommon\/swift\/string\/fastjsondecodable-implementations"
 }

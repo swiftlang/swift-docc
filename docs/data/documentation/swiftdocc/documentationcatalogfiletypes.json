@@ -103,7 +103,7 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Type-Methods",
+      "anchor" : "Type-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationCatalogFileTypes\/isCustomFavicon(_:)",
@@ -117,7 +117,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationCatalogFileTypes\/isThemeSettingsFile(_:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationCatalogFileTypes\/isTutorialFile(_:)"
       ],
-      "title" : "Type Methods"
+      "title" : "Type methods"
     }
   ],
   "variants" : [

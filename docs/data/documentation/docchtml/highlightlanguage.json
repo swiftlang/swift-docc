@@ -1,0 +1,761 @@
+{
+  "abstract" : [
+    {
+      "text" : "A known language that DocC supports syntax highlighting for in code blocks",
+      "type" : "text"
+    }
+  ],
+  "hierarchy" : {
+    "paths" : [
+      [
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML"
+      ]
+    ]
+  },
+  "identifier" : {
+    "interfaceLanguage" : "swift",
+    "url" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage"
+  },
+  "kind" : "symbol",
+  "metadata" : {
+    "externalID" : "s:8DocCHTML17HighlightLanguageO",
+    "fragments" : [
+      {
+        "kind" : "keyword",
+        "text" : "enum"
+      },
+      {
+        "kind" : "text",
+        "text" : " "
+      },
+      {
+        "kind" : "identifier",
+        "text" : "HighlightLanguage"
+      }
+    ],
+    "modules" : [
+      {
+        "name" : "DocCHTML"
+      }
+    ],
+    "navigatorTitle" : [
+      {
+        "kind" : "identifier",
+        "text" : "HighlightLanguage"
+      }
+    ],
+    "remoteSource" : {
+      "fileName" : "HighlightLanguage.swift",
+      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/DocCHTML\/HighlightLanguage.swift#L12"
+    },
+    "role" : "symbol",
+    "roleHeading" : "Enumeration",
+    "symbolKind" : "enum",
+    "title" : "HighlightLanguage"
+  },
+  "primaryContentSections" : [
+    {
+      "declarations" : [
+        {
+          "languages" : [
+            "swift"
+          ],
+          "platforms" : [
+            "Linux"
+          ],
+          "tokens" : [
+            {
+              "kind" : "keyword",
+              "text" : "enum"
+            },
+            {
+              "kind" : "text",
+              "text" : " "
+            },
+            {
+              "kind" : "identifier",
+              "text" : "HighlightLanguage"
+            }
+          ]
+        }
+      ],
+      "kind" : "declarations"
+    }
+  ],
+  "relationshipsSections" : [
+    {
+      "identifiers" : [
+        "doc:\/\/DocCHTML\/SQ",
+        "doc:\/\/DocCHTML\/SH",
+        "doc:\/\/DocCHTML\/SY",
+        "doc:\/\/DocCHTML\/s8SendableP"
+      ],
+      "kind" : "relationships",
+      "title" : "Conforms to",
+      "type" : "conformsTo"
+    }
+  ],
+  "schemaVersion" : {
+    "major" : 0,
+    "minor" : 3,
+    "patch" : 0
+  },
+  "sections" : [
+
+  ],
+  "topicSections" : [
+    {
+      "anchor" : "Enumeration-cases",
+      "generated" : true,
+      "identifiers" : [
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/bash",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/c",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/cpp",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/css",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/diff",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/java",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/javascript",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/json",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/markdown",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/objectiveC",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/perl",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/php",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/python",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/ruby",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/scss",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/shell",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/swift",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/typescript",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/xml",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/yaml"
+      ],
+      "title" : "Enumeration cases"
+    },
+    {
+      "anchor" : "Initializers",
+      "generated" : true,
+      "identifiers" : [
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/init(rawValue:)"
+      ],
+      "title" : "Initializers"
+    }
+  ],
+  "variants" : [
+    {
+      "paths" : [
+        "\/documentation\/docchtml\/highlightlanguage"
+      ],
+      "traits" : [
+        {
+          "interfaceLanguage" : "swift"
+        }
+      ]
+    }
+  ]
+, 
+"references": {
+"doc://DocCHTML/SH": {
+  "identifier" : "doc:\/\/DocCHTML\/SH",
+  "title" : "Swift.Hashable",
+  "type" : "unresolvable"
+},
+"doc://DocCHTML/SQ": {
+  "identifier" : "doc:\/\/DocCHTML\/SQ",
+  "title" : "Swift.Equatable",
+  "type" : "unresolvable"
+},
+"doc://DocCHTML/SY": {
+  "identifier" : "doc:\/\/DocCHTML\/SY",
+  "title" : "Swift.RawRepresentable",
+  "type" : "unresolvable"
+},
+"doc://DocCHTML/documentation/DocCHTML": {
+  "abstract" : [
+
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML",
+  "kind" : "symbol",
+  "role" : "collection",
+  "title" : "DocCHTML",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml"
+},
+"doc://DocCHTML/documentation/DocCHTML/HighlightLanguage": {
+  "abstract" : [
+    {
+      "text" : "A known language that DocC supports syntax highlighting for in code blocks",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "enum"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "HighlightLanguage"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "HighlightLanguage"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "HighlightLanguage",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/highlightlanguage"
+},
+"doc://DocCHTML/documentation/DocCHTML/HighlightLanguage/bash": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "case"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "bash"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/bash",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "HighlightLanguage.bash",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/highlightlanguage\/bash"
+},
+"doc://DocCHTML/documentation/DocCHTML/HighlightLanguage/c": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "case"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "c"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/c",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "HighlightLanguage.c",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/highlightlanguage\/c"
+},
+"doc://DocCHTML/documentation/DocCHTML/HighlightLanguage/cpp": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "case"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "cpp"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/cpp",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "HighlightLanguage.cpp",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/highlightlanguage\/cpp"
+},
+"doc://DocCHTML/documentation/DocCHTML/HighlightLanguage/css": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "case"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "css"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/css",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "HighlightLanguage.css",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/highlightlanguage\/css"
+},
+"doc://DocCHTML/documentation/DocCHTML/HighlightLanguage/diff": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "case"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "diff"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/diff",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "HighlightLanguage.diff",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/highlightlanguage\/diff"
+},
+"doc://DocCHTML/documentation/DocCHTML/HighlightLanguage/init(rawValue:)": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "identifier",
+      "text" : "init"
+    },
+    {
+      "kind" : "text",
+      "text" : "?("
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "rawValue"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:SS",
+      "text" : "String"
+    },
+    {
+      "kind" : "text",
+      "text" : ")"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/init(rawValue:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "init(rawValue:)",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/highlightlanguage\/init(rawvalue:)"
+},
+"doc://DocCHTML/documentation/DocCHTML/HighlightLanguage/java": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "case"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "java"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/java",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "HighlightLanguage.java",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/highlightlanguage\/java"
+},
+"doc://DocCHTML/documentation/DocCHTML/HighlightLanguage/javascript": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "case"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "javascript"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/javascript",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "HighlightLanguage.javascript",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/highlightlanguage\/javascript"
+},
+"doc://DocCHTML/documentation/DocCHTML/HighlightLanguage/json": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "case"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "json"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/json",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "HighlightLanguage.json",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/highlightlanguage\/json"
+},
+"doc://DocCHTML/documentation/DocCHTML/HighlightLanguage/markdown": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "case"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "markdown"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/markdown",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "HighlightLanguage.markdown",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/highlightlanguage\/markdown"
+},
+"doc://DocCHTML/documentation/DocCHTML/HighlightLanguage/objectiveC": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "case"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "objectiveC"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/objectiveC",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "HighlightLanguage.objectiveC",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/highlightlanguage\/objectivec"
+},
+"doc://DocCHTML/documentation/DocCHTML/HighlightLanguage/perl": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "case"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "perl"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/perl",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "HighlightLanguage.perl",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/highlightlanguage\/perl"
+},
+"doc://DocCHTML/documentation/DocCHTML/HighlightLanguage/php": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "case"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "php"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/php",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "HighlightLanguage.php",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/highlightlanguage\/php"
+},
+"doc://DocCHTML/documentation/DocCHTML/HighlightLanguage/python": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "case"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "python"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/python",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "HighlightLanguage.python",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/highlightlanguage\/python"
+},
+"doc://DocCHTML/documentation/DocCHTML/HighlightLanguage/ruby": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "case"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "ruby"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/ruby",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "HighlightLanguage.ruby",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/highlightlanguage\/ruby"
+},
+"doc://DocCHTML/documentation/DocCHTML/HighlightLanguage/scss": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "case"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "scss"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/scss",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "HighlightLanguage.scss",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/highlightlanguage\/scss"
+},
+"doc://DocCHTML/documentation/DocCHTML/HighlightLanguage/shell": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "case"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "shell"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/shell",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "HighlightLanguage.shell",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/highlightlanguage\/shell"
+},
+"doc://DocCHTML/documentation/DocCHTML/HighlightLanguage/swift": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "case"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "swift"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/swift",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "HighlightLanguage.swift",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/highlightlanguage\/swift"
+},
+"doc://DocCHTML/documentation/DocCHTML/HighlightLanguage/typescript": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "case"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "typescript"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/typescript",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "HighlightLanguage.typescript",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/highlightlanguage\/typescript"
+},
+"doc://DocCHTML/documentation/DocCHTML/HighlightLanguage/xml": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "case"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "xml"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/xml",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "HighlightLanguage.xml",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/highlightlanguage\/xml"
+},
+"doc://DocCHTML/documentation/DocCHTML/HighlightLanguage/yaml": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "case"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "yaml"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HighlightLanguage\/yaml",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "HighlightLanguage.yaml",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/highlightlanguage\/yaml"
+},
+"doc://DocCHTML/s8SendableP": {
+  "identifier" : "doc:\/\/DocCHTML\/s8SendableP",
+  "title" : "Swift.Sendable",
+  "type" : "unresolvable"
+}
+}
+}

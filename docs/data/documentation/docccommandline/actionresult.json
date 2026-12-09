@@ -110,14 +110,14 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/ActionResult\/diagnostics",
         "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/ActionResult\/didEncounterError",
         "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/ActionResult\/outputs"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     }
   ],
   "variants" : [

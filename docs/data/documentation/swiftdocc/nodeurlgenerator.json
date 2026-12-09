@@ -94,24 +94,24 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/NodeURLGenerator\/baseURL"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/NodeURLGenerator\/urlForReference(_:fileSafePath:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/NodeURLGenerator\/urlForReference(_:lowercased:)"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     },
     {
-      "anchor" : "Type-Methods",
+      "anchor" : "Type-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/NodeURLGenerator\/fileSafeReferencePath(_:lowercased:)",
@@ -119,7 +119,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/NodeURLGenerator\/pathForSemantic(_:source:bundle:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/NodeURLGenerator\/pathForSemantic(_:source:inputs:)"
       ],
-      "title" : "Type Methods"
+      "title" : "Type methods"
     },
     {
       "anchor" : "Enumerations",

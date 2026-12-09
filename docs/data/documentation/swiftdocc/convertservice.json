@@ -125,7 +125,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationService"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -147,16 +147,16 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/ConvertService\/process(_:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/ConvertService\/process(_:completion:)"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     },
     {
-      "anchor" : "Type-Properties",
+      "anchor" : "Type-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/ConvertService\/convertMessageType",
@@ -164,7 +164,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/ConvertService\/convertResponseMessageType",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/ConvertService\/handlingTypes"
       ],
-      "title" : "Type Properties"
+      "title" : "Type properties"
     }
   ],
   "variants" : [

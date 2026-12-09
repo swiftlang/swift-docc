@@ -112,7 +112,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/TextIndexing"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -160,22 +160,22 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/PossibleValuesRenderSection\/kind",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/PossibleValuesRenderSection\/title",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/PossibleValuesRenderSection\/values"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/PossibleValuesRenderSection\/encode(to:)"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     },
     {
       "anchor" : "Enumerations",
@@ -186,12 +186,12 @@
       "title" : "Enumerations"
     },
     {
-      "anchor" : "Default-Implementations",
+      "anchor" : "Default-implementations",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/PossibleValuesRenderSection\/TextIndexing-Implementations"
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/PossibleValuesRenderSection\/TextIndexing-implementations"
       ],
-      "title" : "Default Implementations"
+      "title" : "Default implementations"
     }
   ],
   "variants" : [
@@ -441,14 +441,14 @@
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/possiblevaluesrendersection\/namedvalue"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/PossibleValuesRenderSection/TextIndexing-Implementations": {
+"doc://SwiftDocC/documentation/SwiftDocC/PossibleValuesRenderSection/TextIndexing-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/PossibleValuesRenderSection\/TextIndexing-Implementations",
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/PossibleValuesRenderSection\/TextIndexing-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "TextIndexing Implementations",
+  "title" : "TextIndexing implementations",
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/possiblevaluesrendersection\/textindexing-implementations"
 },

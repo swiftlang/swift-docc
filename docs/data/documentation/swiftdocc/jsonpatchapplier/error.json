@@ -93,7 +93,7 @@
         "doc:\/\/SwiftDocC\/s16SendableMetatypeP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -107,7 +107,7 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Enumeration-Cases",
+      "anchor" : "Enumeration-cases",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/JSONPatchApplier\/Error\/invalidArrayPointer(_:index:arrayCount:)",
@@ -115,23 +115,23 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/JSONPatchApplier\/Error\/invalidPatch",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/JSONPatchApplier\/Error\/invalidValuePointer(_:component:jsonValue:)"
       ],
-      "title" : "Enumeration Cases"
+      "title" : "Enumeration cases"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/JSONPatchApplier\/Error\/errorDescription"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Type-Methods",
+      "anchor" : "Type-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/JSONPatchApplier\/Error\/invalidObjectPointer(_:component:availableObjectKeys:)"
       ],
-      "title" : "Type Methods"
+      "title" : "Type methods"
     }
   ],
   "variants" : [

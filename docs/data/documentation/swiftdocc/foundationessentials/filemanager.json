@@ -117,7 +117,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/ReadOnlyFileManagerProtocol"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -131,13 +131,13 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Default-Implementations",
+      "anchor" : "Default-implementations",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/FoundationEssentials\/FileManager\/FileManagerProtocol-Implementations",
-        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/FoundationEssentials\/FileManager\/ReadOnlyFileManagerProtocol-Implementations"
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/FoundationEssentials\/FileManager\/FileManagerProtocol-implementations",
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/FoundationEssentials\/FileManager\/ReadOnlyFileManagerProtocol-implementations"
       ],
-      "title" : "Default Implementations"
+      "title" : "Default implementations"
     }
   ],
   "variants" : [
@@ -306,25 +306,25 @@
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/foundationessentials\/filemanager"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/FoundationEssentials/FileManager/FileManagerProtocol-Implementations": {
+"doc://SwiftDocC/documentation/SwiftDocC/FoundationEssentials/FileManager/FileManagerProtocol-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/FoundationEssentials\/FileManager\/FileManagerProtocol-Implementations",
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/FoundationEssentials\/FileManager\/FileManagerProtocol-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "FileManagerProtocol Implementations",
+  "title" : "FileManagerProtocol implementations",
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/foundationessentials\/filemanager\/filemanagerprotocol-implementations"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/FoundationEssentials/FileManager/ReadOnlyFileManagerProtocol-Implementations": {
+"doc://SwiftDocC/documentation/SwiftDocC/FoundationEssentials/FileManager/ReadOnlyFileManagerProtocol-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/FoundationEssentials\/FileManager\/ReadOnlyFileManagerProtocol-Implementations",
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/FoundationEssentials\/FileManager\/ReadOnlyFileManagerProtocol-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "ReadOnlyFileManagerProtocol Implementations",
+  "title" : "ReadOnlyFileManagerProtocol implementations",
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/foundationessentials\/filemanager\/readonlyfilemanagerprotocol-implementations"
 },

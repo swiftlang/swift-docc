@@ -94,7 +94,7 @@
         "doc:\/\/SwiftDocC\/SH"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -108,12 +108,12 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Enumeration-Cases",
+      "anchor" : "Enumeration-cases",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderNode\/Variant\/Trait\/interfaceLanguage(_:)"
       ],
-      "title" : "Enumeration Cases"
+      "title" : "Enumeration cases"
     },
     {
       "anchor" : "Initializers",
@@ -124,12 +124,12 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderNode\/Variant\/Trait\/encode(to:)"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     },
     {
       "anchor" : "Enumerations",
@@ -140,12 +140,12 @@
       "title" : "Enumerations"
     },
     {
-      "anchor" : "Default-Implementations",
+      "anchor" : "Default-implementations",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderNode\/Variant\/Trait\/FastJSONDecodable-Implementations"
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderNode\/Variant\/Trait\/FastJSONDecodable-implementations"
       ],
-      "title" : "Default Implementations"
+      "title" : "Default implementations"
     }
   ],
   "variants" : [
@@ -371,14 +371,14 @@
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/rendernode\/variant\/trait\/error"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/RenderNode/Variant/Trait/FastJSONDecodable-Implementations": {
+"doc://SwiftDocC/documentation/SwiftDocC/RenderNode/Variant/Trait/FastJSONDecodable-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderNode\/Variant\/Trait\/FastJSONDecodable-Implementations",
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderNode\/Variant\/Trait\/FastJSONDecodable-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "FastJSONDecodable Implementations",
+  "title" : "FastJSONDecodable implementations",
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/rendernode\/variant\/trait\/fastjsondecodable-implementations"
 },

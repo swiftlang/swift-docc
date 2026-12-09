@@ -94,7 +94,7 @@
         "doc:\/\/SwiftDocC\/s16SendableMetatypeP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -116,24 +116,24 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationServerError\/description",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationServerError\/errorDescription",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationServerError\/identifier"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Type-Methods",
+      "anchor" : "Type-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationServerError\/invalidMessage(underlyingError:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationServerError\/invalidResponseMessage(underlyingError:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationServerError\/unsupportedMessageType()"
       ],
-      "title" : "Type Methods"
+      "title" : "Type methods"
     }
   ],
   "variants" : [

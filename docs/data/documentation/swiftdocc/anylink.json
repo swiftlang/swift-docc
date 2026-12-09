@@ -113,7 +113,7 @@
         "doc:\/\/SwiftDocC\/8Markdown6MarkupP"
       ],
       "kind" : "relationships",
-      "title" : "Inherits From",
+      "title" : "Inherits from",
       "type" : "inheritsFrom"
     },
     {
@@ -122,7 +122,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Markdown\/SymbolLink"
       ],
       "kind" : "relationships",
-      "title" : "Conforming Types",
+      "title" : "Conforming types",
       "type" : "conformingTypes"
     }
   ],
@@ -136,12 +136,12 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/AnyLink\/destination"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     }
   ],
   "variants" : [

@@ -90,7 +90,7 @@
         "doc:\/\/DocCHTML\/s8SendableP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -104,7 +104,7 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Type-Properties",
+      "anchor" : "Type-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode\/Attribute\/acceptCharset",
@@ -137,10 +137,10 @@
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode\/Attribute\/selected",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode\/Attribute\/wrap"
       ],
-      "title" : "Type Properties"
+      "title" : "Type properties"
     },
     {
-      "anchor" : "Type-Methods",
+      "anchor" : "Type-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode\/Attribute\/abbr(_:)",
@@ -250,7 +250,7 @@
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode\/Attribute\/width(_:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode\/Attribute\/writingSuggestions(_:)"
       ],
-      "title" : "Type Methods"
+      "title" : "Type methods"
     },
     {
       "anchor" : "Enumerations",

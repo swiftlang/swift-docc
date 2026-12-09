@@ -106,7 +106,7 @@
         "doc:\/\/SwiftDocC\/s10SetAlgebraP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -130,29 +130,29 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationCoverageOptions\/KindFilterOptions-swift.struct\/debugDescription",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationCoverageOptions\/KindFilterOptions-swift.struct\/rawValue-swift.property"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Type-Aliases",
+      "anchor" : "Type-aliases",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationCoverageOptions\/KindFilterOptions-swift.struct\/RawValue-swift.typealias"
       ],
-      "title" : "Type Aliases"
+      "title" : "Type aliases"
     },
     {
-      "anchor" : "Type-Properties",
+      "anchor" : "Type-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationCoverageOptions\/KindFilterOptions-swift.struct\/none"
       ],
-      "title" : "Type Properties"
+      "title" : "Type properties"
     },
     {
       "anchor" : "Enumerations",

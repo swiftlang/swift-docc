@@ -105,7 +105,7 @@
         "doc:\/\/SwiftDocC\/SE"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -153,16 +153,16 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/AvailabilityIndex\/interfaceLanguages",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/AvailabilityIndex\/platforms"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/AvailabilityIndex\/add(language:)",
@@ -176,7 +176,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/AvailabilityIndex\/sortedVersions(for:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/AvailabilityIndex\/versions(for:)"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     }
   ],
   "variants" : [

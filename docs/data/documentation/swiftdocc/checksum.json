@@ -102,13 +102,13 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Type-Methods",
+      "anchor" : "Type-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Checksum\/md5(of:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Checksum\/sha512(of:)"
       ],
-      "title" : "Type Methods"
+      "title" : "Type methods"
     }
   ],
   "variants" : [

@@ -46,7 +46,7 @@
     ],
     "remoteSource" : {
       "fileName" : "ConformanceSection.swift",
-      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/SwiftDocC\/Model\/Rendering\/Symbol\/ConformanceSection.swift#L33"
+      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/SwiftDocC\/Model\/Rendering\/Symbol\/ConformanceSection.swift#L23"
     },
     "role" : "symbol",
     "roleHeading" : "Structure",
@@ -159,7 +159,7 @@
         "doc:\/\/SwiftDocC\/SQ"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -196,22 +196,22 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/ConformanceSection\/availabilityPrefix",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/ConformanceSection\/conformancePrefix",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/ConformanceSection\/constraints"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Default-Implementations",
+      "anchor" : "Default-implementations",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/ConformanceSection\/FastJSONDecodable-Implementations"
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/ConformanceSection\/FastJSONDecodable-implementations"
       ],
-      "title" : "Default Implementations"
+      "title" : "Default implementations"
     }
   ],
   "variants" : [
@@ -333,14 +333,14 @@
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/conformancesection"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/ConformanceSection/FastJSONDecodable-Implementations": {
+"doc://SwiftDocC/documentation/SwiftDocC/ConformanceSection/FastJSONDecodable-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/ConformanceSection\/FastJSONDecodable-Implementations",
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/ConformanceSection\/FastJSONDecodable-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "FastJSONDecodable Implementations",
+  "title" : "FastJSONDecodable implementations",
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/conformancesection\/fastjsondecodable-implementations"
 },

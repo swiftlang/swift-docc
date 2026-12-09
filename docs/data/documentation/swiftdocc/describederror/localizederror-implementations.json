@@ -10,7 +10,7 @@
   },
   "identifier" : {
     "interfaceLanguage" : "swift",
-    "url" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DescribedError\/LocalizedError-Implementations"
+    "url" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DescribedError\/LocalizedError-implementations"
   },
   "kind" : "article",
   "metadata" : {
@@ -20,8 +20,8 @@
       }
     ],
     "role" : "collectionGroup",
-    "roleHeading" : "API Collection",
-    "title" : "LocalizedError Implementations"
+    "roleHeading" : "API collection",
+    "title" : "LocalizedError implementations"
   },
   "schemaVersion" : {
     "major" : 0,
@@ -33,12 +33,12 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DescribedError\/errorDescription-2kve7"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     }
   ],
   "variants" : [

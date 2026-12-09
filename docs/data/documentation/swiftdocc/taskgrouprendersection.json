@@ -92,7 +92,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/TextIndexing"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -126,7 +126,7 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/TaskGroupRenderSection\/abstract",
@@ -137,23 +137,23 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/TaskGroupRenderSection\/kind",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/TaskGroupRenderSection\/title"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/TaskGroupRenderSection\/encode(to:)"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     },
     {
-      "anchor" : "Default-Implementations",
+      "anchor" : "Default-implementations",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/TaskGroupRenderSection\/TextIndexing-Implementations"
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/TaskGroupRenderSection\/TextIndexing-implementations"
       ],
-      "title" : "Default Implementations"
+      "title" : "Default implementations"
     }
   ],
   "variants" : [
@@ -332,14 +332,14 @@
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/taskgrouprendersection"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/TaskGroupRenderSection/TextIndexing-Implementations": {
+"doc://SwiftDocC/documentation/SwiftDocC/TaskGroupRenderSection/TextIndexing-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/TaskGroupRenderSection\/TextIndexing-Implementations",
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/TaskGroupRenderSection\/TextIndexing-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "TextIndexing Implementations",
+  "title" : "TextIndexing implementations",
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/taskgrouprendersection\/textindexing-implementations"
 },

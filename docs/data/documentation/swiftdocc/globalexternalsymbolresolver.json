@@ -168,7 +168,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/OutOfProcessReferenceResolver"
       ],
       "kind" : "relationships",
-      "title" : "Conforming Types",
+      "title" : "Conforming types",
       "type" : "conformingTypes"
     }
   ],
@@ -182,11 +182,11 @@
   ],
   "seeAlsoSections" : [
     {
-      "anchor" : "Related-Documentation",
+      "anchor" : "Related-documentation",
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationContext\/Configuration-swift.struct\/ExternalDocumentationConfiguration-swift.struct\/globalSymbolResolver"
       ],
-      "title" : "Related Documentation"
+      "title" : "Related documentation"
     },
     {
       "anchor" : "External-Documentation-Sources",

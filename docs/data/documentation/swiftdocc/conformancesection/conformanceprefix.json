@@ -54,7 +54,7 @@
     ],
     "remoteSource" : {
       "fileName" : "ConformanceSection.swift",
-      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/SwiftDocC\/Model\/Rendering\/Symbol\/ConformanceSection.swift#L37"
+      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/SwiftDocC\/Model\/Rendering\/Symbol\/ConformanceSection.swift#L27"
     },
     "role" : "symbol",
     "roleHeading" : "Instance Property",

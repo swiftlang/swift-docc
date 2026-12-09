@@ -7,11 +7,11 @@
   ],
   "defaultImplementationsSections" : [
     {
-      "anchor" : "FileManagerProtocol-Implementations",
+      "anchor" : "FileManagerProtocol-implementations",
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/FileManagerProtocol\/moveItem(at:to:writingUsing:)-7cfxd"
       ],
-      "title" : "FileManagerProtocol Implementations"
+      "title" : "FileManagerProtocol implementations"
     }
   ],
   "hierarchy" : {

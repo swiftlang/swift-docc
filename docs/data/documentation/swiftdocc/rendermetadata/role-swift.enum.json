@@ -92,7 +92,7 @@
         "doc:\/\/SwiftDocC\/SY"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -106,7 +106,7 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Enumeration-Cases",
+      "anchor" : "Enumeration-cases",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderMetadata\/Role-swift.enum\/article",
@@ -128,7 +128,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderMetadata\/Role-swift.enum\/tutorial",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderMetadata\/Role-swift.enum\/unknown"
       ],
-      "title" : "Enumeration Cases"
+      "title" : "Enumeration cases"
     },
     {
       "anchor" : "Initializers",

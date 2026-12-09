@@ -109,7 +109,7 @@
     ],
     "remoteSource" : {
       "fileName" : "RenderNode+Coding.swift",
-      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/SwiftDocC\/Converter\/RenderNode+Coding.swift#L109"
+      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/SwiftDocC\/Converter\/RenderNode+Coding.swift#L102"
     },
     "role" : "symbol",
     "roleHeading" : "Type Method",
@@ -289,7 +289,7 @@
         {
           "anchor" : "return-value",
           "level" : 2,
-          "text" : "Return Value",
+          "text" : "Return value",
           "type" : "heading"
         },
         {

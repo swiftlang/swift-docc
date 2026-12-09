@@ -123,7 +123,7 @@
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/FastJSONDecodable"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -137,20 +137,20 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Extended-Structures",
+      "anchor" : "Extended-structures",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SymbolKit\/SymbolGraph\/Symbol\/DeclarationFragments\/Fragment"
       ],
-      "title" : "Extended Structures"
+      "title" : "Extended structures"
     },
     {
-      "anchor" : "Default-Implementations",
+      "anchor" : "Default-implementations",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SymbolKit\/SymbolGraph\/Symbol\/DeclarationFragments\/FastJSONDecodable-Implementations"
+        "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SymbolKit\/SymbolGraph\/Symbol\/DeclarationFragments\/FastJSONDecodable-implementations"
       ],
-      "title" : "Default Implementations"
+      "title" : "Default implementations"
     }
   ],
   "variants" : [
@@ -354,14 +354,14 @@
   "type" : "topic",
   "url" : "\/documentation\/docccommon\/symbolkit\/symbolgraph\/symbol\/declarationfragments"
 },
-"doc://DocCCommon/documentation/DocCCommon/SymbolKit/SymbolGraph/Symbol/DeclarationFragments/FastJSONDecodable-Implementations": {
+"doc://DocCCommon/documentation/DocCCommon/SymbolKit/SymbolGraph/Symbol/DeclarationFragments/FastJSONDecodable-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SymbolKit\/SymbolGraph\/Symbol\/DeclarationFragments\/FastJSONDecodable-Implementations",
+  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SymbolKit\/SymbolGraph\/Symbol\/DeclarationFragments\/FastJSONDecodable-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "FastJSONDecodable Implementations",
+  "title" : "FastJSONDecodable implementations",
   "type" : "topic",
   "url" : "\/documentation\/docccommon\/symbolkit\/symbolgraph\/symbol\/declarationfragments\/fastjsondecodable-implementations"
 },

@@ -1,0 +1,404 @@
+{
+  "hierarchy" : {
+    "paths" : [
+      [
+        "doc:\/\/DocCCommon\/documentation\/DocCCommon"
+      ]
+    ]
+  },
+  "identifier" : {
+    "interfaceLanguage" : "swift",
+    "url" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/ConditionalConformance"
+  },
+  "kind" : "symbol",
+  "metadata" : {
+    "externalID" : "s:10DocCCommon22ConditionalConformanceV",
+    "fragments" : [
+      {
+        "kind" : "keyword",
+        "text" : "struct"
+      },
+      {
+        "kind" : "text",
+        "text" : " "
+      },
+      {
+        "kind" : "identifier",
+        "text" : "ConditionalConformance"
+      }
+    ],
+    "modules" : [
+      {
+        "name" : "DocCCommon"
+      }
+    ],
+    "navigatorTitle" : [
+      {
+        "kind" : "identifier",
+        "text" : "ConditionalConformance"
+      }
+    ],
+    "remoteSource" : {
+      "fileName" : "ConditionalConformance.swift",
+      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/DocCCommon\/ConditionalConformance.swift#L29"
+    },
+    "role" : "symbol",
+    "roleHeading" : "Structure",
+    "symbolKind" : "struct",
+    "title" : "ConditionalConformance"
+  },
+  "primaryContentSections" : [
+    {
+      "declarations" : [
+        {
+          "languages" : [
+            "swift"
+          ],
+          "platforms" : [
+            "Linux"
+          ],
+          "tokens" : [
+            {
+              "kind" : "keyword",
+              "text" : "struct"
+            },
+            {
+              "kind" : "text",
+              "text" : " "
+            },
+            {
+              "kind" : "identifier",
+              "text" : "ConditionalConformance"
+            }
+          ]
+        }
+      ],
+      "kind" : "declarations"
+    }
+  ],
+  "schemaVersion" : {
+    "major" : 0,
+    "minor" : 3,
+    "patch" : 0
+  },
+  "sections" : [
+
+  ],
+  "topicSections" : [
+    {
+      "anchor" : "Structures",
+      "generated" : true,
+      "identifiers" : [
+        "doc:\/\/DocCCommon\/documentation\/DocCCommon\/ConditionalConformance\/ConstraintRenderOptions"
+      ],
+      "title" : "Structures"
+    },
+    {
+      "anchor" : "Initializers",
+      "generated" : true,
+      "identifiers" : [
+        "doc:\/\/DocCCommon\/documentation\/DocCCommon\/ConditionalConformance\/init(conformanceConstraints:availabilityConstraints:options:)"
+      ],
+      "title" : "Initializers"
+    },
+    {
+      "anchor" : "Instance-properties",
+      "generated" : true,
+      "identifiers" : [
+        "doc:\/\/DocCCommon\/documentation\/DocCCommon\/ConditionalConformance\/availabilityPrefix",
+        "doc:\/\/DocCCommon\/documentation\/DocCCommon\/ConditionalConformance\/conformancePrefix",
+        "doc:\/\/DocCCommon\/documentation\/DocCCommon\/ConditionalConformance\/conformanceText"
+      ],
+      "title" : "Instance properties"
+    }
+  ],
+  "variants" : [
+    {
+      "paths" : [
+        "\/documentation\/docccommon\/conditionalconformance"
+      ],
+      "traits" : [
+        {
+          "interfaceLanguage" : "swift"
+        }
+      ]
+    }
+  ]
+, 
+"references": {
+"doc://DocCCommon/documentation/DocCCommon": {
+  "abstract" : [
+
+  ],
+  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon",
+  "kind" : "symbol",
+  "role" : "collection",
+  "title" : "DocCCommon",
+  "type" : "topic",
+  "url" : "\/documentation\/docccommon"
+},
+"doc://DocCCommon/documentation/DocCCommon/ConditionalConformance": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "ConditionalConformance"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/ConditionalConformance",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "ConditionalConformance"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "ConditionalConformance",
+  "type" : "topic",
+  "url" : "\/documentation\/docccommon\/conditionalconformance"
+},
+"doc://DocCCommon/documentation/DocCCommon/ConditionalConformance/ConstraintRenderOptions": {
+  "abstract" : [
+    {
+      "text" : "Additional parameters to consider when rendering conformance constraints.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "ConstraintRenderOptions"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/ConditionalConformance\/ConstraintRenderOptions",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "ConstraintRenderOptions"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "ConditionalConformance.ConstraintRenderOptions",
+  "type" : "topic",
+  "url" : "\/documentation\/docccommon\/conditionalconformance\/constraintrenderoptions"
+},
+"doc://DocCCommon/documentation/DocCCommon/ConditionalConformance/availabilityPrefix": {
+  "abstract" : [
+    {
+      "text" : "A prefix with which to prepend availability constraints.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "availabilityPrefix"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:SS",
+      "text" : "String"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/ConditionalConformance\/availabilityPrefix",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "availabilityPrefix",
+  "type" : "topic",
+  "url" : "\/documentation\/docccommon\/conditionalconformance\/availabilityprefix"
+},
+"doc://DocCCommon/documentation/DocCCommon/ConditionalConformance/conformancePrefix": {
+  "abstract" : [
+    {
+      "text" : "A prefix with which to prepend conformance constraints.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "conformancePrefix"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:SS",
+      "text" : "String"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/ConditionalConformance\/conformancePrefix",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "conformancePrefix",
+  "type" : "topic",
+  "url" : "\/documentation\/docccommon\/conditionalconformance\/conformanceprefix"
+},
+"doc://DocCCommon/documentation/DocCCommon/ConditionalConformance/conformanceText": {
+  "abstract" : [
+    {
+      "text" : "The natural language text that describes the conformance constraints.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "conformanceText"
+    },
+    {
+      "kind" : "text",
+      "text" : ": ["
+    },
+    {
+      "kind" : "keyword",
+      "text" : "any"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8Markdown6MarkupP",
+      "text" : "Markup"
+    },
+    {
+      "kind" : "text",
+      "text" : "]"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/ConditionalConformance\/conformanceText",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "conformanceText",
+  "type" : "topic",
+  "url" : "\/documentation\/docccommon\/conditionalconformance\/conformancetext"
+},
+"doc://DocCCommon/documentation/DocCCommon/ConditionalConformance/init(conformanceConstraints:availabilityConstraints:options:)": {
+  "abstract" : [
+    {
+      "text" : "Creates a conditional conformance from either the constraints collected from a relationship or the symbol’s availability constraints.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "identifier",
+      "text" : "init"
+    },
+    {
+      "kind" : "text",
+      "text" : "?("
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "conformanceConstraints"
+    },
+    {
+      "kind" : "text",
+      "text" : ": ["
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:10DocCCommon10Constrainta",
+      "text" : "Constraint"
+    },
+    {
+      "kind" : "text",
+      "text" : "]?, "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "availabilityConstraints"
+    },
+    {
+      "kind" : "text",
+      "text" : ": ["
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:10DocCCommon10Constrainta",
+      "text" : "Constraint"
+    },
+    {
+      "kind" : "text",
+      "text" : "]?, "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "options"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:10DocCCommon22ConditionalConformanceV23ConstraintRenderOptionsV",
+      "text" : "ConstraintRenderOptions"
+    },
+    {
+      "kind" : "text",
+      "text" : ")"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/ConditionalConformance\/init(conformanceConstraints:availabilityConstraints:options:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "init(conformanceConstraints:availabilityConstraints:options:)",
+  "type" : "topic",
+  "url" : "\/documentation\/docccommon\/conditionalconformance\/init(conformanceconstraints:availabilityconstraints:options:)"
+}
+}
+}

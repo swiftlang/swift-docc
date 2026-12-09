@@ -337,7 +337,7 @@
       "title" : "Structures"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/NavigatorIndex\/availabilityIndex",
@@ -349,10 +349,10 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/NavigatorIndex\/presentationIdentifier",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/NavigatorIndex\/url"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/NavigatorIndex\/availabilities(for:)",
@@ -361,10 +361,10 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/NavigatorIndex\/path(for:language:hashed:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/NavigatorIndex\/readNavigatorTree(timeout:delay:queue:broadcast:)"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     },
     {
-      "anchor" : "Type-Properties",
+      "anchor" : "Type-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/NavigatorIndex\/UnknownBundleIdentifier",
@@ -372,7 +372,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/NavigatorIndex\/itemsIndexKey",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/NavigatorIndex\/pathHasherKey"
       ],
-      "title" : "Type Properties"
+      "title" : "Type properties"
     },
     {
       "anchor" : "Enumerations",

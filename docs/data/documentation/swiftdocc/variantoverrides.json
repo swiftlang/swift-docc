@@ -109,7 +109,7 @@
         "doc:\/\/SwiftDocC\/SE"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -156,23 +156,23 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/VariantOverrides\/isEmpty",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/VariantOverrides\/values"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/VariantOverrides\/add(_:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/VariantOverrides\/add(contentsOf:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/VariantOverrides\/encode(to:)"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     }
   ],
   "variants" : [

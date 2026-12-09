@@ -97,20 +97,22 @@
       "anchor" : "Initializers",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/init(path:names:subheadings:abstract:)"
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/init(path:names:subheadings:abstract:isDeprecated:isBeta:)"
       ],
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/abstract",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/isBeta",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/isDeprecated",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/names-swift.property",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/path",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/subheadings-swift.property"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
       "anchor" : "Enumerations",
@@ -409,7 +411,7 @@
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/linkedelement\/abstract"
 },
-"doc://DocCHTML/documentation/DocCHTML/LinkedElement/init(path:names:subheadings:abstract:)": {
+"doc://DocCHTML/documentation/DocCHTML/LinkedElement/init(path:names:subheadings:abstract:isDeprecated:isBeta:)": {
   "abstract" : [
 
   ],
@@ -488,15 +490,123 @@
     },
     {
       "kind" : "text",
-      "text" : "?)"
+      "text" : "?, "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "isDeprecated"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:Sb",
+      "text" : "Bool"
+    },
+    {
+      "kind" : "text",
+      "text" : ", "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "isBeta"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:Sb",
+      "text" : "Bool"
+    },
+    {
+      "kind" : "text",
+      "text" : ")"
     }
   ],
-  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/init(path:names:subheadings:abstract:)",
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/init(path:names:subheadings:abstract:isDeprecated:isBeta:)",
   "kind" : "symbol",
   "role" : "symbol",
-  "title" : "init(path:names:subheadings:abstract:)",
+  "title" : "init(path:names:subheadings:abstract:isDeprecated:isBeta:)",
   "type" : "topic",
-  "url" : "\/documentation\/docchtml\/linkedelement\/init(path:names:subheadings:abstract:)"
+  "url" : "\/documentation\/docchtml\/linkedelement\/init(path:names:subheadings:abstract:isdeprecated:isbeta:)"
+},
+"doc://DocCHTML/documentation/DocCHTML/LinkedElement/isBeta": {
+  "abstract" : [
+    {
+      "text" : "A Boolean value that indicates whether the linked element is in beta, for display as a “Beta” badge when the element is referenced in either a Topics section or See Also section.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "isBeta"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:Sb",
+      "text" : "Bool"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/isBeta",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "isBeta",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/linkedelement\/isbeta"
+},
+"doc://DocCHTML/documentation/DocCHTML/LinkedElement/isDeprecated": {
+  "abstract" : [
+    {
+      "text" : "A Boolean value that indicates whether the linked element is deprecated, for display as a “Deprecated” badge when the element is referenced in either a Topics section or See Also section.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "isDeprecated"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:Sb",
+      "text" : "Bool"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/isDeprecated",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "isDeprecated",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/linkedelement\/isdeprecated"
 },
 "doc://DocCHTML/documentation/DocCHTML/LinkedElement/names-swift.property": {
   "abstract" : [

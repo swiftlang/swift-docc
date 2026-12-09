@@ -131,7 +131,7 @@
         "doc:\/\/SwiftDocC\/SE"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -145,11 +145,11 @@
   ],
   "seeAlsoSections" : [
     {
-      "anchor" : "Related-Documentation",
+      "anchor" : "Related-documentation",
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderContext"
       ],
-      "title" : "Related Documentation"
+      "title" : "Related documentation"
     }
   ],
   "topicSections" : [
@@ -171,22 +171,22 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderReferenceStore\/assets",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderReferenceStore\/topics"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderReferenceStore\/content(for:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderReferenceStore\/content(forAssetNamed:bundleID:)"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     }
   ],
   "variants" : [

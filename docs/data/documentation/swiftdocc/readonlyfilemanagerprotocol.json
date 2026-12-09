@@ -197,7 +197,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DataProvider"
       ],
       "kind" : "relationships",
-      "title" : "Inherits From",
+      "title" : "Inherits from",
       "type" : "inheritsFrom"
     },
     {
@@ -205,7 +205,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/FileManagerProtocol"
       ],
       "kind" : "relationships",
-      "title" : "Inherited By",
+      "title" : "Inherited by",
       "type" : "inheritedBy"
     },
     {
@@ -213,7 +213,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/FoundationEssentials\/FileManager"
       ],
       "kind" : "relationships",
-      "title" : "Conforming Types",
+      "title" : "Conforming types",
       "type" : "conformingTypes"
     }
   ],
@@ -227,15 +227,15 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/ReadOnlyFileManagerProtocol\/currentDirectoryPath"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/ReadOnlyFileManagerProtocol\/contents(atPath:)",
@@ -250,7 +250,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/ReadOnlyFileManagerProtocol\/fileExists(atPath:isDirectory:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/ReadOnlyFileManagerProtocol\/sizeOfDirectory(at:options:)"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     }
   ],
   "variants" : [

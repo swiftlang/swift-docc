@@ -16,11 +16,11 @@
   ],
   "defaultImplementationsSections" : [
     {
-      "anchor" : "AsyncAction-Implementations",
+      "anchor" : "AsyncAction-implementations",
       "identifiers" : [
         "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/AsyncAction\/perform(logHandle:)-4kc78"
       ],
-      "title" : "AsyncAction Implementations"
+      "title" : "AsyncAction implementations"
     }
   ],
   "hierarchy" : {

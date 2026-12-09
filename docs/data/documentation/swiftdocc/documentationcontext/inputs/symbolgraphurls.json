@@ -134,11 +134,11 @@
   ],
   "seeAlsoSections" : [
     {
-      "anchor" : "Related-Documentation",
+      "anchor" : "Related-documentation",
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationCatalogFileTypes\/isSymbolGraphFile(_:)"
       ],
-      "title" : "Related Documentation"
+      "title" : "Related documentation"
     },
     {
       "anchor" : "Input-files",

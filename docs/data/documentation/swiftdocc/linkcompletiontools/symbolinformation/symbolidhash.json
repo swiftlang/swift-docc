@@ -106,11 +106,11 @@
   ],
   "seeAlsoSections" : [
     {
-      "anchor" : "Related-Documentation",
+      "anchor" : "Related-documentation",
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/LinkCompletionTools\/SymbolInformation\/hash(uniqueSymbolID:)"
       ],
-      "title" : "Related Documentation"
+      "title" : "Related documentation"
     }
   ],
   "variants" : [

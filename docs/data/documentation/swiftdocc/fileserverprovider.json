@@ -169,7 +169,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/MemoryFileServerProvider"
       ],
       "kind" : "relationships",
-      "title" : "Conforming Types",
+      "title" : "Conforming types",
       "type" : "conformingTypes"
     }
   ],
@@ -195,12 +195,12 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/FileServerProvider\/data(for:)"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     }
   ],
   "variants" : [

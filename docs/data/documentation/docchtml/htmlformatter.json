@@ -88,7 +88,7 @@
         "doc:\/\/DocCHTML\/s8SendableP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],

@@ -89,7 +89,7 @@
         "doc:\/\/SwiftDocC\/s16SendableMetatypeP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -103,12 +103,12 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/MarkdownOutputNode\/generateDataRepresentation()"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     },
     {
       "anchor" : "Enumerations",

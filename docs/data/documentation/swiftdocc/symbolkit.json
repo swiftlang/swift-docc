@@ -12,7 +12,7 @@
   },
   "kind" : "symbol",
   "metadata" : {
-    "externalID" : "s:m:s:e:s:e:s:e:s:9SymbolKit0A5GraphV0A0V14KindIdentifierV9SwiftDocCE05swiftA17CouldHaveChildrenSbvp",
+    "externalID" : "s:m:s:e:s:e:s:9SymbolKit0A5GraphV15SemanticVersionV9SwiftDocCE1loiySbAE_AEtFZ",
     "modules" : [
       {
         "name" : "SwiftDocC"
@@ -33,12 +33,12 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Extended-Types",
+      "anchor" : "Extended-types",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/SymbolKit\/SymbolGraph"
       ],
-      "title" : "Extended Types"
+      "title" : "Extended types"
     }
   ],
   "variants" : [

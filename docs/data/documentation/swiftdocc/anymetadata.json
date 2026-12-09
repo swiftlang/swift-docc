@@ -90,7 +90,7 @@
         "doc:\/\/SwiftDocC\/SE"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -129,22 +129,22 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/AnyMetadata\/value"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Default-Implementations",
+      "anchor" : "Default-implementations",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/AnyMetadata\/CustomDebugStringConvertible-Implementations",
-        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/AnyMetadata\/Decodable-Implementations",
-        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/AnyMetadata\/Encodable-Implementations"
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/AnyMetadata\/CustomDebugStringConvertible-implementations",
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/AnyMetadata\/Decodable-implementations",
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/AnyMetadata\/Encodable-implementations"
       ],
-      "title" : "Default Implementations"
+      "title" : "Default implementations"
     }
   ],
   "variants" : [
@@ -253,36 +253,36 @@
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/anymetadata"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/AnyMetadata/CustomDebugStringConvertible-Implementations": {
+"doc://SwiftDocC/documentation/SwiftDocC/AnyMetadata/CustomDebugStringConvertible-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/AnyMetadata\/CustomDebugStringConvertible-Implementations",
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/AnyMetadata\/CustomDebugStringConvertible-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "CustomDebugStringConvertible Implementations",
+  "title" : "CustomDebugStringConvertible implementations",
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/anymetadata\/customdebugstringconvertible-implementations"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/AnyMetadata/Decodable-Implementations": {
+"doc://SwiftDocC/documentation/SwiftDocC/AnyMetadata/Decodable-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/AnyMetadata\/Decodable-Implementations",
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/AnyMetadata\/Decodable-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "Decodable Implementations",
+  "title" : "Decodable implementations",
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/anymetadata\/decodable-implementations"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/AnyMetadata/Encodable-Implementations": {
+"doc://SwiftDocC/documentation/SwiftDocC/AnyMetadata/Encodable-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/AnyMetadata\/Encodable-Implementations",
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/AnyMetadata\/Encodable-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "Encodable Implementations",
+  "title" : "Encodable implementations",
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/anymetadata\/encodable-implementations"
 },

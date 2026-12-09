@@ -1,12 +1,12 @@
 {
   "defaultImplementationsSections" : [
     {
-      "anchor" : "DiagnosticConsumer-Implementations",
+      "anchor" : "DiagnosticConsumer-implementations",
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DiagnosticConsumer\/receive(_:)-2l8od",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DiagnosticConsumer\/receive(_:)-5zkov"
       ],
-      "title" : "DiagnosticConsumer Implementations"
+      "title" : "DiagnosticConsumer implementations"
     }
   ],
   "deprecationSummary" : [

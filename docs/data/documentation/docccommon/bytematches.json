@@ -46,7 +46,7 @@
     ],
     "remoteSource" : {
       "fileName" : "FastSymbolGraphJSONDecoder.swift",
-      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/DocCCommon\/JSONDecoding\/FastSymbolGraphJSONDecoder.swift#L1189"
+      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/DocCCommon\/JSONDecoding\/FastSymbolGraphJSONDecoder.swift#L1195"
     },
     "role" : "symbol",
     "roleHeading" : "Structure",
@@ -108,7 +108,7 @@
         "doc:\/\/DocCCommon\/s8SendableP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -130,31 +130,31 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/ByteMatches\/hasMatches",
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/ByteMatches\/numberOfLeadingNonMatches"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/ByteMatches\/isBefore(_:)"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     },
     {
-      "anchor" : "Type-Properties",
+      "anchor" : "Type-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/ByteMatches\/backslashSearchPattern",
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/ByteMatches\/colonSearchPattern",
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/ByteMatches\/quoteSearchPattern"
       ],
-      "title" : "Type Properties"
+      "title" : "Type properties"
     }
   ],
   "variants" : [

@@ -93,7 +93,7 @@
     ],
     "remoteSource" : {
       "fileName" : "RenderNode+Coding.swift",
-      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/SwiftDocC\/Converter\/RenderNode+Coding.swift#L207"
+      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/SwiftDocC\/Converter\/RenderNode+Coding.swift#L200"
     },
     "role" : "symbol",
     "roleHeading" : "Instance Method",
@@ -234,7 +234,7 @@
         {
           "anchor" : "return-value",
           "level" : 2,
-          "text" : "Return Value",
+          "text" : "Return value",
           "type" : "heading"
         },
         {

@@ -10,7 +10,7 @@
   },
   "identifier" : {
     "interfaceLanguage" : "swift",
-    "url" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderNode\/Decodable-Implementations"
+    "url" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderNode\/Decodable-implementations"
   },
   "kind" : "article",
   "metadata" : {
@@ -20,8 +20,8 @@
       }
     ],
     "role" : "collectionGroup",
-    "roleHeading" : "API Collection",
-    "title" : "Decodable Implementations"
+    "roleHeading" : "API collection",
+    "title" : "Decodable implementations"
   },
   "schemaVersion" : {
     "major" : 0,

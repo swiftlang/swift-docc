@@ -89,7 +89,7 @@
         "doc:\/\/SwiftDocC\/SE"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -119,7 +119,7 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/BenchmarkResults\/doccArguments",
@@ -127,7 +127,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/BenchmarkResults\/platformName",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/BenchmarkResults\/timestamp"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
       "anchor" : "Enumerations",
@@ -138,12 +138,12 @@
       "title" : "Enumerations"
     },
     {
-      "anchor" : "Default-Implementations",
+      "anchor" : "Default-implementations",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/BenchmarkResults\/Decodable-Implementations"
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/BenchmarkResults\/Decodable-implementations"
       ],
-      "title" : "Default Implementations"
+      "title" : "Default implementations"
     }
   ],
   "variants" : [
@@ -249,14 +249,14 @@
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/benchmarkresults\/codingkeys"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/BenchmarkResults/Decodable-Implementations": {
+"doc://SwiftDocC/documentation/SwiftDocC/BenchmarkResults/Decodable-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/BenchmarkResults\/Decodable-Implementations",
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/BenchmarkResults\/Decodable-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "Decodable Implementations",
+  "title" : "Decodable implementations",
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/benchmarkresults\/decodable-implementations"
 },

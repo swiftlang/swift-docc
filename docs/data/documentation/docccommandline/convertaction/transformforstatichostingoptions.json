@@ -91,7 +91,7 @@
         "doc:\/\/DocCCommandLine\/s8SendableP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -105,14 +105,14 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Enumeration-Cases",
+      "anchor" : "Enumeration-cases",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/ConvertAction\/TransformForStaticHostingOptions\/noTransform",
         "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/ConvertAction\/TransformForStaticHostingOptions\/withContent",
         "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/ConvertAction\/TransformForStaticHostingOptions\/withoutContent"
       ],
-      "title" : "Enumeration Cases"
+      "title" : "Enumeration cases"
     }
   ],
   "variants" : [

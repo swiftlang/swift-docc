@@ -90,7 +90,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/VideoReference"
       ],
       "kind" : "relationships",
-      "title" : "Conforming Types",
+      "title" : "Conforming types",
       "type" : "conformingTypes"
     }
   ],
@@ -116,12 +116,12 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Type-Properties",
+      "anchor" : "Type-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/URLReference\/baseURL"
       ],
-      "title" : "Type Properties"
+      "title" : "Type properties"
     }
   ],
   "variants" : [

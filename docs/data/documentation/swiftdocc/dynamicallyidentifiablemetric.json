@@ -98,7 +98,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/BenchmarkMetric"
       ],
       "kind" : "relationships",
-      "title" : "Inherits From",
+      "title" : "Inherits from",
       "type" : "inheritsFrom"
     },
     {
@@ -106,7 +106,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Benchmark\/Duration"
       ],
       "kind" : "relationships",
-      "title" : "Conforming Types",
+      "title" : "Conforming types",
       "type" : "conformingTypes"
     }
   ],
@@ -120,13 +120,13 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DynamicallyIdentifiableMetric\/displayName",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DynamicallyIdentifiableMetric\/identifier"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     }
   ],
   "variants" : [

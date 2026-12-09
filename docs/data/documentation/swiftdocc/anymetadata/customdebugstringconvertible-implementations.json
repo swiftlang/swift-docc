@@ -10,7 +10,7 @@
   },
   "identifier" : {
     "interfaceLanguage" : "swift",
-    "url" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/AnyMetadata\/CustomDebugStringConvertible-Implementations"
+    "url" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/AnyMetadata\/CustomDebugStringConvertible-implementations"
   },
   "kind" : "article",
   "metadata" : {
@@ -20,8 +20,8 @@
       }
     ],
     "role" : "collectionGroup",
-    "roleHeading" : "API Collection",
-    "title" : "CustomDebugStringConvertible Implementations"
+    "roleHeading" : "API collection",
+    "title" : "CustomDebugStringConvertible implementations"
   },
   "schemaVersion" : {
     "major" : 0,
@@ -33,12 +33,12 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/AnyMetadata\/debugDescription"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     }
   ],
   "variants" : [

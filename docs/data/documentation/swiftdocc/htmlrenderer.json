@@ -46,7 +46,7 @@
     ],
     "remoteSource" : {
       "fileName" : "HTMLRenderer.swift",
-      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/SwiftDocC\/Model\/Rendering\/HTML\/HTMLRenderer.swift#L122"
+      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/SwiftDocC\/Model\/Rendering\/HTML\/HTMLRenderer.swift#L141"
     },
     "role" : "symbol",
     "roleHeading" : "Structure",
@@ -92,13 +92,21 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Type-Methods",
+      "anchor" : "Structures",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/HTMLRenderer\/makeFullPage(mainContent:metadata:for:customHeader:customFooter:)",
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/HTMLRenderer\/RenderedPageInfo"
+      ],
+      "title" : "Structures"
+    },
+    {
+      "anchor" : "Type-methods",
+      "generated" : true,
+      "identifiers" : [
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/HTMLRenderer\/makeFullPage(pageInfo:for:customHeader:customFooter:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/HTMLRenderer\/prepareForFullPage(customHeader:customFooter:fileManager:)"
       ],
-      "title" : "Type Methods"
+      "title" : "Type methods"
     }
   ],
   "variants" : [
@@ -163,7 +171,41 @@
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/htmlrenderer"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/HTMLRenderer/makeFullPage(mainContent:metadata:for:customHeader:customFooter:)": {
+"doc://SwiftDocC/documentation/SwiftDocC/HTMLRenderer/RenderedPageInfo": {
+  "abstract" : [
+    {
+      "text" : "Information about a rendered page",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "RenderedPageInfo"
+    }
+  ],
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/HTMLRenderer\/RenderedPageInfo",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "RenderedPageInfo"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "HTMLRenderer.RenderedPageInfo",
+  "type" : "topic",
+  "url" : "\/documentation\/swiftdocc\/htmlrenderer\/renderedpageinfo"
+},
+"doc://SwiftDocC/documentation/SwiftDocC/HTMLRenderer/makeFullPage(pageInfo:for:customHeader:customFooter:)": {
   "abstract" : [
     {
       "text" : "Wraps the unique rendered documentation content and its metadata into a full-page document.",
@@ -197,7 +239,7 @@
     },
     {
       "kind" : "externalParam",
-      "text" : "mainContent"
+      "text" : "pageInfo"
     },
     {
       "kind" : "text",
@@ -205,46 +247,12 @@
     },
     {
       "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
-      "text" : "HTMLNode"
+      "preciseIdentifier" : "s:9SwiftDocC12HTMLRendererV16RenderedPageInfoV",
+      "text" : "RenderedPageInfo"
     },
     {
       "kind" : "text",
       "text" : ", "
-    },
-    {
-      "kind" : "externalParam",
-      "text" : "metadata"
-    },
-    {
-      "kind" : "text",
-      "text" : ": (title"
-    },
-    {
-      "kind" : "text",
-      "text" : ": "
-    },
-    {
-      "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:SS",
-      "text" : "String"
-    },
-    {
-      "kind" : "text",
-      "text" : ", description"
-    },
-    {
-      "kind" : "text",
-      "text" : ": "
-    },
-    {
-      "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:SS",
-      "text" : "String"
-    },
-    {
-      "kind" : "text",
-      "text" : "?), "
     },
     {
       "kind" : "externalParam",
@@ -303,12 +311,12 @@
       "text" : "HTMLNode"
     }
   ],
-  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/HTMLRenderer\/makeFullPage(mainContent:metadata:for:customHeader:customFooter:)",
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/HTMLRenderer\/makeFullPage(pageInfo:for:customHeader:customFooter:)",
   "kind" : "symbol",
   "role" : "symbol",
-  "title" : "makeFullPage(mainContent:metadata:for:customHeader:customFooter:)",
+  "title" : "makeFullPage(pageInfo:for:customHeader:customFooter:)",
   "type" : "topic",
-  "url" : "\/documentation\/swiftdocc\/htmlrenderer\/makefullpage(maincontent:metadata:for:customheader:customfooter:)"
+  "url" : "\/documentation\/swiftdocc\/htmlrenderer\/makefullpage(pageinfo:for:customheader:customfooter:)"
 },
 "doc://SwiftDocC/documentation/SwiftDocC/HTMLRenderer/prepareForFullPage(customHeader:customFooter:fileManager:)": {
   "abstract" : [

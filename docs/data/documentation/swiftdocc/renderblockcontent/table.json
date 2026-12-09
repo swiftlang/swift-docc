@@ -91,7 +91,7 @@
         "doc:\/\/SwiftDocC\/SQ"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -113,7 +113,7 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderBlockContent\/Table\/alignments",
@@ -122,17 +122,17 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderBlockContent\/Table\/metadata",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderBlockContent\/Table\/rows"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Default-Implementations",
+      "anchor" : "Default-implementations",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderBlockContent\/Table\/Decodable-Implementations",
-        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderBlockContent\/Table\/Encodable-Implementations",
-        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderBlockContent\/Table\/Equatable-Implementations"
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderBlockContent\/Table\/Decodable-implementations",
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderBlockContent\/Table\/Encodable-implementations",
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderBlockContent\/Table\/Equatable-implementations"
       ],
-      "title" : "Default Implementations"
+      "title" : "Default implementations"
     }
   ],
   "variants" : [
@@ -246,36 +246,36 @@
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/renderblockcontent\/table"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/RenderBlockContent/Table/Decodable-Implementations": {
+"doc://SwiftDocC/documentation/SwiftDocC/RenderBlockContent/Table/Decodable-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderBlockContent\/Table\/Decodable-Implementations",
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderBlockContent\/Table\/Decodable-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "Decodable Implementations",
+  "title" : "Decodable implementations",
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/renderblockcontent\/table\/decodable-implementations"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/RenderBlockContent/Table/Encodable-Implementations": {
+"doc://SwiftDocC/documentation/SwiftDocC/RenderBlockContent/Table/Encodable-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderBlockContent\/Table\/Encodable-Implementations",
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderBlockContent\/Table\/Encodable-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "Encodable Implementations",
+  "title" : "Encodable implementations",
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/renderblockcontent\/table\/encodable-implementations"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/RenderBlockContent/Table/Equatable-Implementations": {
+"doc://SwiftDocC/documentation/SwiftDocC/RenderBlockContent/Table/Equatable-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderBlockContent\/Table\/Equatable-Implementations",
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderBlockContent\/Table\/Equatable-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "Equatable Implementations",
+  "title" : "Equatable implementations",
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/renderblockcontent\/table\/equatable-implementations"
 },

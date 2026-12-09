@@ -154,7 +154,7 @@
         "doc:\/\/SwiftDocC\/SQ"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -168,22 +168,22 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Enumeration-Cases",
+      "anchor" : "Enumeration-cases",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/IndexingRecord\/Location-swift.enum\/contained(_:inPage:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/IndexingRecord\/Location-swift.enum\/topLevelPage(_:)"
       ],
-      "title" : "Enumeration Cases"
+      "title" : "Enumeration cases"
     },
     {
-      "anchor" : "Default-Implementations",
+      "anchor" : "Default-implementations",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/IndexingRecord\/Location-swift.enum\/Decodable-Implementations",
-        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/IndexingRecord\/Location-swift.enum\/Encodable-Implementations"
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/IndexingRecord\/Location-swift.enum\/Decodable-implementations",
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/IndexingRecord\/Location-swift.enum\/Encodable-implementations"
       ],
-      "title" : "Default Implementations"
+      "title" : "Default implementations"
     }
   ],
   "variants" : [
@@ -306,25 +306,25 @@
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/indexingrecord\/location-swift.enum"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/IndexingRecord/Location-swift.enum/Decodable-Implementations": {
+"doc://SwiftDocC/documentation/SwiftDocC/IndexingRecord/Location-swift.enum/Decodable-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/IndexingRecord\/Location-swift.enum\/Decodable-Implementations",
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/IndexingRecord\/Location-swift.enum\/Decodable-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "Decodable Implementations",
+  "title" : "Decodable implementations",
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/indexingrecord\/location-swift.enum\/decodable-implementations"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/IndexingRecord/Location-swift.enum/Encodable-Implementations": {
+"doc://SwiftDocC/documentation/SwiftDocC/IndexingRecord/Location-swift.enum/Encodable-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/IndexingRecord\/Location-swift.enum\/Encodable-Implementations",
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/IndexingRecord\/Location-swift.enum\/Encodable-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "Encodable Implementations",
+  "title" : "Encodable implementations",
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/indexingrecord\/location-swift.enum\/encodable-implementations"
 },

@@ -92,7 +92,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/VariantContainer"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -141,7 +141,7 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/TopicRenderReference\/abstract",
@@ -167,15 +167,15 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/TopicRenderReference\/type",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/TopicRenderReference\/url"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/TopicRenderReference\/encode(to:)"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     }
   ],
   "variants" : [

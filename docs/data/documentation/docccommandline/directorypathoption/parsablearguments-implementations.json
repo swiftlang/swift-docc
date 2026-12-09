@@ -9,7 +9,7 @@
   },
   "identifier" : {
     "interfaceLanguage" : "swift",
-    "url" : "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/DirectoryPathOption\/ParsableArguments-Implementations"
+    "url" : "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/DirectoryPathOption\/ParsableArguments-implementations"
   },
   "kind" : "article",
   "metadata" : {
@@ -19,8 +19,8 @@
       }
     ],
     "role" : "collectionGroup",
-    "roleHeading" : "API Collection",
-    "title" : "ParsableArguments Implementations"
+    "roleHeading" : "API collection",
+    "title" : "ParsableArguments implementations"
   },
   "schemaVersion" : {
     "major" : 0,
@@ -32,12 +32,12 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/DirectoryPathOption\/validate()"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     }
   ],
   "variants" : [

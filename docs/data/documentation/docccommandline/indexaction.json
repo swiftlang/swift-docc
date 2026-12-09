@@ -88,7 +88,7 @@
         "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/AsyncAction"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -123,12 +123,12 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/IndexAction\/perform(logHandle:)"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     }
   ],
   "variants" : [

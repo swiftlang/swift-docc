@@ -90,7 +90,7 @@
         "doc:\/\/SwiftDocC\/SQ"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -121,7 +121,7 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Enumeration-Cases",
+      "anchor" : "Enumeration-cases",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderAttribute\/allowedTypes(_:)",
@@ -134,7 +134,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderAttribute\/minimumExclusive(_:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderAttribute\/minimumLength(_:)"
       ],
-      "title" : "Enumeration Cases"
+      "title" : "Enumeration cases"
     },
     {
       "anchor" : "Initializers",
@@ -145,21 +145,21 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderAttribute\/headings"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderAttribute\/encode(to:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderAttribute\/rawIndexableTextContent(references:)"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     },
     {
       "anchor" : "Enumerations",

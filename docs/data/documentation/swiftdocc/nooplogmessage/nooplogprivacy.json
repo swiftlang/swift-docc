@@ -83,7 +83,7 @@
         "doc:\/\/SwiftDocC\/s8SendableP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -97,7 +97,7 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Type-Properties",
+      "anchor" : "Type-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/NoOpLogMessage\/NoOpLogPrivacy\/auto",
@@ -105,17 +105,17 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/NoOpLogMessage\/NoOpLogPrivacy\/public",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/NoOpLogMessage\/NoOpLogPrivacy\/sensitive"
       ],
-      "title" : "Type Properties"
+      "title" : "Type properties"
     },
     {
-      "anchor" : "Type-Methods",
+      "anchor" : "Type-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/NoOpLogMessage\/NoOpLogPrivacy\/auto(mask:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/NoOpLogMessage\/NoOpLogPrivacy\/private(mask:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/NoOpLogMessage\/NoOpLogPrivacy\/sensitive(mask:)"
       ],
-      "title" : "Type Methods"
+      "title" : "Type methods"
     },
     {
       "anchor" : "Enumerations",

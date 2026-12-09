@@ -113,11 +113,11 @@
   ],
   "seeAlsoSections" : [
     {
-      "anchor" : "Related-Documentation",
+      "anchor" : "Related-documentation",
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationContext\/Inputs\/symbolGraphURLs"
       ],
-      "title" : "Related Documentation"
+      "title" : "Related documentation"
     }
   ],
   "variants" : [

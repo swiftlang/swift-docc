@@ -95,7 +95,7 @@
         "doc:\/\/DocCCommon\/s16SendableMetatypeP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -121,7 +121,7 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SourceLanguage\/id",
@@ -129,10 +129,10 @@
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SourceLanguage\/linkDisambiguationID",
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SourceLanguage\/name"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Type-Properties",
+      "anchor" : "Type-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SourceLanguage\/data",
@@ -142,19 +142,19 @@
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SourceLanguage\/objectiveC",
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SourceLanguage\/swift"
       ],
-      "title" : "Type Properties"
+      "title" : "Type properties"
     },
     {
-      "anchor" : "Default-Implementations",
+      "anchor" : "Default-implementations",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SourceLanguage\/Comparable-Implementations",
-        "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SourceLanguage\/CustomDebugStringConvertible-Implementations",
-        "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SourceLanguage\/Decodable-Implementations",
-        "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SourceLanguage\/Encodable-Implementations",
-        "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SourceLanguage\/Equatable-Implementations"
+        "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SourceLanguage\/Comparable-implementations",
+        "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SourceLanguage\/CustomDebugStringConvertible-implementations",
+        "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SourceLanguage\/Decodable-implementations",
+        "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SourceLanguage\/Encodable-implementations",
+        "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SourceLanguage\/Equatable-implementations"
       ],
-      "title" : "Default Implementations"
+      "title" : "Default implementations"
     }
   ],
   "variants" : [
@@ -241,58 +241,58 @@
   "type" : "topic",
   "url" : "\/documentation\/docccommon\/sourcelanguage"
 },
-"doc://DocCCommon/documentation/DocCCommon/SourceLanguage/Comparable-Implementations": {
+"doc://DocCCommon/documentation/DocCCommon/SourceLanguage/Comparable-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SourceLanguage\/Comparable-Implementations",
+  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SourceLanguage\/Comparable-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "Comparable Implementations",
+  "title" : "Comparable implementations",
   "type" : "topic",
   "url" : "\/documentation\/docccommon\/sourcelanguage\/comparable-implementations"
 },
-"doc://DocCCommon/documentation/DocCCommon/SourceLanguage/CustomDebugStringConvertible-Implementations": {
+"doc://DocCCommon/documentation/DocCCommon/SourceLanguage/CustomDebugStringConvertible-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SourceLanguage\/CustomDebugStringConvertible-Implementations",
+  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SourceLanguage\/CustomDebugStringConvertible-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "CustomDebugStringConvertible Implementations",
+  "title" : "CustomDebugStringConvertible implementations",
   "type" : "topic",
   "url" : "\/documentation\/docccommon\/sourcelanguage\/customdebugstringconvertible-implementations"
 },
-"doc://DocCCommon/documentation/DocCCommon/SourceLanguage/Decodable-Implementations": {
+"doc://DocCCommon/documentation/DocCCommon/SourceLanguage/Decodable-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SourceLanguage\/Decodable-Implementations",
+  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SourceLanguage\/Decodable-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "Decodable Implementations",
+  "title" : "Decodable implementations",
   "type" : "topic",
   "url" : "\/documentation\/docccommon\/sourcelanguage\/decodable-implementations"
 },
-"doc://DocCCommon/documentation/DocCCommon/SourceLanguage/Encodable-Implementations": {
+"doc://DocCCommon/documentation/DocCCommon/SourceLanguage/Encodable-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SourceLanguage\/Encodable-Implementations",
+  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SourceLanguage\/Encodable-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "Encodable Implementations",
+  "title" : "Encodable implementations",
   "type" : "topic",
   "url" : "\/documentation\/docccommon\/sourcelanguage\/encodable-implementations"
 },
-"doc://DocCCommon/documentation/DocCCommon/SourceLanguage/Equatable-Implementations": {
+"doc://DocCCommon/documentation/DocCCommon/SourceLanguage/Equatable-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SourceLanguage\/Equatable-Implementations",
+  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SourceLanguage\/Equatable-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "Equatable Implementations",
+  "title" : "Equatable implementations",
   "type" : "topic",
   "url" : "\/documentation\/docccommon\/sourcelanguage\/equatable-implementations"
 },

@@ -82,7 +82,7 @@
         "doc:\/\/SwiftDocC\/s8SendableP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -96,20 +96,20 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Type-Properties",
+      "anchor" : "Type-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/ConvertActionConverter\/signposter"
       ],
-      "title" : "Type Properties"
+      "title" : "Type properties"
     },
     {
-      "anchor" : "Type-Methods",
+      "anchor" : "Type-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/ConvertActionConverter\/convert(context:outputConsumer:htmlContentConsumer:sourceRepository:emitDigest:documentationCoverageOptions:)"
       ],
-      "title" : "Type Methods"
+      "title" : "Type methods"
     }
   ],
   "variants" : [

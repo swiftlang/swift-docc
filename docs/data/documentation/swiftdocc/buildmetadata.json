@@ -89,7 +89,7 @@
         "doc:\/\/SwiftDocC\/SE"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -112,14 +112,14 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/BuildMetadata\/bundleDisplayName",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/BuildMetadata\/bundleID",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/BuildMetadata\/schemaVersion"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     }
   ],
   "variants" : [

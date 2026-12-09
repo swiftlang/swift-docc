@@ -59,7 +59,7 @@
     ],
     "remoteSource" : {
       "fileName" : "MarkdownOutputNode.swift",
-      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/SwiftDocC\/SwiftDocCMarkdownOutput\/MarkdownOutputNode.swift#L173"
+      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/SwiftDocC\/SwiftDocCMarkdownOutput\/MarkdownOutputNode.swift#L216"
     },
     "role" : "symbol",
     "roleHeading" : "Instance Property",

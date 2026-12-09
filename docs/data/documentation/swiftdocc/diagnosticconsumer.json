@@ -92,7 +92,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DiagnosticFormattingConsumer"
       ],
       "kind" : "relationships",
-      "title" : "Inherited By",
+      "title" : "Inherited by",
       "type" : "inheritedBy"
     },
     {
@@ -101,7 +101,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DiagnosticFileWriter"
       ],
       "kind" : "relationships",
-      "title" : "Conforming Types",
+      "title" : "Conforming types",
       "type" : "conformingTypes"
     }
   ],
@@ -129,14 +129,14 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DiagnosticConsumer\/flush()",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DiagnosticConsumer\/receive(_:)-3uvn1",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DiagnosticConsumer\/receive(_:)-3vl0u"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     }
   ],
   "variants" : [

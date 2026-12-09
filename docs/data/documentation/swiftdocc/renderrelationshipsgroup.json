@@ -122,7 +122,7 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderRelationshipsGroup\/abstract",
@@ -130,7 +130,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderRelationshipsGroup\/references",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderRelationshipsGroup\/referencesAreNested"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     }
   ],
   "variants" : [

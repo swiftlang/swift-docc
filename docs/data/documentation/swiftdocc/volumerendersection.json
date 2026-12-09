@@ -93,7 +93,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/TextIndexing"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -144,7 +144,7 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/VolumeRenderSection\/chapters",
@@ -153,23 +153,23 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/VolumeRenderSection\/kind",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/VolumeRenderSection\/name"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/VolumeRenderSection\/encode(to:)"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     },
     {
-      "anchor" : "Default-Implementations",
+      "anchor" : "Default-implementations",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/VolumeRenderSection\/TextIndexing-Implementations"
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/VolumeRenderSection\/TextIndexing-implementations"
       ],
-      "title" : "Default Implementations"
+      "title" : "Default implementations"
     }
   ],
   "variants" : [
@@ -926,14 +926,14 @@
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/volumerendersection\/chapter"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/VolumeRenderSection/TextIndexing-Implementations": {
+"doc://SwiftDocC/documentation/SwiftDocC/VolumeRenderSection/TextIndexing-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/VolumeRenderSection\/TextIndexing-Implementations",
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/VolumeRenderSection\/TextIndexing-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "TextIndexing Implementations",
+  "title" : "TextIndexing implementations",
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/volumerendersection\/textindexing-implementations"
 },

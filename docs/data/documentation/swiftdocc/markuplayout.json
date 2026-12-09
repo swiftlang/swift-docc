@@ -115,14 +115,14 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Enumeration-Cases",
+      "anchor" : "Enumeration-cases",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/MarkupLayout\/contentAndMedia(_:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/MarkupLayout\/markup(_:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/MarkupLayout\/stack(_:)"
       ],
-      "title" : "Enumeration Cases"
+      "title" : "Enumeration cases"
     }
   ],
   "variants" : [

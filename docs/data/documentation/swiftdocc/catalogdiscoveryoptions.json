@@ -102,13 +102,13 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/CatalogDiscoveryOptions\/additionalSymbolGraphFiles",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/CatalogDiscoveryOptions\/infoPlistFallbacks"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     }
   ],
   "variants" : [

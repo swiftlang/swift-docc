@@ -103,7 +103,7 @@
         "doc:\/\/DocCHTML\/s8SendableP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -117,7 +117,7 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Enumeration-Cases",
+      "anchor" : "Enumeration-cases",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode\/Attribute\/Role\/alert",
@@ -177,7 +177,7 @@
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode\/Attribute\/Role\/treeGrid",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode\/Attribute\/Role\/treeItem"
       ],
-      "title" : "Enumeration Cases"
+      "title" : "Enumeration cases"
     },
     {
       "anchor" : "Initializers",

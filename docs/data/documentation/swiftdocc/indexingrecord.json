@@ -99,7 +99,7 @@
         "doc:\/\/SwiftDocC\/SQ"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -135,7 +135,7 @@
       "title" : "Structures"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/IndexingRecord\/headings",
@@ -146,15 +146,15 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/IndexingRecord\/summary",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/IndexingRecord\/title"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Type-Aliases",
+      "anchor" : "Type-aliases",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/IndexingRecord\/PlatformAvailability"
       ],
-      "title" : "Type Aliases"
+      "title" : "Type aliases"
     },
     {
       "anchor" : "Enumerations",
@@ -165,12 +165,12 @@
       "title" : "Enumerations"
     },
     {
-      "anchor" : "Default-Implementations",
+      "anchor" : "Default-implementations",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/IndexingRecord\/Decodable-Implementations"
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/IndexingRecord\/Decodable-implementations"
       ],
-      "title" : "Default Implementations"
+      "title" : "Default implementations"
     }
   ],
   "variants" : [
@@ -325,14 +325,14 @@
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/indexingrecord"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/IndexingRecord/Decodable-Implementations": {
+"doc://SwiftDocC/documentation/SwiftDocC/IndexingRecord/Decodable-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/IndexingRecord\/Decodable-Implementations",
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/IndexingRecord\/Decodable-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "Decodable Implementations",
+  "title" : "Decodable implementations",
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/indexingrecord\/decodable-implementations"
 },

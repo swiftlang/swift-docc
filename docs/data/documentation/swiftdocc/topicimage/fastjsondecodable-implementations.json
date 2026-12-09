@@ -9,7 +9,7 @@
   },
   "identifier" : {
     "interfaceLanguage" : "swift",
-    "url" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/TopicImage\/FastJSONDecodable-Implementations"
+    "url" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/TopicImage\/FastJSONDecodable-implementations"
   },
   "kind" : "article",
   "metadata" : {
@@ -19,8 +19,8 @@
       }
     ],
     "role" : "collectionGroup",
-    "roleHeading" : "API Collection",
-    "title" : "FastJSONDecodable Implementations"
+    "roleHeading" : "API collection",
+    "title" : "FastJSONDecodable implementations"
   },
   "schemaVersion" : {
     "major" : 0,

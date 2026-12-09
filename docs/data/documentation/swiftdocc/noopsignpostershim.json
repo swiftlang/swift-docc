@@ -125,7 +125,7 @@
         "doc:\/\/SwiftDocC\/s16SendableMetatypeP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -156,15 +156,15 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/NoOpSignposterShim\/isEnabled"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/NoOpSignposterShim\/beginInterval(_:id:)",
@@ -177,7 +177,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/NoOpSignposterShim\/withIntervalSignpost(_:id:_:around:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/NoOpSignposterShim\/withIntervalSignpost(_:id:around:)"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     }
   ],
   "variants" : [

@@ -96,7 +96,7 @@
         "doc:\/\/SwiftDocC\/s16SendableMetatypeP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -110,14 +110,14 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Enumeration-Cases",
+      "anchor" : "Enumeration-cases",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/AttributesRenderSection\/CodingKeys\/attributes",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/AttributesRenderSection\/CodingKeys\/kind",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/AttributesRenderSection\/CodingKeys\/title"
       ],
-      "title" : "Enumeration Cases"
+      "title" : "Enumeration cases"
     },
     {
       "anchor" : "Initializers",

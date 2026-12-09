@@ -95,7 +95,7 @@
         "doc:\/\/DocCCommon\/s10SetAlgebraP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -118,7 +118,7 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SmallSourceLanguageSet\/count",
@@ -126,10 +126,10 @@
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SmallSourceLanguageSet\/isEmpty",
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SmallSourceLanguageSet\/startIndex"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SmallSourceLanguageSet\/contains(_:)",
@@ -147,7 +147,7 @@
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SmallSourceLanguageSet\/union(_:)",
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SmallSourceLanguageSet\/update(with:)"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     },
     {
       "anchor" : "Subscripts",
@@ -158,13 +158,13 @@
       "title" : "Subscripts"
     },
     {
-      "anchor" : "Type-Aliases",
+      "anchor" : "Type-aliases",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SmallSourceLanguageSet\/Element",
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SmallSourceLanguageSet\/Index"
       ],
-      "title" : "Type Aliases"
+      "title" : "Type aliases"
     }
   ],
   "variants" : [

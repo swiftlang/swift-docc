@@ -89,7 +89,7 @@
         "doc:\/\/SwiftDocC\/SQ"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -103,22 +103,22 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Enumeration-Cases",
+      "anchor" : "Enumeration-cases",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/LinkCompletionTools\/ParsedDisambiguation\/kindAndOrHash(kind:hash:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/LinkCompletionTools\/ParsedDisambiguation\/none",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/LinkCompletionTools\/ParsedDisambiguation\/typeSignature(parameterTypes:returnTypes:)"
       ],
-      "title" : "Enumeration Cases"
+      "title" : "Enumeration cases"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/LinkCompletionTools\/ParsedDisambiguation\/suffix"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     }
   ],
   "variants" : [

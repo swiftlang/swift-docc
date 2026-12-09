@@ -119,7 +119,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/TopicRenderReference"
       ],
       "kind" : "relationships",
-      "title" : "Conforming Types",
+      "title" : "Conforming types",
       "type" : "conformingTypes"
     }
   ],
@@ -150,7 +150,7 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/VariantContainer\/getVariantDefaultValue(keyPath:)-9zhkp",
@@ -158,7 +158,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/VariantContainer\/setVariantDefaultValue(_:keyPath:)-4e65w",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/VariantContainer\/setVariantDefaultValue(_:keyPath:)-6gqct"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     }
   ],
   "variants" : [

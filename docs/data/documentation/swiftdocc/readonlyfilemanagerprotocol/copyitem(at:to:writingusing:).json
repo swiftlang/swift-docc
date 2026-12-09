@@ -7,11 +7,11 @@
   ],
   "defaultImplementationsSections" : [
     {
-      "anchor" : "ReadOnlyFileManagerProtocol-Implementations",
+      "anchor" : "ReadOnlyFileManagerProtocol-implementations",
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/ReadOnlyFileManagerProtocol\/copyItem(at:to:writingUsing:)-1mvik"
       ],
-      "title" : "ReadOnlyFileManagerProtocol Implementations"
+      "title" : "ReadOnlyFileManagerProtocol implementations"
     }
   ],
   "hierarchy" : {

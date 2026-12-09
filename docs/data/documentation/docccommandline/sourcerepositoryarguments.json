@@ -86,10 +86,11 @@
     {
       "identifiers" : [
         "doc:\/\/DocCCommandLine\/14ArgumentParser17ParsableArgumentsP",
-        "doc:\/\/DocCCommandLine\/Se"
+        "doc:\/\/DocCCommandLine\/Se",
+        "doc:\/\/DocCCommandLine\/s16SendableMetatypeP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -112,14 +113,14 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/SourceRepositoryArguments\/checkoutPath",
         "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/SourceRepositoryArguments\/sourceService",
         "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/SourceRepositoryArguments\/sourceServiceBaseURL"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     }
   ],
   "variants" : [
@@ -379,6 +380,11 @@
   "title" : "sourceServiceBaseURL",
   "type" : "topic",
   "url" : "\/documentation\/docccommandline\/sourcerepositoryarguments\/sourceservicebaseurl"
+},
+"doc://DocCCommandLine/s16SendableMetatypeP": {
+  "identifier" : "doc:\/\/DocCCommandLine\/s16SendableMetatypeP",
+  "title" : "Swift.SendableMetatype",
+  "type" : "unresolvable"
 }
 }
 }

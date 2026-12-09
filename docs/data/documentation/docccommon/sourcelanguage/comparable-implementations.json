@@ -9,7 +9,7 @@
   },
   "identifier" : {
     "interfaceLanguage" : "swift",
-    "url" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SourceLanguage\/Comparable-Implementations"
+    "url" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SourceLanguage\/Comparable-implementations"
   },
   "kind" : "article",
   "metadata" : {
@@ -19,8 +19,8 @@
       }
     ],
     "role" : "collectionGroup",
-    "roleHeading" : "API Collection",
-    "title" : "Comparable Implementations"
+    "roleHeading" : "API collection",
+    "title" : "Comparable implementations"
   },
   "schemaVersion" : {
     "major" : 0,

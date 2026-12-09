@@ -84,7 +84,7 @@
         "doc:\/\/DocCHTML\/s8SendableP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -98,14 +98,14 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Enumeration-Cases",
+      "anchor" : "Enumeration-cases",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/ColumnAlignment\/center",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/ColumnAlignment\/leading",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/ColumnAlignment\/trailing"
       ],
-      "title" : "Enumeration Cases"
+      "title" : "Enumeration cases"
     }
   ],
   "variants" : [

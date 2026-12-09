@@ -87,11 +87,11 @@
   ],
   "seeAlsoSections" : [
     {
-      "anchor" : "Related-Documentation",
+      "anchor" : "Related-documentation",
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/TopicRenderReference\/PropertyListKeyNames-swift.struct\/displayName"
       ],
-      "title" : "Related Documentation"
+      "title" : "Related documentation"
     }
   ],
   "variants" : [

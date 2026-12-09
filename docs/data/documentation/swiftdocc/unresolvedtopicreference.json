@@ -162,7 +162,7 @@
         "doc:\/\/SwiftDocC\/SH"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -198,7 +198,7 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/UnresolvedTopicReference\/bundleID",
@@ -208,7 +208,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/UnresolvedTopicReference\/title",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/UnresolvedTopicReference\/topicURL"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     }
   ],
   "variants" : [

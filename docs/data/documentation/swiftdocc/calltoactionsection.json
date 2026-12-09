@@ -93,7 +93,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/TextIndexing"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -136,7 +136,7 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/CallToActionSection\/abstract",
@@ -146,15 +146,15 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/CallToActionSection\/media",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/CallToActionSection\/title"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Default-Implementations",
+      "anchor" : "Default-implementations",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/CallToActionSection\/TextIndexing-Implementations"
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/CallToActionSection\/TextIndexing-implementations"
       ],
-      "title" : "Default Implementations"
+      "title" : "Default implementations"
     }
   ],
   "variants" : [
@@ -234,14 +234,14 @@
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/calltoactionsection"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/CallToActionSection/TextIndexing-Implementations": {
+"doc://SwiftDocC/documentation/SwiftDocC/CallToActionSection/TextIndexing-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/CallToActionSection\/TextIndexing-Implementations",
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/CallToActionSection\/TextIndexing-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "TextIndexing Implementations",
+  "title" : "TextIndexing implementations",
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/calltoactionsection\/textindexing-implementations"
 },

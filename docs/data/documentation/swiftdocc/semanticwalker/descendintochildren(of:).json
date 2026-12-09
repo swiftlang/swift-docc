@@ -1,11 +1,11 @@
 {
   "defaultImplementationsSections" : [
     {
-      "anchor" : "SemanticWalker-Implementations",
+      "anchor" : "SemanticWalker-implementations",
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/SemanticWalker\/descendIntoChildren(of:)-6nzm0"
       ],
-      "title" : "SemanticWalker Implementations"
+      "title" : "SemanticWalker implementations"
     }
   ],
   "hierarchy" : {

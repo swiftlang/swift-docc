@@ -136,7 +136,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/TextIndexing"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -179,7 +179,7 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderTile\/action",
@@ -188,15 +188,15 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderTile\/media",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderTile\/title"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Type-Methods",
+      "anchor" : "Type-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderTile\/defaultCallToActionTitle(for:)"
       ],
-      "title" : "Type Methods"
+      "title" : "Type methods"
     },
     {
       "anchor" : "Enumerations",
@@ -207,12 +207,12 @@
       "title" : "Enumerations"
     },
     {
-      "anchor" : "Default-Implementations",
+      "anchor" : "Default-implementations",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderTile\/TextIndexing-Implementations"
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderTile\/TextIndexing-implementations"
       ],
-      "title" : "Default Implementations"
+      "title" : "Default implementations"
     }
   ],
   "variants" : [
@@ -612,14 +612,14 @@
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/rendertile\/identifier-swift.enum"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/RenderTile/TextIndexing-Implementations": {
+"doc://SwiftDocC/documentation/SwiftDocC/RenderTile/TextIndexing-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderTile\/TextIndexing-Implementations",
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderTile\/TextIndexing-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "TextIndexing Implementations",
+  "title" : "TextIndexing implementations",
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/rendertile\/textindexing-implementations"
 },

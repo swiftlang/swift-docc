@@ -115,10 +115,11 @@
     {
       "identifiers" : [
         "doc:\/\/DocCCommandLine\/14ArgumentParser17ParsableArgumentsP",
-        "doc:\/\/DocCCommandLine\/Se"
+        "doc:\/\/DocCCommandLine\/Se",
+        "doc:\/\/DocCCommandLine\/s16SendableMetatypeP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -141,21 +142,21 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/PreviewOptions\/convertCommand",
         "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/PreviewOptions\/port"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/PreviewOptions\/validate()"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     }
   ],
   "variants" : [
@@ -485,6 +486,11 @@
   "title" : "validate()",
   "type" : "topic",
   "url" : "\/documentation\/docccommandline\/previewoptions\/validate()"
+},
+"doc://DocCCommandLine/s16SendableMetatypeP": {
+  "identifier" : "doc:\/\/DocCCommandLine\/s16SendableMetatypeP",
+  "title" : "Swift.SendableMetatype",
+  "type" : "unresolvable"
 }
 }
 }

@@ -112,7 +112,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DynamicallyIdentifiableMetric"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -149,32 +149,32 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Benchmark\/Duration\/displayName-swift.property",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Benchmark\/Duration\/identifier-swift.property",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Benchmark\/Duration\/result"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Benchmark\/Duration\/begin()",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Benchmark\/Duration\/end()"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     },
     {
-      "anchor" : "Type-Properties",
+      "anchor" : "Type-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Benchmark\/Duration\/displayName-swift.type.property",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Benchmark\/Duration\/identifier-swift.type.property"
       ],
-      "title" : "Type Properties"
+      "title" : "Type properties"
     }
   ],
   "variants" : [

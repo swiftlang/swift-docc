@@ -11,7 +11,7 @@
   },
   "identifier" : {
     "interfaceLanguage" : "swift",
-    "url" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderBlockContent\/Table\/Equatable-Implementations"
+    "url" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderBlockContent\/Table\/Equatable-implementations"
   },
   "kind" : "article",
   "metadata" : {
@@ -21,8 +21,8 @@
       }
     ],
     "role" : "collectionGroup",
-    "roleHeading" : "API Collection",
-    "title" : "Equatable Implementations"
+    "roleHeading" : "API collection",
+    "title" : "Equatable implementations"
   },
   "schemaVersion" : {
     "major" : 0,

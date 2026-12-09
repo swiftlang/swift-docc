@@ -37,21 +37,42 @@
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/ByteMatches",
+        "doc:\/\/DocCCommon\/documentation\/DocCCommon\/ConditionalConformance",
+        "doc:\/\/DocCCommon\/documentation\/DocCCommon\/EnglishLanguage",
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/FastSymbolGraphJSONDecoder",
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SmallSourceLanguageSet",
-        "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SourceLanguage"
+        "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SourceLanguage",
+        "doc:\/\/DocCCommon\/documentation\/DocCCommon\/TermListItem"
       ],
       "title" : "Structures"
     },
     {
-      "anchor" : "Extended-Modules",
+      "anchor" : "Type-aliases",
+      "generated" : true,
+      "identifiers" : [
+        "doc:\/\/DocCCommon\/documentation\/DocCCommon\/Constraint"
+      ],
+      "title" : "Type aliases"
+    },
+    {
+      "anchor" : "Enumerations",
+      "generated" : true,
+      "identifiers" : [
+        "doc:\/\/DocCCommon\/documentation\/DocCCommon\/TermListRun",
+        "doc:\/\/DocCCommon\/documentation\/DocCCommon\/TreeStringRepresentation"
+      ],
+      "title" : "Enumerations"
+    },
+    {
+      "anchor" : "Extended-modules",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/FoundationEssentials",
+        "doc:\/\/DocCCommon\/documentation\/DocCCommon\/Markdown",
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/Swift",
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SymbolKit"
       ],
-      "title" : "Extended Modules"
+      "title" : "Extended modules"
     }
   ],
   "variants" : [
@@ -113,6 +134,102 @@
   "type" : "topic",
   "url" : "\/documentation\/docccommon\/bytematches"
 },
+"doc://DocCCommon/documentation/DocCCommon/ConditionalConformance": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "ConditionalConformance"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/ConditionalConformance",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "ConditionalConformance"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "ConditionalConformance",
+  "type" : "topic",
+  "url" : "\/documentation\/docccommon\/conditionalconformance"
+},
+"doc://DocCCommon/documentation/DocCCommon/Constraint": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "typealias"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "Constraint"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/Constraint",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "Constraint"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "Constraint",
+  "type" : "topic",
+  "url" : "\/documentation\/docccommon\/constraint"
+},
+"doc://DocCCommon/documentation/DocCCommon/EnglishLanguage": {
+  "abstract" : [
+    {
+      "text" : "Functions providing tools for generating English language.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "EnglishLanguage"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/EnglishLanguage",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "EnglishLanguage"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "EnglishLanguage",
+  "type" : "topic",
+  "url" : "\/documentation\/docccommon\/englishlanguage"
+},
 "doc://DocCCommon/documentation/DocCCommon/FastSymbolGraphJSONDecoder": {
   "abstract" : [
     {
@@ -157,6 +274,17 @@
   "title" : "FoundationEssentials",
   "type" : "topic",
   "url" : "\/documentation\/docccommon\/foundationessentials"
+},
+"doc://DocCCommon/documentation/DocCCommon/Markdown": {
+  "abstract" : [
+
+  ],
+  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/Markdown",
+  "kind" : "symbol",
+  "role" : "collection",
+  "title" : "Markdown",
+  "type" : "topic",
+  "url" : "\/documentation\/docccommon\/markdown"
 },
 "doc://DocCCommon/documentation/DocCCommon/SmallSourceLanguageSet": {
   "abstract" : [
@@ -247,6 +375,108 @@
   "title" : "SymbolKit",
   "type" : "topic",
   "url" : "\/documentation\/docccommon\/symbolkit"
+},
+"doc://DocCCommon/documentation/DocCCommon/TermListItem": {
+  "abstract" : [
+    {
+      "text" : "An item in a markdown unordered list that defines a term.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "TermListItem"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/TermListItem",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "TermListItem"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "TermListItem",
+  "type" : "topic",
+  "url" : "\/documentation\/docccommon\/termlistitem"
+},
+"doc://DocCCommon/documentation/DocCCommon/TermListRun": {
+  "abstract" : [
+    {
+      "text" : "A run of consecutive list items that either all define terms or all don’t.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "enum"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "TermListRun"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/TermListRun",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "TermListRun"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "TermListRun",
+  "type" : "topic",
+  "url" : "\/documentation\/docccommon\/termlistrun"
+},
+"doc://DocCCommon/documentation/DocCCommon/TreeStringRepresentation": {
+  "abstract" : [
+    {
+      "text" : "A namespace for internal debug or test functionality to print the visual string representation of some tree structure.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "enum"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "TreeStringRepresentation"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/TreeStringRepresentation",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "TreeStringRepresentation"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "TreeStringRepresentation",
+  "type" : "topic",
+  "url" : "\/documentation\/docccommon\/treestringrepresentation"
 }
 }
 }

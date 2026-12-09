@@ -220,13 +220,13 @@
       "title" : "Structures"
     },
     {
-      "anchor" : "Type-Methods",
+      "anchor" : "Type-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/LinkCompletionTools\/parse(linkString:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/LinkCompletionTools\/suggestedDisambiguation(forCollidingSymbols:)"
       ],
-      "title" : "Type Methods"
+      "title" : "Type methods"
     },
     {
       "anchor" : "Enumerations",

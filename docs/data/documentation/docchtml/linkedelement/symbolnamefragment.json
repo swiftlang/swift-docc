@@ -47,7 +47,7 @@
     ],
     "remoteSource" : {
       "fileName" : "LinkProvider.swift",
-      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/DocCHTML\/LinkProvider.swift#L86"
+      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/DocCHTML\/LinkProvider.swift#L94"
     },
     "role" : "symbol",
     "roleHeading" : "Structure",
@@ -89,7 +89,7 @@
         "doc:\/\/DocCHTML\/s8SendableP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -111,13 +111,13 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/SymbolNameFragment\/kind-swift.property",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/SymbolNameFragment\/text"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
       "anchor" : "Enumerations",

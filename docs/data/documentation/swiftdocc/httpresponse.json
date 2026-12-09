@@ -100,7 +100,7 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/HTTPResponse\/contents",
@@ -109,7 +109,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/HTTPResponse\/statusCode",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/HTTPResponse\/symbol"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     }
   ],
   "variants" : [

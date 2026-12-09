@@ -93,7 +93,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/TextIndexing"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -136,22 +136,22 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/ResourcesRenderSection\/content",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/ResourcesRenderSection\/kind",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/ResourcesRenderSection\/tiles"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Default-Implementations",
+      "anchor" : "Default-implementations",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/ResourcesRenderSection\/TextIndexing-Implementations"
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/ResourcesRenderSection\/TextIndexing-implementations"
       ],
-      "title" : "Default Implementations"
+      "title" : "Default implementations"
     }
   ],
   "variants" : [
@@ -613,14 +613,14 @@
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/resourcesrendersection"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/ResourcesRenderSection/TextIndexing-Implementations": {
+"doc://SwiftDocC/documentation/SwiftDocC/ResourcesRenderSection/TextIndexing-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/ResourcesRenderSection\/TextIndexing-Implementations",
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/ResourcesRenderSection\/TextIndexing-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "TextIndexing Implementations",
+  "title" : "TextIndexing implementations",
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/resourcesrendersection\/textindexing-implementations"
 },

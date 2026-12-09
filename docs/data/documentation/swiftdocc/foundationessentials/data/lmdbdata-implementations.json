@@ -10,7 +10,7 @@
   },
   "identifier" : {
     "interfaceLanguage" : "swift",
-    "url" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/FoundationEssentials\/Data\/LMDBData-Implementations"
+    "url" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/FoundationEssentials\/Data\/LMDBData-implementations"
   },
   "kind" : "article",
   "metadata" : {
@@ -20,8 +20,8 @@
       }
     ],
     "role" : "collectionGroup",
-    "roleHeading" : "API Collection",
-    "title" : "LMDBData Implementations"
+    "roleHeading" : "API collection",
+    "title" : "LMDBData implementations"
   },
   "schemaVersion" : {
     "major" : 0,
@@ -41,12 +41,12 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/FoundationEssentials\/Data\/read(_:)"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     }
   ],
   "variants" : [

@@ -40,7 +40,7 @@
     ],
     "remoteSource" : {
       "fileName" : "MarkdownOutputSemanticVisitor.swift",
-      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/SwiftDocC\/Model\/MarkdownOutput\/Translation\/MarkdownOutputSemanticVisitor.swift#L593"
+      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/SwiftDocC\/Model\/MarkdownOutput\/Translation\/MarkdownOutputSemanticVisitor.swift#L613"
     },
     "role" : "symbol",
     "roleHeading" : "Structure",
@@ -86,13 +86,13 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/WritableMarkdownOutputNode\/identifier",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/WritableMarkdownOutputNode\/node"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     }
   ],
   "variants" : [

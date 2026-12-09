@@ -85,7 +85,7 @@
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/FastJSONDecodable"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -99,7 +99,7 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Extended-Structures",
+      "anchor" : "Extended-structures",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SymbolKit\/SymbolGraph\/LineList",
@@ -111,24 +111,24 @@
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SymbolKit\/SymbolGraph\/SemanticVersion",
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SymbolKit\/SymbolGraph\/Symbol"
       ],
-      "title" : "Extended Structures"
+      "title" : "Extended structures"
     },
     {
-      "anchor" : "Extended-Enumerations",
+      "anchor" : "Extended-enumerations",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SymbolKit\/SymbolGraph\/AnyNumber",
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SymbolKit\/SymbolGraph\/AnyScalar"
       ],
-      "title" : "Extended Enumerations"
+      "title" : "Extended enumerations"
     },
     {
-      "anchor" : "Default-Implementations",
+      "anchor" : "Default-implementations",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SymbolKit\/SymbolGraph\/FastJSONDecodable-Implementations"
+        "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SymbolKit\/SymbolGraph\/FastJSONDecodable-implementations"
       ],
-      "title" : "Default Implementations"
+      "title" : "Default implementations"
     }
   ],
   "variants" : [
@@ -323,14 +323,14 @@
   "type" : "topic",
   "url" : "\/documentation\/docccommon\/symbolkit\/symbolgraph\/anyscalar"
 },
-"doc://DocCCommon/documentation/DocCCommon/SymbolKit/SymbolGraph/FastJSONDecodable-Implementations": {
+"doc://DocCCommon/documentation/DocCCommon/SymbolKit/SymbolGraph/FastJSONDecodable-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SymbolKit\/SymbolGraph\/FastJSONDecodable-Implementations",
+  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SymbolKit\/SymbolGraph\/FastJSONDecodable-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "FastJSONDecodable Implementations",
+  "title" : "FastJSONDecodable implementations",
   "type" : "topic",
   "url" : "\/documentation\/docccommon\/symbolkit\/symbolgraph\/fastjsondecodable-implementations"
 },

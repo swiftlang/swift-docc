@@ -102,7 +102,7 @@
         "doc:\/\/SwiftDocC\/s16SendableMetatypeP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -135,24 +135,24 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationContext\/Inputs\/Identifier\/rawValue"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Default-Implementations",
+      "anchor" : "Default-implementations",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationContext\/Inputs\/Identifier\/Comparable-Implementations",
-        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationContext\/Inputs\/Identifier\/CustomStringConvertible-Implementations",
-        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationContext\/Inputs\/Identifier\/Decodable-Implementations",
-        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationContext\/Inputs\/Identifier\/Encodable-Implementations",
-        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationContext\/Inputs\/Identifier\/ExpressibleByStringLiteral-Implementations"
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationContext\/Inputs\/Identifier\/Comparable-implementations",
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationContext\/Inputs\/Identifier\/CustomStringConvertible-implementations",
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationContext\/Inputs\/Identifier\/Decodable-implementations",
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationContext\/Inputs\/Identifier\/Encodable-implementations",
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationContext\/Inputs\/Identifier\/ExpressibleByStringLiteral-implementations"
       ],
-      "title" : "Default Implementations"
+      "title" : "Default implementations"
     }
   ],
   "variants" : [
@@ -349,58 +349,58 @@
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/documentationcontext\/inputs\/identifier"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/DocumentationContext/Inputs/Identifier/Comparable-Implementations": {
+"doc://SwiftDocC/documentation/SwiftDocC/DocumentationContext/Inputs/Identifier/Comparable-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationContext\/Inputs\/Identifier\/Comparable-Implementations",
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationContext\/Inputs\/Identifier\/Comparable-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "Comparable Implementations",
+  "title" : "Comparable implementations",
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/documentationcontext\/inputs\/identifier\/comparable-implementations"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/DocumentationContext/Inputs/Identifier/CustomStringConvertible-Implementations": {
+"doc://SwiftDocC/documentation/SwiftDocC/DocumentationContext/Inputs/Identifier/CustomStringConvertible-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationContext\/Inputs\/Identifier\/CustomStringConvertible-Implementations",
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationContext\/Inputs\/Identifier\/CustomStringConvertible-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "CustomStringConvertible Implementations",
+  "title" : "CustomStringConvertible implementations",
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/documentationcontext\/inputs\/identifier\/customstringconvertible-implementations"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/DocumentationContext/Inputs/Identifier/Decodable-Implementations": {
+"doc://SwiftDocC/documentation/SwiftDocC/DocumentationContext/Inputs/Identifier/Decodable-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationContext\/Inputs\/Identifier\/Decodable-Implementations",
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationContext\/Inputs\/Identifier\/Decodable-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "Decodable Implementations",
+  "title" : "Decodable implementations",
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/documentationcontext\/inputs\/identifier\/decodable-implementations"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/DocumentationContext/Inputs/Identifier/Encodable-Implementations": {
+"doc://SwiftDocC/documentation/SwiftDocC/DocumentationContext/Inputs/Identifier/Encodable-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationContext\/Inputs\/Identifier\/Encodable-Implementations",
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationContext\/Inputs\/Identifier\/Encodable-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "Encodable Implementations",
+  "title" : "Encodable implementations",
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/documentationcontext\/inputs\/identifier\/encodable-implementations"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/DocumentationContext/Inputs/Identifier/ExpressibleByStringLiteral-Implementations": {
+"doc://SwiftDocC/documentation/SwiftDocC/DocumentationContext/Inputs/Identifier/ExpressibleByStringLiteral-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationContext\/Inputs\/Identifier\/ExpressibleByStringLiteral-Implementations",
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationContext\/Inputs\/Identifier\/ExpressibleByStringLiteral-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "ExpressibleByStringLiteral Implementations",
+  "title" : "ExpressibleByStringLiteral implementations",
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/documentationcontext\/inputs\/identifier\/expressiblebystringliteral-implementations"
 },

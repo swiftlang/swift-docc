@@ -116,7 +116,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Semantic"
       ],
       "kind" : "relationships",
-      "title" : "Inherits From",
+      "title" : "Inherits from",
       "type" : "inheritsFrom"
     },
     {
@@ -125,7 +125,7 @@
         "doc:\/\/SwiftDocC\/SQ"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -150,22 +150,22 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/AutomaticTitleHeading\/enabled",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/AutomaticTitleHeading\/enabledness-swift.property",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/AutomaticTitleHeading\/originalMarkup"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Type-Properties",
+      "anchor" : "Type-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/AutomaticTitleHeading\/introducedVersion"
       ],
-      "title" : "Type Properties"
+      "title" : "Type properties"
     },
     {
       "anchor" : "Enumerations",

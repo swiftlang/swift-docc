@@ -99,7 +99,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Article"
       ],
       "kind" : "relationships",
-      "title" : "Conforming Types",
+      "title" : "Conforming types",
       "type" : "conformingTypes"
     }
   ],

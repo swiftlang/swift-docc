@@ -118,7 +118,7 @@
         "doc:\/\/SwiftDocC\/SE"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -163,14 +163,14 @@
       "title" : "Operations"
     },
     {
-      "anchor" : "Enumeration-Cases",
+      "anchor" : "Enumeration-cases",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/JSONPatchOperation\/add(pointer:value:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/JSONPatchOperation\/remove(pointer:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/JSONPatchOperation\/replace(pointer:value:)"
       ],
-      "title" : "Enumeration Cases"
+      "title" : "Enumeration cases"
     },
     {
       "anchor" : "Initializers",
@@ -182,31 +182,31 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/JSONPatchOperation\/operation",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/JSONPatchOperation\/pointer"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/JSONPatchOperation\/encode(to:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/JSONPatchOperation\/removingPointerFirstPathComponent()"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     },
     {
-      "anchor" : "Type-Methods",
+      "anchor" : "Type-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/JSONPatchOperation\/add(pointer:encodableValue:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/JSONPatchOperation\/replace(pointer:encodableValue:)"
       ],
-      "title" : "Type Methods"
+      "title" : "Type methods"
     },
     {
       "anchor" : "Enumerations",

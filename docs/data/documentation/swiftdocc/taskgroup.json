@@ -114,7 +114,7 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/TaskGroup\/abstract",
@@ -124,7 +124,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/TaskGroup\/links",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/TaskGroup\/originalContent"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     }
   ],
   "variants" : [

@@ -48,7 +48,7 @@
     ],
     "remoteSource" : {
       "fileName" : "Convert.swift",
-      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/DocCCommandLine\/ArgumentParsing\/Subcommands\/Convert.swift#L646"
+      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/DocCCommandLine\/ArgumentParsing\/Subcommands\/Convert.swift#L661"
     },
     "role" : "symbol",
     "roleHeading" : "Enumeration",
@@ -90,10 +90,11 @@
         "doc:\/\/DocCCommandLine\/14ArgumentParser013ExpressibleByA0P",
         "doc:\/\/DocCCommandLine\/SQ",
         "doc:\/\/DocCCommandLine\/SH",
-        "doc:\/\/DocCCommandLine\/s8SendableP"
+        "doc:\/\/DocCCommandLine\/s8SendableP",
+        "doc:\/\/DocCCommandLine\/s16SendableMetatypeP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -107,13 +108,13 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Enumeration-Cases",
+      "anchor" : "Enumeration-cases",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/Docc\/Convert\/OutputFormat\/experimentalHTML",
         "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/Docc\/Convert\/OutputFormat\/json"
       ],
-      "title" : "Enumeration Cases"
+      "title" : "Enumeration cases"
     },
     {
       "anchor" : "Initializers",
@@ -124,12 +125,12 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Type-Properties",
+      "anchor" : "Type-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/Docc\/Convert\/OutputFormat\/allValueStrings"
       ],
-      "title" : "Type Properties"
+      "title" : "Type properties"
     }
   ],
   "variants" : [
@@ -416,6 +417,11 @@
   "title" : "Docc.Convert.OutputFormat.json",
   "type" : "topic",
   "url" : "\/documentation\/docccommandline\/docc\/convert\/outputformat\/json"
+},
+"doc://DocCCommandLine/s16SendableMetatypeP": {
+  "identifier" : "doc:\/\/DocCCommandLine\/s16SendableMetatypeP",
+  "title" : "Swift.SendableMetatype",
+  "type" : "unresolvable"
 },
 "doc://DocCCommandLine/s8SendableP": {
   "identifier" : "doc:\/\/DocCCommandLine\/s8SendableP",

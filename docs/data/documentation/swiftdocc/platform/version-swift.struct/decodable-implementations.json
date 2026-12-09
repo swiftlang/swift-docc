@@ -11,7 +11,7 @@
   },
   "identifier" : {
     "interfaceLanguage" : "swift",
-    "url" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Platform\/Version-swift.struct\/Decodable-Implementations"
+    "url" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Platform\/Version-swift.struct\/Decodable-implementations"
   },
   "kind" : "article",
   "metadata" : {
@@ -21,8 +21,8 @@
       }
     ],
     "role" : "collectionGroup",
-    "roleHeading" : "API Collection",
-    "title" : "Decodable Implementations"
+    "roleHeading" : "API collection",
+    "title" : "Decodable implementations"
   },
   "schemaVersion" : {
     "major" : 0,

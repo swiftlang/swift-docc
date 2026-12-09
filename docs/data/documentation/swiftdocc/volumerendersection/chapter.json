@@ -93,7 +93,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/TextIndexing"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -116,7 +116,7 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/VolumeRenderSection\/Chapter\/content",
@@ -125,15 +125,15 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/VolumeRenderSection\/Chapter\/name",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/VolumeRenderSection\/Chapter\/tutorials"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/VolumeRenderSection\/Chapter\/rawIndexableTextContent(references:)"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     }
   ],
   "variants" : [

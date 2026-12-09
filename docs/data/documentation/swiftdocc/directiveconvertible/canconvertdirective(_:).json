@@ -15,11 +15,11 @@
   ],
   "defaultImplementationsSections" : [
     {
-      "anchor" : "DirectiveConvertible-Implementations",
+      "anchor" : "DirectiveConvertible-implementations",
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DirectiveConvertible\/canConvertDirective(_:)-3fj6w"
       ],
-      "title" : "DirectiveConvertible Implementations"
+      "title" : "DirectiveConvertible implementations"
     }
   ],
   "hierarchy" : {

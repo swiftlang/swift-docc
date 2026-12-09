@@ -91,7 +91,7 @@
         "doc:\/\/SwiftDocC\/SQ"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -114,14 +114,14 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DiffAvailability\/Info\/change",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DiffAvailability\/Info\/platform",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DiffAvailability\/Info\/versions"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     }
   ],
   "variants" : [

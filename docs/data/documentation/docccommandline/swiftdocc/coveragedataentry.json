@@ -90,12 +90,12 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Type-Methods",
+      "anchor" : "Type-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/SwiftDocC\/CoverageDataEntry\/generateSummary(ofDataAt:shouldGenerateBrief:shouldGenerateDetailed:)"
       ],
-      "title" : "Type Methods"
+      "title" : "Type methods"
     }
   ],
   "variants" : [

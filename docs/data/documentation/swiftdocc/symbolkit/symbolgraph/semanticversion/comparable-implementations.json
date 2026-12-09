@@ -11,7 +11,7 @@
   },
   "identifier" : {
     "interfaceLanguage" : "swift",
-    "url" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/SymbolKit\/SymbolGraph\/SemanticVersion\/Comparable-Implementations"
+    "url" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/SymbolKit\/SymbolGraph\/SemanticVersion\/Comparable-implementations"
   },
   "kind" : "article",
   "metadata" : {
@@ -21,8 +21,8 @@
       }
     ],
     "role" : "collectionGroup",
-    "roleHeading" : "API Collection",
-    "title" : "Comparable Implementations"
+    "roleHeading" : "API collection",
+    "title" : "Comparable implementations"
   },
   "schemaVersion" : {
     "major" : 0,

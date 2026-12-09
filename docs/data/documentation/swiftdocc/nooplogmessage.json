@@ -86,7 +86,7 @@
         "doc:\/\/SwiftDocC\/s8SendableP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -121,12 +121,12 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/NoOpLogMessage\/interpolation-swift.property"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
       "anchor" : "Enumerations",

@@ -124,7 +124,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/SemanticWalker"
       ],
       "kind" : "relationships",
-      "title" : "Inherited By",
+      "title" : "Inherited by",
       "type" : "inheritedBy"
     },
     {
@@ -132,7 +132,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderNodeTranslator"
       ],
       "kind" : "relationships",
-      "title" : "Conforming Types",
+      "title" : "Conforming types",
       "type" : "conformingTypes"
     }
   ],
@@ -160,15 +160,15 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Associated-Types",
+      "anchor" : "Associated-types",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/SemanticVisitor\/Result"
       ],
-      "title" : "Associated Types"
+      "title" : "Associated types"
     },
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/SemanticVisitor\/visit(_:)",
@@ -200,7 +200,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/SemanticVisitor\/visitVolume(_:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/SemanticVisitor\/visitXcodeRequirement(_:)"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     }
   ],
   "variants" : [

@@ -10,7 +10,7 @@
   },
   "identifier" : {
     "interfaceLanguage" : "swift",
-    "url" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationContext\/Inputs\/Identifier\/ExpressibleByStringLiteral-Implementations"
+    "url" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DocumentationContext\/Inputs\/Identifier\/ExpressibleByStringLiteral-implementations"
   },
   "kind" : "article",
   "metadata" : {
@@ -20,8 +20,8 @@
       }
     ],
     "role" : "collectionGroup",
-    "roleHeading" : "API Collection",
-    "title" : "ExpressibleByStringLiteral Implementations"
+    "roleHeading" : "API collection",
+    "title" : "ExpressibleByStringLiteral implementations"
   },
   "schemaVersion" : {
     "major" : 0,

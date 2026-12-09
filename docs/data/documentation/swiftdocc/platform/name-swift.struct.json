@@ -89,7 +89,7 @@
         "doc:\/\/SwiftDocC\/s16SendableMetatypeP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -120,7 +120,7 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Platform\/Name-swift.struct\/description",
@@ -128,18 +128,18 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Platform\/Name-swift.struct\/mask",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Platform\/Name-swift.struct\/name"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Type-Aliases",
+      "anchor" : "Type-aliases",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Platform\/Name-swift.struct\/ID"
       ],
-      "title" : "Type Aliases"
+      "title" : "Type aliases"
     },
     {
-      "anchor" : "Type-Properties",
+      "anchor" : "Type-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Platform\/Name-swift.struct\/all",
@@ -155,15 +155,15 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Platform\/Name-swift.struct\/watchOS",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Platform\/Name-swift.struct\/xcode"
       ],
-      "title" : "Type Properties"
+      "title" : "Type properties"
     },
     {
-      "anchor" : "Type-Methods",
+      "anchor" : "Type-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Platform\/Name-swift.struct\/from(string:)"
       ],
-      "title" : "Type Methods"
+      "title" : "Type methods"
     }
   ],
   "variants" : [

@@ -85,7 +85,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/LMDBData"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -99,12 +99,12 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Default-Implementations",
+      "anchor" : "Default-implementations",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/FoundationEssentials\/Data\/LMDBData-Implementations"
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/FoundationEssentials\/Data\/LMDBData-implementations"
       ],
-      "title" : "Default Implementations"
+      "title" : "Default implementations"
     }
   ],
   "variants" : [
@@ -178,14 +178,14 @@
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/foundationessentials\/data"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/FoundationEssentials/Data/LMDBData-Implementations": {
+"doc://SwiftDocC/documentation/SwiftDocC/FoundationEssentials/Data/LMDBData-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/FoundationEssentials\/Data\/LMDBData-Implementations",
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/FoundationEssentials\/Data\/LMDBData-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "LMDBData Implementations",
+  "title" : "LMDBData implementations",
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/foundationessentials\/data\/lmdbdata-implementations"
 },

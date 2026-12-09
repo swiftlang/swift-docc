@@ -129,7 +129,7 @@
         "doc:\/\/SwiftDocC\/s16SendableMetatypeP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -177,7 +177,7 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/InterfaceLanguage\/description",
@@ -185,18 +185,18 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/InterfaceLanguage\/mask",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/InterfaceLanguage\/name"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Type-Aliases",
+      "anchor" : "Type-aliases",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/InterfaceLanguage\/ID-swift.typealias"
       ],
-      "title" : "Type Aliases"
+      "title" : "Type aliases"
     },
     {
-      "anchor" : "Type-Properties",
+      "anchor" : "Type-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/InterfaceLanguage\/all",
@@ -207,15 +207,15 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/InterfaceLanguage\/swift",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/InterfaceLanguage\/undefined"
       ],
-      "title" : "Type Properties"
+      "title" : "Type properties"
     },
     {
-      "anchor" : "Type-Methods",
+      "anchor" : "Type-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/InterfaceLanguage\/from(string:)"
       ],
-      "title" : "Type Methods"
+      "title" : "Type methods"
     }
   ],
   "variants" : [

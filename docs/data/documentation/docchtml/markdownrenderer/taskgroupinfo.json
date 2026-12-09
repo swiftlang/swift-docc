@@ -150,14 +150,14 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/TaskGroupInfo\/content",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/TaskGroupInfo\/references",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/TaskGroupInfo\/title"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     }
   ],
   "variants" : [

@@ -111,7 +111,7 @@
         "doc:\/\/SwiftDocC\/SY"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -147,7 +147,7 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/NavigatorItem\/availabilityID",
@@ -158,7 +158,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/NavigatorItem\/rawValue",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/NavigatorItem\/title"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     }
   ],
   "variants" : [

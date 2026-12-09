@@ -100,25 +100,25 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/SourceRepository\/checkoutPath",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/SourceRepository\/formatLineNumber",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/SourceRepository\/sourceServiceBaseURL"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/SourceRepository\/format(sourceFileURL:lineNumber:)"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     },
     {
-      "anchor" : "Type-Methods",
+      "anchor" : "Type-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/SourceRepository\/bitbucket(checkoutPath:sourceServiceBaseURL:)",
@@ -126,7 +126,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/SourceRepository\/gitlab(checkoutPath:sourceServiceBaseURL:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/SourceRepository\/localFilesystem()"
       ],
-      "title" : "Type Methods"
+      "title" : "Type methods"
     }
   ],
   "variants" : [

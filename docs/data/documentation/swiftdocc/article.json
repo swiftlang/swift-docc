@@ -132,7 +132,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Semantic"
       ],
       "kind" : "relationships",
-      "title" : "Inherits From",
+      "title" : "Inherits from",
       "type" : "inheritsFrom"
     },
     {
@@ -141,7 +141,7 @@
         "doc:\/\/SwiftDocC\/SQ"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -179,7 +179,7 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Article\/abstract",
@@ -192,23 +192,23 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Article\/title",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Article\/topics"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Article\/accept(_:)"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     },
     {
-      "anchor" : "Default-Implementations",
+      "anchor" : "Default-implementations",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Article\/MarkupConvertible-Implementations"
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Article\/MarkupConvertible-implementations"
       ],
-      "title" : "Default Implementations"
+      "title" : "Default implementations"
     }
   ],
   "variants" : [
@@ -278,14 +278,14 @@
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/article"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/Article/MarkupConvertible-Implementations": {
+"doc://SwiftDocC/documentation/SwiftDocC/Article/MarkupConvertible-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Article\/MarkupConvertible-Implementations",
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Article\/MarkupConvertible-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "MarkupConvertible Implementations",
+  "title" : "MarkupConvertible implementations",
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/article\/markupconvertible-implementations"
 },

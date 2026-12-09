@@ -7,11 +7,11 @@
   ],
   "defaultImplementationsSections" : [
     {
-      "anchor" : "DescribedError-Implementations",
+      "anchor" : "DescribedError-implementations",
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DescribedError\/errorDescription-2kve7"
       ],
-      "title" : "DescribedError Implementations"
+      "title" : "DescribedError implementations"
     }
   ],
   "hierarchy" : {

@@ -14,7 +14,7 @@
   },
   "kind" : "symbol",
   "metadata" : {
-    "externalID" : "s:8DocCHTML16MarkdownRendererV8ListInfoV5title10referencesAEyxq__GSSSg_SaySSGtcfc",
+    "externalID" : "s:8DocCHTML16MarkdownRendererV8ListInfoV5title10referencesAEyxq__GSSSg_SaySS_0A7CCommon22ConditionalConformanceVSgtGtcfc",
     "fragments" : [
       {
         "kind" : "identifier",
@@ -47,7 +47,7 @@
       },
       {
         "kind" : "text",
-        "text" : ": ["
+        "text" : ": [("
       },
       {
         "kind" : "typeIdentifier",
@@ -56,7 +56,16 @@
       },
       {
         "kind" : "text",
-        "text" : "])"
+        "text" : ", "
+      },
+      {
+        "kind" : "typeIdentifier",
+        "preciseIdentifier" : "s:10DocCCommon22ConditionalConformanceV",
+        "text" : "ConditionalConformance"
+      },
+      {
+        "kind" : "text",
+        "text" : "?)])"
       }
     ],
     "modules" : [
@@ -66,7 +75,7 @@
     ],
     "remoteSource" : {
       "fileName" : "MarkdownRenderer+Relationships.swift",
-      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/DocCHTML\/MarkdownRenderer+Relationships.swift#L21"
+      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/DocCHTML\/MarkdownRenderer+Relationships.swift#L23"
     },
     "role" : "symbol",
     "roleHeading" : "Initializer",
@@ -115,7 +124,7 @@
             },
             {
               "kind" : "text",
-              "text" : ": ["
+              "text" : ": [("
             },
             {
               "kind" : "typeIdentifier",
@@ -124,7 +133,17 @@
             },
             {
               "kind" : "text",
-              "text" : "])"
+              "text" : ", "
+            },
+            {
+              "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/ConditionalConformance",
+              "kind" : "typeIdentifier",
+              "preciseIdentifier" : "s:10DocCCommon22ConditionalConformanceV",
+              "text" : "ConditionalConformance"
+            },
+            {
+              "kind" : "text",
+              "text" : "?)] = [])"
             }
           ]
         }
@@ -154,6 +173,37 @@
   ]
 , 
 "references": {
+"doc://DocCCommon/documentation/DocCCommon/ConditionalConformance": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "ConditionalConformance"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/ConditionalConformance",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "text",
+      "text" : "ConditionalConformance"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "ConditionalConformance",
+  "type" : "topic",
+  "url" : "\/documentation\/docccommon\/conditionalconformance"
+},
 "doc://DocCHTML/documentation/DocCHTML": {
   "abstract" : [
 
@@ -317,7 +367,7 @@
     },
     {
       "kind" : "text",
-      "text" : ": ["
+      "text" : ": [("
     },
     {
       "kind" : "typeIdentifier",
@@ -326,7 +376,16 @@
     },
     {
       "kind" : "text",
-      "text" : "])"
+      "text" : ", "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:10DocCCommon22ConditionalConformanceV",
+      "text" : "ConditionalConformance"
+    },
+    {
+      "kind" : "text",
+      "text" : "?)])"
     }
   ],
   "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/ListInfo\/init(title:references:)",

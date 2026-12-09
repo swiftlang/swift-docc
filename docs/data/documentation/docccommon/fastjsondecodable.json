@@ -342,7 +342,7 @@
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/FoundationEssentials\/URL"
       ],
       "kind" : "relationships",
-      "title" : "Conforming Types",
+      "title" : "Conforming types",
       "type" : "conformingTypes"
     }
   ],

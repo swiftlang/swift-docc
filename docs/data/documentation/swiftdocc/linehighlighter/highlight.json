@@ -92,7 +92,7 @@
         "doc:\/\/SwiftDocC\/SQ"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -115,22 +115,22 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/LineHighlighter\/Highlight\/length",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/LineHighlighter\/Highlight\/line",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/LineHighlighter\/Highlight\/start"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Default-Implementations",
+      "anchor" : "Default-implementations",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/LineHighlighter\/Highlight\/FastJSONDecodable-Implementations"
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/LineHighlighter\/Highlight\/FastJSONDecodable-implementations"
       ],
-      "title" : "Default Implementations"
+      "title" : "Default implementations"
     }
   ],
   "variants" : [
@@ -360,14 +360,14 @@
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/linehighlighter\/highlight"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/LineHighlighter/Highlight/FastJSONDecodable-Implementations": {
+"doc://SwiftDocC/documentation/SwiftDocC/LineHighlighter/Highlight/FastJSONDecodable-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/LineHighlighter\/Highlight\/FastJSONDecodable-Implementations",
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/LineHighlighter\/Highlight\/FastJSONDecodable-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "FastJSONDecodable Implementations",
+  "title" : "FastJSONDecodable implementations",
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/linehighlighter\/highlight\/fastjsondecodable-implementations"
 },

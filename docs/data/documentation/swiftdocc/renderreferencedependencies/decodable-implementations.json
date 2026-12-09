@@ -9,7 +9,7 @@
   },
   "identifier" : {
     "interfaceLanguage" : "swift",
-    "url" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderReferenceDependencies\/Decodable-Implementations"
+    "url" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/RenderReferenceDependencies\/Decodable-implementations"
   },
   "kind" : "article",
   "metadata" : {
@@ -19,8 +19,8 @@
       }
     ],
     "role" : "collectionGroup",
-    "roleHeading" : "API Collection",
-    "title" : "Decodable Implementations"
+    "roleHeading" : "API collection",
+    "title" : "Decodable implementations"
   },
   "schemaVersion" : {
     "major" : 0,

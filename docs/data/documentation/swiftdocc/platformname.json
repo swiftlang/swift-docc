@@ -94,7 +94,7 @@
         "doc:\/\/SwiftDocC\/s16SendableMetatypeP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -137,26 +137,26 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/PlatformName\/aliases",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/PlatformName\/displayName",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/PlatformName\/rawValue"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/PlatformName\/encode(to:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/PlatformName\/hash(into:)"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     },
     {
-      "anchor" : "Type-Properties",
+      "anchor" : "Type-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/PlatformName\/catalyst",
@@ -176,15 +176,15 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/PlatformName\/watchOS",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/PlatformName\/watchOSAppExtension"
       ],
-      "title" : "Type Properties"
+      "title" : "Type properties"
     },
     {
-      "anchor" : "Type-Methods",
+      "anchor" : "Type-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/PlatformName\/addingFallbacks(_:)"
       ],
-      "title" : "Type Methods"
+      "title" : "Type methods"
     }
   ],
   "variants" : [

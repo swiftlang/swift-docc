@@ -82,7 +82,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/FileServerProvider"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -117,7 +117,7 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/MemoryFileServerProvider\/addFile(path:data:)",
@@ -126,7 +126,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/MemoryFileServerProvider\/removeAllFiles()",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/MemoryFileServerProvider\/removeAllFiles(in:)"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     }
   ],
   "variants" : [

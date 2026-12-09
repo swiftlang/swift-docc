@@ -98,7 +98,7 @@
         "doc:\/\/SwiftDocC\/8Markdown12MarkupWalkerP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -131,16 +131,16 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/CompositeChecker\/checkers",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/CompositeChecker\/diagnostics"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/CompositeChecker\/visit(_:)",
@@ -166,7 +166,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/CompositeChecker\/visitThematicBreak(_:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/CompositeChecker\/visitUnorderedList(_:)"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     }
   ],
   "variants" : [

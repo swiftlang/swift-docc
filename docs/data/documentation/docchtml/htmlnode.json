@@ -83,7 +83,7 @@
         "doc:\/\/DocCHTML\/s16SendableMetatypeP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -108,17 +108,18 @@
       "anchor" : "Initializers",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode\/init(from:)"
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode\/init(from:)",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode\/init(verbatimCustomHeaderOrFooter:)"
       ],
       "title" : "Initializers"
     },
     {
-      "anchor" : "Type-Methods",
+      "anchor" : "Type-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode\/text(_:)"
       ],
-      "title" : "Type Methods"
+      "title" : "Type methods"
     }
   ],
   "variants" : [
@@ -248,6 +249,44 @@
   "title" : "init(from:)",
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/htmlnode\/init(from:)"
+},
+"doc://DocCHTML/documentation/DocCHTML/HTMLNode/init(verbatimCustomHeaderOrFooter:)": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "identifier",
+      "text" : "init"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "verbatimCustomHeaderOrFooter"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:SS",
+      "text" : "String"
+    },
+    {
+      "kind" : "text",
+      "text" : ")"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode\/init(verbatimCustomHeaderOrFooter:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "init(verbatimCustomHeaderOrFooter:)",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/htmlnode\/init(verbatimcustomheaderorfooter:)"
 },
 "doc://DocCHTML/documentation/DocCHTML/HTMLNode/text(_:)": {
   "abstract" : [

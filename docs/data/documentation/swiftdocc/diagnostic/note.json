@@ -94,14 +94,14 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Diagnostic\/Note\/message",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Diagnostic\/Note\/range",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Diagnostic\/Note\/source"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     }
   ],
   "variants" : [

@@ -93,7 +93,7 @@
         "doc:\/\/SwiftDocC\/SY"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -107,12 +107,12 @@
   ],
   "seeAlsoSections" : [
     {
-      "anchor" : "Related-Documentation",
+      "anchor" : "Related-documentation",
       "identifiers" : [
         "https:\/\/developer.apple.com\/design\/human-interface-guidelines\/macos\/icons-and-images\/image-size-and-resolution\/",
         "https:\/\/developer.apple.com\/documentation\/uikit\/uiscreen\/1617836-scale"
       ],
-      "title" : "Related Documentation"
+      "title" : "Related documentation"
     },
     {
       "anchor" : "Asset-Traits",
@@ -125,14 +125,14 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Enumeration-Cases",
+      "anchor" : "Enumeration-cases",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DisplayScale\/double",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DisplayScale\/standard",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DisplayScale\/triple"
       ],
-      "title" : "Enumeration Cases"
+      "title" : "Enumeration cases"
     },
     {
       "anchor" : "Initializers",

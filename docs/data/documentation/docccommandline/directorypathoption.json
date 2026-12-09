@@ -115,10 +115,11 @@
     {
       "identifiers" : [
         "doc:\/\/DocCCommandLine\/14ArgumentParser17ParsableArgumentsP",
-        "doc:\/\/DocCCommandLine\/Se"
+        "doc:\/\/DocCCommandLine\/Se",
+        "doc:\/\/DocCCommandLine\/s16SendableMetatypeP"
       ],
       "kind" : "relationships",
-      "title" : "Inherits From",
+      "title" : "Inherits from",
       "type" : "inheritsFrom"
     },
     {
@@ -127,7 +128,7 @@
         "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/DocumentationCatalogOption"
       ],
       "kind" : "relationships",
-      "title" : "Conforming Types",
+      "title" : "Conforming types",
       "type" : "conformingTypes"
     }
   ],
@@ -141,21 +142,21 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/DirectoryPathOption\/url",
         "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/DirectoryPathOption\/urlOrFallback"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Default-Implementations",
+      "anchor" : "Default-implementations",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/DirectoryPathOption\/ParsableArguments-Implementations"
+        "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/DirectoryPathOption\/ParsableArguments-implementations"
       ],
-      "title" : "Default Implementations"
+      "title" : "Default implementations"
     }
   ],
   "variants" : [
@@ -230,14 +231,14 @@
   "type" : "topic",
   "url" : "\/documentation\/docccommandline\/directorypathoption"
 },
-"doc://DocCCommandLine/documentation/DocCCommandLine/DirectoryPathOption/ParsableArguments-Implementations": {
+"doc://DocCCommandLine/documentation/DocCCommandLine/DirectoryPathOption/ParsableArguments-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/DirectoryPathOption\/ParsableArguments-Implementations",
+  "identifier" : "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/DirectoryPathOption\/ParsableArguments-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "ParsableArguments Implementations",
+  "title" : "ParsableArguments implementations",
   "type" : "topic",
   "url" : "\/documentation\/docccommandline\/directorypathoption\/parsablearguments-implementations"
 },
@@ -396,6 +397,11 @@
   "title" : "DocumentationCatalogOption",
   "type" : "topic",
   "url" : "\/documentation\/docccommandline\/documentationcatalogoption"
+},
+"doc://DocCCommandLine/s16SendableMetatypeP": {
+  "identifier" : "doc:\/\/DocCCommandLine\/s16SendableMetatypeP",
+  "title" : "Swift.SendableMetatype",
+  "type" : "unresolvable"
 }
 }
 }

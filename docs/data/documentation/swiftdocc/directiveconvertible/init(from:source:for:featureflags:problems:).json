@@ -1,11 +1,11 @@
 {
   "defaultImplementationsSections" : [
     {
-      "anchor" : "DirectiveConvertible-Implementations",
+      "anchor" : "DirectiveConvertible-implementations",
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/DirectiveConvertible\/init(from:source:for:featureFlags:problems:)-272i"
       ],
-      "title" : "DirectiveConvertible Implementations"
+      "title" : "DirectiveConvertible implementations"
     }
   ],
   "deprecationSummary" : [

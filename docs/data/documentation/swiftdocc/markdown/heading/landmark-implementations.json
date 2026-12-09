@@ -10,7 +10,7 @@
   },
   "identifier" : {
     "interfaceLanguage" : "swift",
-    "url" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Markdown\/Heading\/Landmark-Implementations"
+    "url" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Markdown\/Heading\/Landmark-implementations"
   },
   "kind" : "article",
   "metadata" : {
@@ -20,8 +20,8 @@
       }
     ],
     "role" : "collectionGroup",
-    "roleHeading" : "API Collection",
-    "title" : "Landmark Implementations"
+    "roleHeading" : "API collection",
+    "title" : "Landmark implementations"
   },
   "schemaVersion" : {
     "major" : 0,
@@ -33,13 +33,13 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Markdown\/Heading\/markup",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Markdown\/Heading\/title"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     }
   ],
   "variants" : [

@@ -234,12 +234,12 @@
       "title" : "Enumerations"
     },
     {
-      "anchor" : "Extended-Modules",
+      "anchor" : "Extended-modules",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/SwiftDocC"
       ],
-      "title" : "Extended Modules"
+      "title" : "Extended modules"
     }
   ],
   "variants" : [

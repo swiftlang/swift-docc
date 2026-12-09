@@ -1,4 +1,10 @@
 {
+  "abstract" : [
+    {
+      "text" : "An environmental variable to control the output formatting of the encoded render JSON.",
+      "type" : "text"
+    }
+  ],
   "hierarchy" : {
     "paths" : [
       [
@@ -16,7 +22,7 @@
     "fragments" : [
       {
         "kind" : "keyword",
-        "text" : "var"
+        "text" : "let"
       },
       {
         "kind" : "text",
@@ -42,8 +48,8 @@
       }
     ],
     "remoteSource" : {
-      "fileName" : "RenderNode+Coding.swift",
-      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/SwiftDocC\/Converter\/RenderNode+Coding.swift#L18"
+      "fileName" : "PrettyPrintOutputConfiguration.swift",
+      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/SwiftDocC\/Utility\/PrettyPrintOutputConfiguration.swift#L16"
     },
     "role" : "symbol",
     "roleHeading" : "Global Variable",
@@ -63,7 +69,7 @@
           "tokens" : [
             {
               "kind" : "keyword",
-              "text" : "var"
+              "text" : "let"
             },
             {
               "kind" : "text",
@@ -81,15 +87,31 @@
               "kind" : "typeIdentifier",
               "preciseIdentifier" : "s:Sb",
               "text" : "Bool"
-            },
-            {
-              "kind" : "text",
-              "text" : " { get }"
             }
           ]
         }
       ],
       "kind" : "declarations"
+    },
+    {
+      "content" : [
+        {
+          "anchor" : "discussion",
+          "level" : 2,
+          "text" : "Discussion",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "If this environment variable is set to “YES”, DocC will format render node JSON with spacing and indentation.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        }
+      ],
+      "kind" : "content"
     }
   ],
   "schemaVersion" : {
@@ -130,12 +152,15 @@
 },
 "doc://SwiftDocC/documentation/SwiftDocC/shouldPrettyPrintOutputJSON": {
   "abstract" : [
-
+    {
+      "text" : "An environmental variable to control the output formatting of the encoded render JSON.",
+      "type" : "text"
+    }
   ],
   "fragments" : [
     {
       "kind" : "keyword",
-      "text" : "var"
+      "text" : "let"
     },
     {
       "kind" : "text",

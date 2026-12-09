@@ -1,11 +1,11 @@
 {
   "defaultImplementationsSections" : [
     {
-      "anchor" : "LMDBData-Implementations",
+      "anchor" : "LMDBData-implementations",
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/LMDBData\/init(data:)-6c3xk"
       ],
-      "title" : "LMDBData Implementations"
+      "title" : "LMDBData implementations"
     }
   ],
   "hierarchy" : {

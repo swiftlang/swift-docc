@@ -88,7 +88,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/GroupedSection"
       ],
       "kind" : "relationships",
-      "title" : "Inherited By",
+      "title" : "Inherited by",
       "type" : "inheritedBy"
     },
     {
@@ -101,7 +101,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/TopicsSection"
       ],
       "kind" : "relationships",
-      "title" : "Conforming Types",
+      "title" : "Conforming types",
       "type" : "conformingTypes"
     }
   ],
@@ -129,20 +129,20 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Section\/content"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Type-Properties",
+      "anchor" : "Type-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Section\/title"
       ],
-      "title" : "Type Properties"
+      "title" : "Type properties"
     }
   ],
   "variants" : [

@@ -89,7 +89,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/TutorialSection"
       ],
       "kind" : "relationships",
-      "title" : "Conforming Types",
+      "title" : "Conforming types",
       "type" : "conformingTypes"
     }
   ],
@@ -126,14 +126,14 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Landmark\/markup",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Landmark\/range",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Landmark\/title"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     }
   ],
   "variants" : [

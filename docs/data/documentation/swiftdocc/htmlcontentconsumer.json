@@ -92,12 +92,12 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/HTMLContentConsumer\/consume(mainContent:metadata:forPage:)"
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/HTMLContentConsumer\/consume(pageInfo:forPage:)"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     }
   ],
   "variants" : [
@@ -162,7 +162,7 @@
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/htmlcontentconsumer"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/HTMLContentConsumer/consume(mainContent:metadata:forPage:)": {
+"doc://SwiftDocC/documentation/SwiftDocC/HTMLContentConsumer/consume(pageInfo:forPage:)": {
   "abstract" : [
     {
       "text" : "Consumes the HTML content and metadata for a given page.",
@@ -188,7 +188,7 @@
     },
     {
       "kind" : "externalParam",
-      "text" : "mainContent"
+      "text" : "pageInfo"
     },
     {
       "kind" : "text",
@@ -196,46 +196,21 @@
     },
     {
       "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
-      "text" : "HTMLNode"
+      "preciseIdentifier" : "s:9SwiftDocC12HTMLRendererV",
+      "text" : "HTMLRenderer"
     },
     {
       "kind" : "text",
-      "text" : "?, "
-    },
-    {
-      "kind" : "externalParam",
-      "text" : "metadata"
-    },
-    {
-      "kind" : "text",
-      "text" : ": (title"
-    },
-    {
-      "kind" : "text",
-      "text" : ": "
+      "text" : "."
     },
     {
       "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:SS",
-      "text" : "String"
+      "preciseIdentifier" : "s:9SwiftDocC12HTMLRendererV16RenderedPageInfoV",
+      "text" : "RenderedPageInfo"
     },
     {
       "kind" : "text",
-      "text" : ", description"
-    },
-    {
-      "kind" : "text",
-      "text" : ": "
-    },
-    {
-      "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:SS",
-      "text" : "String"
-    },
-    {
-      "kind" : "text",
-      "text" : "?), "
+      "text" : ", "
     },
     {
       "kind" : "externalParam",
@@ -259,13 +234,13 @@
       "text" : "throws"
     }
   ],
-  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/HTMLContentConsumer\/consume(mainContent:metadata:forPage:)",
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/HTMLContentConsumer\/consume(pageInfo:forPage:)",
   "kind" : "symbol",
   "required" : true,
   "role" : "symbol",
-  "title" : "consume(mainContent:metadata:forPage:)",
+  "title" : "consume(pageInfo:forPage:)",
   "type" : "topic",
-  "url" : "\/documentation\/swiftdocc\/htmlcontentconsumer\/consume(maincontent:metadata:forpage:)"
+  "url" : "\/documentation\/swiftdocc\/htmlcontentconsumer\/consume(pageinfo:forpage:)"
 }
 }
 }

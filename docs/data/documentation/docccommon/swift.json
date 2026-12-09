@@ -33,7 +33,7 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Extended-Structures",
+      "anchor" : "Extended-structures",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/Swift\/Array",
@@ -44,15 +44,15 @@
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/Swift\/String",
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/Swift\/UnsafeRawPointer"
       ],
-      "title" : "Extended Structures"
+      "title" : "Extended structures"
     },
     {
-      "anchor" : "Extended-Enumerations",
+      "anchor" : "Extended-enumerations",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCCommon\/documentation\/DocCCommon\/Swift\/Optional"
       ],
-      "title" : "Extended Enumerations"
+      "title" : "Extended enumerations"
     }
   ],
   "variants" : [

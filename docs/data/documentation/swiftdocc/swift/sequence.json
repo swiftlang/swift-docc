@@ -102,14 +102,14 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Swift\/Sequence\/containsAnyError",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Swift\/Sequence\/containsErrors",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Swift\/Sequence\/plainText"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     }
   ],
   "variants" : [

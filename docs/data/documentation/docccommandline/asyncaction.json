@@ -112,7 +112,7 @@
         "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/PreviewAction"
       ],
       "kind" : "relationships",
-      "title" : "Conforming Types",
+      "title" : "Conforming types",
       "type" : "conformingTypes"
     }
   ],
@@ -136,13 +136,13 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/AsyncAction\/perform(logHandle:)",
         "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/AsyncAction\/performAndHandleResult(logHandle:)"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     }
   ],
   "variants" : [

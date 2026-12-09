@@ -18,7 +18,7 @@
       }
     ],
     "role" : "collectionGroup",
-    "roleHeading" : "API Collection",
+    "roleHeading" : "API collection",
     "title" : "Utility APIs"
   },
   "schemaVersion" : {
@@ -198,11 +198,9 @@
 },
 "doc://SwiftDocC/documentation/SwiftDocC/EnglishLanguage": {
   "abstract" : [
-    {
-      "text" : "Functions providing tools for generating English language.",
-      "type" : "text"
-    }
+
   ],
+  "deprecated" : true,
   "fragments" : [
     {
       "kind" : "keyword",
@@ -266,11 +264,9 @@
 },
 "doc://SwiftDocC/documentation/SwiftDocC/NativeLanguage": {
   "abstract" : [
-    {
-      "text" : "A structure allowing for adding further languages in the future.",
-      "type" : "text"
-    }
+
   ],
+  "deprecated" : true,
   "fragments" : [
     {
       "kind" : "keyword",

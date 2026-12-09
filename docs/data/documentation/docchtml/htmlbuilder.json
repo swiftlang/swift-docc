@@ -1,0 +1,705 @@
+{
+  "hierarchy" : {
+    "paths" : [
+      [
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML"
+      ]
+    ]
+  },
+  "identifier" : {
+    "interfaceLanguage" : "swift",
+    "url" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLBuilder"
+  },
+  "kind" : "symbol",
+  "metadata" : {
+    "externalID" : "s:8DocCHTML11HTMLBuilderV",
+    "fragments" : [
+      {
+        "kind" : "keyword",
+        "text" : "struct"
+      },
+      {
+        "kind" : "text",
+        "text" : " "
+      },
+      {
+        "kind" : "identifier",
+        "text" : "HTMLBuilder"
+      }
+    ],
+    "modules" : [
+      {
+        "name" : "DocCHTML"
+      }
+    ],
+    "navigatorTitle" : [
+      {
+        "kind" : "identifier",
+        "text" : "HTMLBuilder"
+      }
+    ],
+    "remoteSource" : {
+      "fileName" : "HTMLBuilder.swift",
+      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/DocCHTML\/HTMLBuilder.swift#L12"
+    },
+    "role" : "symbol",
+    "roleHeading" : "Structure",
+    "symbolKind" : "struct",
+    "title" : "HTMLBuilder"
+  },
+  "primaryContentSections" : [
+    {
+      "declarations" : [
+        {
+          "languages" : [
+            "swift"
+          ],
+          "platforms" : [
+            "Linux"
+          ],
+          "tokens" : [
+            {
+              "kind" : "attribute",
+              "text" : "@resultBuilder"
+            },
+            {
+              "kind" : "text",
+              "text" : " "
+            },
+            {
+              "kind" : "keyword",
+              "text" : "struct"
+            },
+            {
+              "kind" : "text",
+              "text" : " "
+            },
+            {
+              "kind" : "identifier",
+              "text" : "HTMLBuilder"
+            }
+          ]
+        }
+      ],
+      "kind" : "declarations"
+    }
+  ],
+  "relationshipsSections" : [
+    {
+      "identifiers" : [
+        "doc:\/\/DocCHTML\/s8SendableP"
+      ],
+      "kind" : "relationships",
+      "title" : "Conforms to",
+      "type" : "conformsTo"
+    }
+  ],
+  "schemaVersion" : {
+    "major" : 0,
+    "minor" : 3,
+    "patch" : 0
+  },
+  "sections" : [
+
+  ],
+  "topicSections" : [
+    {
+      "anchor" : "Type-aliases",
+      "generated" : true,
+      "identifiers" : [
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLBuilder\/Component"
+      ],
+      "title" : "Type aliases"
+    },
+    {
+      "anchor" : "Type-methods",
+      "generated" : true,
+      "identifiers" : [
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLBuilder\/buildArray(_:)",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLBuilder\/buildBlock(_:)",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLBuilder\/buildEither(first:)",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLBuilder\/buildEither(second:)",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLBuilder\/buildExpression(_:)-519w9",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLBuilder\/buildExpression(_:)-7bh2y",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLBuilder\/buildExpression(_:)-7f22t",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLBuilder\/buildOptional(_:)"
+      ],
+      "title" : "Type methods"
+    }
+  ],
+  "variants" : [
+    {
+      "paths" : [
+        "\/documentation\/docchtml\/htmlbuilder"
+      ],
+      "traits" : [
+        {
+          "interfaceLanguage" : "swift"
+        }
+      ]
+    }
+  ]
+, 
+"references": {
+"doc://DocCHTML/documentation/DocCHTML": {
+  "abstract" : [
+
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML",
+  "kind" : "symbol",
+  "role" : "collection",
+  "title" : "DocCHTML",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml"
+},
+"doc://DocCHTML/documentation/DocCHTML/HTMLBuilder": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "HTMLBuilder"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLBuilder",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "HTMLBuilder"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "HTMLBuilder",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/htmlbuilder"
+},
+"doc://DocCHTML/documentation/DocCHTML/HTMLBuilder/Component": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "typealias"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "Component"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLBuilder\/Component",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "Component"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "HTMLBuilder.Component",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/htmlbuilder\/component"
+},
+"doc://DocCHTML/documentation/DocCHTML/HTMLBuilder/buildArray(_:)": {
+  "abstract" : [
+    {
+      "text" : "Support ",
+      "type" : "text"
+    },
+    {
+      "code" : "for-in",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : " loops",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "static"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "buildArray"
+    },
+    {
+      "kind" : "text",
+      "text" : "(["
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML11HTMLBuilderV9Componenta",
+      "text" : "Component"
+    },
+    {
+      "kind" : "text",
+      "text" : "]) -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML11HTMLBuilderV9Componenta",
+      "text" : "Component"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLBuilder\/buildArray(_:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "buildArray(_:)",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/htmlbuilder\/buildarray(_:)"
+},
+"doc://DocCHTML/documentation/DocCHTML/HTMLBuilder/buildBlock(_:)": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "static"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "buildBlock"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML11HTMLBuilderV9Componenta",
+      "text" : "Component"
+    },
+    {
+      "kind" : "text",
+      "text" : "...) -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML11HTMLBuilderV9Componenta",
+      "text" : "Component"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLBuilder\/buildBlock(_:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "buildBlock(_:)",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/htmlbuilder\/buildblock(_:)"
+},
+"doc://DocCHTML/documentation/DocCHTML/HTMLBuilder/buildEither(first:)": {
+  "abstract" : [
+    {
+      "text" : "Support ",
+      "type" : "text"
+    },
+    {
+      "code" : "if-else",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : " and ",
+      "type" : "text"
+    },
+    {
+      "code" : "switch",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : " statements.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "static"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "buildEither"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "first"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML11HTMLBuilderV9Componenta",
+      "text" : "Component"
+    },
+    {
+      "kind" : "text",
+      "text" : ") -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML11HTMLBuilderV9Componenta",
+      "text" : "Component"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLBuilder\/buildEither(first:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "buildEither(first:)",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/htmlbuilder\/buildeither(first:)"
+},
+"doc://DocCHTML/documentation/DocCHTML/HTMLBuilder/buildEither(second:)": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "static"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "buildEither"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "second"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML11HTMLBuilderV9Componenta",
+      "text" : "Component"
+    },
+    {
+      "kind" : "text",
+      "text" : ") -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML11HTMLBuilderV9Componenta",
+      "text" : "Component"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLBuilder\/buildEither(second:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "buildEither(second:)",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/htmlbuilder\/buildeither(second:)"
+},
+"doc://DocCHTML/documentation/DocCHTML/HTMLBuilder/buildExpression(_:)-519w9": {
+  "abstract" : [
+    {
+      "text" : "Support strings as expressions",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "static"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "buildExpression"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:SS",
+      "text" : "String"
+    },
+    {
+      "kind" : "text",
+      "text" : ") -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML11HTMLBuilderV9Componenta",
+      "text" : "Component"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLBuilder\/buildExpression(_:)-519w9",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "buildExpression(_:)",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/htmlbuilder\/buildexpression(_:)-519w9"
+},
+"doc://DocCHTML/documentation/DocCHTML/HTMLBuilder/buildExpression(_:)-7bh2y": {
+  "abstract" : [
+    {
+      "text" : "Support arrays as expressions",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "static"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "buildExpression"
+    },
+    {
+      "kind" : "text",
+      "text" : "(["
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    },
+    {
+      "kind" : "text",
+      "text" : "]) -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML11HTMLBuilderV9Componenta",
+      "text" : "Component"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLBuilder\/buildExpression(_:)-7bh2y",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "buildExpression(_:)",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/htmlbuilder\/buildexpression(_:)-7bh2y"
+},
+"doc://DocCHTML/documentation/DocCHTML/HTMLBuilder/buildExpression(_:)-7f22t": {
+  "abstract" : [
+    {
+      "text" : "Support HTML nodes as expressions",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "static"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "buildExpression"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    },
+    {
+      "kind" : "text",
+      "text" : ") -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML11HTMLBuilderV9Componenta",
+      "text" : "Component"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLBuilder\/buildExpression(_:)-7f22t",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "buildExpression(_:)",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/htmlbuilder\/buildexpression(_:)-7f22t"
+},
+"doc://DocCHTML/documentation/DocCHTML/HTMLBuilder/buildOptional(_:)": {
+  "abstract" : [
+    {
+      "text" : "Support ",
+      "type" : "text"
+    },
+    {
+      "code" : "if",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : " statements without an ",
+      "type" : "text"
+    },
+    {
+      "code" : "else",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : " statement.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "static"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "buildOptional"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML11HTMLBuilderV9Componenta",
+      "text" : "Component"
+    },
+    {
+      "kind" : "text",
+      "text" : "?) -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML11HTMLBuilderV9Componenta",
+      "text" : "Component"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLBuilder\/buildOptional(_:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "buildOptional(_:)",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/htmlbuilder\/buildoptional(_:)"
+},
+"doc://DocCHTML/s8SendableP": {
+  "identifier" : "doc:\/\/DocCHTML\/s8SendableP",
+  "title" : "Swift.Sendable",
+  "type" : "unresolvable"
+}
+}
+}

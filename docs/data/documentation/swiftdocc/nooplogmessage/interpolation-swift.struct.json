@@ -84,7 +84,7 @@
         "doc:\/\/SwiftDocC\/s27StringInterpolationProtocolP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -106,7 +106,7 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/NoOpLogMessage\/Interpolation-swift.struct\/appendInterpolation(_:align:privacy:)-1r4x7",
@@ -119,7 +119,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/NoOpLogMessage\/Interpolation-swift.struct\/appendInterpolation(_:privacy:attributes:)-70pp9",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/NoOpLogMessage\/Interpolation-swift.struct\/appendLiteral(_:)"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     }
   ],
   "variants" : [

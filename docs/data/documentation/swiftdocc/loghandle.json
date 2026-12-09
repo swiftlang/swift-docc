@@ -108,7 +108,7 @@
         "doc:\/\/SwiftDocC\/s16TextOutputStreamP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -130,7 +130,7 @@
       "title" : "Classes"
     },
     {
-      "anchor" : "Enumeration-Cases",
+      "anchor" : "Enumeration-cases",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/LogHandle\/file(_:)",
@@ -139,15 +139,15 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/LogHandle\/standardError",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/LogHandle\/standardOutput"
       ],
-      "title" : "Enumeration Cases"
+      "title" : "Enumeration cases"
     },
     {
-      "anchor" : "Instance-Methods",
+      "anchor" : "Instance-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/LogHandle\/write(_:)"
       ],
-      "title" : "Instance Methods"
+      "title" : "Instance methods"
     }
   ],
   "variants" : [

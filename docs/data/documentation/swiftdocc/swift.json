@@ -33,21 +33,21 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Extended-Protocols",
+      "anchor" : "Extended-protocols",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Swift\/Sequence",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Swift\/StringProtocol"
       ],
-      "title" : "Extended Protocols"
+      "title" : "Extended protocols"
     },
     {
-      "anchor" : "Extended-Structures",
+      "anchor" : "Extended-structures",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Swift\/String"
       ],
-      "title" : "Extended Structures"
+      "title" : "Extended structures"
     }
   ],
   "variants" : [

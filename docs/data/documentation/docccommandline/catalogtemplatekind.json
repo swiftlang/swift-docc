@@ -96,10 +96,11 @@
         "doc:\/\/DocCCommandLine\/14ArgumentParser013ExpressibleByA0P",
         "doc:\/\/DocCCommandLine\/SQ",
         "doc:\/\/DocCCommandLine\/SH",
-        "doc:\/\/DocCCommandLine\/SY"
+        "doc:\/\/DocCCommandLine\/SY",
+        "doc:\/\/DocCCommandLine\/s16SendableMetatypeP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -113,13 +114,13 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Enumeration-Cases",
+      "anchor" : "Enumeration-cases",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/CatalogTemplateKind\/articleOnly",
         "doc:\/\/DocCCommandLine\/documentation\/DocCCommandLine\/CatalogTemplateKind\/tutorial"
       ],
-      "title" : "Enumeration Cases"
+      "title" : "Enumeration cases"
     },
     {
       "anchor" : "Initializers",
@@ -313,6 +314,11 @@
   "title" : "CatalogTemplateKind.tutorial",
   "type" : "topic",
   "url" : "\/documentation\/docccommandline\/catalogtemplatekind\/tutorial"
+},
+"doc://DocCCommandLine/s16SendableMetatypeP": {
+  "identifier" : "doc:\/\/DocCCommandLine\/s16SendableMetatypeP",
+  "title" : "Swift.SendableMetatype",
+  "type" : "unresolvable"
 }
 }
 }

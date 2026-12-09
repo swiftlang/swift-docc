@@ -89,13 +89,13 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Swift\/StringProtocol\/appendingTrailingSlash",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Swift\/StringProtocol\/removingLeadingSlash"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     }
   ],
   "variants" : [

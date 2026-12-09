@@ -92,7 +92,7 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Enumeration-Cases",
+      "anchor" : "Enumeration-cases",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/RenderableDirective\/image(source:alt:caption:)",
@@ -100,7 +100,7 @@
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/RenderableDirective\/small",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/RenderableDirective\/tabNavigator(tabs:)"
       ],
-      "title" : "Enumeration Cases"
+      "title" : "Enumeration cases"
     }
   ],
   "variants" : [

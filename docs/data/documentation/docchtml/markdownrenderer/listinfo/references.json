@@ -20,7 +20,7 @@
   },
   "kind" : "symbol",
   "metadata" : {
-    "externalID" : "s:8DocCHTML16MarkdownRendererV8ListInfoV10referencesSaySSGvp",
+    "externalID" : "s:8DocCHTML16MarkdownRendererV8ListInfoV10referencesSaySS_0A7CCommon22ConditionalConformanceVSgtGvp",
     "fragments" : [
       {
         "kind" : "keyword",
@@ -36,7 +36,7 @@
       },
       {
         "kind" : "text",
-        "text" : ": ["
+        "text" : ": [("
       },
       {
         "kind" : "typeIdentifier",
@@ -45,7 +45,16 @@
       },
       {
         "kind" : "text",
-        "text" : "]"
+        "text" : ", "
+      },
+      {
+        "kind" : "typeIdentifier",
+        "preciseIdentifier" : "s:10DocCCommon22ConditionalConformanceV",
+        "text" : "ConditionalConformance"
+      },
+      {
+        "kind" : "text",
+        "text" : "?)]"
       }
     ],
     "modules" : [
@@ -55,7 +64,7 @@
     ],
     "remoteSource" : {
       "fileName" : "MarkdownRenderer+Relationships.swift",
-      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/DocCHTML\/MarkdownRenderer+Relationships.swift#L19"
+      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/DocCHTML\/MarkdownRenderer+Relationships.swift#L21"
     },
     "role" : "symbol",
     "roleHeading" : "Instance Property",
@@ -87,7 +96,7 @@
             },
             {
               "kind" : "text",
-              "text" : ": ["
+              "text" : ": [("
             },
             {
               "kind" : "typeIdentifier",
@@ -96,12 +105,42 @@
             },
             {
               "kind" : "text",
-              "text" : "]"
+              "text" : ", "
+            },
+            {
+              "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/ConditionalConformance",
+              "kind" : "typeIdentifier",
+              "preciseIdentifier" : "s:10DocCCommon22ConditionalConformanceV",
+              "text" : "ConditionalConformance"
+            },
+            {
+              "kind" : "text",
+              "text" : "?)]"
             }
           ]
         }
       ],
       "kind" : "declarations"
+    },
+    {
+      "content" : [
+        {
+          "anchor" : "discussion",
+          "level" : 2,
+          "text" : "Discussion",
+          "type" : "heading"
+        },
+        {
+          "inlineContent" : [
+            {
+              "text" : "If text describing the conformance constraints should be shown, include the ConditionalConformance in the tuple.",
+              "type" : "text"
+            }
+          ],
+          "type" : "paragraph"
+        }
+      ],
+      "kind" : "content"
     }
   ],
   "schemaVersion" : {
@@ -126,6 +165,37 @@
   ]
 , 
 "references": {
+"doc://DocCCommon/documentation/DocCCommon/ConditionalConformance": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "ConditionalConformance"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/ConditionalConformance",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "text",
+      "text" : "ConditionalConformance"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "ConditionalConformance",
+  "type" : "topic",
+  "url" : "\/documentation\/docccommon\/conditionalconformance"
+},
 "doc://DocCHTML/documentation/DocCHTML": {
   "abstract" : [
 
@@ -275,7 +345,7 @@
     },
     {
       "kind" : "text",
-      "text" : ": ["
+      "text" : ": [("
     },
     {
       "kind" : "typeIdentifier",
@@ -284,7 +354,16 @@
     },
     {
       "kind" : "text",
-      "text" : "]"
+      "text" : ", "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:10DocCCommon22ConditionalConformanceV",
+      "text" : "ConditionalConformance"
+    },
+    {
+      "kind" : "text",
+      "text" : "?)]"
     }
   ],
   "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/ListInfo\/references",

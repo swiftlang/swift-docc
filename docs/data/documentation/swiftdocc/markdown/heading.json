@@ -85,7 +85,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Landmark"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -99,12 +99,12 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Default-Implementations",
+      "anchor" : "Default-implementations",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Markdown\/Heading\/Landmark-Implementations"
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Markdown\/Heading\/Landmark-implementations"
       ],
-      "title" : "Default Implementations"
+      "title" : "Default implementations"
     }
   ],
   "variants" : [
@@ -212,14 +212,14 @@
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/markdown\/heading"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/Markdown/Heading/Landmark-Implementations": {
+"doc://SwiftDocC/documentation/SwiftDocC/Markdown/Heading/Landmark-implementations": {
   "abstract" : [
 
   ],
-  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Markdown\/Heading\/Landmark-Implementations",
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Markdown\/Heading\/Landmark-implementations",
   "kind" : "article",
   "role" : "collectionGroup",
-  "title" : "Landmark Implementations",
+  "title" : "Landmark implementations",
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/markdown\/heading\/landmark-implementations"
 }

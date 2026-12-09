@@ -132,16 +132,6 @@
       "kind" : "declarations"
     }
   ],
-  "relationshipsSections" : [
-    {
-      "identifiers" : [
-        "doc:\/\/DocCHTML\/s8SendableP"
-      ],
-      "kind" : "relationships",
-      "title" : "Conforms To",
-      "type" : "conformsTo"
-    }
-  ],
   "schemaVersion" : {
     "major" : 0,
     "minor" : 3,
@@ -160,13 +150,13 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/ListInfo\/references",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/ListInfo\/title"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     }
   ],
   "variants" : [
@@ -346,7 +336,7 @@
     },
     {
       "kind" : "text",
-      "text" : ": ["
+      "text" : ": [("
     },
     {
       "kind" : "typeIdentifier",
@@ -355,7 +345,16 @@
     },
     {
       "kind" : "text",
-      "text" : "])"
+      "text" : ", "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:10DocCCommon22ConditionalConformanceV",
+      "text" : "ConditionalConformance"
+    },
+    {
+      "kind" : "text",
+      "text" : "?)])"
     }
   ],
   "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/ListInfo\/init(title:references:)",
@@ -387,7 +386,7 @@
     },
     {
       "kind" : "text",
-      "text" : ": ["
+      "text" : ": [("
     },
     {
       "kind" : "typeIdentifier",
@@ -396,7 +395,16 @@
     },
     {
       "kind" : "text",
-      "text" : "]"
+      "text" : ", "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:10DocCCommon22ConditionalConformanceV",
+      "text" : "ConditionalConformance"
+    },
+    {
+      "kind" : "text",
+      "text" : "?)]"
     }
   ],
   "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/ListInfo\/references",
@@ -446,11 +454,6 @@
   "title" : "title",
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/markdownrenderer\/listinfo\/title"
-},
-"doc://DocCHTML/s8SendableP": {
-  "identifier" : "doc:\/\/DocCHTML\/s8SendableP",
-  "title" : "Swift.Sendable",
-  "type" : "unresolvable"
 }
 }
 }

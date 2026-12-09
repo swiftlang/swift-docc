@@ -100,7 +100,7 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/HTTPParameter\/contents",
@@ -109,7 +109,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/HTTPParameter\/source",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/HTTPParameter\/symbol"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     }
   ],
   "variants" : [

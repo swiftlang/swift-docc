@@ -429,6 +429,7 @@
       "anchor" : "Variables",
       "generated" : true,
       "identifiers" : [
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/shouldPrettyPrintOutputHTML",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/shouldPrettyPrintOutputJSON"
       ],
       "title" : "Variables"
@@ -442,7 +443,7 @@
       "title" : "Functions"
     },
     {
-      "anchor" : "Type-Aliases",
+      "anchor" : "Type-aliases",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/BundleDiscoveryOptions",
@@ -453,7 +454,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Lock",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/MetricValue"
       ],
-      "title" : "Type Aliases"
+      "title" : "Type aliases"
     },
     {
       "anchor" : "Enumerations",
@@ -471,7 +472,7 @@
       "title" : "Enumerations"
     },
     {
-      "anchor" : "Extended-Modules",
+      "anchor" : "Extended-modules",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/FoundationEssentials",
@@ -479,7 +480,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/Swift",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/SymbolKit"
       ],
-      "title" : "Extended Modules"
+      "title" : "Extended modules"
     }
   ],
   "variants" : [
@@ -4412,14 +4413,54 @@
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/autoreleasepool(_:)"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/shouldPrettyPrintOutputJSON": {
+"doc://SwiftDocC/documentation/SwiftDocC/shouldPrettyPrintOutputHTML": {
   "abstract" : [
-
+    {
+      "text" : "An environmental variable to control the output formatting of HTML.",
+      "type" : "text"
+    }
   ],
   "fragments" : [
     {
       "kind" : "keyword",
-      "text" : "var"
+      "text" : "let"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "shouldPrettyPrintOutputHTML"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:Sb",
+      "text" : "Bool"
+    }
+  ],
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/shouldPrettyPrintOutputHTML",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "shouldPrettyPrintOutputHTML",
+  "type" : "topic",
+  "url" : "\/documentation\/swiftdocc\/shouldprettyprintoutputhtml"
+},
+"doc://SwiftDocC/documentation/SwiftDocC/shouldPrettyPrintOutputJSON": {
+  "abstract" : [
+    {
+      "text" : "An environmental variable to control the output formatting of the encoded render JSON.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "let"
     },
     {
       "kind" : "text",

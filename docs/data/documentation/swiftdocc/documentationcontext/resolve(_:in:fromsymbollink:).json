@@ -102,7 +102,7 @@
     ],
     "remoteSource" : {
       "fileName" : "DocumentationContext.swift",
-      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/SwiftDocC\/Infrastructure\/DocumentationContext.swift#L3072"
+      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/SwiftDocC\/Infrastructure\/DocumentationContext.swift#L3073"
     },
     "role" : "symbol",
     "roleHeading" : "Instance Method",
@@ -318,7 +318,7 @@
         {
           "anchor" : "return-value",
           "level" : 2,
-          "text" : "Return Value",
+          "text" : "Return value",
           "type" : "heading"
         },
         {

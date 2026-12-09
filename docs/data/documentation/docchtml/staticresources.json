@@ -88,7 +88,7 @@
         "doc:\/\/DocCHTML\/s8SendableP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -110,13 +110,14 @@
       "title" : "Structures"
     },
     {
-      "anchor" : "Type-Properties",
+      "anchor" : "Type-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/StaticResources\/allFiles",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/StaticResources\/highlightScript",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/StaticResources\/navigatorScript"
       ],
-      "title" : "Type Properties"
+      "title" : "Type properties"
     }
   ],
   "variants" : [
@@ -263,6 +264,57 @@
   "title" : "allFiles",
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/staticresources\/allfiles"
+},
+"doc://DocCHTML/documentation/DocCHTML/StaticResources/highlightScript": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "static"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "let"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "highlightScript"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML15StaticResourcesO",
+      "text" : "StaticResources"
+    },
+    {
+      "kind" : "text",
+      "text" : "."
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML15StaticResourcesO4FileV",
+      "text" : "File"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/StaticResources\/highlightScript",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "highlightScript",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/staticresources\/highlightscript"
 },
 "doc://DocCHTML/documentation/DocCHTML/StaticResources/navigatorScript": {
   "abstract" : [

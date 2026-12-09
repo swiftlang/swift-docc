@@ -12,7 +12,7 @@
   },
   "identifier" : {
     "interfaceLanguage" : "swift",
-    "url" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SymbolKit\/SymbolGraph\/Relationship\/SourceOrigin\/FastJSONDecodable-Implementations"
+    "url" : "doc:\/\/DocCCommon\/documentation\/DocCCommon\/SymbolKit\/SymbolGraph\/Relationship\/SourceOrigin\/FastJSONDecodable-implementations"
   },
   "kind" : "article",
   "metadata" : {
@@ -22,8 +22,8 @@
       }
     ],
     "role" : "collectionGroup",
-    "roleHeading" : "API Collection",
-    "title" : "FastJSONDecodable Implementations"
+    "roleHeading" : "API collection",
+    "title" : "FastJSONDecodable implementations"
   },
   "schemaVersion" : {
     "major" : 0,

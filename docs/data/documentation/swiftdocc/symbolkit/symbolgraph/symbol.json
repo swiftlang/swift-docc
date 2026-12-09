@@ -15,7 +15,7 @@
   "kind" : "symbol",
   "metadata" : {
     "extendedModule" : "SymbolKit",
-    "externalID" : "s:e:s:e:s:9SymbolKit0A5GraphV0A0V14KindIdentifierV9SwiftDocCE05swiftA17CouldHaveChildrenSbvp",
+    "externalID" : "s:e:s:e:s:9SymbolKit0A5GraphV0A0V13AccessControlV9SwiftDocCE5level33_C30548A266A6713E0481A780329E4000LLSiSgvp",
     "modules" : [
       {
         "name" : "SwiftDocC",
@@ -45,7 +45,7 @@
   ],
   "topicSections" : [
     {
-      "anchor" : "Extended-Structures",
+      "anchor" : "Extended-structures",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/SymbolKit\/SymbolGraph\/Symbol\/AccessControl",
@@ -53,7 +53,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/SymbolKit\/SymbolGraph\/Symbol\/FunctionSignature",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/SymbolKit\/SymbolGraph\/Symbol\/KindIdentifier"
       ],
-      "title" : "Extended Structures"
+      "title" : "Extended structures"
     }
   ],
   "variants" : [

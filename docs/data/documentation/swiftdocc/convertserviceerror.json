@@ -94,7 +94,7 @@
         "doc:\/\/SwiftDocC\/s16SendableMetatypeP"
       ],
       "kind" : "relationships",
-      "title" : "Conforms To",
+      "title" : "Conforms to",
       "type" : "conformsTo"
     }
   ],
@@ -116,17 +116,17 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/ConvertServiceError\/description",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/ConvertServiceError\/errorDescription",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/ConvertServiceError\/identifier"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     },
     {
-      "anchor" : "Type-Methods",
+      "anchor" : "Type-methods",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/ConvertServiceError\/conversionError(underlyingError:)",
@@ -134,7 +134,7 @@
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/ConvertServiceError\/invalidResponseMessage(underlyingError:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/ConvertServiceError\/missingPayload()"
       ],
-      "title" : "Type Methods"
+      "title" : "Type methods"
     }
   ],
   "variants" : [

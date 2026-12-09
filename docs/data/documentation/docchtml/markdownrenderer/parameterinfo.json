@@ -150,13 +150,13 @@
       "title" : "Initializers"
     },
     {
-      "anchor" : "Instance-Properties",
+      "anchor" : "Instance-properties",
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/ParameterInfo\/content",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/ParameterInfo\/name"
       ],
-      "title" : "Instance Properties"
+      "title" : "Instance properties"
     }
   ],
   "variants" : [

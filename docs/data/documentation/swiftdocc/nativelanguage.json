@@ -1,8 +1,13 @@
 {
-  "abstract" : [
+  "deprecationSummary" : [
     {
-      "text" : "A structure allowing for adding further languages in the future.",
-      "type" : "text"
+      "inlineContent" : [
+        {
+          "text" : "This deprecated API will be removed after 6.6 is released.",
+          "type" : "text"
+        }
+      ],
+      "type" : "paragraph"
     }
   ],
   "hierarchy" : {
@@ -46,7 +51,7 @@
     ],
     "remoteSource" : {
       "fileName" : "NativeLanguage.swift",
-      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/SwiftDocC\/Utility\/Language\/NativeLanguage.swift#L19"
+      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/SwiftDocC\/Utility\/Language\/NativeLanguage.swift#L12"
     },
     "role" : "symbol",
     "roleHeading" : "Structure",
@@ -130,11 +135,9 @@
 },
 "doc://SwiftDocC/documentation/SwiftDocC/EnglishLanguage": {
   "abstract" : [
-    {
-      "text" : "Functions providing tools for generating English language.",
-      "type" : "text"
-    }
+
   ],
+  "deprecated" : true,
   "fragments" : [
     {
       "kind" : "keyword",
@@ -164,11 +167,9 @@
 },
 "doc://SwiftDocC/documentation/SwiftDocC/NativeLanguage": {
   "abstract" : [
-    {
-      "text" : "A structure allowing for adding further languages in the future.",
-      "type" : "text"
-    }
+
   ],
+  "deprecated" : true,
   "fragments" : [
     {
       "kind" : "keyword",
