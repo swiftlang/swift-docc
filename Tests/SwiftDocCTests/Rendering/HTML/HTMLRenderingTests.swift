@@ -927,6 +927,7 @@ struct HTMLRenderingTests {
         }
 
         let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
         let reference = try #require(context.documentationCache.reference(symbolID: "synthesized-id"))
         let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
 
@@ -961,6 +962,63 @@ struct HTMLRenderingTests {
         """)
         // The same abstract is used for the page's `<meta name="description">`.
         #expect(pageInfo.metadata.plainDescription == "Inherited from `SomeProtocol.doSomething()`.")
+    }
+    
+    @Test
+    func firstLevelHeadingReplacesOverviewHeading() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: [
+                makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], docComment: """
+                A doc comment with a first-level heading for content 
+                
+                # One
+                Some content under a heading 
+                
+                ## Two
+                Some content in a subheading
+                """)
+            ]))
+        }
+
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.map(\.identifier) == [], "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
+
+        var renderer = makeHTMLRenderer(for: reference, in: context)
+        let pageInfo = renderer.renderSymbol(symbol)
+        let html = try #require(pageInfo.prettyHTMLString)
+        #expect(html == """
+        <article>
+          <section>
+            <nav id="breadcrumbs">
+              <ul>
+                <li>
+                  <a href="../index.html">ModuleName</a>
+                </li>
+                <li>SomeClass</li>
+              </ul>
+            </nav>
+            <hgroup>
+              <p>Class</p>
+              <h1>
+                Some<wbr>Class
+              </h1>
+            </hgroup>
+            <p>A doc comment with a first-level heading for content</p>
+          </section>
+          <section id="One">
+            <h2>
+              <a href="#One">One</a>
+            </h2>
+            <p>Some content under a heading</p>
+            <h3 id="Two">
+              <a href="#Two">Two</a>
+            </h3>
+            <p>Some content in a subheading</p>
+          </section>
+        </article>
+        """)
     }
 
     @Test
