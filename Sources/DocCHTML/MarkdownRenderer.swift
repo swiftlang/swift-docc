@@ -706,7 +706,7 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
         return output
     }
     
-    private mutating func _visitSequenceIntoNewAllocationAndFlatteningSingleParagraph(_ container: some Collection<any Markup>) -> [HTMLNode] {
+    mutating func _visitSequenceIntoNewAllocationAndFlatteningSingleParagraph(_ container: some Collection<any Markup>) -> [HTMLNode] {
         var output: [HTMLNode] = []
         
         if container.count == 1, let paragraph = container.first as? Paragraph {
