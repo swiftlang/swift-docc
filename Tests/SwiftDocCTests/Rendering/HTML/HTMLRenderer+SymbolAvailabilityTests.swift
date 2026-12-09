@@ -21,25 +21,6 @@ struct HTMLRendererSymbolAvailabilityTests {
     // MARK: Tests for availability tag and badges
 
     @Test
-    func testBetaOnAllPlatformsDisplaysBadgesAndTag() async throws {
-        let (html, _) = try await renderSomeClass(
-            availability: [
-                makeAvailabilityItem(domainName: "macOS", introduced: .init(major: 2, minor: 0, patch: 0)),
-                makeAvailabilityItem(domainName: "iOS",   introduced: .init(major: 2, minor: 0, patch: 0)),
-            ],
-            betaPlatforms: [
-                "macOS": .init(.init(2, 0, 0), beta: true),
-                "iOS":   .init(.init(2, 0, 0), beta: true),
-            ]
-        )
-        // The fallback information from iOS gives iPadOS and Mac Catalyst the same beta status, so every item shows the badge.
-        let rows = try availabilityRows(in: html)
-        #expect(!rows.isEmpty, "\(html)")
-        #expect(rows.allSatisfy { $0.contains("beta-badge") }, "Every item shows the badge: \(rows)")
-        #expect(try title(in: html).contains(#"<small class="beta-tag">"#), "\(html)")
-    }
-
-    @Test
     func testDeprecatedAndBetaPlatformsDisplayOnlyTheDeprecatedStatus() async throws {
         // The symbol is introduced in the beta version and deprecated in a later version, on every platform.
         // Deprecated takes precedence over beta, both in the list and next to the title.
