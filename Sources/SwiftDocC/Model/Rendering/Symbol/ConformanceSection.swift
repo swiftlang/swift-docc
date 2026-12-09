@@ -60,6 +60,12 @@ public struct ConformanceSection: Codable, Equatable {
 extension ConditionalConformance {
     /// Creates the conditional conformance for the given symbol reference using information from the DocumentationContext.
     ///
+    /// The constraints come from one of two sources:
+    /// - `collectedConstraints[reference]`: describing when a type conforms to the protocol that `reference` refers to.
+    ///   Pass the constraints that were collected while processing the relationships of the page that links to `reference`.
+    /// - The symbol's own constraints: describing when the symbol itself is available.
+    ///   Pass `nil` to use these exclusively, for example when describing the current page's own symbol.
+    ///
     /// Returns `nil` if the reference isn't a known symbol, if it has no constraints,
     /// or if none of its constraints are render-significant (e.g. always true constraints on `Self`).
     ///
@@ -69,10 +75,10 @@ extension ConditionalConformance {
     ///   - context: The context that the symbol is a part of.
     init?(
         for reference: ResolvedTopicReference,
-        collectedConstraints: [TopicReference: [SymbolGraph.Symbol.Swift.GenericConstraint]],
+        collectedConstraints: [TopicReference: [SymbolGraph.Symbol.Swift.GenericConstraint]]?,
         context: DocumentationContext
     ) {
-        let collected = collectedConstraints[.successfullyResolved(reference)]
+        let collected = collectedConstraints?[.successfullyResolved(reference)]
 
         guard let node = try? context.entity(with: reference), let symbol = node.symbol else {
             // Couldn't find a local node for this reference. If it's an external symbol, such as a protocol from a dependency,
