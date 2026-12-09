@@ -44,12 +44,7 @@ struct HTMLRenderingTests {
         #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
         
         let reference = try #require(context.soleRootModuleReference)
-        let article = try #require(context.documentationCache[reference]?.semantic as? Article)
-        
-        var renderer = makeHTMLRenderer(for: reference, in: context)
-        let pageInfo = renderer.renderArticle(article)
-        
-        let html = try #require(pageInfo.prettyHTMLString)
+        let html = try prettyHTMLString(reference: reference, in: context)
         #expect(html == """
         <article>
           <section id="hero" class="article">
@@ -94,13 +89,7 @@ struct HTMLRenderingTests {
         #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
         
         do {
-            let reference = try #require(context.documentationCache.reference(symbolID: "struct-id"))
-            let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
-            
-            var renderer = makeHTMLRenderer(for: reference, in: context)
-            let pageInfo = renderer.renderSymbol(symbol)
-            
-            let html = try #require(pageInfo.prettyHTMLString)
+            let html = try prettyHTMLString(symbolID: "struct-id", in: context)
             #expect(html == """
             <article>
               <section>
@@ -141,13 +130,7 @@ struct HTMLRenderingTests {
         }
         
         do {
-            let reference = try #require(context.documentationCache.reference(symbolID: "protocol-id"))
-            let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
-            
-            var renderer = makeHTMLRenderer(for: reference, in: context)
-            let pageInfo = renderer.renderSymbol(symbol)
-            
-            let html = try #require(pageInfo.prettyHTMLString)
+            let html = try prettyHTMLString(symbolID: "protocol-id", in: context)
             #expect(html == """
             <article>
               <section>
@@ -252,13 +235,7 @@ struct HTMLRenderingTests {
         }
         
         do {
-            let reference = try #require(context.documentationCache.reference(symbolID: "base-class-id"))
-            let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
-            
-            var renderer = makeHTMLRenderer(for: reference, in: context)
-            let pageInfo = renderer.renderSymbol(symbol)
-            
-            let html = try #require(pageInfo.prettyHTMLString)
+            let html = try prettyHTMLString(symbolID: "base-class-id", in: context)
             #expect(html == """
             <article>
               <section>
@@ -318,13 +295,7 @@ struct HTMLRenderingTests {
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
         
-        let reference = try #require(context.documentationCache.reference(symbolID: "sub-class-id"))
-        let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
-        
-        var renderer = makeHTMLRenderer(for: reference, in: context)
-        let pageInfo = renderer.renderSymbol(symbol)
-        
-        let html = try #require(pageInfo.prettyHTMLString)
+        let html = try prettyHTMLString(symbolID: "sub-class-id", in: context)
         #expect(html == """
         <article>
           <section>
@@ -392,13 +363,7 @@ struct HTMLRenderingTests {
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
         
-        let reference = try #require(context.documentationCache.reference(symbolID: "requirement-id"))
-        let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
-        
-        var renderer = makeHTMLRenderer(for: reference, in: context)
-        let pageInfo = renderer.renderSymbol(symbol)
-        
-        let html = try #require(pageInfo.prettyHTMLString)
+        let html = try prettyHTMLString(symbolID: "requirement-id", in: context)
         #expect(html == """
         <article>
           <section>
@@ -479,15 +444,8 @@ struct HTMLRenderingTests {
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
 
-        func renderedHTML(symbolID: String) throws -> String {
-            let reference = try #require(context.documentationCache.reference(symbolID: symbolID))
-            let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
-            var renderer = makeHTMLRenderer(for: reference, in: context)
-            return try #require(renderer.renderSymbol(symbol).prettyHTMLString)
-        }
-
         // The doSomething() function should show an "Available when.." + constraint.
-        let constrained = try renderedHTML(symbolID: "constrained-id")
+        let constrained = try prettyHTMLString(symbolID: "constrained-id", in: context)
         #expect(constrained == """
         <article>
           <section>
@@ -516,7 +474,7 @@ struct HTMLRenderingTests {
         """)
 
         // The doSomethingElse() function should not show a constraint.
-        let unconstrained = try renderedHTML(symbolID: "unconstrained-id")
+        let unconstrained = try prettyHTMLString(symbolID: "unconstrained-id", in: context)
         #expect(!unconstrained.contains("Available when"), "\(unconstrained)")
     }
 
@@ -549,13 +507,7 @@ struct HTMLRenderingTests {
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
         
-        let symbolReference = try #require(context.documentationCache.reference(symbolID: "struct-id"))
-        let symbol = try #require(context.documentationCache[symbolReference]?.semantic as? Symbol)
-        
-        var symbolRenderer = makeHTMLRenderer(for: symbolReference, in: context)
-        let symbolPageInfo = symbolRenderer.renderSymbol(symbol)
-        
-        let symbolHTML = try #require(symbolPageInfo.prettyHTMLString)
+        let symbolHTML = try prettyHTMLString(symbolID: "struct-id", in: context)
         #expect(symbolHTML == """
         <article>
           <section>
@@ -612,12 +564,7 @@ struct HTMLRenderingTests {
         """)
         
         let collectionReference = try #require(context.documentationCache.allReferences.first(where: { $0.lastPathComponent == "SomeProtocol-implementations" }))
-        let article = try #require(context.documentationCache[collectionReference]?.semantic as? Article)
-        
-        var collectionRenderer = makeHTMLRenderer(for: collectionReference, in: context)
-        let collectionPageInfo = collectionRenderer.renderArticle(article)
-        
-        let collectionHTML = try #require(collectionPageInfo.prettyHTMLString)
+        let collectionHTML = try prettyHTMLString(reference: collectionReference, in: context)
         #expect(collectionHTML == """
         <article>
           <section id="hero" class="api-collection">
@@ -684,17 +631,11 @@ struct HTMLRenderingTests {
             - ``SecondClass``
             """)
         }
-        
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
         
         let reference = try #require(context.soleRootModuleReference)
-        let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
-        
-        var renderer = makeHTMLRenderer(for: reference, in: context)
-        let pageInfo = renderer.renderSymbol(symbol)
-        
-        let html = try #require(pageInfo.prettyHTMLString)
+        let html = try prettyHTMLString(reference: reference, in: context)
         #expect(html == """
         <article>
           <section id="hero" class="module">
@@ -784,18 +725,11 @@ struct HTMLRenderingTests {
             - ``Something/third``
             """)
         }
-        
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
         
         do {
-            let reference = try #require(context.documentationCache.reference(symbolID: "member-1-id"))
-            let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
-            
-            var renderer = makeHTMLRenderer(for: reference, in: context)
-            let pageInfo = renderer.renderSymbol(symbol)
-            
-            let html = try #require(pageInfo.prettyHTMLString)
+            let html = try prettyHTMLString(symbolID: "member-1-id", in: context)
             #expect(html == """
             <article>
               <section>
@@ -846,12 +780,7 @@ struct HTMLRenderingTests {
         
         do {
             let reference = try #require(context.documentationCache.allReferences.first(where: { $0.lastPathComponent == "Article" }))
-            let article = try #require(context.documentationCache[reference]?.semantic as? Article)
-            
-            var renderer = makeHTMLRenderer(for: reference, in: context)
-            let pageInfo = renderer.renderArticle(article)
-            
-            let html = try #require(pageInfo.prettyHTMLString)
+            let html = try prettyHTMLString(reference: reference, in: context)
             #expect(html == """
             <article>
               <section id="hero" class="article">
@@ -925,8 +854,9 @@ struct HTMLRenderingTests {
                 ])
             ]))
         }
-
         let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
+        
         let reference = try #require(context.documentationCache.reference(symbolID: "synthesized-id"))
         let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
 
@@ -975,13 +905,10 @@ struct HTMLRenderingTests {
                 .init("extension-member-id", .memberOf, "struct-id")
             ]))
         }
-
         let context = try await load(catalog: catalog)
-        let reference = try #require(context.documentationCache.reference(symbolID: "extension-member-id"))
-        let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
+        #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
 
-        var renderer = makeHTMLRenderer(for: reference, in: context)
-        let html = try #require(renderer.renderSymbol(symbol).prettyHTMLString)
+        let html = try prettyHTMLString(symbolID: "extension-member-id", in: context)
         #expect(html == """
         <article>
           <section>
@@ -1046,12 +973,7 @@ struct HTMLRenderingTests {
         #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
 
         let reference = try #require(context.soleRootModuleReference)
-        let article = try #require(context.documentationCache[reference]?.semantic as? Article)
-
-        var renderer = makeHTMLRenderer(for: reference, in: context)
-        let pageInfo = renderer.renderArticle(article)
-
-        let html = try #require(pageInfo.prettyHTMLString)
+        let html = try prettyHTMLString(reference: reference, in: context)
         // Each tab navigator uses its own `name` so that the tabs of different navigators don't close each other.
         #expect(html.contains(#"<details name="tabnavigator-5" style="--index: 1" open>"#), "\(html)")
         #expect(html.contains(#"<details name="tabnavigator-16" style="--index: 1" open>"#), "\(html)")
@@ -1075,6 +997,27 @@ struct HTMLRenderingTests {
 
     private func makeHTMLRenderer(for reference: ResolvedTopicReference, in context: DocumentationContext) -> HTMLRenderer {
         HTMLRenderer(reference: reference, context: context, jsonRenderContext: .init(documentationContext: context), goal: .richness, featureFlags: context.configuration.featureFlags)
+    }
+    
+    private func prettyHTMLString(symbolID: String, in context: DocumentationContext, sourceLocation: Testing.SourceLocation = #_sourceLocation) throws -> String {
+        let reference = try #require(context.documentationCache.reference(symbolID: symbolID), sourceLocation: sourceLocation)
+        return try prettyHTMLString(reference: reference, in: context, sourceLocation: sourceLocation)
+    }
+    
+    private func prettyHTMLString(reference: ResolvedTopicReference, in context: DocumentationContext, sourceLocation: Testing.SourceLocation = #_sourceLocation) throws -> String {
+        let node = try #require(context.documentationCache[reference], sourceLocation: sourceLocation)
+        var renderer = makeHTMLRenderer(for: reference, in: context)
+        let pageInfo: HTMLRenderer.RenderedPageInfo
+        if let symbol = node.semantic as? Symbol {
+            pageInfo = renderer.renderSymbol(symbol)
+        } else if let article = node.semantic as? Article {
+            pageInfo = renderer.renderArticle(article)
+        } else {
+            Issue.record("Page at '\(reference.absoluteString)' is neither a symbol or an article", sourceLocation: sourceLocation)
+            return ""
+        }
+        
+        return try #require(pageInfo.prettyHTMLString, sourceLocation: sourceLocation)
     }
 }
 
