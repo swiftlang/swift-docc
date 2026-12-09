@@ -399,9 +399,8 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     /// into nodes representing this HTML structure
     /// ```
     /// <picture>
-    ///   <source media="(prefers-color-scheme: light)" srcset="relative/path/to/some-image.png"/>
-    ///   <source media="(prefers-color-scheme: dark)" srcset="relative/path/some-image~dark.png"/>
-    ///   <img alt="Some alt text" decoding="async" loading="lazy"/>
+    ///   <source media="(prefers-color-scheme: dark)" srcset="relative/path/some-image~dark.png">
+    ///   <img alt="Some alt text" decoding="async" loading="lazy" src="relative/path/to/some-image.png">
     /// </picture>
     /// ```
     func visitImage(_ image: Image, into output: inout [HTMLNode]) {
@@ -444,22 +443,19 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
         }
         
         var content = [HTMLNode]()
-        if asset.files.count == 1 {
-            // When all image are either dark/light mode, add them directly on the "img" element
-            let scaleVariants = asset.files.first!.value
-            if scaleVariants.count == 1 {
-                // Prefer a "src" attribute over a "srcSet" attribute for the "img" element itself.
-                imgAttributes.append(.src(path(to: scaleVariants.first!.value)))
-            } else {
-                imgAttributes.append(contentsOf: srcAttributes(for: scaleVariants))
-            }
+        if asset.files.count > 1, let darkImages = asset.files[.dark] {
+            // The browser only falls back to the "img" element when no "source" element matches, so only the dark images need one.
+            var attributes = srcAttributes(for: darkImages)
+            attributes.insert(.media("(prefers-color-scheme: dark)"), at: 0)
+            content.append(source(attributes: attributes))
+        }
+        
+        let scaleVariants = asset.files[.light] ?? asset.files.first!.value
+        if scaleVariants.count == 1 {
+            // Prefer a "src" attribute over a "srcSet" attribute for the "img" element itself.
+            imgAttributes.append(.src(path(to: scaleVariants.first!.value)))
         } else {
-            // Define a "source" element for each dark/light style
-            for (style, images) in asset.files.sorted(by: { $0.key.rawValue > $1.key.rawValue }) { // Order light images before dark images
-                var attributes = srcAttributes(for: images)
-                attributes.insert(.media("(prefers-color-scheme: \(style.rawValue))"), at: 0)
-                content.append(source(attributes: attributes))
-            }
+            imgAttributes.append(contentsOf: srcAttributes(for: scaleVariants))
         }
         
         content.append(img(attributes: imgAttributes))
