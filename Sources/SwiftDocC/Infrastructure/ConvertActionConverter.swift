@@ -109,21 +109,7 @@ package enum ConvertActionConverter {
                                 featureFlags: featureFlags
                             )
                             
-                            var pageInfo: HTMLRenderer.RenderedPageInfo
-                            if let symbol = entity.semantic as? Symbol {
-                                pageInfo = renderer.renderSymbol(symbol)
-                            } else if let article = entity.semantic as? Article {
-                                pageInfo = renderer.renderArticle(article)
-                            } else {
-                                pageInfo = .init(content: nil, metadata: .init(
-                                    title: entity.name.plainText,
-                                    plainDescription: (entity.semantic as? (any Abstracted))?.abstract?.plainText
-                                ), codeBlockLanguages: [])
-                            }
-                            if let canonicalLocation = context.configuration.externalMetadata.canonicalLocation {
-                                let pagePath = NodeURLGenerator.fileSafeReferencePath(identifier, lowercased: true)
-                                pageInfo.metadata.canonicalURL = canonicalLocation.appendingPathComponent(pagePath, isDirectory: false)
-                            }
+                            let pageInfo = renderer.render(entity)
                             try htmlContentConsumer.consume(pageInfo: pageInfo, forPage: identifier)
                             
                             if isStaticHTMLOutput {
