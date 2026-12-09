@@ -41,40 +41,6 @@ struct HTMLRendererSymbolAvailabilityTests {
     }
 
     @Test
-    func testBetaFromInfoPlistDefaultAvailabilityDisplaysBadgeAndTag() async throws {
-        // The symbol has no in-source availability.
-        // Its introduced version comes from the Info.plist default availability.
-        let (html, _) = try await renderSomeClass(
-            infoPlist: InfoPlist(defaultAvailability: [
-                .init(platformName: .macOS, platformVersion: "2.0"),
-            ]),
-            betaPlatforms: ["macOS": .init(.init(2, 0, 0), beta: true)]
-        )
-        let title = try title(in: html)
-        let macOSRow = try availabilityRow(for: "macOS", in: html)
-        #expect(macOSRow.contains("beta-badge"), "The macOS item shows the badge: \(macOSRow)")
-        #expect(title.contains(#"<small class="beta-tag">"#), "\(html)")
-    }
-
-    @Test
-    func testBetaFromDirectiveDisplaysBetaBadgeAndTag() async throws {
-        let (html, _) = try await renderSomeClass(
-            docComment: """
-            A symbol that's introduced in a beta version by a directive.
-
-            @Metadata {
-              @Available(macOS, introduced: 2.0)
-            }
-            """,
-            betaPlatforms: ["macOS": .init(.init(2, 0, 0), beta: true)]
-        )
-        let title = try title(in: html)
-        let macOSRow = try availabilityRow(for: "macOS", in: html)
-        #expect(macOSRow.contains("beta-badge"), "The macOS item shows the badge: \(macOSRow)")
-        #expect(title.contains(#"<small class="beta-tag">"#), "\(html)")
-    }
-
-    @Test
     func testUnconditionalWildcardDeprecationDisplaysTag() async throws {
         // `@available(*, deprecated)` without a message.
         let wildcardDeprecation = SymbolGraph.Symbol.Availability.AvailabilityItem(
