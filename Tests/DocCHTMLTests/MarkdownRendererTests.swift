@@ -261,32 +261,22 @@ struct MarkdownRendererTests {
             """,
             matches: """
             <ul>
-              <li>
-                <p>First</p>
-              </li>
+              <li>First</li>
               <li>
                 <p>Second</p>
                 <ul>
-                  <li>
-                    <p>A</p>
-                  </li>
-                  <li>
-                    <p>B</p>
-                  </li>
+                  <li>A</li>
+                  <li>B</li>
                 </ul>
               </li>
               <li>
                 <p>Third</p>
                 <ol>
-                  <li>
-                    <p>One</p>
-                  </li>
+                  <li>One</li>
                   <li>
                     <p>Two</p>
                     <ul>
-                      <li>
-                        <p>Inner</p>
-                      </li>
+                      <li>Inner</li>
                     </ul>
                   </li>
                 </ol>
@@ -308,9 +298,7 @@ struct MarkdownRendererTests {
             matches: """
             <dl>
               <dt>First term</dt>
-              <dd>
-                <p>Definition of the first term.</p>
-              </dd>
+              <dd>Definition of the first term.</dd>
               <dt>
                 <code>Second</code>
               </dt>
@@ -334,20 +322,14 @@ struct MarkdownRendererTests {
             matches: """
             <dl>
               <dt>Ice</dt>
-              <dd>
-                <p>Thrives below freezing.</p>
-              </dd>
+              <dd>Thrives below freezing.</dd>
             </dl>
             <ul>
-              <li>
-                <p>A normal bullet.</p>
-              </li>
+              <li>A normal bullet.</li>
             </ul>
             <dl>
               <dt>Fire</dt>
-              <dd>
-                <p>Thrives at boiling.</p>
-              </dd>
+              <dd>Thrives at boiling.</dd>
             </dl>
             """
         )
@@ -358,7 +340,7 @@ struct MarkdownRendererTests {
         assert(
             rendering: "1. term Ordered term: Ordered description.",
             prettyFormatted: false,
-            matches: "<ol><li><p>term Ordered term: Ordered description.</p></li></ol>"
+            matches: "<ol><li>term Ordered term: Ordered description.</li></ol>"
         )
     }
     
@@ -376,9 +358,7 @@ struct MarkdownRendererTests {
                 <p>Outer description.</p>
                 <dl>
                   <dt>Inner term</dt>
-                  <dd>
-                    <p>Inner description.</p>
-                  </dd>
+                  <dd>Inner description.</dd>
                 </dl>
               </dd>
             </dl>
