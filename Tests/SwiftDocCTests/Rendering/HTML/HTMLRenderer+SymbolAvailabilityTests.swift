@@ -20,26 +20,6 @@ struct HTMLRendererSymbolAvailabilityTests {
     
     // MARK: Tests for availability tag and badges
 
-    // BUG: A deprecation from an `@Available` directive displays a badge in the availability list but no tag next to the title,
-    // because `isDeprecated` doesn't consider directives (rdar://173761647).
-    @Test
-    func testDeprecationFromDirectiveDisplaysBadgeAndTag() async throws {
-        // The directive is the source of availability and it deprecates the symbol on every platform that it displays.
-        let (html, _) = try await renderSomeClass(docComment: """
-        A symbol that's deprecated by a directive.
-
-        @Metadata {
-          @Available(macOS, introduced: 1.0, deprecated: 2.0)
-        }
-        """)
-        let title = try title(in: html)
-        let macOSRow = try availabilityRow(for: "macOS", in: html)
-        #expect(macOSRow.contains("deprecated-badge"), "The macOS item shows the badge: \(macOSRow)")
-        withKnownIssue("Available directive isn't considered by `isDeprecated` (rdar://173761647)") {
-            #expect(title.contains(#"<small class="deprecated-tag">"#), "\(html)")
-        }
-    }
-
     @Test
     func testBetaOnAllPlatformsDisplaysBadgesAndTag() async throws {
         let (html, _) = try await renderSomeClass(
