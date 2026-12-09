@@ -498,9 +498,8 @@ struct MarkdownRendererTests {
             matches: """
             <figure>
               <picture>
-                <source media="(prefers-color-scheme: light)" srcset="../../../test_source@2x.png">
                 <source media="(prefers-color-scheme: dark)" srcset="../../../test_source~dark@2x.png">
-                <img alt="This is some alt text" decoding="async" loading="lazy">
+                <img alt="This is some alt text" decoding="async" loading="lazy" src="../../../test_source@2x.png">
               </picture>
               <figcaption>
                 This is the <strong>caption</strong>.
@@ -516,9 +515,8 @@ struct MarkdownRendererTests {
             directiveToReturn: RenderableDirective.image(source: "test_source", alt: "This is some alt text", caption: []),
             matches: """
             <picture>
-              <source media="(prefers-color-scheme: light)" srcset="../../../test_source@2x.png">
               <source media="(prefers-color-scheme: dark)" srcset="../../../test_source~dark@2x.png">
-              <img alt="This is some alt text" decoding="async" loading="lazy">
+              <img alt="This is some alt text" decoding="async" loading="lazy" src="../../../test_source@2x.png">
             </picture>
             """)
         
@@ -530,9 +528,8 @@ struct MarkdownRendererTests {
             directiveToReturn: .image(source: "test_source", alt: "This is some alt text", caption: [Paragraph([])]),
             matches: """
             <picture>
-              <source media="(prefers-color-scheme: light)" srcset="../../../test_source@2x.png">
               <source media="(prefers-color-scheme: dark)" srcset="../../../test_source~dark@2x.png">
-              <img alt="This is some alt text" decoding="async" loading="lazy">
+              <img alt="This is some alt text" decoding="async" loading="lazy" src="../../../test_source@2x.png">
             </picture>
             """)
     }
@@ -878,9 +875,8 @@ struct MarkdownRendererTests {
             ]),
             matches: """
             <picture>
-              <source media="(prefers-color-scheme: light)" srcset="../../../images/com.test.example/some-image.png">
               <source media="(prefers-color-scheme: dark)" srcset="../../../images/com.test.example/some-image~dark.png">
-              <img alt="Some alt text" decoding="async" loading="lazy">
+              <img alt="Some alt text" decoding="async" loading="lazy" src="../../../images/com.test.example/some-image.png">
             </picture>
             """
         )
@@ -900,9 +896,8 @@ struct MarkdownRendererTests {
             ]),
             matches: """
             <picture>
-              <source media="(prefers-color-scheme: light)" srcset="../../../images/com.test.example/some-image@2x.png 2x, ../../../images/com.test.example/some-image.png 1x">
               <source media="(prefers-color-scheme: dark)" srcset="../../../images/com.test.example/some-image~dark@2x.png 2x, ../../../images/com.test.example/some-image~dark.png 1x">
-              <img alt="Some alt text" decoding="async" loading="lazy">
+              <img alt="Some alt text" decoding="async" loading="lazy" srcset="../../../images/com.test.example/some-image@2x.png 2x, ../../../images/com.test.example/some-image.png 1x">
             </picture>
             """
         )
