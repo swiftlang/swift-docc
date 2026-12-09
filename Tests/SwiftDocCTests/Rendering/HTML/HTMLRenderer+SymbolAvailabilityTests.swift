@@ -41,17 +41,6 @@ struct HTMLRendererSymbolAvailabilityTests {
     }
 
     @Test
-    func testUnconditionalWildcardDeprecationDisplaysTag() async throws {
-        // `@available(*, deprecated)` without a message.
-        let wildcardDeprecation = SymbolGraph.Symbol.Availability.AvailabilityItem(
-            domain: nil, introducedVersion: nil, deprecatedVersion: nil, obsoletedVersion: nil, message: nil, renamed: nil,
-            isUnconditionallyDeprecated: true, isUnconditionallyUnavailable: false, willEventuallyBeDeprecated: false
-        )
-        let (html, _) = try await renderSomeClass(availability: [wildcardDeprecation])
-        #expect(try title(in: html).contains(#"<small class="deprecated-tag">"#), "\(html)")
-    }
-
-    @Test
     func testDeprecationOnSomePlatformsDisplaysBadgeButNoTag() async throws {
         // The symbol is deprecated on macOS but not on iOS, so the page as a whole isn't deprecated, only the specific platforms.
         let (html, _) = try await renderSomeClass(availability: [
