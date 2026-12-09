@@ -215,12 +215,14 @@ extension Docc {
             )
             var omitContentFromStaticHostingOutput = false
             
-            func validate() throws {
-                if canonicalLocation?.lastPathComponent.lowercased() == "documentation" {
+            mutating func validate() throws {
+                if let canonicalLocation, canonicalLocation.lastPathComponent.lowercased() == "documentation" {
+                    self.canonicalLocation = canonicalLocation.deletingLastPathComponent()
                     warnAboutDiagnostic(.init(
                         severity: .warning,
                         identifier: "CanonicalLocationValidation.IncludesDocumentationPath",
-                        summary: "'--canonical-location' ends with '/documentation'. DocC appends each page's path, including '/documentation' or '/tutorials'; remove the trailing '/documentation' component."
+                        summary: "'--canonical-location' ends with '/documentation'.",
+                        explanation: "DocC ignores the '/documentation' suffix to avoid creating repeated '/documentation/documentation' paths for pages."
                     ))
                 }
 

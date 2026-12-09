@@ -742,10 +742,13 @@ class ConvertSubcommandFlagParsingTests {
     }
 
     @Test(arguments: [
-        "/canonical/base/path/documentation",
-        "/canonical/base/path/documentation/",
+        (path: "/canonical/base/path/documentation", expectedPath: "/canonical/base/path/"),
+        (path: "/canonical/base/path/documentation/", expectedPath: "/canonical/base/path/"),
+        (path: "/documentation", expectedPath: "/"),
+        (path: "/canonical/base/path/Documentation", expectedPath: "/canonical/base/path/"),
+        (path: "/canonical%20base/documentation", expectedPath: "/canonical%20base/"),
     ])
-    func warnsAboutTrailingDocumentationInCanonicalLocation(path: String) throws {
+    func removesTrailingDocumentationInCanonicalLocationWithWarning(path: String, expectedPath: String) throws {
         let originalErrorLogHandle = Docc.Convert._errorLogHandle
         let originalDiagnosticFormattingOptions = Docc.Convert._diagnosticFormattingOptions
         defer {
@@ -758,9 +761,10 @@ class ConvertSubcommandFlagParsingTests {
 
         let location = "https://example.com\(path)"
         let convert = try Docc.Convert.parse(["--canonical-location", location])
-        #expect(convert.hostingOptions.canonicalLocation?.absoluteString == location)
+        #expect(convert.hostingOptions.canonicalLocation?.absoluteString == "https://example.com\(expectedPath)")
         #expect(logStorage.text == ("""
-        warning: '--canonical-location' ends with '/documentation'. DocC appends each page's path, including '/documentation' or '/tutorials'; remove the trailing '/documentation' component.
+        warning: '--canonical-location' ends with '/documentation'. [CanonicalLocationValidation.IncludesDocumentationPath]
+        DocC ignores the '/documentation' suffix to avoid creating repeated '/documentation/documentation' paths for pages.
 
         """))
     }
