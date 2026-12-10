@@ -602,7 +602,7 @@ pre.markdown {
   .emphasis, .link { font-style: italic; }
 }
 
-#declaration > code >.typeIdentifier:not(:hover) {
+#declaration > code > a:not(:hover) {
   text-decoration: none;
 }
 
