@@ -28,7 +28,7 @@ import DocCCommon
 /// - ``init(defaultAvailability:)``
 /// - ``markAllEncounteredPlatforms(in:)``
 /// - ``addInSourceAvailability(from:matchingLanguage:)``
-/// - ``addDirectiveAvailability(_:preservingBugOfFirstResettingAvailabilityTo:)``
+/// - ``addDirectiveAvailability(_:)``
 /// - ``finalizePlatformFallbacks()``
 ///
 /// ### Accessing information
@@ -206,23 +206,8 @@ struct Availability {
     ///
     /// If the availability relates to a symbol, the caller should have called ``addInSourceAvailability(for:)`` before calling this method.
     ///
-    /// - Parameters:
-    ///   - availableDirectives: A list of parsed `@Available` directives for this page.
-    ///   - defaultAvailability: The container with only Info.plist "default" availability, to reset the container to to preserve the bug described in rdar://171807245.
-    mutating func addDirectiveAvailability(
-        _ availableDirectives: [Metadata.Availability],
-        preservingBugOfFirstResettingAvailabilityTo defaultAvailability: Self
-    ) {
-        if !availableDirectives.isEmpty {
-            // !!!: Preserve the bug that adding a single `@Available` directive causes a symbol to ignore all its in-source information but not its Info.plist "default" values (rdar://171807245)
-            let originalWildcardInfo = knownPlatforms[.wildcard]
-            knownPlatforms = defaultAvailability.knownPlatforms
-            for offset in 0 ..< KnownPlatform.wildcard.rawValue where knownPlatforms[offset].source == .defaultFromPropertyList {
-                knownPlatforms[offset].source = .rolledBackToPropertyListAfterEncounteringDirective
-            }
-            knownPlatforms[.wildcard] = originalWildcardInfo
-        }
-        
+    /// - Parameter availableDirectives: A list of parsed `@Available` directives for this page.
+    mutating func addDirectiveAvailability(_ availableDirectives: [Metadata.Availability]) {
         for directive in availableDirectives {
             let info = Information(
                 state: .available(introduced: .init(directive.introduced), deprecated: directive.deprecated.map { .init($0) }, isUnconditionallyDeprecated: false),
@@ -234,6 +219,23 @@ struct Availability {
                 let canonicalName = Self.displayNameForCustomPlatform(directive.platform.rawValue)
                 customPlatformsByName[canonicalName] = info
             }
+        }
+
+        guard !availableDirectives.isEmpty else {
+            return
+        }
+        // !!!: Preserve the quirk that, on pages with directives, iPadOS and Mac Catalyst prefer their Info.plist "default" availability over the fallback availability from iOS (#1771)
+        if knownPlatforms[.iOS].isAvailable {
+            func resetIfNeeded(_ platform: KnownPlatform) {
+                switch knownPlatforms[platform].source {
+                    case .defaultFromPropertyList, .foundInSymbolGraphWithDefaultAvailability:
+                        knownPlatforms[platform].source = .rolledBackToPropertyListAfterEncounteringDirective
+                    default:
+                        break
+                }
+            }
+            resetIfNeeded(.iPadOS)
+            resetIfNeeded(.macCatalyst)
         }
     }
     
