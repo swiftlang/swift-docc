@@ -59,7 +59,7 @@ class PlatformAvailabilityTests: XCTestCase {
         }
     }
 
-    /// Ensure that adding `@Available` directives in an extension file overrides the symbol's availability.
+    /// Ensure that adding `@Available` directives in an extension file overrides the symbol's availability for those platforms.
     func testPlatformAvailabilityFromExtension() async throws {
         let (_, context) = try await testBundleAndContext(named: "AvailabilityBundle")
         let reference = ResolvedTopicReference(
@@ -72,16 +72,18 @@ class PlatformAvailabilityTests: XCTestCase {
         let renderNode = try XCTUnwrap(translator.visitSymbol(symbol) as? RenderNode)
         let availabilities = try XCTUnwrap(renderNode.metadata.platformsVariants.defaultValue)
         // iOS introduces iPadOS and Mac Catalyst as fallback platforms
-        XCTAssertEqual(availabilities.count, 3)
-        XCTAssertEqual(availabilities.compactMap(\.name), ["iOS", "iPadOS", "Mac Catalyst"])
+        XCTAssertEqual(availabilities.count, 6)
+        XCTAssertEqual(availabilities.compactMap(\.name), ["iOS", "iPadOS", "Mac Catalyst", "macOS", "tvOS", "watchOS"])
         let iosAvailability = try XCTUnwrap(availabilities.first)
         XCTAssertEqual(iosAvailability.introduced, "16.0")
         XCTAssertFalse(iosAvailability.beta)
         // Ensure that the fallback platforms have the same version and beta status as iOS
-        for availability in availabilities.dropFirst() {
+        for availability in availabilities[1 ..< 3] {
             XCTAssertEqual(availability.introduced, iosAvailability.introduced)
             XCTAssertEqual(availability.beta, iosAvailability.beta)
         }
+        // The in-source availability for the other platforms is retained
+        XCTAssertEqual(availabilities.dropFirst(3).map(\.introduced), ["10.15", "13.0", "6.0"])
     }
 
     func testMultiplePlatformAvailabilityFromArticle() async throws {
@@ -235,7 +237,7 @@ class PlatformAvailabilityTests: XCTestCase {
         })
     }
     
-    /// Ensure that adding `@Available` directives in an extension file overrides the symbol's availability.
+    /// Ensure that adding `@Available` directives in an extension file overrides the symbol's availability for those platforms.
     func testBetaPlatformAvailabilityFromExtension() async throws {
         let platformMetadata = [
             "iOS": PlatformVersion(VersionTriplet(16, 0, 0), beta: true),
@@ -251,15 +253,17 @@ class PlatformAvailabilityTests: XCTestCase {
         let renderNode = try XCTUnwrap(translator.visitSymbol(symbol) as? RenderNode)
         let availabilities = try XCTUnwrap(renderNode.metadata.platformsVariants.defaultValue)
         // iOS introduces iPadOS and Mac Catalyst as fallback platforms
-        XCTAssertEqual(availabilities.count, 3)
-        XCTAssertEqual(availabilities.compactMap(\.name), ["iOS", "iPadOS", "Mac Catalyst"])
+        XCTAssertEqual(availabilities.count, 6)
+        XCTAssertEqual(availabilities.compactMap(\.name), ["iOS", "iPadOS", "Mac Catalyst", "macOS", "tvOS", "watchOS"])
         let iosAvailability = try XCTUnwrap(availabilities.first)
         XCTAssertEqual(iosAvailability.introduced, "16.0")
         XCTAssert(iosAvailability.beta)
         // Ensure that fallback platforms are also marked as beta
-        for availability in availabilities.dropFirst() {
+        for availability in availabilities[1 ..< 3] {
             XCTAssert(availability.beta)
         }
+        // The in-source availability for the other platforms isn't in beta
+        XCTAssertEqual(availabilities.dropFirst(3).map(\.beta), [false, false, false])
     }
 
     
