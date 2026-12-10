@@ -150,13 +150,7 @@ or HTTPS base URL to `--canonical-location`. DocC appends each page's path to
 that URL and adds a canonical link to the page's HTML. This doesn't change
 where the archive looks for its assets or how it's hosted.
 
-If the value ends with a `documentation` path component, DocC warns and removes
-that component to avoid repeated `/documentation/documentation` paths.
-
 For example, if you deploy your site to `https://example.com/my_name/my_project/documentation` or `http://example.com/documentaion`, pass that location without the trailing "documentation" path component (`https://example.com/my_name/my_project/` and `http://example.com/` respectively)
-
-DocC also warns and removes any username, password, query, or fragment from
-the URL before using it as a base for canonical links.
 
 ```shell
 docc convert MyNewPackage.docc \
