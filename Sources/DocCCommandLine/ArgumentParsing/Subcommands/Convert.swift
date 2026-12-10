@@ -224,7 +224,7 @@ extension Docc {
             mutating func validate() throws {
                 if let canonicalLocation {
                     guard var components = URLComponents(url: canonicalLocation, resolvingAgainstBaseURL: false) else {
-                        throw ValidationError("The URL for '--canonical-location' couldn't be read. Provide an absolute HTTP or HTTPS URL, for example 'https://example.com/canonical'.")
+                        throw ValidationError("Canonical location '\(canonicalLocation)' isn't a valid RFC 3986 URL. Provide an absolute HTTP or HTTPS URL, for example 'https://example.com/canonical'.")
                     }
                     if components.user != nil || components.password != nil {
                         components.user = nil
