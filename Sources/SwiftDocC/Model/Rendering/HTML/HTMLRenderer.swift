@@ -10,7 +10,7 @@
 
 import struct Foundation.URL
 package import DocCHTML
-private import Markdown
+import Markdown
 private import SymbolKit
 private import DocCCommon
 
@@ -284,7 +284,7 @@ package struct HTMLRenderer {
             content: DocCHTML.article(contents: consume articleElements),
             metadata: .init(
                 title: article.title?.plainText ?? node.name.plainText,
-                plainDescription: article.abstract?.plainText
+                plainDescription: article.abstract.map { removeAllFormatting(from: $0) }
             ),
             codeBlockLanguages: renderer.encounteredCodeBlockLanguages
         )
@@ -537,7 +537,7 @@ package struct HTMLRenderer {
             content: article(contents: consume articleElements),
             metadata: .init(
                 title: symbol.title,
-                plainDescription: abstract?.plainText
+                plainDescription: abstract.map { removeAllFormatting(from: $0) }
             ),
             codeBlockLanguages: renderer.encounteredCodeBlockLanguages
         )
@@ -579,6 +579,89 @@ package struct HTMLRenderer {
             return nil
         }
         return renderer.groupedSection(named: "See also", groups: [.swift: groups])
+    }
+    
+    /// Remove all formatting from the paragraph to create a plain text representation that's suitable for the page's `<meta>`  description.
+    ///
+    /// The `plainText` property in Swift Markdown leaves some unwanted formatting in the output for links and images.
+    /// In addition to removing that formatting, this implementation also:
+    /// - Uses a link's custom link text, if specified in the markup
+    /// - Uses the page's title for resolved links
+    /// - Tries to create a new fallback text for unresolved links—see ``LinkProvider.fallbackLinkText(linkString:)``
+    /// - Uses an image's alt text or title, if specified in the markup
+    func removeAllFormatting(from paragraph: Paragraph) -> String {
+        var output = ""
+        
+        // The link provider extracts titles for resolved links and to create a new fallback text for unresolved links.
+        let provider = ContextLinkProvider(reference: reference, context: context, goal: goal)
+        
+        func symbolTitleOrFallback(_ destination: String) -> String {
+            if let element = provider.element(for: destination) {
+                switch element.names {
+                    case .single(.conceptual(let name)), .single(.symbol(let name)):
+                        return name
+                    case .languageSpecificSymbol(let names):
+                        return names.min(by: { $0.key < $1.key })?.value
+                            ?? provider.fallbackLinkText(linkString: destination)
+                    }
+            }
+            return provider.fallbackLinkText(linkString: destination)
+        }
+        
+        func removeFormatting(from markup: any Markup) {
+            switch markup {
+                case let text as Text:
+                    output.append(text.string)
+                case let link as Link:
+                    if let title = link.title {
+                        output.append(title)
+                    } else if link.hasChildren && !link.isAutolink {
+                        for inner in link.inlineChildren {
+                            removeFormatting(from: inner)
+                        }
+                    } else if let destination = link.destination {
+                        if destination.hasPrefix("http") {
+                            output.append(destination)
+                        } else {
+                            output.append(symbolTitleOrFallback(destination))
+                        }
+                    }
+                case let symbolLink as SymbolLink:
+                    if let destination = symbolLink.destination {
+                        output.append(symbolTitleOrFallback(destination))
+                    }
+                case let strong as Strong:
+                    for inner in strong.inlineChildren {
+                        removeFormatting(from: inner)
+                    }
+                case let emphasis as Emphasis:
+                    for inner in emphasis.inlineChildren {
+                        removeFormatting(from: inner)
+                    }
+                case let strikethrough as Strikethrough:
+                    for inner in strikethrough.inlineChildren {
+                        removeFormatting(from: inner)
+                    }
+                case let code as InlineCode:
+                    output.append(code.code)
+                case let image as Image:
+                    if let alt = image.altText ?? image.title {
+                        output.append(alt)
+                    } else {
+                        for inner in image.inlineChildren {
+                            removeFormatting(from: inner)
+                        }
+                    }
+                default:
+                    break
+            }
+        }
+        
+        for child in paragraph.inlineChildren {
+            removeFormatting(from: child)
+            
+        }
+        return output.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
 
