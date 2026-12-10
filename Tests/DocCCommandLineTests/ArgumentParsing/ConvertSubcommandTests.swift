@@ -736,18 +736,18 @@ class ConvertSubcommandFlagParsingTests {
     }
     
     @Test(arguments: [
-        (location: "https://user@example.com", expectedLocation: "https://example.com", warningKinds: ["UserInfo"]),
-        (location: "https://:password@example.com", expectedLocation: "https://example.com", warningKinds: ["UserInfo"]),
-        (location: "https://user:password@example.com", expectedLocation: "https://example.com", warningKinds: ["UserInfo"]),
-        (location: "https://example.com?version=canonical", expectedLocation: "https://example.com", warningKinds: ["Query"]),
-        (location: "https://example.com#canonical", expectedLocation: "https://example.com", warningKinds: ["Fragment"]),
-        (location: "https://@example.com?#", expectedLocation: "https://example.com", warningKinds: ["UserInfo", "Query", "Fragment"]),
+        (location: "https://user@example.com", expectedLocation: "https://example.com", warningKinds: ["UserInfo"], expectedQuery: nil),
+        (location: "https://:password@example.com", expectedLocation: "https://example.com", warningKinds: ["UserInfo"], expectedQuery: nil),
+        (location: "https://user:password@example.com", expectedLocation: "https://example.com", warningKinds: ["UserInfo"], expectedQuery: nil),
+        (location: "https://example.com?version=canonical", expectedLocation: "https://example.com", warningKinds: ["Query"], expectedQuery: "version=canonical"),
+        (location: "https://example.com#canonical", expectedLocation: "https://example.com", warningKinds: ["Fragment"], expectedQuery: nil),
+        (location: "https://@example.com?#", expectedLocation: "https://example.com", warningKinds: ["UserInfo", "Query", "Fragment"], expectedQuery: ""),
         (location: "https://user:password@example.com:8443/canonical%20base/documentation/?version=canonical#section",
          expectedLocation: "https://example.com:8443/canonical%20base/",
-         warningKinds: ["UserInfo", "Query", "Fragment", "DocumentationPath"]),
-        (location: "http://example.com:8080/canonical%20base", expectedLocation: "http://example.com:8080/canonical%20base", warningKinds: []),
+         warningKinds: ["UserInfo", "Query", "Fragment", "DocumentationPath"], expectedQuery: "version=canonical"),
+        (location: "http://example.com:8080/canonical%20base", expectedLocation: "http://example.com:8080/canonical%20base", warningKinds: [], expectedQuery: nil),
     ])
-    func recoversFromUnexpectedCanonicalLocationComponents(location: String, expectedLocation: String, warningKinds: [String]) throws {
+    func recoversFromUnexpectedCanonicalLocationComponents(location: String, expectedLocation: String, warningKinds: [String], expectedQuery: String?) throws {
         let originalErrorLogHandle = Docc.Convert._errorLogHandle
         let originalDiagnosticFormattingOptions = Docc.Convert._diagnosticFormattingOptions
         defer {
@@ -762,13 +762,8 @@ class ConvertSubcommandFlagParsingTests {
         #expect(convert.hostingOptions.canonicalLocation?.absoluteString == expectedLocation)
         let warningMessages = [
             "UserInfo": """
-            warning: Ignoring username and password in '--canonical-location' [CanonicalLocationValidation]
-            DocC removes credentials so they aren't included in generated canonical links.
-            
-            """,
-            "Query": """
-            warning: Ignoring query in '--canonical-location' [CanonicalLocationValidation]
-            DocC uses this URL as a base for appending each page's path and removes the query instead of applying it to every page.
+            warning: Username and password information in a canonical location is a security risk [CanonicalLocationValidation]
+            Clear text username and password information in the canonical location could compromise those credentials. DocC writes canonical links without these credentials.
             
             """,
             "Fragment": """
@@ -782,7 +777,17 @@ class ConvertSubcommandFlagParsingTests {
             
             """,
         ]
-        let expectedWarnings = try warningKinds.map { try #require(warningMessages[$0]) }.joined()
+        let expectedWarnings = try warningKinds.map { kind in
+            if kind == "Query" {
+                let query = try #require(expectedQuery)
+                return """
+                warning: Query '\(query)' provided for canonical location base [CanonicalLocationValidation]
+                DocC uses the provided canonical location as a base and appends each page's path to compute each page's absolute canonical location. DocC writes canonical links without this query.
+
+                """
+            }
+            return try #require(warningMessages[kind])
+        }.joined()
         #expect(logStorage.text == expectedWarnings)
         
         try convert.hostingOptions.validate()
@@ -812,8 +817,8 @@ class ConvertSubcommandFlagParsingTests {
         let convert = try Docc.Convert.parse(["--canonical-location", location])
         #expect(convert.hostingOptions.canonicalLocation?.absoluteString == "https://example.com\(expectedPath)")
         #expect(logStorage.text == ("""
-        warning: '--canonical-location' ends with '/documentation'. [CanonicalLocationValidation]
-        DocC ignores the '/documentation' suffix to avoid creating repeated '/documentation/documentation' paths for pages.
+        warning: Redundant '/documentation' suffix in canonical location [CanonicalLocationValidation]
+        Documentation pages have a '/documentation' prefix. DocC ignores this '/documentation' suffix to avoid writing canonical locations with '/documentation/documentation' paths.
         
         """))
     }

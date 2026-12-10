@@ -233,18 +233,18 @@ extension Docc {
                             severity: .warning,
                             identifier: "IncludesUserInfo",
                             groupIdentifier: "CanonicalLocationValidation",
-                            summary: "Ignoring username and password in '--canonical-location'",
-                            explanation: "DocC removes credentials so they aren't included in generated canonical links."
+                            summary: "Username and password information in a canonical location is a security risk",
+                            explanation: "Clear text username and password information in the canonical location could compromise those credentials. DocC writes canonical links without these credentials."
                         ))
                     }
-                    if components.query != nil {
+                    if let query = components.percentEncodedQuery {
                         components.query = nil
                         warnAboutDiagnostic(.init(
                             severity: .warning,
                             identifier: "IncludesQuery",
                             groupIdentifier: "CanonicalLocationValidation",
-                            summary: "Ignoring query in '--canonical-location'",
-                            explanation: "DocC uses this URL as a base for appending each page's path and removes the query instead of applying it to every page."
+                            summary: "Query '\(query)' provided for canonical location base",
+                            explanation: "DocC uses the provided canonical location as a base and appends each page's path to compute each page's absolute canonical location. DocC writes canonical links without this query."
                         ))
                     }
                     if components.fragment != nil {
@@ -258,7 +258,8 @@ extension Docc {
                         ))
                     }
                     guard let normalizedLocation = components.url else {
-                        throw ValidationError("Removing credentials, the query, and the fragment from '--canonical-location' didn't produce a valid URL. Provide an absolute HTTP or HTTPS URL, for example 'https://example.com/canonical'.")
+                        // This shouldn't happen but if it happens, it aborts the build.
+                        preconditionFailure("Failed to reconstruct the '--canonical-location' URL from its normalized components.")
                     }
                     self.canonicalLocation = normalizedLocation
                 }
@@ -268,8 +269,8 @@ extension Docc {
                         severity: .warning,
                         identifier: "IncludesDocumentationPath",
                         groupIdentifier: "CanonicalLocationValidation",
-                        summary: "'--canonical-location' ends with '/documentation'.",
-                        explanation: "DocC ignores the '/documentation' suffix to avoid creating repeated '/documentation/documentation' paths for pages."
+                        summary: "Redundant '/documentation' suffix in canonical location",
+                        explanation: "Documentation pages have a '/documentation' prefix. DocC ignores this '/documentation' suffix to avoid writing canonical locations with '/documentation/documentation' paths."
                     ))
                 }
 
