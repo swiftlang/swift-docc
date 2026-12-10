@@ -180,13 +180,7 @@ struct HTMLRenderingTests {
         #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
         
         do {
-            let reference = try #require(context.documentationCache.reference(symbolID: "sub-class-id"))
-            let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
-            
-            var renderer = makeHTMLRenderer(for: reference, in: context)
-            let pageInfo = renderer.renderSymbol(symbol)
-            
-            let html = try #require(pageInfo.prettyHTMLString)
+            let html = try prettyHTMLString(symbolID: "sub-class-id", in: context)
             #expect(html == """
             <article>
               <section>
@@ -903,12 +897,8 @@ struct HTMLRenderingTests {
 
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.map(\.identifier) == [], "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
-        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
-        let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
-
-        var renderer = makeHTMLRenderer(for: reference, in: context)
-        let pageInfo = renderer.renderSymbol(symbol)
-        let html = try #require(pageInfo.prettyHTMLString)
+        
+        let html = try prettyHTMLString(symbolID: "some-symbol-id", in: context)
         #expect(html == """
         <article>
           <section>
@@ -1068,13 +1058,7 @@ struct HTMLRenderingTests {
         let context = try await load(catalog: catalog, configuration: configuration)
         #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
 
-        let reference = try #require(context.documentationCache.reference(symbolID: "main-symbol-id"))
-        let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
-        var renderer = makeHTMLRenderer(for: reference, in: context)
-
-        let pageInfo = renderer.renderSymbol(symbol)
-
-        let html = try #require(pageInfo.prettyHTMLString)
+        let html = try prettyHTMLString(symbolID: "main-symbol-id", in: context)
         #expect(html == """
         <article>
           <section>
