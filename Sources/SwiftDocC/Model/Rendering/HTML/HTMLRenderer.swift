@@ -82,8 +82,8 @@ private struct ContextLinkProvider: LinkProvider {
             isDeprecated = symbol.consolidatedAvailability.firstValue?.isDeprecated == true
             isBeta       = symbol.consolidatedAvailability.firstValue?.isBeta(context.currentBetaPlatforms) == true
         case let article as Article:
-            // `isDeprecated` doesn't consider `@Available` directives (rdar://173761647) or a deprecation summary,
-            // so an article is currently never displayed as deprecated.
+            // `Availability` doesn't include the deprecation summary, so this only reflects the article's platform availability.
+            // Articles with a deprecation summary aren't displayed as deprecated (rdar://173763060)
             isDeprecated = article.availability.isDeprecated
             isBeta       = false // Articles are never displayed as beta (rdar://189415274)
         default:
@@ -186,20 +186,28 @@ package struct HTMLRenderer {
         let node = context.documentationCache[reference]!
         let isDeprecated = article.availability.isDeprecated
         let hasTopics = article.topics != nil || !article.automaticTaskGroups.isEmpty
-        let hgroupElements: [HTMLNode] = [
-            p(contents: [.text(hasTopics ? "API collection" : "Article")]),
-            h1(contents: [.text(node.name.plainText)] + (isDeprecated ? [small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])] : [])),
-        ]
-        var heroElements = [
-            // Breadcrumbs
-            renderer.breadcrumbs(
-                references: (context.shortestFinitePath(to: reference) ?? [context.soleRootModuleReference!]).map { $0.absoluteString },
-                currentPageNames: .single(.conceptual(node.name.plainText)),
-                isDeprecated: isDeprecated
-            ),
-            // Eyebrow, title and deprecated/beta status
-            hgroup(contents: hgroupElements),
-        ]
+        var heroElements: [HTMLNode]
+        if node.kind == .collection {
+            // Root pages don't display breadcrumbs. Additionally, root _articles_ don't display an "eyebrow"
+            heroElements = [
+                h1(contents: [.text(node.name.plainText)] + (isDeprecated ? [small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])] : [])),
+            ]
+        } else {
+            let hgroupElements: [HTMLNode] = [
+                p(contents: [.text(hasTopics ? "API collection" : "Article")]),
+                h1(contents: [.text(node.name.plainText)] + (isDeprecated ? [small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])] : [])),
+            ]
+            heroElements = [
+                // Breadcrumbs
+                renderer.breadcrumbs(
+                    references: (context.shortestFinitePath(to: reference) ?? [context.soleRootModuleReference!]).map { $0.absoluteString },
+                    currentPageNames: .single(.conceptual(node.name.plainText)),
+                    isDeprecated: isDeprecated
+                ),
+                // Eyebrow, title and deprecated/beta status
+                hgroup(contents: hgroupElements),
+            ]
+        }
         
         // Abstract
         if let abstract = article.abstract {
@@ -371,8 +379,16 @@ package struct HTMLRenderer {
             }
         }
         
-        // TODO: Constraints
-        
+        // Constraints ("Available when...")
+        if let conditionalConformance = ConditionalConformance(for: reference, collectedConstraints: nil, context: context) {
+            var sentence: [HTMLNode] = [.text("\(conditionalConformance.availabilityPrefix) ")]
+            for markup in conditionalConformance.conformanceText {
+                renderer.visit(markup, into: &sentence)
+            }
+            let attributes: [HTMLNode.Attribute] = goal == .richness ? [.class("conditional-constraints")] : []
+            heroElements.append(p(attributes: attributes, contents: sentence))
+        }
+
         // Deprecation message
         if let deprecationMessage = symbol.deprecatedSummary?.content {
             heroElements.append(makeDeprecationSummaryAside(for: deprecationMessage))
