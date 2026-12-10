@@ -37,6 +37,48 @@ struct MarkdownRendererTests {
     }
     
     @Test
+    func levelOneHeadingsOffsetThemselvesAndAllLaterHeadings() {
+        assert(
+            rendering: """
+            ##  A
+            ### B
+            #   C
+            ##  D 
+            ### E
+            #   F
+            ##  G
+            ### H
+            """,
+            matches: """
+            <h2 id="A">
+              <a href="#A">A</a>
+            </h2>
+            <h3 id="B">
+              <a href="#B">B</a>
+            </h3>
+            <h2 id="C">
+              <a href="#C">C</a>
+            </h2>
+            <h3 id="D">
+              <a href="#D">D</a>
+            </h3>
+            <h4 id="E">
+              <a href="#E">E</a>
+            </h4>
+            <h2 id="F">
+              <a href="#F">F</a>
+            </h2>
+            <h3 id="G">
+              <a href="#G">G</a>
+            </h3>
+            <h4 id="H">
+              <a href="#H">H</a>
+            </h4>
+            """
+        )
+    }
+    
+    @Test
     func headingsLinkToThemselves() {
         assert(
             rendering: """
@@ -47,15 +89,15 @@ struct MarkdownRendererTests {
             ### Three
             """,
             matches: """
-            <h1 id="One">
+            <h2 id="One">
               <a href="#One">One</a>
-            </h1>
-            <h2 id="Two">
-              <a href="#Two">Two</a>
             </h2>
-            <h3 id="Three">
-              <a href="#Three">Three</a>
+            <h3 id="Two">
+              <a href="#Two">Two</a>
             </h3>
+            <h4 id="Three">
+              <a href="#Three">Three</a>
+            </h4>
             """
         )
         
@@ -68,12 +110,12 @@ struct MarkdownRendererTests {
             ---
             """,
             matches: """
-            <h1 id="One">
+            <h2 id="One">
               <a href="#One">One</a>
-            </h1>
-            <h2 id="Two">
-              <a href="#Two">Two</a>
             </h2>
+            <h3 id="Two">
+              <a href="#Two">Two</a>
+            </h3>
             """
         )
     }
@@ -89,21 +131,21 @@ struct MarkdownRendererTests {
             ### `Three`
             """,
             matches: """
-            <h1 id="One">
+            <h2 id="One">
               <a href="#One">
                 <em>One</em>
               </a>
-            </h1>
-            <h2 id="Two">
+            </h2>
+            <h3 id="Two">
               <a href="#Two">
                 <strong>Two</strong>
               </a>
-            </h2>
-            <h3 id="Three">
+            </h3>
+            <h4 id="Three">
               <a href="#Three">
                 <code>Three</code>
               </a>
-            </h3>
+            </h4>
             """
         )
     }

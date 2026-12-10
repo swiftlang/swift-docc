@@ -82,8 +82,8 @@ private struct ContextLinkProvider: LinkProvider {
             isDeprecated = symbol.consolidatedAvailability.firstValue?.isDeprecated == true
             isBeta       = symbol.consolidatedAvailability.firstValue?.isBeta(context.currentBetaPlatforms) == true
         case let article as Article:
-            // `isDeprecated` doesn't consider `@Available` directives (rdar://173761647) or a deprecation summary,
-            // so an article is currently never displayed as deprecated.
+            // `Availability` doesn't include the deprecation summary, so this only reflects the article's platform availability.
+            // Articles with a deprecation summary aren't displayed as deprecated (rdar://173763060)
             isDeprecated = article.availability.isDeprecated
             isBeta       = false // Articles are never displayed as beta (rdar://189415274)
         default:
@@ -186,26 +186,37 @@ package struct HTMLRenderer {
         let node = context.documentationCache[reference]!
         let isDeprecated = article.availability.isDeprecated
         let hasTopics = article.topics != nil || !article.automaticTaskGroups.isEmpty
-        var heroElements = [
-            // Breadcrumbs
-            renderer.breadcrumbs(
-                references: (context.shortestFinitePath(to: reference) ?? [context.soleRootModuleReference!]).map { $0.absoluteString },
-                currentPageNames: .single(.conceptual(node.name.plainText)),
-                isDeprecated: isDeprecated
-            ),
-            // Eyebrow and title
-            hgroup {
-                p(contents: [.text(hasTopics ? "API collection" : "Article")])
+        var heroElements = if node.kind == .collection {
+            // Root pages don't display breadcrumbs. Additionally, root _articles_ don't display an "eyebrow"
+            [
                 h1 {
                     node.name.plainText
                     if isDeprecated {
                         small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])
                     }
                 }
+            ]
+        } else {
+            [
+                // Breadcrumbs
+                renderer.breadcrumbs(
+                    references: (context.shortestFinitePath(to: reference) ?? [context.soleRootModuleReference!]).map { $0.absoluteString },
+                    currentPageNames: .single(.conceptual(node.name.plainText)),
+                    isDeprecated: isDeprecated
+                ),
+                // Eyebrow, title, and deprecated/beta status
+                hgroup {
+                    p(contents: [.text(hasTopics ? "API collection" : "Article")])
+                    h1 {
+                        node.name.plainText
+                        if isDeprecated {
+                            small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])
+                        }
+                    }
+                }
+            ]
+        }
 
-            }
-        ]
-        
         // Abstract
         if let abstract = article.abstract {
             renderer.visit(abstract, into: &heroElements)
