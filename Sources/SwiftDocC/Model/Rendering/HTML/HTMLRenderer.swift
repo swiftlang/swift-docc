@@ -82,8 +82,8 @@ private struct ContextLinkProvider: LinkProvider {
             isDeprecated = symbol.consolidatedAvailability.firstValue?.isDeprecated == true
             isBeta       = symbol.consolidatedAvailability.firstValue?.isBeta(context.currentBetaPlatforms) == true
         case let article as Article:
-            // `isDeprecated` doesn't consider `@Available` directives (rdar://173761647) or a deprecation summary,
-            // so an article is currently never displayed as deprecated.
+            // `Availability` doesn't include the deprecation summary, so this only reflects the article's platform availability.
+            // Articles with a deprecation summary aren't displayed as deprecated (rdar://173763060)
             isDeprecated = article.availability.isDeprecated
             isBeta       = false // Articles are never displayed as beta (rdar://189415274)
         default:
