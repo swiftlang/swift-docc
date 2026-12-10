@@ -110,7 +110,7 @@ struct HTMLRenderingTests {
                     Some<wbr>Struct
                   </h1>
                 </hgroup>
-                <pre id="declaration"><code><span class="keyword">class</span> SomeStruct</code></pre>
+                <pre id="declaration"><code><span class="keyword">struct</span> SomeStruct</code></pre>
               </section>
               <section id="Relationships">
                 <h2>
@@ -506,6 +506,7 @@ struct HTMLRenderingTests {
                 do<wbr>Something()
               </h1>
             </hgroup>
+            <pre id="declaration"><code><span class="keyword">func</span> doSomething()</code></pre>
             <p class="conditional-constraints">
               Available when <code>Element</code> conforms to <code>Equatable</code>.
             </p>
@@ -571,7 +572,7 @@ struct HTMLRenderingTests {
                 Some<wbr>Struct
               </h1>
             </hgroup>
-            <pre id="declaration"><code><span class="keyword">class</span> SomeStruct</code></pre>
+            <pre id="declaration"><code><span class="keyword">struct</span> SomeStruct</code></pre>
           </section>
           <section id="Topics">
             <h2>
@@ -1007,6 +1008,7 @@ struct HTMLRenderingTests {
               </h1>
             </hgroup>
             <p>A doc comment with a first-level heading for content</p>
+            <pre id="declaration"><code><span class="keyword">class</span> SomeClass</code></pre>
           </section>
           <section id="One">
             <h2>
@@ -1196,6 +1198,7 @@ struct HTMLRenderingTests {
                 <span class="deprecated-badge">Deprecated</span>
               </li>
             </ul>
+            <pre id="declaration"><code><span class="keyword">class</span> Something</code></pre>
           </section>
           <section id="Topics">
             <h2>
@@ -1208,7 +1211,7 @@ struct HTMLRenderingTests {
               <li class="beta-badge">
                 <a href="somethingbeta/index.html">
                   <code>
-                    <b>
+                    var <b>
                       something<wbr>Beta
                     </b>
                   </code>
@@ -1217,7 +1220,7 @@ struct HTMLRenderingTests {
               <li class="deprecated-badge">
                 <a href="somethingdeprecated/index.html">
                   <code>
-                    <b>
+                    var <b>
                       something<wbr>Deprecated
                     </b>
                   </code>

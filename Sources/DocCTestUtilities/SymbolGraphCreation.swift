@@ -163,7 +163,7 @@ package func makeSymbolNames(name: String, kind: SymbolGraph.Symbol.KindIdentifi
 private func makeSimplifiedSubHeading(name: String, kind: SymbolGraph.Symbol.KindIdentifier) -> [SymbolGraph.Symbol.DeclarationFragments.Fragment] {
     let kindSpelling: String? = switch kind {
         case .class:          "class"
-        case .struct:         "class"
+        case .struct:         "struct"
         case .enum:           "enum"
         case .protocol:       "protocol"
         case .case:           "case"
