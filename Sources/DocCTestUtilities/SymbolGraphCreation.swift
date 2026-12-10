@@ -112,7 +112,7 @@ package func makeSymbol(
         declarationFragments = declaration
     } else {
         names = makeSymbolNames(name: title, kind: kindID, language: language)
-        declarationFragments = makeSimplifiedSubHeading(name: title, kind: kindID, language: language)
+        declarationFragments = makeSimplifiedDeclaration(name: title, kind: kindID, language: language)
     }
     mixins.append(SymbolGraph.Symbol.DeclarationFragments(declarationFragments: declarationFragments))
     
@@ -153,6 +153,11 @@ package func makeSymbolNames(name: String, kind: SymbolGraph.Symbol.KindIdentifi
         subHeading: makeSimplifiedSubHeading(name: name, kind: kind, language: language),
         prose: nil
     )
+}
+
+private func makeSimplifiedDeclaration(name: String, kind: SymbolGraph.Symbol.KindIdentifier, language: SourceLanguage) -> [SymbolGraph.Symbol.DeclarationFragments.Fragment] {
+    // For now we use the same test data for subheadings and declarations.
+    makeSimplifiedSubHeading(name: name, kind: kind, language: language)
 }
 
 private func makeSimplifiedSubHeading(name: String, kind: SymbolGraph.Symbol.KindIdentifier, language: SourceLanguage) -> [SymbolGraph.Symbol.DeclarationFragments.Fragment] {
