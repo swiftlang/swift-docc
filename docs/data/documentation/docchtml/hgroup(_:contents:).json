@@ -22,11 +22,11 @@
   },
   "identifier" : {
     "interfaceLanguage" : "swift",
-    "url" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/hgroup(attributes:contents:)"
+    "url" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/hgroup(_:contents:)"
   },
   "kind" : "symbol",
   "metadata" : {
-    "externalID" : "s:8DocCHTML6hgroup10attributes8contentsAA8HTMLNodeVSayAF9AttributeVG_SayAFGtF",
+    "externalID" : "s:8DocCHTML6hgroup_8contentsAA8HTMLNodeVAE9AttributeVd_SayAEGyXEtF",
     "fragments" : [
       {
         "kind" : "keyword",
@@ -45,14 +45,6 @@
         "text" : "("
       },
       {
-        "kind" : "externalParam",
-        "text" : "attributes"
-      },
-      {
-        "kind" : "text",
-        "text" : ": ["
-      },
-      {
         "kind" : "typeIdentifier",
         "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
         "text" : "HTMLNode"
@@ -68,7 +60,7 @@
       },
       {
         "kind" : "text",
-        "text" : "], "
+        "text" : "..., "
       },
       {
         "kind" : "externalParam",
@@ -76,7 +68,7 @@
       },
       {
         "kind" : "text",
-        "text" : ": ["
+        "text" : ": () -> ["
       },
       {
         "kind" : "typeIdentifier",
@@ -100,12 +92,12 @@
     ],
     "remoteSource" : {
       "fileName" : "HTMLNode+Tags.swift",
-      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/DocCHTML\/HTMLNode+Tags.swift#L203"
+      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/DocCHTML\/HTMLNode+Tags.swift#L227"
     },
     "role" : "symbol",
     "roleHeading" : "Function",
     "symbolKind" : "func",
-    "title" : "hgroup(attributes:contents:)"
+    "title" : "hgroup(_:contents:)"
   },
   "primaryContentSections" : [
     {
@@ -136,11 +128,19 @@
             },
             {
               "kind" : "externalParam",
+              "text" : "_"
+            },
+            {
+              "kind" : "text",
+              "text" : " "
+            },
+            {
+              "kind" : "internalParam",
               "text" : "attributes"
             },
             {
               "kind" : "text",
-              "text" : ": ["
+              "text" : ": "
             },
             {
               "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode",
@@ -160,7 +160,21 @@
             },
             {
               "kind" : "text",
-              "text" : "] = [], "
+              "text" : "..., "
+            },
+            {
+              "kind" : "attribute",
+              "text" : "@"
+            },
+            {
+              "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLBuilder",
+              "kind" : "attribute",
+              "preciseIdentifier" : "s:8DocCHTML11HTMLBuilderV",
+              "text" : "HTMLBuilder"
+            },
+            {
+              "kind" : "text",
+              "text" : " "
             },
             {
               "kind" : "externalParam",
@@ -168,7 +182,7 @@
             },
             {
               "kind" : "text",
-              "text" : ": ["
+              "text" : ": () -> ["
             },
             {
               "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode",
@@ -365,7 +379,7 @@
   "variants" : [
     {
       "paths" : [
-        "\/documentation\/docchtml\/hgroup(attributes:contents:)"
+        "\/documentation\/docchtml\/hgroup(_:contents:)"
       ],
       "traits" : [
         {
@@ -386,6 +400,37 @@
   "title" : "DocCHTML",
   "type" : "topic",
   "url" : "\/documentation\/docchtml"
+},
+"doc://DocCHTML/documentation/DocCHTML/HTMLBuilder": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "HTMLBuilder"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLBuilder",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "HTMLBuilder"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "HTMLBuilder",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/htmlbuilder"
 },
 "doc://DocCHTML/documentation/DocCHTML/HTMLNode": {
   "abstract" : [
@@ -452,7 +497,7 @@
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/htmlnode\/attribute"
 },
-"doc://DocCHTML/documentation/DocCHTML/hgroup(attributes:contents:)": {
+"doc://DocCHTML/documentation/DocCHTML/hgroup(_:contents:)": {
   "abstract" : [
     {
       "text" : "Creates a new ",
@@ -485,14 +530,6 @@
       "text" : "("
     },
     {
-      "kind" : "externalParam",
-      "text" : "attributes"
-    },
-    {
-      "kind" : "text",
-      "text" : ": ["
-    },
-    {
       "kind" : "typeIdentifier",
       "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
       "text" : "HTMLNode"
@@ -508,7 +545,7 @@
     },
     {
       "kind" : "text",
-      "text" : "], "
+      "text" : "..., "
     },
     {
       "kind" : "externalParam",
@@ -516,7 +553,7 @@
     },
     {
       "kind" : "text",
-      "text" : ": ["
+      "text" : ": () -> ["
     },
     {
       "kind" : "typeIdentifier",
@@ -533,12 +570,12 @@
       "text" : "HTMLNode"
     }
   ],
-  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/hgroup(attributes:contents:)",
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/hgroup(_:contents:)",
   "kind" : "symbol",
   "role" : "symbol",
-  "title" : "hgroup(attributes:contents:)",
+  "title" : "hgroup(_:contents:)",
   "type" : "topic",
-  "url" : "\/documentation\/docchtml\/hgroup(attributes:contents:)"
+  "url" : "\/documentation\/docchtml\/hgroup(_:contents:)"
 }
 }
 }

@@ -5163,6 +5163,12 @@
                 "type" : "groupMarker"
               },
               {
+                "path" : "\/documentation\/docchtml\/a(_:contents:)",
+                "title" : "func a(HTMLNode.Attribute..., contents: () -> [HTMLNode]) -> HTMLNode",
+                "type" : "func"
+              },
+              {
+                "deprecated" : true,
                 "path" : "\/documentation\/docchtml\/a(attributes:contents:)",
                 "title" : "func a(attributes: [HTMLNode.Attribute], contents: [HTMLNode]) -> HTMLNode",
                 "type" : "func"
@@ -5178,6 +5184,12 @@
                 "type" : "func"
               },
               {
+                "path" : "\/documentation\/docchtml\/body(_:contents:)",
+                "title" : "func body(HTMLNode.Attribute..., contents: () -> [HTMLNode]) -> HTMLNode",
+                "type" : "func"
+              },
+              {
+                "deprecated" : true,
                 "path" : "\/documentation\/docchtml\/body(attributes:contents:)",
                 "title" : "func body(attributes: [HTMLNode.Attribute], contents: [HTMLNode]) -> HTMLNode",
                 "type" : "func"
@@ -5198,41 +5210,83 @@
                 "type" : "func"
               },
               {
+                "path" : "\/documentation\/docchtml\/fieldset(_:contents:)",
+                "title" : "func fieldSet(HTMLNode.Attribute..., contents: () -> [HTMLNode]) -> HTMLNode",
+                "type" : "func"
+              },
+              {
+                "deprecated" : true,
                 "path" : "\/documentation\/docchtml\/fieldset(attributes:contents:)",
                 "title" : "func fieldSet(attributes: [HTMLNode.Attribute], contents: [HTMLNode]) -> HTMLNode",
                 "type" : "func"
               },
               {
+                "path" : "\/documentation\/docchtml\/footer(_:contents:)",
+                "title" : "func footer(HTMLNode.Attribute..., contents: () -> [HTMLNode]) -> HTMLNode",
+                "type" : "func"
+              },
+              {
+                "deprecated" : true,
                 "path" : "\/documentation\/docchtml\/footer(attributes:contents:)",
                 "title" : "func footer(attributes: [HTMLNode.Attribute], contents: [HTMLNode]) -> HTMLNode",
                 "type" : "func"
               },
               {
+                "path" : "\/documentation\/docchtml\/h1(_:contents:)",
+                "title" : "func h1(HTMLNode.Attribute..., contents: () -> [HTMLNode]) -> HTMLNode",
+                "type" : "func"
+              },
+              {
+                "deprecated" : true,
                 "path" : "\/documentation\/docchtml\/h1(attributes:contents:)",
                 "title" : "func h1(attributes: [HTMLNode.Attribute], contents: [HTMLNode]) -> HTMLNode",
                 "type" : "func"
               },
               {
+                "path" : "\/documentation\/docchtml\/h2(_:contents:)",
+                "title" : "func h2(HTMLNode.Attribute..., contents: () -> [HTMLNode]) -> HTMLNode",
+                "type" : "func"
+              },
+              {
+                "deprecated" : true,
                 "path" : "\/documentation\/docchtml\/h2(attributes:contents:)",
                 "title" : "func h2(attributes: [HTMLNode.Attribute], contents: [HTMLNode]) -> HTMLNode",
                 "type" : "func"
               },
               {
+                "path" : "\/documentation\/docchtml\/head(_:contents:)",
+                "title" : "func head(HTMLNode.Attribute..., contents: () -> [HTMLNode]) -> HTMLNode",
+                "type" : "func"
+              },
+              {
+                "deprecated" : true,
                 "path" : "\/documentation\/docchtml\/head(attributes:contents:)",
                 "title" : "func head(attributes: [HTMLNode.Attribute], contents: [HTMLNode]) -> HTMLNode",
                 "type" : "func"
               },
               {
+                "path" : "\/documentation\/docchtml\/header(_:contents:)",
+                "title" : "func header(HTMLNode.Attribute..., contents: () -> [HTMLNode]) -> HTMLNode",
+                "type" : "func"
+              },
+              {
+                "deprecated" : true,
                 "path" : "\/documentation\/docchtml\/header(attributes:contents:)",
                 "title" : "func header(attributes: [HTMLNode.Attribute], contents: [HTMLNode]) -> HTMLNode",
                 "type" : "func"
               },
               {
-                "path" : "\/documentation\/docchtml\/hgroup(attributes:contents:)",
-                "title" : "func hgroup(attributes: [HTMLNode.Attribute], contents: [HTMLNode]) -> HTMLNode",
+                "path" : "\/documentation\/docchtml\/hgroup(_:contents:)",
+                "title" : "func hgroup(HTMLNode.Attribute..., contents: () -> [HTMLNode]) -> HTMLNode",
                 "type" : "func"
               },
               {
+                "path" : "\/documentation\/docchtml\/html(_:contents:)",
+                "title" : "func html(HTMLNode.Attribute..., contents: () -> [HTMLNode]) -> HTMLNode",
+                "type" : "func"
+              },
+              {
+                "deprecated" : true,
                 "path" : "\/documentation\/docchtml\/html(attributes:contents:)",
                 "title" : "func html(attributes: [HTMLNode.Attribute], contents: [HTMLNode]) -> HTMLNode",
                 "type" : "func"
@@ -5243,11 +5297,23 @@
                 "type" : "func"
               },
               {
+                "path" : "\/documentation\/docchtml\/label(_:contents:)",
+                "title" : "func label(HTMLNode.Attribute..., contents: () -> [HTMLNode]) -> HTMLNode",
+                "type" : "func"
+              },
+              {
+                "deprecated" : true,
                 "path" : "\/documentation\/docchtml\/label(attributes:contents:)",
                 "title" : "func label(attributes: [HTMLNode.Attribute], contents: [HTMLNode]) -> HTMLNode",
                 "type" : "func"
               },
               {
+                "path" : "\/documentation\/docchtml\/legend(_:contents:)",
+                "title" : "func legend(HTMLNode.Attribute..., contents: () -> [HTMLNode]) -> HTMLNode",
+                "type" : "func"
+              },
+              {
+                "deprecated" : true,
                 "path" : "\/documentation\/docchtml\/legend(attributes:contents:)",
                 "title" : "func legend(attributes: [HTMLNode.Attribute], contents: [HTMLNode]) -> HTMLNode",
                 "type" : "func"

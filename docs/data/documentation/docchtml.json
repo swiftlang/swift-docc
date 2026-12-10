@@ -68,23 +68,34 @@
       "anchor" : "Functions",
       "generated" : true,
       "identifiers" : [
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/a(_:contents:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/a(attributes:contents:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/article(attributes:contents:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/aside(attributes:contents:)",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/body(_:contents:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/body(attributes:contents:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/code(attributes:contents:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/div(attributes:contents:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/dl(attributes:contents:)",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/fieldSet(_:contents:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/fieldSet(attributes:contents:)",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/footer(_:contents:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/footer(attributes:contents:)",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/h1(_:contents:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/h1(attributes:contents:)",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/h2(_:contents:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/h2(attributes:contents:)",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/head(_:contents:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/head(attributes:contents:)",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/header(_:contents:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/header(attributes:contents:)",
-        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/hgroup(attributes:contents:)",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/hgroup(_:contents:)",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/html(_:contents:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/html(attributes:contents:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/input(_:)",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/label(_:contents:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/label(attributes:contents:)",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/legend(_:contents:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/legend(attributes:contents:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/li(attributes:contents:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/link(_:)",
@@ -590,7 +601,7 @@
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/staticresources"
 },
-"doc://DocCHTML/documentation/DocCHTML/a(attributes:contents:)": {
+"doc://DocCHTML/documentation/DocCHTML/a(_:contents:)": {
   "abstract" : [
     {
       "text" : "Creates a new ",
@@ -605,6 +616,76 @@
       "type" : "text"
     }
   ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "a"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    },
+    {
+      "kind" : "text",
+      "text" : "."
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV9AttributeV",
+      "text" : "Attribute"
+    },
+    {
+      "kind" : "text",
+      "text" : "..., "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "contents"
+    },
+    {
+      "kind" : "text",
+      "text" : ": () -> ["
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    },
+    {
+      "kind" : "text",
+      "text" : "]) -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/a(_:contents:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "a(_:contents:)",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/a(_:contents:)"
+},
+"doc://DocCHTML/documentation/DocCHTML/a(attributes:contents:)": {
+  "abstract" : [
+
+  ],
+  "deprecated" : true,
   "fragments" : [
     {
       "kind" : "keyword",
@@ -862,7 +943,7 @@
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/aside(attributes:contents:)"
 },
-"doc://DocCHTML/documentation/DocCHTML/body(attributes:contents:)": {
+"doc://DocCHTML/documentation/DocCHTML/body(_:contents:)": {
   "abstract" : [
     {
       "text" : "Creates a new ",
@@ -877,6 +958,76 @@
       "type" : "text"
     }
   ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "body"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    },
+    {
+      "kind" : "text",
+      "text" : "."
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV9AttributeV",
+      "text" : "Attribute"
+    },
+    {
+      "kind" : "text",
+      "text" : "..., "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "contents"
+    },
+    {
+      "kind" : "text",
+      "text" : ": () -> ["
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    },
+    {
+      "kind" : "text",
+      "text" : "]) -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/body(_:contents:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "body(_:contents:)",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/body(_:contents:)"
+},
+"doc://DocCHTML/documentation/DocCHTML/body(attributes:contents:)": {
+  "abstract" : [
+
+  ],
+  "deprecated" : true,
   "fragments" : [
     {
       "kind" : "keyword",
@@ -1259,7 +1410,7 @@
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/dl(attributes:contents:)"
 },
-"doc://DocCHTML/documentation/DocCHTML/fieldSet(attributes:contents:)": {
+"doc://DocCHTML/documentation/DocCHTML/fieldSet(_:contents:)": {
   "abstract" : [
     {
       "text" : "Creates a new ",
@@ -1274,6 +1425,76 @@
       "type" : "text"
     }
   ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "fieldSet"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    },
+    {
+      "kind" : "text",
+      "text" : "."
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV9AttributeV",
+      "text" : "Attribute"
+    },
+    {
+      "kind" : "text",
+      "text" : "..., "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "contents"
+    },
+    {
+      "kind" : "text",
+      "text" : ": () -> ["
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    },
+    {
+      "kind" : "text",
+      "text" : "]) -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/fieldSet(_:contents:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "fieldSet(_:contents:)",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/fieldset(_:contents:)"
+},
+"doc://DocCHTML/documentation/DocCHTML/fieldSet(attributes:contents:)": {
+  "abstract" : [
+
+  ],
+  "deprecated" : true,
   "fragments" : [
     {
       "kind" : "keyword",
@@ -1347,7 +1568,7 @@
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/fieldset(attributes:contents:)"
 },
-"doc://DocCHTML/documentation/DocCHTML/footer(attributes:contents:)": {
+"doc://DocCHTML/documentation/DocCHTML/footer(_:contents:)": {
   "abstract" : [
     {
       "text" : "Creates a new ",
@@ -1362,6 +1583,76 @@
       "type" : "text"
     }
   ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "footer"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    },
+    {
+      "kind" : "text",
+      "text" : "."
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV9AttributeV",
+      "text" : "Attribute"
+    },
+    {
+      "kind" : "text",
+      "text" : "..., "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "contents"
+    },
+    {
+      "kind" : "text",
+      "text" : ": () -> ["
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    },
+    {
+      "kind" : "text",
+      "text" : "]) -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/footer(_:contents:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "footer(_:contents:)",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/footer(_:contents:)"
+},
+"doc://DocCHTML/documentation/DocCHTML/footer(attributes:contents:)": {
+  "abstract" : [
+
+  ],
+  "deprecated" : true,
   "fragments" : [
     {
       "kind" : "keyword",
@@ -1435,7 +1726,7 @@
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/footer(attributes:contents:)"
 },
-"doc://DocCHTML/documentation/DocCHTML/h1(attributes:contents:)": {
+"doc://DocCHTML/documentation/DocCHTML/h1(_:contents:)": {
   "abstract" : [
     {
       "text" : "Creates a new ",
@@ -1450,6 +1741,76 @@
       "type" : "text"
     }
   ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "h1"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    },
+    {
+      "kind" : "text",
+      "text" : "."
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV9AttributeV",
+      "text" : "Attribute"
+    },
+    {
+      "kind" : "text",
+      "text" : "..., "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "contents"
+    },
+    {
+      "kind" : "text",
+      "text" : ": () -> ["
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    },
+    {
+      "kind" : "text",
+      "text" : "]) -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/h1(_:contents:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "h1(_:contents:)",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/h1(_:contents:)"
+},
+"doc://DocCHTML/documentation/DocCHTML/h1(attributes:contents:)": {
+  "abstract" : [
+
+  ],
+  "deprecated" : true,
   "fragments" : [
     {
       "kind" : "keyword",
@@ -1523,7 +1884,7 @@
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/h1(attributes:contents:)"
 },
-"doc://DocCHTML/documentation/DocCHTML/h2(attributes:contents:)": {
+"doc://DocCHTML/documentation/DocCHTML/h2(_:contents:)": {
   "abstract" : [
     {
       "text" : "Creates a new ",
@@ -1538,6 +1899,76 @@
       "type" : "text"
     }
   ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "h2"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    },
+    {
+      "kind" : "text",
+      "text" : "."
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV9AttributeV",
+      "text" : "Attribute"
+    },
+    {
+      "kind" : "text",
+      "text" : "..., "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "contents"
+    },
+    {
+      "kind" : "text",
+      "text" : ": () -> ["
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    },
+    {
+      "kind" : "text",
+      "text" : "]) -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/h2(_:contents:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "h2(_:contents:)",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/h2(_:contents:)"
+},
+"doc://DocCHTML/documentation/DocCHTML/h2(attributes:contents:)": {
+  "abstract" : [
+
+  ],
+  "deprecated" : true,
   "fragments" : [
     {
       "kind" : "keyword",
@@ -1611,7 +2042,7 @@
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/h2(attributes:contents:)"
 },
-"doc://DocCHTML/documentation/DocCHTML/head(attributes:contents:)": {
+"doc://DocCHTML/documentation/DocCHTML/head(_:contents:)": {
   "abstract" : [
     {
       "text" : "Creates a new ",
@@ -1626,6 +2057,76 @@
       "type" : "text"
     }
   ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "head"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    },
+    {
+      "kind" : "text",
+      "text" : "."
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV9AttributeV",
+      "text" : "Attribute"
+    },
+    {
+      "kind" : "text",
+      "text" : "..., "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "contents"
+    },
+    {
+      "kind" : "text",
+      "text" : ": () -> ["
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    },
+    {
+      "kind" : "text",
+      "text" : "]) -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/head(_:contents:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "head(_:contents:)",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/head(_:contents:)"
+},
+"doc://DocCHTML/documentation/DocCHTML/head(attributes:contents:)": {
+  "abstract" : [
+
+  ],
+  "deprecated" : true,
   "fragments" : [
     {
       "kind" : "keyword",
@@ -1699,7 +2200,7 @@
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/head(attributes:contents:)"
 },
-"doc://DocCHTML/documentation/DocCHTML/header(attributes:contents:)": {
+"doc://DocCHTML/documentation/DocCHTML/header(_:contents:)": {
   "abstract" : [
     {
       "text" : "Creates a new ",
@@ -1714,6 +2215,76 @@
       "type" : "text"
     }
   ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "header"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    },
+    {
+      "kind" : "text",
+      "text" : "."
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV9AttributeV",
+      "text" : "Attribute"
+    },
+    {
+      "kind" : "text",
+      "text" : "..., "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "contents"
+    },
+    {
+      "kind" : "text",
+      "text" : ": () -> ["
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    },
+    {
+      "kind" : "text",
+      "text" : "]) -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/header(_:contents:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "header(_:contents:)",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/header(_:contents:)"
+},
+"doc://DocCHTML/documentation/DocCHTML/header(attributes:contents:)": {
+  "abstract" : [
+
+  ],
+  "deprecated" : true,
   "fragments" : [
     {
       "kind" : "keyword",
@@ -1787,7 +2358,7 @@
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/header(attributes:contents:)"
 },
-"doc://DocCHTML/documentation/DocCHTML/hgroup(attributes:contents:)": {
+"doc://DocCHTML/documentation/DocCHTML/hgroup(_:contents:)": {
   "abstract" : [
     {
       "text" : "Creates a new ",
@@ -1820,14 +2391,6 @@
       "text" : "("
     },
     {
-      "kind" : "externalParam",
-      "text" : "attributes"
-    },
-    {
-      "kind" : "text",
-      "text" : ": ["
-    },
-    {
       "kind" : "typeIdentifier",
       "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
       "text" : "HTMLNode"
@@ -1843,7 +2406,7 @@
     },
     {
       "kind" : "text",
-      "text" : "], "
+      "text" : "..., "
     },
     {
       "kind" : "externalParam",
@@ -1851,7 +2414,7 @@
     },
     {
       "kind" : "text",
-      "text" : ": ["
+      "text" : ": () -> ["
     },
     {
       "kind" : "typeIdentifier",
@@ -1868,12 +2431,12 @@
       "text" : "HTMLNode"
     }
   ],
-  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/hgroup(attributes:contents:)",
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/hgroup(_:contents:)",
   "kind" : "symbol",
   "role" : "symbol",
-  "title" : "hgroup(attributes:contents:)",
+  "title" : "hgroup(_:contents:)",
   "type" : "topic",
-  "url" : "\/documentation\/docchtml\/hgroup(attributes:contents:)"
+  "url" : "\/documentation\/docchtml\/hgroup(_:contents:)"
 },
 "doc://DocCHTML/documentation/DocCHTML/hr": {
   "abstract" : [
@@ -1920,7 +2483,7 @@
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/hr"
 },
-"doc://DocCHTML/documentation/DocCHTML/html(attributes:contents:)": {
+"doc://DocCHTML/documentation/DocCHTML/html(_:contents:)": {
   "abstract" : [
     {
       "text" : "Creates a new ",
@@ -1935,6 +2498,76 @@
       "type" : "text"
     }
   ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "html"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    },
+    {
+      "kind" : "text",
+      "text" : "."
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV9AttributeV",
+      "text" : "Attribute"
+    },
+    {
+      "kind" : "text",
+      "text" : "..., "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "contents"
+    },
+    {
+      "kind" : "text",
+      "text" : ": () -> ["
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    },
+    {
+      "kind" : "text",
+      "text" : "]) -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/html(_:contents:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "html(_:contents:)",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/html(_:contents:)"
+},
+"doc://DocCHTML/documentation/DocCHTML/html(attributes:contents:)": {
+  "abstract" : [
+
+  ],
+  "deprecated" : true,
   "fragments" : [
     {
       "kind" : "keyword",
@@ -2071,7 +2704,7 @@
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/input(_:)"
 },
-"doc://DocCHTML/documentation/DocCHTML/label(attributes:contents:)": {
+"doc://DocCHTML/documentation/DocCHTML/label(_:contents:)": {
   "abstract" : [
     {
       "text" : "Creates a new ",
@@ -2086,6 +2719,76 @@
       "type" : "text"
     }
   ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "label"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    },
+    {
+      "kind" : "text",
+      "text" : "."
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV9AttributeV",
+      "text" : "Attribute"
+    },
+    {
+      "kind" : "text",
+      "text" : "..., "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "contents"
+    },
+    {
+      "kind" : "text",
+      "text" : ": () -> ["
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    },
+    {
+      "kind" : "text",
+      "text" : "]) -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/label(_:contents:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "label(_:contents:)",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/label(_:contents:)"
+},
+"doc://DocCHTML/documentation/DocCHTML/label(attributes:contents:)": {
+  "abstract" : [
+
+  ],
+  "deprecated" : true,
   "fragments" : [
     {
       "kind" : "keyword",
@@ -2159,7 +2862,7 @@
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/label(attributes:contents:)"
 },
-"doc://DocCHTML/documentation/DocCHTML/legend(attributes:contents:)": {
+"doc://DocCHTML/documentation/DocCHTML/legend(_:contents:)": {
   "abstract" : [
     {
       "text" : "Creates a new ",
@@ -2174,6 +2877,76 @@
       "type" : "text"
     }
   ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "legend"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    },
+    {
+      "kind" : "text",
+      "text" : "."
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV9AttributeV",
+      "text" : "Attribute"
+    },
+    {
+      "kind" : "text",
+      "text" : "..., "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "contents"
+    },
+    {
+      "kind" : "text",
+      "text" : ": () -> ["
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    },
+    {
+      "kind" : "text",
+      "text" : "]) -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/legend(_:contents:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "legend(_:contents:)",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/legend(_:contents:)"
+},
+"doc://DocCHTML/documentation/DocCHTML/legend(attributes:contents:)": {
+  "abstract" : [
+
+  ],
+  "deprecated" : true,
   "fragments" : [
     {
       "kind" : "keyword",
