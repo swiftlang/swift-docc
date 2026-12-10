@@ -392,6 +392,9 @@ public class DocumentationContentRenderer {
            symbol.deprecatedSummary != nil || symbol.consolidatedAvailability.allValues.contains(where: { $0.variant.isDeprecated })
         {
             renderReference.isDeprecated = true
+        } else if let node, let article = node.semantic as? Article, article.availability.isDeprecated {
+            // Articles don't consider DeprecationSummary information (rdar://173763060)
+            renderReference.isDeprecated = true
         }
         
         if kind == .section {
