@@ -1142,8 +1142,13 @@ struct HTMLRenderingTests {
         } else if let article = node.semantic as? Article {
             pageInfo = renderer.renderArticle(article)
         } else {
-            Issue.record("Page at '\(reference.absoluteString)' is neither a symbol or an article", sourceLocation: sourceLocation)
-            return ""
+            struct NotYetSupportedPageTypeError: DescribedError {
+                let errorDescription: String
+                init(reference: ResolvedTopicReference) {
+                    errorDescription = "Page at '\(reference.absoluteString)' is neither a symbol or an article"
+                }
+            }
+            throw NotYetSupportedPageTypeError(reference: reference)
         }
         
         return try #require(pageInfo.prettyHTMLString, sourceLocation: sourceLocation)
