@@ -91,7 +91,9 @@ package func makeSymbol(
     subHeading: [SymbolGraph.Symbol.DeclarationFragments.Fragment]? = nil,
     otherMixins: [any Mixin] = []
 ) -> SymbolGraph.Symbol {
-    precondition(!pathComponents.isEmpty, "Need at least one path component to name the symbol")
+    guard let title = pathComponents.last else {
+        preconditionFailure("Need at least one path component to name the symbol")
+    }
     
     var mixins = otherMixins // Earlier mixins are prioritized if there are duplicates
     if let location {
@@ -103,23 +105,16 @@ package func makeSymbol(
     if let availability {
         mixins.append(SymbolGraph.Symbol.Availability(availability: availability))
     }
-    let title = pathComponents.last! // Verified above to exist
+    let names: SymbolGraph.Symbol.Names
+    let declarationFragments: [SymbolGraph.Symbol.DeclarationFragments.Fragment]
     if let declaration {
-        mixins.append(SymbolGraph.Symbol.DeclarationFragments(declarationFragments: declaration))
+        names = .init(title: title, navigator: declaration, subHeading: subHeading ?? declaration, prose: nil)
+        declarationFragments = declaration
     } else {
-        mixins.append(SymbolGraph.Symbol.DeclarationFragments(declarationFragments: makeSimplifiedSubHeading(name: title, kind: kindID)))
+        names = makeSymbolNames(name: title, kind: kindID, language: language)
+        declarationFragments = makeSimplifiedSubHeading(name: title, kind: kindID, language: language)
     }
-    
-    let names = if let declaration {
-        SymbolGraph.Symbol.Names(
-            title: title,
-            navigator: declaration,
-            subHeading: subHeading ?? declaration,
-            prose: nil
-        )
-    } else {
-        makeSymbolNames(name: title, kind: kindID)
-    }
+    mixins.append(SymbolGraph.Symbol.DeclarationFragments(declarationFragments: declarationFragments))
     
     return SymbolGraph.Symbol(
         identifier: SymbolGraph.Symbol.Identifier(precise: id, interfaceLanguage: language.id),
@@ -151,29 +146,48 @@ package func makeAvailabilityItem(
     return SymbolGraph.Symbol.Availability.AvailabilityItem(domain: .init(rawValue: domainName), introducedVersion: introduced, deprecatedVersion: deprecated, obsoletedVersion: obsoleted, message: nil, renamed: renamed, isUnconditionallyDeprecated: unconditionallyDeprecated, isUnconditionallyUnavailable: unconditionallyUnavailable, willEventuallyBeDeprecated: false)
 }
 
-package func makeSymbolNames(name: String, kind: SymbolGraph.Symbol.KindIdentifier) -> SymbolGraph.Symbol.Names {
+package func makeSymbolNames(name: String, kind: SymbolGraph.Symbol.KindIdentifier, language: SourceLanguage) -> SymbolGraph.Symbol.Names {
     SymbolGraph.Symbol.Names(
         title: name,
         navigator: [.init(kind: .identifier, spelling: name, preciseIdentifier: nil)],
-        subHeading: makeSimplifiedSubHeading(name: name, kind: kind),
+        subHeading: makeSimplifiedSubHeading(name: name, kind: kind, language: language),
         prose: nil
     )
 }
 
-private func makeSimplifiedSubHeading(name: String, kind: SymbolGraph.Symbol.KindIdentifier) -> [SymbolGraph.Symbol.DeclarationFragments.Fragment] {
-    let kindSpelling: String? = switch kind {
-        case .class:          "class"
-        case .struct:         "struct"
-        case .enum:           "enum"
-        case .protocol:       "protocol"
-        case .case:           "case"
-        case .typealias:      "typealias"
-        case .associatedtype: "associatedtype"
-        case .property, .typeProperty:               "var"
-        case .method, .typeMethod, .func, .operator: "func"
-        case .subscript, .typeSubscript:             "subscript"
-        case .extension:                             "extension"
-        default:              nil
+private func makeSimplifiedSubHeading(name: String, kind: SymbolGraph.Symbol.KindIdentifier, language: SourceLanguage) -> [SymbolGraph.Symbol.DeclarationFragments.Fragment] {
+    let kindSpelling: String?
+    switch language {
+        case .swift:
+        kindSpelling = switch kind {
+            case .class:          "class"
+            case .struct:         "struct"
+            case .enum:           "enum"
+            case .protocol:       "protocol"
+            case .case:           "case"
+            case .typealias:      "typealias"
+            case .associatedtype: "associatedtype"
+            case .property, .typeProperty:               "var"
+            case .method, .typeMethod, .func, .operator: "func"
+            case .subscript, .typeSubscript:             "subscript"
+            case .extension:                             "extension"
+            // Note: This is a very non-exhaustive list of symbol kinds.
+            // It's only meant to produce moderately realistic subheadings/declarations for a few common cases.
+            // Tests that have more specific requirements should pass explicit subheadings and/or declarations to `makeSymbol(...)`
+            default: nil
+        }
+        case .objectiveC:
+        kindSpelling = switch kind {
+            case .class:    "@interface"
+            case .protocol: "@protocol"
+            case .property: "@property"
+            // Note: This is a very non-exhaustive list of symbol kinds.
+            // It's only meant to produce moderately realistic subheadings/declarations for a few common cases.
+            // Tests that have more specific requirements should pass explicit subheadings and/or declarations to `makeSymbol(...)`
+            default: nil
+        }
+        default:
+        kindSpelling = nil
     }
     
     guard let kindSpelling else {
