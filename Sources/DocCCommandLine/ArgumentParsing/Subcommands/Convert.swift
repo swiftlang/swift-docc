@@ -231,7 +231,8 @@ extension Docc {
                         components.password = nil
                         warnAboutDiagnostic(.init(
                             severity: .warning,
-                            identifier: "CanonicalLocationValidation.IncludesUserInfo",
+                            identifier: "IncludesUserInfo",
+                            groupIdentifier: "CanonicalLocationValidation",
                             summary: "Ignoring username and password in '--canonical-location'",
                             explanation: "DocC removes credentials so they aren't included in generated canonical links."
                         ))
@@ -240,7 +241,8 @@ extension Docc {
                         components.query = nil
                         warnAboutDiagnostic(.init(
                             severity: .warning,
-                            identifier: "CanonicalLocationValidation.IncludesQuery",
+                            identifier: "IncludesQuery",
+                            groupIdentifier: "CanonicalLocationValidation",
                             summary: "Ignoring query in '--canonical-location'",
                             explanation: "DocC uses this URL as a base for appending each page's path and removes the query instead of applying it to every page."
                         ))
@@ -249,7 +251,8 @@ extension Docc {
                         components.fragment = nil
                         warnAboutDiagnostic(.init(
                             severity: .warning,
-                            identifier: "CanonicalLocationValidation.IncludesFragment",
+                            identifier: "IncludesFragment",
+                            groupIdentifier: "CanonicalLocationValidation",
                             summary: "Ignoring fragment in '--canonical-location'",
                             explanation: "DocC removes the fragment because the canonical location is a base URL for all pages, not a link to a section of one page."
                         ))
@@ -263,7 +266,8 @@ extension Docc {
                     self.canonicalLocation = canonicalLocation.deletingLastPathComponent()
                     warnAboutDiagnostic(.init(
                         severity: .warning,
-                        identifier: "CanonicalLocationValidation.IncludesDocumentationPath",
+                        identifier: "IncludesDocumentationPath",
+                        groupIdentifier: "CanonicalLocationValidation",
                         summary: "'--canonical-location' ends with '/documentation'.",
                         explanation: "DocC ignores the '/documentation' suffix to avoid creating repeated '/documentation/documentation' paths for pages."
                     ))
@@ -682,7 +686,8 @@ extension Docc {
                inputsAndOutputs.outputFormat == .json {
                 Convert.warnAboutDiagnostic(Diagnostic(
                     severity: .warning,
-                    identifier: "CanonicalLocationValidation.IgnoredForStaticHostingWithoutContent",
+                    identifier: "IgnoredForStaticHostingWithoutContent",
+                    groupIdentifier: "CanonicalLocationValidation",
                     summary: "Passing '--canonical-location' has no effect when combined with '--transform-for-static-hosting-without-content'."
                 ))
                 

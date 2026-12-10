@@ -762,22 +762,22 @@ class ConvertSubcommandFlagParsingTests {
         #expect(convert.hostingOptions.canonicalLocation?.absoluteString == expectedLocation)
         let warningMessages = [
             "UserInfo": """
-            warning: Ignoring username and password in '--canonical-location' [CanonicalLocationValidation.IncludesUserInfo]
+            warning: Ignoring username and password in '--canonical-location' [CanonicalLocationValidation]
             DocC removes credentials so they aren't included in generated canonical links.
             
             """,
             "Query": """
-            warning: Ignoring query in '--canonical-location' [CanonicalLocationValidation.IncludesQuery]
+            warning: Ignoring query in '--canonical-location' [CanonicalLocationValidation]
             DocC uses this URL as a base for appending each page's path and removes the query instead of applying it to every page.
             
             """,
             "Fragment": """
-            warning: Ignoring fragment in '--canonical-location' [CanonicalLocationValidation.IncludesFragment]
+            warning: Ignoring fragment in '--canonical-location' [CanonicalLocationValidation]
             DocC removes the fragment because the canonical location is a base URL for all pages, not a link to a section of one page.
             
             """,
             "DocumentationPath": """
-            warning: '--canonical-location' ends with '/documentation'. [CanonicalLocationValidation.IncludesDocumentationPath]
+            warning: '--canonical-location' ends with '/documentation'. [CanonicalLocationValidation]
             DocC ignores the '/documentation' suffix to avoid creating repeated '/documentation/documentation' paths for pages.
             
             """,
@@ -812,7 +812,7 @@ class ConvertSubcommandFlagParsingTests {
         let convert = try Docc.Convert.parse(["--canonical-location", location])
         #expect(convert.hostingOptions.canonicalLocation?.absoluteString == "https://example.com\(expectedPath)")
         #expect(logStorage.text == ("""
-        warning: '--canonical-location' ends with '/documentation'. [CanonicalLocationValidation.IncludesDocumentationPath]
+        warning: '--canonical-location' ends with '/documentation'. [CanonicalLocationValidation]
         DocC ignores the '/documentation' suffix to avoid creating repeated '/documentation/documentation' paths for pages.
         
         """))
