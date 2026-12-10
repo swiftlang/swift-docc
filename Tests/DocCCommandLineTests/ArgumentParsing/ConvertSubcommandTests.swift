@@ -772,8 +772,8 @@ class ConvertSubcommandFlagParsingTests {
             
             """,
             "DocumentationPath": """
-            warning: '--canonical-location' ends with '/documentation'. [CanonicalLocationValidation]
-            DocC ignores the '/documentation' suffix to avoid creating repeated '/documentation/documentation' paths for pages.
+            warning: Redundant '/documentation' suffix in canonical location [CanonicalLocationValidation]
+            Documentation pages have a '/documentation' prefix. DocC ignores this '/documentation' suffix to avoid writing canonical locations with '/documentation/documentation' paths.
             
             """,
         ]
