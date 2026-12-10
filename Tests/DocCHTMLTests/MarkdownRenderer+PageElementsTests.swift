@@ -77,6 +77,80 @@ struct MarkdownRenderer_PageElementsTests {
             </ul>
             """)
         }
+        
+        let currentPageDeprecatedBreadcrumbs = makeRenderer(goal: goal, elementsToReturn: elements).breadcrumbs(references: elements.map(\.path), currentPageNames: .single(.conceptual("ThisPage")), isDeprecated: true)
+        switch goal {
+        case .richness:
+            currentPageDeprecatedBreadcrumbs.assertMatches(prettyFormatted: true, expected: """
+            <nav id="breadcrumbs">
+              <ul>
+                <li>
+                  <a href="../../index.html">ModuleName</a>
+                </li>
+                <li>
+                  <a href="../index.html">
+                    <span class="swift-only">Something</span>
+                    <span class="occ-only">TLASomething</span>
+                  </a>
+                </li>
+                <li class="deprecated-badge">
+                  ThisPage
+                </li>
+              </ul>
+            </nav>
+            """)
+        case .conciseness:
+            currentPageDeprecatedBreadcrumbs.assertMatches(prettyFormatted: true, expected: """
+            <ul>
+              <li>
+                <a href="../../index.html">ModuleName</a>
+              </li>
+              <li>
+                <a href="../index.html">Something</a>
+              </li>
+              <li class="deprecated-badge">
+                ThisPage
+              </li>
+            </ul>
+            """)
+        }
+        
+        let currentPageBetaBreadcrumbs = makeRenderer(goal: goal, elementsToReturn: elements).breadcrumbs(references: elements.map(\.path), currentPageNames: .single(.conceptual("ThisPage")), isBeta: true)
+        switch goal {
+        case .richness:
+            currentPageBetaBreadcrumbs.assertMatches(prettyFormatted: true, expected: """
+            <nav id="breadcrumbs">
+              <ul>
+                <li>
+                  <a href="../../index.html">ModuleName</a>
+                </li>
+                <li>
+                  <a href="../index.html">
+                    <span class="swift-only">Something</span>
+                    <span class="occ-only">TLASomething</span>
+                  </a>
+                </li>
+                <li class="beta-badge">
+                  ThisPage
+                </li>
+              </ul>
+            </nav>
+            """)
+        case .conciseness:
+            currentPageBetaBreadcrumbs.assertMatches(prettyFormatted: true, expected: """
+            <ul>
+              <li>
+                <a href="../../index.html">ModuleName</a>
+              </li>
+              <li>
+                <a href="../index.html">Something</a>
+              </li>
+              <li class="beta-badge">
+                ThisPage
+              </li>
+            </ul>
+            """)
+        }
     }
     
     @Test(arguments: RenderGoal.allCases)
@@ -125,13 +199,46 @@ struct MarkdownRenderer_PageElementsTests {
             """)
         }
     }
-    
+
+    @Test(arguments: RenderGoal.allCases)
+    func renderingAvailabilityWithModules(goal: RenderGoal) {
+        // The modules are listed before the platforms, in the same list.
+        let availability = makeRenderer(goal: goal).availability([
+            .init(name: "First", introduced: "1.2", isUnconditionallyDeprecated: false, isBeta: false),
+        ], moduleNames: ["ModuleName", "OtherModule"])
+        switch goal {
+        case .richness:
+            availability.assertMatches(prettyFormatted: true, expected: """
+            <ul id="availability">
+              <li class="module">
+                ModuleName
+              </li>
+              <li class="module">
+                OtherModule
+              </li>
+              <li aria-label="First 1.2+, Available on First 1.2 and later" title="Available on First 1.2 and later">
+                First 1.2+
+              </li>
+            </ul>
+            """)
+        case .conciseness:
+            availability.assertMatches(prettyFormatted: true, expected: """
+            <ul id="availability">
+              <li>ModuleName</li>
+              <li>OtherModule</li>
+              <li>First 1.2+</li>
+            </ul>
+            """)
+        }
+    }
+
     @Test(arguments: RenderGoal.allCases)
     func renderingAvailabilityWithDeprecatedAndBetaPlatforms(goal: RenderGoal) {
         // Deprecated takes precedence over beta, both in the badge and in the concise text.
         let availability = makeRenderer(goal: goal).availability([
             .init(name: "First",  introduced: "1.2", deprecated: "3.4", isUnconditionallyDeprecated: false, isBeta: true),
             .init(name: "Second", introduced: "4.5",                    isUnconditionallyDeprecated: true,  isBeta: true),
+            .init(name: "Third",  introduced: "5.6",                    isUnconditionallyDeprecated: false, isBeta: true),
         ])
         switch goal {
         case .richness:
@@ -145,6 +252,10 @@ struct MarkdownRenderer_PageElementsTests {
                 Second 4.5+
                 <span class="deprecated-badge">Deprecated</span>
               </li>
+              <li aria-label="Third 5.6+, Available on Third 5.6 as beta" title="Available on Third 5.6 as beta">
+                Third 5.6+
+                <span class="beta-badge">Beta</span>
+              </li>
             </ul>
             """)
         case .conciseness:
@@ -152,11 +263,135 @@ struct MarkdownRenderer_PageElementsTests {
             <ul id="availability">
               <li>First 1.2–3.4 (Deprecated)</li>
               <li>Second 4.5+ (Deprecated)</li>
+              <li>Third 5.6+ (Beta)</li>
             </ul>
             """)
         }
     }
 
+    @Test(arguments: RenderGoal.allCases)
+    func renderingGroupedSectionWithDeprecatedAndBetaItems(goal: RenderGoal) {
+        let elements = [
+            LinkedElement(
+                path: "documentation/ModuleName/Deprecated/index.html".lowercased(),
+                names: .single(.symbol("Deprecated")),
+                subheadings: .single(.symbol([.init(text: "Deprecated", kind: .identifier)])),
+                abstract: nil,
+                isDeprecated: true
+            ),
+            LinkedElement(
+                path: "documentation/ModuleName/Beta/index.html".lowercased(),
+                names: .single(.symbol("Beta")),
+                subheadings: .single(.symbol([.init(text: "Beta", kind: .identifier)])),
+                abstract: nil,
+                isBeta: true
+            ),
+            LinkedElement(
+                path: "documentation/ModuleName/Both/index.html".lowercased(),
+                names: .single(.symbol("Both")),
+                subheadings: .single(.symbol([.init(text: "Both", kind: .identifier)])),
+                abstract: Paragraph([Text("When a symbol is both deprecated and in beta the deprecation takes precedence")]),
+                // Deprecated takes precedence over beta, both in the badge and in the concise text.
+                isDeprecated: true,
+                isBeta: true
+            ),
+            LinkedElement(
+                path: "documentation/ModuleName/Neither/index.html".lowercased(),
+                names: .single(.symbol("Neither")),
+                subheadings: .single(.symbol([.init(text: "Neither", kind: .identifier)])),
+                abstract: Paragraph([Text("This symbol is neither deprecated not in beta")])
+            ),
+        ]
+        
+        do {
+            var renderer = makeRenderer(goal: goal, elementsToReturn: elements)
+            let group = renderer.groupedSection(named: "Section name", groups: [.swift: [
+                .init(title: "Group name", content: [Paragraph([Text("Some group content")])], references: [
+                    "documentation/modulename/deprecated/index.html",
+                    "documentation/modulename/beta/index.html",
+                    "documentation/modulename/both/index.html",
+                    "documentation/modulename/neither/index.html",
+                ])
+            ]])
+            switch goal {
+            case .richness:
+                group.assertMatches(prettyFormatted: true, expected: """
+                <section id="Section-name">
+                  <h2>
+                    <a href="#Section-name">Section name</a>
+                  </h2>
+                  <h3 id="Group-name">
+                    <a href="#Group-name">Group name</a>
+                  </h3>
+                  <p>Some group content</p>
+                  <ul>
+                    <li class="deprecated-badge">
+                      <a href="../../deprecated/index.html">
+                        <code>
+                          <b>Deprecated</b>
+                        </code>
+                      </a>
+                    </li>
+                    <li class="beta-badge">
+                      <a href="../../beta/index.html">
+                        <code>
+                          <b>Beta</b>
+                        </code>
+                      </a>
+                    </li>
+                    <li class="deprecated-badge">
+                      <a href="../../both/index.html">
+                        <code>
+                          <b>Both</b>
+                        </code>
+                      </a>
+                      <p>When a symbol is both deprecated and in beta the deprecation takes precedence</p>
+                    </li>
+                    <li>
+                      <a href="../../neither/index.html">
+                        <code>
+                          <b>Neither</b>
+                        </code>
+                      </a>
+                      <p>This symbol is neither deprecated not in beta</p>
+                    </li>
+                  </ul>
+                </section>
+                """)
+            case .conciseness:
+                group.assertMatches(prettyFormatted: true, expected: """
+                <h2>Section name</h2>
+                <h3>Group name</h3>
+                <p>Some group content</p>
+                <ul>
+                  <li class="deprecated-badge">
+                    <a href="../../deprecated/index.html">
+                      <code>Deprecated</code>
+                    </a>
+                  </li>
+                  <li class="beta-badge">
+                    <a href="../../beta/index.html">
+                      <code>Beta</code>
+                    </a>
+                  </li>
+                  <li class="deprecated-badge">
+                    <a href="../../both/index.html">
+                      <code>Both</code>
+                    </a>
+                    <p>When a symbol is both deprecated and in beta the deprecation takes precedence</p>
+                  </li>
+                  <li>
+                    <a href="../../neither/index.html">
+                      <code>Neither</code>
+                    </a>
+                    <p>This symbol is neither deprecated not in beta</p>
+                  </li>
+                </ul>
+                """)
+            }
+        }
+    }
+    
     @Test(arguments: RenderGoal.allCases)
     func renderingSingleLanguageParameters(goal: RenderGoal) {
         var renderer = makeRenderer(goal: goal)
@@ -1344,6 +1579,8 @@ private extension HTMLNode {
                 case .text(let text): result.append(text)
                 case .element:        result.append(child.plainTextForTesting)
                 case .voidElement:    continue
+                
+                case .verbatimCustomHeaderOrFooter(let text): result.append(text)
             }
         }
         return result
@@ -1353,6 +1590,8 @@ private extension HTMLNode {
         switch _storage {
             case .element(_, _, let contents): contents
             case .text, .voidElement:          []
+            
+            case .verbatimCustomHeaderOrFooter: []
         }
     }
     

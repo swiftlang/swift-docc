@@ -53,15 +53,7 @@ struct HTMLRenderingTests {
         #expect(html == """
         <article>
           <section id="hero" class="article">
-            <nav id="breadcrumbs">
-              <ul>
-                <li>Root</li>
-              </ul>
-            </nav>
-            <hgroup>
-              <p>Article</p>
-              <h1>Root</h1>
-            </hgroup>
+            <h1>Root</h1>
             <p>A root page with an image.</p>
           </section>
           <section id="Overview">
@@ -69,9 +61,8 @@ struct HTMLRenderingTests {
               <a href="#Overview">Overview</a>
             </h2>
             <picture>
-              <source media="(prefers-color-scheme: light)" srcset="../../images/unit-test/ImageName@2x.png">
               <source media="(prefers-color-scheme: dark)" srcset="../../images/unit-test/ImageName~dark@2x.png">
-              <img alt="Some alt text" decoding="async" loading="lazy">
+              <img alt="Some alt text" decoding="async" loading="lazy" src="../../images/unit-test/ImageName@2x.png">
             </picture>
           </section>
         </article>
@@ -446,6 +437,82 @@ struct HTMLRenderingTests {
     }
     
     @Test
+    func includesAvailableWhenConstraintsUnderDeclaration() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            // public protocol Sequence {
+            //     associatedtype Element
+            // }
+            // public extension Sequence where Element: Equatable {
+            //     func doSomething() {}
+            // }
+            // public extension Sequence {
+            //     func doSomethingElse() {}
+            // }
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: [
+                makeSymbol(id: "protocol-id", kind: .protocol, pathComponents: ["Sequence"]),
+                makeSymbol(id: "element-id",  kind: .protocol, pathComponents: ["Sequence", "Element"]),
+                
+                makeSymbol(id: "constrained-id", kind: .method, pathComponents: ["Sequence", "doSomething()"], otherMixins: [
+                    SymbolGraph.Symbol.Swift.Extension(extendedModule: "ModuleName", typeKind: .protocol, constraints: [
+                        .init(kind: .conformance, leftTypeName: "Self.Element", rightTypeName: "Equatable")
+                    ]),
+                    SymbolGraph.Symbol.Swift.Generics(parameters: [], constraints: [
+                        .init(kind: .conformance, leftTypeName: "Self.Element", rightTypeName: "Equatable")
+                    ])
+                ]),
+                makeSymbol(id: "unconstrained-id", kind: .method, pathComponents: ["Sequence", "doSomethingElse()"]),
+            ], relationships: [
+                .init("element-id",       .requirementOf, "protocol-id"),
+                .init("constrained-id",   .memberOf,      "protocol-id"),
+                .init("unconstrained-id", .memberOf,      "protocol-id"),
+            ]))
+        }
+
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
+
+        func renderedHTML(symbolID: String) throws -> String {
+            let reference = try #require(context.documentationCache.reference(symbolID: symbolID))
+            let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
+            var renderer = makeHTMLRenderer(for: reference, in: context)
+            return try #require(renderer.renderSymbol(symbol).prettyHTMLString)
+        }
+
+        // The doSomething() function should show an "Available when.." + constraint.
+        let constrained = try renderedHTML(symbolID: "constrained-id")
+        #expect(constrained == """
+        <article>
+          <section>
+            <nav id="breadcrumbs">
+              <ul>
+                <li>
+                  <a href="../../index.html">ModuleName</a>
+                </li>
+                <li>
+                  <a href="../index.html">Sequence</a>
+                </li>
+                <li>doSomething()</li>
+              </ul>
+            </nav>
+            <hgroup>
+              <p>Instance Method</p>
+              <h1>
+                do<wbr>Something()
+              </h1>
+            </hgroup>
+            <p class="conditional-constraints">
+              Available when <code>Element</code> conforms to <code>Equatable</code>.
+            </p>
+          </section>
+        </article>
+        """)
+
+        // The doSomethingElse() function should not show a constraint.
+        let unconstrained = try renderedHTML(symbolID: "unconstrained-id")
+        #expect(!unconstrained.contains("Available when"), "\(unconstrained)")
+    }
+
+    @Test
     func includesDefaultImplementationsAutomaticTopicsSection() async throws {
         let catalog = Folder(name: "unit-test.docc") {
             // public protocol SomeProtocol {}
@@ -474,14 +541,14 @@ struct HTMLRenderingTests {
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
         
-        let reference = try #require(context.documentationCache.reference(symbolID: "struct-id"))
-        let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
+        let symbolReference = try #require(context.documentationCache.reference(symbolID: "struct-id"))
+        let symbol = try #require(context.documentationCache[symbolReference]?.semantic as? Symbol)
         
-        var renderer = makeHTMLRenderer(for: reference, in: context)
-        let pageInfo = renderer.renderSymbol(symbol)
+        var symbolRenderer = makeHTMLRenderer(for: symbolReference, in: context)
+        let symbolPageInfo = symbolRenderer.renderSymbol(symbol)
         
-        let html = try #require(pageInfo.prettyHTMLString)
-        #expect(html == """
+        let symbolHTML = try #require(symbolPageInfo.prettyHTMLString)
+        #expect(symbolHTML == """
         <article>
           <section>
             <nav id="breadcrumbs">
@@ -528,6 +595,54 @@ struct HTMLRenderingTests {
                 <a href="../someprotocol">
                   <code>
                     Some<wbr>Protocol
+                  </code>
+                </a>
+              </li>
+            </ul>
+          </section>
+        </article>
+        """)
+        
+        let collectionReference = try #require(context.documentationCache.allReferences.first(where: { $0.lastPathComponent == "SomeProtocol-implementations" }))
+        let article = try #require(context.documentationCache[collectionReference]?.semantic as? Article)
+        
+        var collectionRenderer = makeHTMLRenderer(for: collectionReference, in: context)
+        let collectionPageInfo = collectionRenderer.renderArticle(article)
+        
+        let collectionHTML = try #require(collectionPageInfo.prettyHTMLString)
+        #expect(collectionHTML == """
+        <article>
+          <section id="hero" class="api-collection">
+            <nav id="breadcrumbs">
+              <ul>
+                <li>
+                  <a href="../../index.html">ModuleName</a>
+                </li>
+                <li>
+                  <a href="../index.html">SomeStruct</a>
+                </li>
+                <li>SomeProtocol implementations</li>
+              </ul>
+            </nav>
+            <hgroup>
+              <p>API collection</p>
+              <h1>SomeProtocol implementations</h1>
+            </hgroup>
+          </section>
+          <section id="Topics">
+            <h2>
+              <a href="#Topics">Topics</a>
+            </h2>
+            <h3 id="Instance-methods">
+              <a href="#Instance-methods">Instance methods</a>
+            </h3>
+            <ul>
+              <li>
+                <a href="../dosomething()/index.html">
+                  <code>
+                    <b>
+                      do<wbr>Something()
+                    </b>
                   </code>
                 </a>
               </li>
@@ -804,6 +919,7 @@ struct HTMLRenderingTests {
         }
 
         let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
         let reference = try #require(context.documentationCache.reference(symbolID: "synthesized-id"))
         let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
 
@@ -838,6 +954,115 @@ struct HTMLRenderingTests {
         """)
         // The same abstract is used for the page's `<meta name="description">`.
         #expect(pageInfo.metadata.plainDescription == "Inherited from `SomeProtocol.doSomething()`.")
+    }
+    
+    @Test
+    func firstLevelHeadingReplacesOverviewHeading() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: [
+                makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], docComment: """
+                A doc comment with a first-level heading for content 
+                
+                # One
+                Some content under a heading 
+                
+                ## Two
+                Some content in a subheading
+                """)
+            ]))
+        }
+
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.map(\.identifier) == [], "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
+
+        var renderer = makeHTMLRenderer(for: reference, in: context)
+        let pageInfo = renderer.renderSymbol(symbol)
+        let html = try #require(pageInfo.prettyHTMLString)
+        #expect(html == """
+        <article>
+          <section>
+            <nav id="breadcrumbs">
+              <ul>
+                <li>
+                  <a href="../index.html">ModuleName</a>
+                </li>
+                <li>SomeClass</li>
+              </ul>
+            </nav>
+            <hgroup>
+              <p>Class</p>
+              <h1>
+                Some<wbr>Class
+              </h1>
+            </hgroup>
+            <p>A doc comment with a first-level heading for content</p>
+          </section>
+          <section id="One">
+            <h2>
+              <a href="#One">One</a>
+            </h2>
+            <p>Some content under a heading</p>
+            <h3 id="Two">
+              <a href="#Two">Two</a>
+            </h3>
+            <p>Some content in a subheading</p>
+          </section>
+        </article>
+        """)
+    }
+
+    @Test
+    func listsRelatedModuleForSymbolDeclaredInExtensionOfAnotherModule() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: [
+                makeSymbol(id: "struct-id", kind: .struct, pathComponents: ["SomeStruct"]),
+                makeSymbol(id: "extension-member-id", kind: .method, pathComponents: ["SomeStruct", "doSomething()"], otherMixins: [
+                    SymbolGraph.Symbol.Swift.Extension(extendedModule: "OtherModule", typeKind: .struct, constraints: [])
+                ]),
+            ], relationships: [
+                .init("extension-member-id", .memberOf, "struct-id")
+            ]))
+        }
+
+        let context = try await load(catalog: catalog)
+        let reference = try #require(context.documentationCache.reference(symbolID: "extension-member-id"))
+        let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
+
+        var renderer = makeHTMLRenderer(for: reference, in: context)
+        let html = try #require(renderer.renderSymbol(symbol).prettyHTMLString)
+        #expect(html == """
+        <article>
+          <section>
+            <nav id="breadcrumbs">
+              <ul>
+                <li>
+                  <a href="../../index.html">ModuleName</a>
+                </li>
+                <li>
+                  <a href="../index.html">SomeStruct</a>
+                </li>
+                <li>doSomething()</li>
+              </ul>
+            </nav>
+            <hgroup>
+              <p>Instance Method</p>
+              <h1>
+                do<wbr>Something()
+              </h1>
+            </hgroup>
+            <ul id="availability">
+              <li class="module">
+                ModuleName
+              </li>
+              <li class="module">
+                OtherModule
+              </li>
+            </ul>
+          </section>
+        </article>
+        """)
     }
 
     @Test
@@ -897,7 +1122,103 @@ struct HTMLRenderingTests {
         """
         #expect(html.contains(expectedTabs), "\(html)")
     }
+    
+    @Test
+    func deprecationAndBetaStatusIsRepresentedInLastBreadcrumbAndTitleAndAvailabilityItemsAndTopics() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: [
+                makeSymbol(id: "main-symbol-id", kind: .class, pathComponents: ["Something"], availability: [
+                    .init(domainName: "tvOS",  introduced: "1.2.3", deprecated: "3.4.5"),
+                    .init(domainName: "macOS", introduced: nil,     deprecated: nil,   isUnconditionallyDeprecated: true),
+                ]),
+                makeSymbol(id: "deprecated-member-id", kind: .property, pathComponents: ["Something", "somethingDeprecated"], availability: [
+                    .init(domainName: "iOS",   introduced: nil,     deprecated: nil,   isUnconditionallyDeprecated: true),
+                ]),
+                makeSymbol(id: "beta-member-id", kind: .property, pathComponents: ["Something", "somethingBeta"], availability: [
+                    .init(domainName: "macOS", introduced: "4.5.6", deprecated: nil),
+                ]),
+            ], relationships: [
+                .init("deprecated-member-id", .memberOf, "main-symbol-id"),
+                .init("beta-member-id", .memberOf, "beta-symbol-id"),
+            ]))
+        }
+        var configuration = DocumentationContext.Configuration()
+        configuration.externalMetadata.currentPlatforms = ["macOS": .init(.init(4, 5, 6), beta: true)]
+        let context = try await load(catalog: catalog, configuration: configuration)
+        #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
 
+        let reference = try #require(context.documentationCache.reference(symbolID: "main-symbol-id"))
+        let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
+
+        var renderer = makeHTMLRenderer(for: reference, in: context)
+        let pageInfo = renderer.renderSymbol(symbol)
+
+        let html = try #require(pageInfo.prettyHTMLString)
+        #expect(html == """
+        <article>
+          <section>
+            <nav id="breadcrumbs">
+              <ul>
+                <li>
+                  <a href="../index.html">ModuleName</a>
+                </li>
+                <li class="deprecated-badge">
+                  Something
+                </li>
+              </ul>
+            </nav>
+            <hgroup>
+              <p>Class</p>
+              <h1>
+                Something
+                <small class="deprecated-tag">
+                  Deprecated
+                </small>
+              </h1>
+            </hgroup>
+            <ul id="availability">
+              <li aria-label="macOS, Unconditionally deprecated on macOS" title="Unconditionally deprecated on macOS">
+                macOS
+                <span class="deprecated-badge">Deprecated</span>
+              </li>
+              <li aria-label="tvOS 1.2.3–3.4.5, Introduced in tvOS 1.2.3 and deprecated in tvOS 3.4.5" title="Introduced in tvOS 1.2.3 and deprecated in tvOS 3.4.5">
+                tvOS 1.2.3–3.4.5
+                <span class="deprecated-badge">Deprecated</span>
+              </li>
+            </ul>
+          </section>
+          <section id="Topics">
+            <h2>
+              <a href="#Topics">Topics</a>
+            </h2>
+            <h3 id="Instance-properties">
+              <a href="#Instance-properties">Instance properties</a>
+            </h3>
+            <ul>
+              <li class="beta-badge">
+                <a href="somethingbeta/index.html">
+                  <code>
+                    <b>
+                      something<wbr>Beta
+                    </b>
+                  </code>
+                </a>
+              </li>
+              <li class="deprecated-badge">
+                <a href="somethingdeprecated/index.html">
+                  <code>
+                    <b>
+                      something<wbr>Deprecated
+                    </b>
+                  </code>
+                </a>
+              </li>
+            </ul>
+          </section>
+        </article>
+        """)
+    }
+    
     private func makeHTMLRenderer(for reference: ResolvedTopicReference, in context: DocumentationContext) -> HTMLRenderer {
         HTMLRenderer(reference: reference, context: context, jsonRenderContext: .init(documentationContext: context), goal: .richness, featureFlags: context.configuration.featureFlags)
     }

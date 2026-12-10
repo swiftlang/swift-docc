@@ -82,10 +82,10 @@ private struct ContextLinkProvider: LinkProvider {
             isDeprecated = symbol.consolidatedAvailability.firstValue?.isDeprecated == true
             isBeta       = symbol.consolidatedAvailability.firstValue?.isBeta(context.currentBetaPlatforms) == true
         case let article as Article:
-            // `isDeprecated` doesn't consider `@Available` directives (rdar://173761647) or a deprecation summary,
-            // so an article is currently never displayed as deprecated.
+            // `Availability` doesn't include the deprecation summary, so this only reflects the article's platform availability.
+            // Articles with a deprecation summary aren't displayed as deprecated (rdar://173763060)
             isDeprecated = article.availability.isDeprecated
-            isBeta       = false // Articles are never displayed as beta (rdar://173773442)
+            isBeta       = false // Articles are never displayed as beta (rdar://189415274)
         default:
             isDeprecated = false
             isBeta       = false
@@ -184,20 +184,29 @@ package struct HTMLRenderer {
     mutating func renderArticle(_ article: Article) -> RenderedPageInfo {
         let node = context.documentationCache[reference]!
         let isDeprecated = article.availability.isDeprecated
-        let hgroupElements: [HTMLNode] = [
-            p(contents: [.text(article.topics == nil ? "Article": "API collection")]),
-            h1(contents: [.text(node.name.plainText)] + (isDeprecated ? [small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])] : [])),
-        ]
-        var heroElements = [
-            // Breadcrumbs
-            renderer.breadcrumbs(
-                references: (context.shortestFinitePath(to: reference) ?? [context.soleRootModuleReference!]).map { $0.absoluteString },
-                currentPageNames: .single(.conceptual(node.name.plainText)),
-                isDeprecated: isDeprecated
-            ),
-            // Eyebrow, title and deprecated/beta status
-            hgroup(contents: hgroupElements),
-        ]
+        let hasTopics = article.topics != nil || !article.automaticTaskGroups.isEmpty
+        var heroElements: [HTMLNode]
+        if node.kind == .collection {
+            // Root pages don't display breadcrumbs. Additionally, root _articles_ don't display an "eyebrow"
+            heroElements = [
+                h1(contents: [.text(node.name.plainText)] + (isDeprecated ? [small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])] : [])),
+            ]
+        } else {
+            let hgroupElements: [HTMLNode] = [
+                p(contents: [.text(hasTopics ? "API collection" : "Article")]),
+                h1(contents: [.text(node.name.plainText)] + (isDeprecated ? [small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])] : [])),
+            ]
+            heroElements = [
+                // Breadcrumbs
+                renderer.breadcrumbs(
+                    references: (context.shortestFinitePath(to: reference) ?? [context.soleRootModuleReference!]).map { $0.absoluteString },
+                    currentPageNames: .single(.conceptual(node.name.plainText)),
+                    isDeprecated: isDeprecated
+                ),
+                // Eyebrow, title and deprecated/beta status
+                hgroup(contents: hgroupElements),
+            ]
+        }
         
         // Abstract
         if let abstract = article.abstract {
@@ -226,7 +235,7 @@ package struct HTMLRenderer {
         
         // Draw a background color for the hero section and an article/collection glyph
         let hero = section(
-            attributes: goal == .richness ? [.id("hero"), .class(article.topics == nil ? "article" : "api-collection")] : [],
+            attributes: goal == .richness ? [.id("hero"), .class(hasTopics ? "api-collection" : "article")] : [],
             contents: consume heroElements
         )
         
@@ -238,19 +247,32 @@ package struct HTMLRenderer {
         }
         
         // Topics
-        if let topics = article.topics {
+        if hasTopics {
+            typealias TaskGroupInfo = MarkdownRenderer<ContextLinkProvider, ContextDirectiveParser>.TaskGroupInfo
+            
             // TODO: Support language specific topic sections, indicated using @SupportedLanguage directives (rdar://166308418)
+            var taskGroupInfo = [TaskGroupInfo]()
+            
+            if let topics = article.topics {
+                taskGroupInfo.append(contentsOf: topics.taskGroups.map { group in
+                    .init(title: group.heading?.title, content: group.content, references: group.links.compactMap {
+                        $0.destination
+                    })
+                })
+            }
+            // The only "articles" with automatic topics are the synthesized default implementation collection pages.
+            taskGroupInfo.append(contentsOf: article.automaticTaskGroups.map { group in
+                .init(title: group.title, content: [], references: group.references.compactMap {
+                    $0.absoluteString
+                })
+            })
+            
             articleElements.append(contentsOf:
                 renderer.groupedSection(named: "Topics", groups: [
-                    .swift: topics.taskGroups.map { group in
-                        .init(title: group.heading?.title, content: group.content, references: group.links.compactMap {
-                            $0.destination
-                        })
-                    }
+                    .swift: taskGroupInfo
                 ])
             )
         }
-        // Articles don't have _automatic_ topic sections.
         
         // See Also
         if let seeAlsoSection = makeSeeAlsoSection(authored: article.seeAlso, node: node) {
@@ -322,8 +344,12 @@ package struct HTMLRenderer {
             renderer.visit(abstract, into: &heroElements)
         }
         
-        // Availability
-        if let availability = symbol.consolidatedAvailability.firstValue?.makePlatforms(context.currentBetaPlatforms) {
+        // Modules and availability
+        let moduleName = context.moduleName(forModuleReference: symbol.moduleReference)
+        let moduleNames = symbol.modules(moduleName: moduleName, extendedModule: symbol.extendedModuleVariants.firstValue).moduleNames
+        let availability = symbol.consolidatedAvailability.firstValue?.makePlatforms(context.currentBetaPlatforms) ?? []
+
+        if !availability.isEmpty || !moduleNames.isEmpty {
             heroElements.append(
                 renderer.availability(availability.map { item in
                     .init(
@@ -333,7 +359,7 @@ package struct HTMLRenderer {
                         isUnconditionallyDeprecated: item.isUnconditionallyDeprecated,
                         isBeta: item.isBeta
                     )
-                })
+                }, moduleNames: moduleNames)
             )
         }
         
@@ -352,8 +378,16 @@ package struct HTMLRenderer {
             }
         }
         
-        // TODO: Constraints
-        
+        // Constraints ("Available when...")
+        if let conditionalConformance = ConditionalConformance(for: reference, collectedConstraints: nil, context: context) {
+            var sentence: [HTMLNode] = [.text("\(conditionalConformance.availabilityPrefix) ")]
+            for markup in conditionalConformance.conformanceText {
+                renderer.visit(markup, into: &sentence)
+            }
+            let attributes: [HTMLNode.Attribute] = goal == .richness ? [.class("conditional-constraints")] : []
+            heroElements.append(p(attributes: attributes, contents: sentence))
+        }
+
         // Deprecation message
         if let deprecationMessage = symbol.deprecatedSummary?.content {
             heroElements.append(makeDeprecationSummaryAside(for: deprecationMessage))

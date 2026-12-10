@@ -102,23 +102,35 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     /// Transforms a markdown heading into a`<h[1...6]>` HTML element whose content is wrapped in an `<a>` HTML element that references the heading itself.
     ///
     /// As part of transforming the heading, the renderer also transforms all of the its content recursively.
+    ///
+    /// Because DocC only expects a single first-level heading on each page---with the symbol's name or article's title---
+    /// the renderer identifies any first-level heading and offsets it and all subsequent heading levels by `1`.
     /// For example, the renderer transforms this markdown
     /// ```md
     /// # Some _Formatted_ text
     /// ```
     /// into nodes representing this HTML structure
     /// ```
-    /// <h1 id="some-formatted-text">
+    /// <h2 id="some-formatted-text">
     ///   <a href="#some-formatted-text">
     ///     Some <em>formatted</em>text
     ///   </a>
-    /// </h1>
+    /// </h2>
     /// ```
     ///
     /// - Note: When the renderer has a ``RenderGoal/conciseness`` goal, it doesn't wrap the heading's content in an anchor.
     mutating func visitHeading(_ heading: Heading, into output: inout [HTMLNode]) {
-        output.append(selfReferencingHeading(level: heading.level, content: _visitSequenceIntoNewAllocation(heading.children), plainTextTitle: heading.plainText))
+        if heading.level == 1 {
+            _headingOffset = 1
+        }
+        output.append(selfReferencingHeading(level: heading.level &+ _headingOffset, content: _visitSequenceIntoNewAllocation(heading.children), plainTextTitle: heading.plainText))
     }
+    
+    /// Any offset that should be applied to headings levels when mapping their Markdown levels to `<h[1...6]>` HTML elements.
+    ///
+    /// If DocC's core Markdown validation and rewriting was organized a bit differently then it'd be easy to perform this transformation in a central place that'd benefit all out formats.
+    /// Until then, it's very easy to fix up the heading levels in the HTML like this.
+    var _headingOffset = 0
     
     /// Returns a `<h[1...6]>` HTML element whose content is wrapped in an `<a>` HTML element that references the heading itself.
     ///
@@ -387,9 +399,8 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     /// into nodes representing this HTML structure
     /// ```
     /// <picture>
-    ///   <source media="(prefers-color-scheme: light)" srcset="relative/path/to/some-image.png"/>
-    ///   <source media="(prefers-color-scheme: dark)" srcset="relative/path/some-image~dark.png"/>
-    ///   <img alt="Some alt text" decoding="async" loading="lazy"/>
+    ///   <source media="(prefers-color-scheme: dark)" srcset="relative/path/some-image~dark.png">
+    ///   <img alt="Some alt text" decoding="async" loading="lazy" src="relative/path/to/some-image.png">
     /// </picture>
     /// ```
     func visitImage(_ image: Image, into output: inout [HTMLNode]) {
@@ -432,22 +443,19 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
         }
         
         var content = [HTMLNode]()
-        if asset.files.count == 1 {
-            // When all image are either dark/light mode, add them directly on the "img" element
-            let scaleVariants = asset.files.first!.value
-            if scaleVariants.count == 1 {
-                // Prefer a "src" attribute over a "srcSet" attribute for the "img" element itself.
-                imgAttributes.append(.src(path(to: scaleVariants.first!.value)))
-            } else {
-                imgAttributes.append(contentsOf: srcAttributes(for: scaleVariants))
-            }
+        if asset.files.count > 1, let darkImages = asset.files[.dark] {
+            // The browser only falls back to the "img" element when no "source" element matches, so only the dark images need one.
+            var attributes = srcAttributes(for: darkImages)
+            attributes.insert(.media("(prefers-color-scheme: dark)"), at: 0)
+            content.append(source(attributes: attributes))
+        }
+        
+        let scaleVariants = asset.files[.light] ?? asset.files.first!.value
+        if scaleVariants.count == 1 {
+            // Prefer a "src" attribute over a "srcSet" attribute for the "img" element itself.
+            imgAttributes.append(.src(path(to: scaleVariants.first!.value)))
         } else {
-            // Define a "source" element for each dark/light style
-            for (style, images) in asset.files.sorted(by: { $0.key.rawValue > $1.key.rawValue }) { // Order light images before dark images
-                var attributes = srcAttributes(for: images)
-                attributes.insert(.media("(prefers-color-scheme: \(style.rawValue))"), at: 0)
-                content.append(source(attributes: attributes))
-            }
+            imgAttributes.append(contentsOf: srcAttributes(for: scaleVariants))
         }
         
         content.append(img(attributes: imgAttributes))

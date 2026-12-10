@@ -611,13 +611,7 @@ struct FileWritingHTMLContentConsumerTests {
         \(expectedMetadata)</head>
           <body>\(templateHasNoScriptTag ? "\n  " : "")<noscript><article>
           <section>
-            <ul>
-              <li>RootArticle</li>
-            </ul>
-            <hgroup>
-              <p>Article</p>
-              <h1>RootArticle</h1>
-            </hgroup>
+            <h1>RootArticle</h1>
             <p>
               This is a <em>formatted</em> article that becomes the root page (because there is only one page).
             </p>

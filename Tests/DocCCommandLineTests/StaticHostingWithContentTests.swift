@@ -113,13 +113,7 @@ struct StaticHostingWithContentTests {
             <noscript>\
         <article>\
         <section>\
-        <ul>\
-        <li>RootArticle\
-        </ul>\
-        <hgroup>\
-        <p>Article\
         <h1>RootArticle</h1>\
-        </hgroup>\
         <p>This is a <em>formatted</em> article that becomes the root page (because there is only one page).\
         </section>\
         </article>\
