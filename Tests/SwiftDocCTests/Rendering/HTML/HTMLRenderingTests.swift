@@ -48,15 +48,7 @@ struct HTMLRenderingTests {
         #expect(html == """
         <article>
           <section id="hero" class="article">
-            <nav id="breadcrumbs">
-              <ul>
-                <li>Root</li>
-              </ul>
-            </nav>
-            <hgroup>
-              <p>Article</p>
-              <h1>Root</h1>
-            </hgroup>
+            <h1>Root</h1>
             <p>A root page with an image.</p>
           </section>
           <section id="Overview">
@@ -892,6 +884,63 @@ struct HTMLRenderingTests {
         // The same abstract is used for the page's `<meta name="description">`.
         #expect(pageInfo.metadata.plainDescription == "Inherited from `SomeProtocol.doSomething()`.")
     }
+    
+    @Test
+    func firstLevelHeadingReplacesOverviewHeading() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: [
+                makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], docComment: """
+                A doc comment with a first-level heading for content 
+                
+                # One
+                Some content under a heading 
+                
+                ## Two
+                Some content in a subheading
+                """)
+            ]))
+        }
+
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.map(\.identifier) == [], "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
+
+        var renderer = makeHTMLRenderer(for: reference, in: context)
+        let pageInfo = renderer.renderSymbol(symbol)
+        let html = try #require(pageInfo.prettyHTMLString)
+        #expect(html == """
+        <article>
+          <section>
+            <nav id="breadcrumbs">
+              <ul>
+                <li>
+                  <a href="../index.html">ModuleName</a>
+                </li>
+                <li>SomeClass</li>
+              </ul>
+            </nav>
+            <hgroup>
+              <p>Class</p>
+              <h1>
+                Some<wbr>Class
+              </h1>
+            </hgroup>
+            <p>A doc comment with a first-level heading for content</p>
+          </section>
+          <section id="One">
+            <h2>
+              <a href="#One">One</a>
+            </h2>
+            <p>Some content under a heading</p>
+            <h3 id="Two">
+              <a href="#Two">Two</a>
+            </h3>
+            <p>Some content in a subheading</p>
+          </section>
+        </article>
+        """)
+    }
 
     @Test
     func listsRelatedModuleForSymbolDeclaredInExtensionOfAnotherModule() async throws {
@@ -994,7 +1043,103 @@ struct HTMLRenderingTests {
         """
         #expect(html.contains(expectedTabs), "\(html)")
     }
+    
+    @Test
+    func deprecationAndBetaStatusIsRepresentedInLastBreadcrumbAndTitleAndAvailabilityItemsAndTopics() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: [
+                makeSymbol(id: "main-symbol-id", kind: .class, pathComponents: ["Something"], availability: [
+                    .init(domainName: "tvOS",  introduced: "1.2.3", deprecated: "3.4.5"),
+                    .init(domainName: "macOS", introduced: nil,     deprecated: nil,   isUnconditionallyDeprecated: true),
+                ]),
+                makeSymbol(id: "deprecated-member-id", kind: .property, pathComponents: ["Something", "somethingDeprecated"], availability: [
+                    .init(domainName: "iOS",   introduced: nil,     deprecated: nil,   isUnconditionallyDeprecated: true),
+                ]),
+                makeSymbol(id: "beta-member-id", kind: .property, pathComponents: ["Something", "somethingBeta"], availability: [
+                    .init(domainName: "macOS", introduced: "4.5.6", deprecated: nil),
+                ]),
+            ], relationships: [
+                .init("deprecated-member-id", .memberOf, "main-symbol-id"),
+                .init("beta-member-id", .memberOf, "beta-symbol-id"),
+            ]))
+        }
+        var configuration = DocumentationContext.Configuration()
+        configuration.externalMetadata.currentPlatforms = ["macOS": .init(.init(4, 5, 6), beta: true)]
+        let context = try await load(catalog: catalog, configuration: configuration)
+        #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
 
+        let reference = try #require(context.documentationCache.reference(symbolID: "main-symbol-id"))
+        let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
+        var renderer = makeHTMLRenderer(for: reference, in: context)
+
+        let pageInfo = renderer.renderSymbol(symbol)
+
+        let html = try #require(pageInfo.prettyHTMLString)
+        #expect(html == """
+        <article>
+          <section>
+            <nav id="breadcrumbs">
+              <ul>
+                <li>
+                  <a href="../index.html">ModuleName</a>
+                </li>
+                <li class="deprecated-badge">
+                  Something
+                </li>
+              </ul>
+            </nav>
+            <hgroup>
+              <p>Class</p>
+              <h1>
+                Something
+                <small class="deprecated-tag">
+                  Deprecated
+                </small>
+              </h1>
+            </hgroup>
+            <ul id="availability">
+              <li aria-label="macOS, Unconditionally deprecated on macOS" title="Unconditionally deprecated on macOS">
+                macOS
+                <span class="deprecated-badge">Deprecated</span>
+              </li>
+              <li aria-label="tvOS 1.2.3–3.4.5, Introduced in tvOS 1.2.3 and deprecated in tvOS 3.4.5" title="Introduced in tvOS 1.2.3 and deprecated in tvOS 3.4.5">
+                tvOS 1.2.3–3.4.5
+                <span class="deprecated-badge">Deprecated</span>
+              </li>
+            </ul>
+          </section>
+          <section id="Topics">
+            <h2>
+              <a href="#Topics">Topics</a>
+            </h2>
+            <h3 id="Instance-properties">
+              <a href="#Instance-properties">Instance properties</a>
+            </h3>
+            <ul>
+              <li class="beta-badge">
+                <a href="somethingbeta/index.html">
+                  <code>
+                    <b>
+                      something<wbr>Beta
+                    </b>
+                  </code>
+                </a>
+              </li>
+              <li class="deprecated-badge">
+                <a href="somethingdeprecated/index.html">
+                  <code>
+                    <b>
+                      something<wbr>Deprecated
+                    </b>
+                  </code>
+                </a>
+              </li>
+            </ul>
+          </section>
+        </article>
+        """)
+    }
+    
     private func makeHTMLRenderer(for reference: ResolvedTopicReference, in context: DocumentationContext) -> HTMLRenderer {
         HTMLRenderer(reference: reference, context: context, jsonRenderContext: .init(documentationContext: context), goal: .richness, featureFlags: context.configuration.featureFlags)
     }
