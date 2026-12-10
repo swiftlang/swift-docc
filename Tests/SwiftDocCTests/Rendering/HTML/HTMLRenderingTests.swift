@@ -1320,10 +1320,3 @@ private extension HTMLRenderer.RenderedPageInfo {
         }
     }
 }
-
-private extension String {
-    /// The string with each line trimmed and the lines joined, so that pretty-printed elements can be matched as a single line.
-    var withoutLineBreaksAndIndentation: String {
-        split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.joined()
-    }
-}
