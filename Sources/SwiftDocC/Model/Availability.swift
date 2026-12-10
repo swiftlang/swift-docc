@@ -563,10 +563,6 @@ struct Availability {
                     // If the page is available without being deprecated for one platform, it is not considered to be deprecated as a whole.
                     return false
                 case .available:
-                    guard platform.source < .directiveOverride else {
-                        // !!!: Preserve the bug that directives don't mark pages as deprecated (rdar://173761647)
-                        return false
-                    }
                     foundDeprecatedPlatforms = true
                     return nil
                 case .obsoleted:
