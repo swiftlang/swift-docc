@@ -177,6 +177,45 @@ struct AvailabilityTests {
         #expect(renderPlatforms.first(where: { $0.name == "iPadOS"       })?.introduced == "9.2")
         #expect(renderPlatforms.first(where: { $0.name == "Mac Catalyst" })?.introduced == "9.2")
     }
+
+    @Test(arguments: DirectiveLocation.allCases)
+    func directiveAvailabilityDoesNotAddDefaultAvailabilityForUnavailablePlatforms(_ directiveLocation: DirectiveLocation) async throws {
+        let availableDirective = """
+        @Metadata {
+          @Available(macOS, introduced: "10.7", deprecated: "13.0")
+        }
+        """
+
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(name: "ModuleName-macos.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.macOS, symbols: [
+                makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], docComment: directiveLocation == .inSourceComment ? availableDirective : nil, availability: []),
+            ]))
+            JSONFile(name: "ModuleName-watchos.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.watchOS, symbols: [
+                makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], docComment: directiveLocation == .inSourceComment ? availableDirective : nil, availability: []),
+            ]))
+            // The symbol is excluded from the iOS and tvOS symbol graphs
+            for (index, platform) in [Self.iOS, Self.tvOS].enumerated() {
+                JSONFile(name: "ModuleName-\(index).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: []))
+            }
+
+            TextFile(name: "SomeClass.md", utf8Content: """
+            # ``SomeClass``
+
+            \(directiveLocation == .extensionFile ? availableDirective : "")
+            """)
+
+            InfoPlist(defaultAvailability: [
+                .init(platformName: .iOS, platformVersion: "2.0"),
+                .init(platformName: .macOS, platformVersion: "10.0"),
+                .init(platformName: .watchOS, platformVersion: "9.0"),
+                .init(platformName: .tvOS, platformVersion: "8.0"),
+            ])
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
+        #expect(renderNode.platformNamesAndIntroducedVersions() == ["macOS 10.7", "watchOS 9.0"])
+    }
     
     enum UnavailableDefaultPlatform: Equatable, CaseIterable {
         case iPadOS, catalyst
@@ -1934,11 +1973,7 @@ struct AvailabilityTests {
         
         // ... but none of the per-platform information has any deprecation information
         let renderPlatforms = try #require(renderNode.metadata.platforms)
-        if withDirectiveAvailability {
-            #expect(renderPlatforms.map(\.name) == ["macOS"])
-        } else {
-            #expect(renderPlatforms.map(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "macOS"])
-        }
+        #expect(renderPlatforms.map(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "macOS"])
         for platform in renderPlatforms {
             #expect(platform.isUnconditionallyDeprecated == false)
             #expect(platform.deprecated == nil)
@@ -2165,8 +2200,8 @@ struct AvailabilityTests {
     @Test(arguments: Self.platformIndependentDomains, [false, true])
     func symbolDeprecatedOrObsoletedInPlatformIndependentDomainIsConsideredDeprecated(_ domainName: String, isObsoleted: Bool) async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            for platform in [Self.iOS, Self.macOS] {
-                JSONFile(name: "ModuleName-\(platform.operatingSystem!.name).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: [
+            for (index, platform) in [Self.iOS, Self.macOS].enumerated() {
+                JSONFile(name: "ModuleName-\(index).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: [
                     makeSymbol(id: "some-symbol-id", kind: .func, pathComponents: ["someFunction()"], availability: [
                         isObsoleted
                             ? makeAvailabilityItem(domainName: domainName, obsoleted: .init(major: 4, minor: 0, patch: 0))
@@ -2922,11 +2957,8 @@ struct AvailabilityTests {
         let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         
-        withKnownIssue("Available directives remove all in-source availability information (rdar://171807245)") {
-            #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "macOS", "tvOS"])
-            #expect(renderPlatforms.first(where: { $0.name == "macOS"        })?.introduced == "10.14")
-        }
-        #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "tvOS"])
+        #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "macOS", "tvOS"])
+        #expect(renderPlatforms.first(where: { $0.name == "macOS"        })?.introduced == "10.14")
         #expect(renderPlatforms.first(where: { $0.name == "iOS"          })?.introduced ==  "9.2")
         #expect(renderPlatforms.first(where: { $0.name == "iPadOS"       })?.introduced ==  "9.2")
         #expect(renderPlatforms.first(where: { $0.name == "Mac Catalyst" })?.introduced ==  "9.2")
