@@ -1676,10 +1676,8 @@ struct AvailabilityTests {
         #expect(renderPlatforms.first(where: { $0.name == "iPadOS"       })?.deprecated == "13.0")
         #expect(renderPlatforms.first(where: { $0.name == "Mac Catalyst" })?.deprecated == "13.0")
         
-        withKnownIssue("Available directive isn't considered for TopicRenderReference deprecation (rdar://173761647)") {
-            let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
-            #expect(renderReference.isDeprecated)
-        }
+        let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
+        #expect(renderReference.isDeprecated)
     }
     
     @Test
@@ -1718,10 +1716,8 @@ struct AvailabilityTests {
         #expect(renderPlatforms.first(where: { $0.name == "iPadOS"       })?.deprecated == "13.0")
         #expect(renderPlatforms.first(where: { $0.name == "Mac Catalyst" })?.deprecated == "13.0")
         
-        withKnownIssue("Available directive isn't considered for TopicRenderReference deprecation (rdar://173761647)") {
-            let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
-            #expect(renderReference.isDeprecated)
-        }
+        let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
+        #expect(renderReference.isDeprecated)
     }
     
     @Test(arguments: DirectiveLocation.allCases)
@@ -1979,10 +1975,8 @@ struct AvailabilityTests {
         let (renderNode, topicReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
         #expect(renderNode.isDeprecated)
         
-        withKnownIssue("// Directives don't mark pages as deprecated (rdar://173761647)") {
-            // The page as a whole is considered deprecated
-            #expect(topicReference.isDeprecated)
-        } when: { source != .inSourceAttribute }
+        // The page as a whole is considered deprecated
+        #expect(topicReference.isDeprecated)
 
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
@@ -2020,8 +2014,8 @@ struct AvailabilityTests {
         #expect(renderReference.isDeprecated)
     }
     
-    // FIXME: Articles don't display or consider DeprecationSummary information (rdar://173688303)
-    @Test(.bug("rdar://173688303"), arguments: [AvailabilitySource.directiveInExtensionFile])
+    // FIXME: Articles don't display or consider DeprecationSummary information (rdar://173763060)
+    @Test(.bug("rdar://173763060"), arguments: [AvailabilitySource.directiveInExtensionFile])
     func articleIsConsideredDeprecatedWhenAvailableWithDeprecationSummaryDirective(_ availabilitySource: AvailabilitySource) async throws {
         let availableDirective = """
         @Metadata {
@@ -2051,13 +2045,13 @@ struct AvailabilityTests {
             }
         }
         let context = try await load(catalog: catalog)
-        withKnownIssue("Articles don't display or consider DeprecationSummary information (rdar://173688303)") {
+        withKnownIssue("Articles don't display or consider DeprecationSummary information (rdar://173763060)") {
             #expect(context.diagnostics.map(\.identifier) == ["DeprecationSummaryForAvailableSymbol"], "Unexpected problems: \(context.diagnostics.map(\.summary))")
         }
         let reference = try #require(context.knownPages.first(where: { $0.lastPathComponent == "SomeArticle" }))
         let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
         
-        withKnownIssue("Articles don't display or consider DeprecationSummary information (rdar://173688303)") {
+        withKnownIssue("Articles don't display or consider DeprecationSummary information (rdar://173763060)") {
             #expect(renderNode.deprecationSummary == [.paragraph(.init(inlineContent: [
                 .text("Some message that describes why this article is deprecated")
             ]))])
@@ -2069,7 +2063,7 @@ struct AvailabilityTests {
         #expect(renderPlatforms.first(where: { $0.name == "macOS" })?.introduced == "10.14")
         #expect(renderPlatforms.first(where: { $0.name == "macOS" })?.deprecated == nil)
         
-        withKnownIssue("Articles don't display or consider DeprecationSummary information (rdar://173688303)") {
+        withKnownIssue("Articles don't display or consider DeprecationSummary information (rdar://173763060)") {
             #expect(renderReference.isDeprecated)
         }
     }
