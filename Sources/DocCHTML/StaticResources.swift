@@ -42,6 +42,7 @@ package enum StaticResources {
         referenceStyleSheet,
         // Scripts
         navigatorScript,
+        quickNavigationScript,
         highlightScript,
         // Page kind icons
         apiCollectionIcon,
@@ -1636,6 +1637,13 @@ figcaption {
 })();
 
 """.utf8))
+
+    /// The script that adds a dialog for searching the documentation's pages.
+    package static let quickNavigationScript = File(filename: "quick-navigation.js", data: Data(#"""
+// Adds a dialog for searching the documentation pages.
+(() => {
+})();
+"""#.utf8))
     
     package static let highlightScript = File(filename: "highlight.mjs", data: Data(#"""
     import hljs from 'https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.12.0/build/es/highlight.min.js';
