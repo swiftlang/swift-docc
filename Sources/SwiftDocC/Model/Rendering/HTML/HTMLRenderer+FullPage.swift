@@ -51,6 +51,8 @@ package extension HTMLRenderer {
                 title(text: pageInfo.metadata.title)
                 // The navigator script adds a navigator sidebar to the page once the browser has parsed it.
                 script(attributes: [.src("\(pathPrefixToArchiveRoot)\(StaticResources.navigatorScript.filename)"), .defer], contents: [])
+                // The quick navigation script adds a dialog for searching the documentation's pages.
+                script(attributes: [.src("\(pathPrefixToArchiveRoot)\(StaticResources.quickNavigationScript.filename)"), .defer], contents: [])
                 
                 if let description = pageInfo.metadata.plainDescription {
                     meta(

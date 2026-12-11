@@ -42,6 +42,7 @@ package enum StaticResources {
         referenceStyleSheet,
         // Scripts
         navigatorScript,
+        quickNavigationScript,
         highlightScript,
         // Page kind icons
         apiCollectionIcon,
@@ -1394,6 +1395,98 @@ body > header {
   }
 }
 
+#quick-navigation {
+  box-sizing: border-box;
+  width: 768px;
+  max-width: calc(100% - 32px);
+  /* The dialog is centered and 160px from the top of the window, so that it doesn't move when the list of results grows. */
+  max-height: calc(100% - 176px);
+  margin: 160px auto 0;
+  padding: 0;
+  border: 1px solid var(--color-grid);
+  border-radius: 4px;
+  background: #f7f7f7;
+
+  /* The dialog has a focus ring while the reader types. */
+  &:has(input:focus) {
+    border-color: rgb(0, 0, 255);
+    box-shadow: 0 0 0 4px rgba(0, 125, 250, 0.6);
+  }
+
+  &::backdrop {
+    background: rgba(0, 0, 0, 0.7);
+  }
+
+  input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 54px;
+    padding: 0 15px;
+    border: none;
+    background: transparent;
+    font: inherit;
+    font-size: 21px;
+    line-height: 29px;
+
+    /* The dialog's focus ring replaces the field's. */
+    &:focus {
+      outline: none;
+    }
+
+    &::placeholder {
+      color: var(--color-figure-gray-secondary);
+    }
+  }
+
+  p {
+    margin: 0;
+    text-align: center;
+    line-height: 25px;
+
+    /* No results found. */
+    &:not(:empty) {
+      padding: 15px;
+      border-top: 1px solid var(--color-grid);
+    }
+  }
+
+  ul {
+    max-height: 450px;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &:not(:empty) {
+      border-top: 1px solid var(--color-grid);
+    }
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    height: 60px;
+    padding: 0 15px;
+    font-size: 17px;
+    line-height: 25px;
+    color: inherit;
+    text-decoration: none;
+
+    &:is(:hover, :focus-visible) {
+      /* The same highlight as the navigator's items. */
+      background: rgba(0, 0, 255, 0.05);
+    }
+
+    /* The title is a single line that ends in an ellipsis when it's too long. */
+    > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+}
+
 body > footer {
   width: 100%;
   height: 64px;
@@ -1671,6 +1764,130 @@ figcaption {
 })();
 
 """.utf8))
+
+    /// The script that adds a dialog for searching the documentation's pages.
+    package static let quickNavigationScript = File(filename: "quick-navigation.js", data: Data(#"""
+// Adds a dialog for searching the documentation pages.
+(() => {
+  const script = document.currentScript;
+  const indexURL = new URL("index/index.json", script.src);
+  const pathToRoot = script.getAttribute("src").replace(/[^/]*$/, "");
+
+  const dialog = document.createElement("dialog");
+  dialog.id = "quick-navigation";
+  dialog.setAttribute("aria-label", "Quick Navigation");
+  dialog.innerHTML = `<input type="text" aria-label="Search" placeholder="Search" autocomplete="off" spellcheck="false"><p role="status"></p><ul></ul>`;
+  document.body.append(dialog);
+  const input = dialog.querySelector("input");
+  const status = dialog.querySelector("p");
+  const results = dialog.querySelector("ul");
+
+  // MARK: Pages
+
+  // Searching ignores case and whitespace.
+  function normalize(text) {
+    return text.toLowerCase().replace(/\s/g, "");
+  }
+
+  // Returns the link to a page's file.
+  // Characters that a URL can't contain are encoded, except ":" and "(" that symbol names use. "#" and "?" are encoded too, because they end a path.
+  function hrefForPath(path) {
+    const components = path.split("/").filter(Boolean).map((component) => encodeURI(component).replace(/[#?]/g, encodeURIComponent));
+    return pathToRoot + components.join("/") + "/index.html";
+  }
+
+  // Returns a list of every page in the index, including the nested ones.
+  function flatten(items, pages) {
+    for (const item of items) {
+      // Group markers don't have a page.
+      if (!item.path) {
+        continue;
+      }
+      pages.push({ title: item.title, normalizedTitle: normalize(item.title), path: item.path });
+      if (item.children) {
+        flatten(item.children, pages);
+      }
+    }
+    return pages;
+  }
+
+  // The pages load the first time the dialog opens.
+  let loading;
+  async function loadPages() {
+    const index = await fetch(indexURL).then((response) => response.ok ? response.json() : null).catch(() => null);
+    const languages = index?.interfaceLanguages ?? {};
+    // The index has the top-level pages (the modules) of each language, like "swift" and "occ".
+    // Like the navigator, use the Swift pages, or else the first language that has any.
+    const modules = languages.swift?.length ? languages.swift : Object.values(languages).find((modules) => modules.length) ?? [];
+    // Name the module that the current page is in.
+    const modulePath = location.pathname.match(/\/documentation\/[^/]+/)?.[0].toLowerCase() ?? "";
+    const currentModule = modules.find(({ path }) => path?.toLowerCase().endsWith(modulePath)) ?? modules[0];
+    if (currentModule) {
+      input.placeholder = `Search for symbols in ${currentModule.title}`;
+    }
+    return flatten(modules, []);
+  }
+
+  // MARK: Search
+
+  const maxResultCount = 20;
+
+  // Returns the first pages, in the order of the index, whose title contains the text.
+  function search(pages, text) {
+    const matches = [];
+    const paths = new Set();
+    for (const page of pages) {
+      if (page.normalizedTitle.includes(text) && !paths.has(page.path)) {
+        // The index can list a page more than once, so "paths" tells which pages are in "matches" already.
+        paths.add(page.path);
+        matches.push(page);
+        if (matches.length === maxResultCount) {
+          break;
+        }
+      }
+    }
+    return matches;
+  }
+
+  function makeRow(page) {
+    const title = document.createElement("span");
+    title.textContent = page.title;
+    const link = document.createElement("a");
+    link.href = hrefForPath(page.path);
+    link.append(title);
+    const row = document.createElement("li");
+    row.append(link);
+    return row;
+  }
+
+  input.addEventListener("input", async () => {
+    const pages = await loading;
+    // Read the text after the pages have loaded, so that the results always match what the field shows.
+    const text = normalize(input.value);
+    const matches = text ? search(pages, text) : [];
+    results.replaceChildren(...matches.map(makeRow));
+    status.textContent = text && !matches.length ? "No results found." : "";
+  });
+
+  // The Escape key closes the dialog. So does a click outside of it.
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) {
+      dialog.close();
+    }
+  });
+
+  // Command-Shift-O opens the dialog.
+  document.addEventListener("keydown", (event) => {
+    if (event.metaKey && event.shiftKey && event.key.toLowerCase() === "o" && !dialog.open) {
+      event.preventDefault();
+      loading ??= loadPages();
+      dialog.showModal();
+      // The dialog keeps the previous search, so select it to let the reader replace it by typing.
+      input.select();
+    }
+  });
+})();
+"""#.utf8))
     
     package static let highlightScript = File(filename: "highlight.mjs", data: Data(#"""
     import hljs from 'https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.12.0/build/es/highlight.min.js';

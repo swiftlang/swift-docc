@@ -43,6 +43,7 @@ struct HTMLRenderFullPageTests {
             <link href="../../../../reference.css" rel="stylesheet">
             <title>Some title</title>
             <script src="../../../../navigator.js" defer></script>
+            <script src="../../../../quick-navigation.js" defer></script>
             <meta content="Some description" name="description">
           </head>
           <body>
@@ -107,6 +108,7 @@ struct HTMLRenderFullPageTests {
             <link href="../../../../reference.css" rel="stylesheet">
             <title>Some title</title>
             <script src="../../../../navigator.js" defer></script>
+            <script src="../../../../quick-navigation.js" defer></script>
             <script src="../../../../highlight.mjs" type="module"></script>
           </head>
           <body>
@@ -180,6 +182,7 @@ struct HTMLRenderFullPageTests {
                 <link href="../../../../reference.css" rel="stylesheet">
                 <title>Some title</title>
                 <script src="../../../../navigator.js" defer></script>
+                <script src="../../../../quick-navigation.js" defer></script>
               </head>
               <body>
                 <header>A custom header</header>
