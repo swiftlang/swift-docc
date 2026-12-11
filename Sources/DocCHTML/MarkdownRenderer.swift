@@ -102,23 +102,35 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     /// Transforms a markdown heading into a`<h[1...6]>` HTML element whose content is wrapped in an `<a>` HTML element that references the heading itself.
     ///
     /// As part of transforming the heading, the renderer also transforms all of the its content recursively.
+    ///
+    /// Because DocC only expects a single first-level heading on each page---with the symbol's name or article's title---
+    /// the renderer identifies any first-level heading and offsets it and all subsequent heading levels by `1`.
     /// For example, the renderer transforms this markdown
     /// ```md
     /// # Some _Formatted_ text
     /// ```
     /// into nodes representing this HTML structure
     /// ```
-    /// <h1 id="some-formatted-text">
+    /// <h2 id="some-formatted-text">
     ///   <a href="#some-formatted-text">
     ///     Some <em>formatted</em>text
     ///   </a>
-    /// </h1>
+    /// </h2>
     /// ```
     ///
     /// - Note: When the renderer has a ``RenderGoal/conciseness`` goal, it doesn't wrap the heading's content in an anchor.
     mutating func visitHeading(_ heading: Heading, into output: inout [HTMLNode]) {
-        output.append(selfReferencingHeading(level: heading.level, content: _visitSequenceIntoNewAllocation(heading.children), plainTextTitle: heading.plainText))
+        if heading.level == 1 {
+            _headingOffset = 1
+        }
+        output.append(selfReferencingHeading(level: heading.level &+ _headingOffset, content: _visitSequenceIntoNewAllocation(heading.children), plainTextTitle: heading.plainText))
     }
+    
+    /// Any offset that should be applied to headings levels when mapping their Markdown levels to `<h[1...6]>` HTML elements.
+    ///
+    /// If DocC's core Markdown validation and rewriting was organized a bit differently then it'd be easy to perform this transformation in a central place that'd benefit all out formats.
+    /// Until then, it's very easy to fix up the heading levels in the HTML like this.
+    var _headingOffset = 0
     
     /// Returns a `<h[1...6]>` HTML element whose content is wrapped in an `<a>` HTML element that references the heading itself.
     ///
@@ -132,7 +144,7 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
             let id = urlReadableFragment(plainTextTitle())
             return heading(level: level, attributes: [.id(id)], contents: [
                 // Wrap the heading content in an anchor that references the heading element
-                a(attributes: [.href("#\(id)")], contents: content)
+                a(.href("#\(id)")) { content }
             ])
         }
     }
@@ -152,12 +164,12 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
             let id = urlReadableFragment(sectionName)
             
             return [section(attributes: [.id(id)], contents: [
-                h2(contents: [
-                    a(attributes: [.href("#\(id)")], contents: [.text(sectionName)])
-                ])
+                h2 {
+                    a(.href("#\(id)")) { sectionName }
+                }
             ] + content)]
         case .conciseness:
-            return [h2(contents: [.text(sectionName)])] + content
+            return [h2 { sectionName }] + content
         }
     }
     
@@ -287,10 +299,10 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
                 }
             }
             
-            output.append(a(attributes: [
-                // Use relative links for DocC elements and the full link otherwise.
-                .href(linkedElement.flatMap { path(to: $0.path) } ?? destination)
-            ], contents: customTitle))
+            // Use relative links for DocC elements and the full link otherwise.
+            output.append(a(.href(linkedElement.flatMap { path(to: $0.path) } ?? destination)) {
+                customTitle
+            })
             return
         }
         
@@ -317,10 +329,9 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
             output.append(.text(linkProvider.fallbackLinkText(linkString: String(path))))
         } else {
             // This could be a http link
-            output.append(a(
-                attributes: [.href(destination)],
-                contents:   [.text(destination)]
-            ))
+            output.append(a(.href(destination)) {
+                destination
+            })
         }
     }
     
@@ -1041,7 +1052,7 @@ func urlReadableFragment(_ fragment: some StringProtocol) -> String {
 extension MarkdownRenderer {
     /// Creates an `<a>` element with a relative link to the given element.
     func anchor(linkingTo element: LinkedElement, contents: [HTMLNode]) -> HTMLNode {
-        a(attributes: [.href(path(to: element.path))], contents: contents)
+        a(.href(path(to: element.path))) { contents }
     }
 }
 
