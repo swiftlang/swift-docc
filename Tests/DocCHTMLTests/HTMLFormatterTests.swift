@@ -142,10 +142,10 @@ struct HTMLFormatterTests {
         #expect(htmlString(for: preTag, options: .prettyPrint) == "<pre><code>  first</code> <code>second  </code></pre>")
         
         let html = section(contents: [
-            hgroup(contents: [
-                h1(contents: [.text("Some title")]),
-                p(contents: [.text("Some subheading")]),
-            ]),
+            hgroup {
+                h1 { "Some title" }
+                p(contents: [.text("Some subheading")])
+            },
             preTag
         ])
         
@@ -223,7 +223,7 @@ struct HTMLFormatterTests {
             .text("Some "),
             strong(contents: [.text("important")]),
             .text(" text before a "),
-            a(attributes: [.href("#something")], contents: [.text("link")]),
+            a(.href("#something")) { "link" },
             .text(" and some "),
             em(contents: [.text("emphasized")]),
             .text(" text after."),
@@ -242,11 +242,11 @@ struct HTMLFormatterTests {
     func prettyFormatsTextContentsInlineForAnchorElementWithSingleAttribute() {
         // It's fairly common for anchors with only plain text contents to appear within headings and other elements.
         
-        let anchorWithOnlyTextContents = h1(attributes: [.id("something")], contents: [
-            a(attributes: [.href("#something")], contents: [
-                .text("Some plain text"),
-            ])
-        ])
+        let anchorWithOnlyTextContents = h1(.id("something")) {
+            a(.href("#something")) {
+                "Some plain text"
+            }
+        }
         
         #expect(htmlString(for: anchorWithOnlyTextContents, options: .prettyPrint) == """
         <h1 id="something">
@@ -254,11 +254,11 @@ struct HTMLFormatterTests {
         </h1>
         """)
         
-        let anchorWithTwoAttributes = h1(attributes: [.id("something")], contents: [
-            a(attributes: [.href("#something"), .class("some-class")], contents: [
-                .text("Some plain text"),
-            ])
-        ])
+        let anchorWithTwoAttributes = h1(.id("something")) {
+            a(.href("#something"), .class("some-class")) {
+                "Some plain text"
+            }
+        }
         
         #expect(htmlString(for: anchorWithTwoAttributes, options: .prettyPrint) == """
         <h1 id="something">
@@ -268,13 +268,13 @@ struct HTMLFormatterTests {
         </h1>
         """)
         
-        let anchorWithFormattedContents = h1(attributes: [.id("something")], contents: [
-            a(attributes: [.href("#something")], contents: [
-                .text("Some "),
-                b(contents: [.text("formatted")]),
-                .text(" text"),
-            ])
-        ])
+        let anchorWithFormattedContents = h1(.id("something")) {
+            a(.href("#something")) {
+                "Some "
+                b(contents: [.text("formatted")])
+                " text"
+            }
+        }
         
         #expect(htmlString(for: anchorWithFormattedContents, options: .prettyPrint) == """
         <h1 id="something">
@@ -347,10 +347,10 @@ struct HTMLFormatterTests {
     
     @Test
     func prettyFormatsTextSemanticAfterOtherElementOnSeparateLines() {
-        let html = header(contents: [
-            h2(contents: [.text("Some header")]),
-            span(contents: [.text("Some other information")]),
-        ])
+        let html = header {
+            h2 { "Some header" }
+            span(contents: [.text("Some other information")])
+        }
         
         #expect(htmlString(for: html, options: .prettyPrint) == """
         <header>

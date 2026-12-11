@@ -27,7 +27,7 @@ struct AvailabilityTests {
     func fillsInFallbackAvailabilityFromDefaultAvailability(defaultIntroducedVersion: String?) async throws {
         let catalog = Folder(name: "unit-test.docc") {
             // This symbol graph file is not for iOS and the symbol doesn't have iOS availability. This means that the iOS availability has to come from the Info.plist
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "tvos")), symbols: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.tvOS, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"]) // No in-source availability attributes.
             ]))
             
@@ -44,9 +44,7 @@ struct AvailabilityTests {
         
         // Verify that the symbol has filled in iPadOS and Mac Catalyst from the iOS default availability.
         do {
-            let node = try #require(context.documentationCache["some-symbol-id"])
-            let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-            let renderNode = try #require(converter.renderNode(for: node))
+            let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
             
             let renderPlatforms = try #require(renderNode.metadata.platforms)
             if defaultIntroducedVersion != nil {
@@ -65,9 +63,7 @@ struct AvailabilityTests {
         do {
             withKnownIssue("Articles don't display default availability (rdar://173688303)") {
                 let articleReference = try #require(context.knownPages.first(where: { $0.lastPathComponent == "SomeArticle" }))
-                let node = try #require(context.documentationCache[articleReference])
-                let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-                let renderNode = try #require(converter.renderNode(for: node))
+                let renderNode = try makeRenderNode(for: articleReference, in: context)
                 
                 let renderPlatforms = try #require(renderNode.metadata.platforms)
                 if defaultIntroducedVersion != nil {
@@ -86,10 +82,10 @@ struct AvailabilityTests {
     @Test
     func defaultAvailabilityDoesNotPropagateToVisionOS() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: "macabi"), symbols: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.catalyst, symbols: [
                 makeSymbol( id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
-                    .init(domainName: "iOS", introduced: nil, deprecated: .init(major: 1, minor: 2, patch: 3)),
-                    .init(domainName: "visionOS", introduced: nil, deprecated: .init(major: 1, minor: 0, patch: 0)),
+                    .init(domainName: "iOS",      introduced: nil, deprecated: "1.2.3"),
+                    .init(domainName: "visionOS", introduced: nil, deprecated: "1.0"),
                 ])
             ]))
             InfoPlist(defaultAvailability: [
@@ -98,9 +94,7 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         
         // The iOS default availability fills in the iPadOS and Mac Catalyst fallback platforms,
@@ -123,17 +117,15 @@ struct AvailabilityTests {
     @Test
     func fillsInFallbackAvailabilityFromInSourceAnnotations() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
-                    .init(domainName: "iOS", introduced: .init(major: 12, minor: 0, patch: 0), deprecated: nil)
+                    .init(domainName: "iOS", introduced: "12.0", deprecated: nil)
                 ])
             ]))
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst"])
@@ -185,6 +177,45 @@ struct AvailabilityTests {
         #expect(renderPlatforms.first(where: { $0.name == "iPadOS"       })?.introduced == "9.2")
         #expect(renderPlatforms.first(where: { $0.name == "Mac Catalyst" })?.introduced == "9.2")
     }
+
+    @Test(arguments: DirectiveLocation.allCases)
+    func directiveAvailabilityDoesNotAddDefaultAvailabilityForUnavailablePlatforms(_ directiveLocation: DirectiveLocation) async throws {
+        let availableDirective = """
+        @Metadata {
+          @Available(macOS, introduced: "10.7", deprecated: "13.0")
+        }
+        """
+
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(name: "ModuleName-macos.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.macOS, symbols: [
+                makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], docComment: directiveLocation == .inSourceComment ? availableDirective : nil, availability: []),
+            ]))
+            JSONFile(name: "ModuleName-watchos.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.watchOS, symbols: [
+                makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], docComment: directiveLocation == .inSourceComment ? availableDirective : nil, availability: []),
+            ]))
+            // The symbol is excluded from the iOS and tvOS symbol graphs
+            for (index, platform) in [Self.iOS, Self.tvOS].enumerated() {
+                JSONFile(name: "ModuleName-\(index).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: []))
+            }
+
+            TextFile(name: "SomeClass.md", utf8Content: """
+            # ``SomeClass``
+
+            \(directiveLocation == .extensionFile ? availableDirective : "")
+            """)
+
+            InfoPlist(defaultAvailability: [
+                .init(platformName: .iOS, platformVersion: "2.0"),
+                .init(platformName: .macOS, platformVersion: "10.0"),
+                .init(platformName: .watchOS, platformVersion: "9.0"),
+                .init(platformName: .tvOS, platformVersion: "8.0"),
+            ])
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
+        #expect(renderNode.platformNamesAndIntroducedVersions() == ["macOS 10.7", "watchOS 9.0"])
+    }
     
     enum UnavailableDefaultPlatform: Equatable, CaseIterable {
         case iPadOS, catalyst
@@ -208,7 +239,7 @@ struct AvailabilityTests {
     func doesNotFillInFallbackAvailabilityForPlatformsMarkedUnavailableFromDefaultAvailability(_ unavailableDefaultPlatform: UnavailableDefaultPlatform) async throws {
         let catalog = Folder(name: "unit-test.docc") {
             // This symbol graph file is not for iOS and the symbol doesn't have iOS availability. This means that the iOS availability has to come from the Info.plist
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "tvos")), symbols: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.tvOS, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"]) // No in-source availability attributes.
             ]))
             
@@ -220,9 +251,7 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", unavailableDefaultPlatform.availablePlatformsDisplayName, "tvOS"])
@@ -241,9 +270,9 @@ struct AvailabilityTests {
     @Test(arguments: UnavailableDefaultPlatform.allCases)
     func doesNotFillInFallbackAvailabilityForPlatformsMarkedUnavailableFromInSourceAvailability(_ unavailableDefaultPlatform: UnavailableDefaultPlatform) async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
-                    .init(domainName: "iOS", introduced: .init(major: 11, minor: 2, patch: 0), deprecated: nil)
+                    .init(domainName: "iOS", introduced: "11.2", deprecated: nil)
                 ])
             ]))
             
@@ -254,9 +283,7 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", unavailableDefaultPlatform.availablePlatformsDisplayName])
@@ -342,11 +369,8 @@ struct AvailabilityTests {
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
         
-        let reference = try #require(context.documentationCache.reference(symbolID: "symbol-id"))
-        let renderNode = try makeRenderNode(for: reference, in: context)
-        #expect(renderNode.metadata.platforms?.compactMap { "\($0.name ?? "<no-name>") \($0.introduced ?? "<no-version>")" } == [
-            "Swift 1.2.3"
-        ])
+        let renderNode = try makeRenderNode(symbolID: "symbol-id", in: context)
+        #expect(renderNode.platformNamesAndIntroducedVersions() == ["Swift 1.2.3"])
     }
     
     // This verifies determinism in previously non-deterministic behavior that cannot be reproduced reliably in a test.
@@ -356,8 +380,8 @@ struct AvailabilityTests {
     func mergedAvailabilityResolvesConflictDeterministically() async throws {
         let catalog = Folder(name: "unit-test.docc") {
             for (osName, iOSIntroducedVersion) in [
-                ("ios",      SymbolGraph.SemanticVersion(major: 17, minor: 0, patch: 0)),
-                ("visionos", SymbolGraph.SemanticVersion(major: 13, minor: 0, patch: 0)),
+                ("ios",      "17.0"),
+                ("visionos", "13.0"),
             ] {
                 JSONFile(name: "ModuleName-\(osName).symbols.json", content: makeSymbolGraph(
                     moduleName: "ModuleName",
@@ -368,7 +392,7 @@ struct AvailabilityTests {
                             kind: .class,
                             pathComponents: ["SomeClass"],
                             availability: [
-                                makeAvailabilityItem(domainName: "iOS", introduced: iOSIntroducedVersion)
+                                .init(domainName: "iOS", introduced: iOSIntroducedVersion, deprecated: nil)
                             ]
                         )
                     ]
@@ -377,9 +401,7 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
 
         let iOSAvailability = try #require(
             renderNode.metadata.platforms?.first { $0.name == "iOS" }
@@ -391,11 +413,11 @@ struct AvailabilityTests {
     func fallbackAvailabilityDoesNotOverrideInSourceAvailability() async throws {
         let catalog = Folder(name: "unit-test.docc") {
             // This catalog contains two symbol graph files. One with iOS availability and one with Mac Catalyst availability for the same symbol.
-            for (domainName, environment, introducedVersion) in [
-                ("iOS",         nil,      SymbolGraph.SemanticVersion(major: 12, minor: 0, patch: 0)),
-                ("macCatalyst", "macabi", SymbolGraph.SemanticVersion(major:  6, minor: 5, patch: 0)), // This explicit Mac Catalyst annotation takes precedence over the "fallback" information derived from the iOS availability.
+            for (domainName, platform, introducedVersion) in [
+                ("iOS",         Self.iOS,     "12.0"),
+                ("macCatalyst", Self.catalyst, "6.5"), // This explicit Mac Catalyst annotation takes precedence over the "fallback" information derived from the iOS availability.
             ] {
-                JSONFile(name: "ModuleName-\(domainName).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: environment), symbols: [
+                JSONFile(name: "ModuleName-\(domainName).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: [
                     makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                         .init(domainName: domainName, introduced: introducedVersion, deprecated: nil)
                     ])
@@ -404,9 +426,7 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst"])
@@ -420,11 +440,11 @@ struct AvailabilityTests {
     func defaultAvailabilityDoesNotOverrideInSourceAvailability() async throws {
         let catalog = Folder(name: "unit-test.docc") {
             // This catalog contains two symbol graph files. One with iOS availability and one with Mac Catalyst availability for the same symbol.
-            for (domainName, environment, introducedVersion) in [
-                ("iOS",         nil,      SymbolGraph.SemanticVersion(major: 12, minor: 0, patch: 0)),
-                ("macCatalyst", "macabi", SymbolGraph.SemanticVersion(major:  6, minor: 5, patch: 0))
+            for (domainName, platform, introducedVersion) in [
+                ("iOS",         Self.iOS,      "12.0"),
+                ("macCatalyst", Self.catalyst, "6.5")
             ] {
-                JSONFile(name: "ModuleName-\(domainName).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: environment), symbols: [
+                JSONFile(name: "ModuleName-\(domainName).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: [
                     makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                         .init(domainName: domainName, introduced: introducedVersion, deprecated: nil)
                     ])
@@ -439,9 +459,7 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst"])
@@ -454,11 +472,11 @@ struct AvailabilityTests {
     @Test
     func catalystInheritsAvailabilityIfDefaultAvailabilityIsVersionless() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            for (domainName, environment, introducedVersion) in [
-                ("iOS",         nil,      SymbolGraph.SemanticVersion(major: 12, minor: 0, patch: 0)),
-                ("macCatalyst", "macabi", nil)
+            for (domainName, platform, introducedVersion) in [
+                ("iOS",         Self.iOS,     "12.0"),
+                ("macCatalyst", Self.catalyst, nil),
             ] {
-                JSONFile(name: "ModuleName-\(domainName).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: environment), symbols: [
+                JSONFile(name: "ModuleName-\(domainName).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: [
                     makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                         .init(domainName: domainName, introduced: introducedVersion, deprecated: nil)
                     ])
@@ -471,9 +489,7 @@ struct AvailabilityTests {
             ])
         }
         let context = try await load(catalog: catalog)
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst"])
@@ -486,11 +502,11 @@ struct AvailabilityTests {
     @Test
     func catalystDoesNotInheritsAvailabilityIfItsNotVersionless() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            for (domainName, environment, introducedVersion) in [
-                ("iOS",         nil,      SymbolGraph.SemanticVersion(major: 12, minor: 0, patch: 0)),
-                ("macCatalyst", "macabi", SymbolGraph.SemanticVersion(major:  1, minor: 2, patch: 3))
+            for (domainName, platform, introducedVersion) in [
+                ("iOS",         Self.iOS,     "12.0"),
+                ("macCatalyst", Self.catalyst, "1.2.3")
             ] {
-                JSONFile(name: "ModuleName-\(domainName).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: environment), symbols: [
+                JSONFile(name: "ModuleName-\(domainName).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: [
                     makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                         .init(domainName: domainName, introduced: introducedVersion, deprecated: nil)
                     ])
@@ -503,9 +519,7 @@ struct AvailabilityTests {
             ])
         }
         let context = try await load(catalog: catalog)
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst"])
@@ -518,11 +532,11 @@ struct AvailabilityTests {
     @Test
     func catalystDoesNotInheritsAvailabilityIfItHasDefaultAvailability() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            for (domainName, environment, introducedVersion) in [
-                ("iOS",         nil,      SymbolGraph.SemanticVersion(major: 12, minor: 0, patch: 0)),
-                ("macCatalyst", "macabi", nil)
+            for (domainName, platform, introducedVersion) in [
+                ("iOS",         Self.iOS,     "12.0"),
+                ("macCatalyst", Self.catalyst, nil),
             ] {
-                JSONFile(name: "ModuleName-\(domainName).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: environment), symbols: [
+                JSONFile(name: "ModuleName-\(domainName).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: [
                     makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                         .init(domainName: domainName, introduced: introducedVersion, deprecated: nil)
                     ])
@@ -535,9 +549,7 @@ struct AvailabilityTests {
             ])
         }
         let context = try await load(catalog: catalog)
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst"])
@@ -552,7 +564,7 @@ struct AvailabilityTests {
         let catalog = Folder(name: "unit-test.docc") {
             JSONFile(name: "ModuleName-ios.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: nil), symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
-                    .init(domainName: "ios", introduced: SymbolGraph.SemanticVersion(major: 12, minor: 0, patch: 0), deprecated: nil)
+                    .init(domainName: "ios", introduced: "12.0", deprecated: nil)
                 ])
             ]))
             InfoPlist(defaultAvailability: [
@@ -562,9 +574,7 @@ struct AvailabilityTests {
             ])
         }
         let context = try await load(catalog: catalog)
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst"])
@@ -577,10 +587,10 @@ struct AvailabilityTests {
     @Test
     func catalystDoesNotInheritsAvailabilityIfItDoesntExistsInCatalystSGF() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(name: "ModuleName-Catalyst.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: "macabi"), symbols: []))
+            JSONFile(name: "ModuleName-Catalyst.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.catalyst, symbols: []))
             JSONFile(name: "ModuleName-ios.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: nil), symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
-                    .init(domainName: "ios", introduced: SymbolGraph.SemanticVersion(major: 12, minor: 0, patch: 0), deprecated: nil)
+                    .init(domainName: "ios", introduced: "12.0", deprecated: nil)
                 ])
             ]))
             InfoPlist(defaultAvailability: [
@@ -590,9 +600,7 @@ struct AvailabilityTests {
             ])
         }
         let context = try await load(catalog: catalog)
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS"])
@@ -601,16 +609,14 @@ struct AvailabilityTests {
     @Test
     func catalystInheritsWhenTheresNoInSourceCatalystAvailabilityButSymbolInCatalystSGF() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(name: "ModuleName-Catalyst.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: "macabi"), symbols: [
+            JSONFile(name: "ModuleName-Catalyst.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.catalyst, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
-                    .init(domainName: "ios", introduced: SymbolGraph.SemanticVersion(major: 12, minor: 0, patch: 0), deprecated: nil)
+                    .init(domainName: "ios", introduced: "12.0", deprecated: nil)
                 ])
             ]))
         }
         let context = try await load(catalog: catalog)
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst"])
@@ -626,9 +632,9 @@ struct AvailabilityTests {
     func defaultAvailabilityFillMissingSourceAvailability() async throws {
         let catalog = Folder(name: "unit-test.docc") {
             // This symbol graph file is not for iOS and the symbol doesn't have iOS availability. This means that the iOS availability has to come from the Info.plist
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "tvos")), symbols: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.tvOS, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
-                    .init(domainName: "tvOS", introduced: .init(major: 10, minor: 0, patch: 0), deprecated: nil),
+                    .init(domainName: "tvOS", introduced: "10.0", deprecated: nil),
                 ])
             ]))
             
@@ -640,9 +646,7 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "tvOS"])
@@ -658,8 +662,8 @@ struct AvailabilityTests {
         let catalog = Folder(name: "unit-test.docc") {
             // This catalog contains two symbol graph files. One with iOS availability and one with Mac Catalyst availability for the same symbol.
             for (domainName, environment, introducedVersion) in [
-                ("iOS",         nil,      SymbolGraph.SemanticVersion(major: 10, minor: 0, patch: 0)),
-                ("macCatalyst", "macabi", SymbolGraph.SemanticVersion(major: 12, minor: 0, patch: 0))
+                ("iOS",         nil,      "10.0"),
+                ("macCatalyst", "macabi", "12.0")
             ] {
                 JSONFile(name: "ModuleName-\(domainName).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: environment), symbols: [
                     makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
@@ -676,9 +680,7 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "Mac Catalyst"])
@@ -691,11 +693,11 @@ struct AvailabilityTests {
     @Test
     func platformSpecificSymbolWithoutInSourceAvailabilityDoesNotDisplayDefaultAvailabilityForOtherPlatforms() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(name: "ModuleName-ios.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "tvos"), environment: nil), symbols: [
+            JSONFile(name: "ModuleName-tvos.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.tvOS, symbols: [
                 makeSymbol(id: "first-symbol-id", kind: .class, pathComponents: ["First"]) // No in-source availability attributes.
             ]))
             
-            JSONFile(name: "ModuleName-catalyst.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: "macabi"), symbols: [
+            JSONFile(name: "ModuleName-catalyst.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.catalyst, symbols: [
                 makeSymbol(id: "first-symbol-id",  kind: .class, pathComponents: ["First"]),  // No in-source availability attributes.
                 makeSymbol(id: "second-symbol-id", kind: .class, pathComponents: ["Second"]), // No in-source availability attributes.
             ]))
@@ -746,9 +748,7 @@ struct AvailabilityTests {
 
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["macOS-only-symbol"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "macOS-only-symbol", in: context)
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.map(\.name) == ["macOS"])
         #expect(renderPlatforms.map(\.introduced) == ["14.0"])
@@ -757,7 +757,7 @@ struct AvailabilityTests {
     @Test
     func fillsVersionFromDefaultAvailability() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "macosx")), symbols: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.macOS, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"]) // No explicit availability
             ]))
             
@@ -766,9 +766,8 @@ struct AvailabilityTests {
             ])
         }
         let context = try await load(catalog: catalog)
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == ["macOS"])
@@ -778,7 +777,7 @@ struct AvailabilityTests {
     @Test
     func prefersMoreSpecificDefaultAvailabilityWhenThereIsNoSourceAvailability() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: "macabi"), symbols: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.catalyst, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"]) // No in-source availability attributes.
             ]))
             
@@ -789,9 +788,7 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst"])
@@ -815,11 +812,251 @@ struct AvailabilityTests {
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
         
+        let renderNode = try makeRenderNode(symbolID: "symbol-id", in: context)
+        #expect(renderNode.platformNamesAndIntroducedVersions() == ["Swift 1.2.3"])
+    }
+    
+    @Test(arguments: [
+        // iOS behaves differently from other platforms and is tested separately below
+        (PlatformName.catalyst, Self.catalyst),
+        (PlatformName.macOS,    Self.macOS),
+        (PlatformName.watchOS,  Self.watchOS),
+        (PlatformName.tvOS,     Self.tvOS),
+        (PlatformName.visionOS, Self.visionOS),
+    ], [
+        "1.2.3", nil
+    ])
+    func symbolsDisplayDefaultAvailability(platformInfo: (name: PlatformName, platform: SymbolGraph.Platform), defaultVersion: String?) async throws {
+        let platformName = platformInfo.name
+        let platform     = platformInfo.platform
+        
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: [
+                makeSymbol(id: "symbol-id", kind: .struct, pathComponents: ["SomeStruct"]),
+            ]))
+            InfoPlist(defaultAvailability: [
+                .init(platformName: platformName, platformVersion: defaultVersion),
+            ])
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        let expectedVersionString = defaultVersion ?? "<no-version>"
+        
+        let moduleReference = try #require(context.soleRootModuleReference)
+        let moduleRenderNode = try makeRenderNode(for: moduleReference, in: context)
+        #expect(moduleRenderNode.platformNamesAndIntroducedVersions() == ["\(platformName.displayName) \(expectedVersionString)"])
+        
+        let renderNode = try makeRenderNode(symbolID: "symbol-id", in: context)
+        #expect(renderNode.platformNamesAndIntroducedVersions() == ["\(platformName.displayName) \(expectedVersionString)"])
+    }
+    
+    @Test
+    func symbolsFallbackForVersionlessDefaultAvailabilityWheniOSSymbolGraphIsPresent() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
+                makeSymbol(id: "symbol-id", kind: .struct, pathComponents: ["SomeStruct"]),
+            ]))
+            InfoPlist(defaultAvailability: [
+                .init(platformName: .iOS, platformVersion: nil),
+            ])
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        
+        let moduleReference = try #require(context.soleRootModuleReference)
+        let moduleRenderNode = try makeRenderNode(for: moduleReference, in: context)
+        
+        // Module availability does not list fallbacks for versionless default availability (rdar://194172311)
+        #expect(moduleRenderNode.metadata.platforms?.map(\.name) == ["iOS"])
+        
         let reference = try #require(context.documentationCache.reference(symbolID: "symbol-id"))
         let renderNode = try makeRenderNode(for: reference, in: context)
-        #expect(renderNode.metadata.platforms?.compactMap { "\($0.name ?? "<no-name>") \($0.introduced ?? "<no-version>")" } == [
-            "Swift 1.2.3"
-        ])
+        
+        #expect(renderNode.metadata.platforms?.map(\.name) == ["iOS", "iPadOS", "Mac Catalyst"])
+    }
+    
+    @Test
+    func symbolsApplyFallbacksForVersionedDefaultAvailability() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
+                makeSymbol(id: "symbol-id", kind: .struct, pathComponents: ["SomeStruct"]),
+            ]))
+            InfoPlist(defaultAvailability: [
+                .init(platformName: .iOS, platformVersion: "1.2.3"),
+            ])
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        
+        let moduleReference = try #require(context.soleRootModuleReference)
+        let moduleRenderNode = try makeRenderNode(for: moduleReference, in: context)
+        
+        #expect(moduleRenderNode.platformNamesAndIntroducedVersions() == ["iOS 1.2.3", "iPadOS 1.2.3", "Mac Catalyst 1.2.3"])
+        
+        let renderNode = try makeRenderNode(symbolID: "symbol-id", in: context)
+        #expect(renderNode.platformNamesAndIntroducedVersions() == ["iOS 1.2.3", "iPadOS 1.2.3", "Mac Catalyst 1.2.3"])
+    }
+    
+    @Test(arguments: ["1.2.3", nil])
+    func symbolsDoesNotDisplayDefaultAvailabilityForPlatformWhereItIsUnavailable(defaultVersion: String?) async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(name: "ModuleName-1.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.macOS, symbols: [
+                makeSymbol(id: "mac-only-symbol-id", kind: .struct, pathComponents: ["SomeStruct"]),
+            ]))
+            JSONFile(name: "ModuleName-2.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
+                // symbol is not present in this iOS symbol graph
+            ]))
+            InfoPlist(defaultAvailability: [
+                .init(platformName: .iOS, platformVersion: defaultVersion),
+            ])
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        
+        let renderNode = try makeRenderNode(symbolID: "mac-only-symbol-id", in: context)
+        #expect(renderNode.platformNamesAndIntroducedVersions() == nil)
+    }
+    
+    @Test
+    func symbolsDoesNotFallbackForVersionlessDefaultAvailability() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.macOS, symbols: [
+                makeSymbol(id: "symbol-id", kind: .struct, pathComponents: ["SomeStruct"]),
+            ]))
+            InfoPlist(defaultAvailability: [
+                .init(platformName: .iOS,   platformVersion: nil),
+                .init(platformName: .macOS, platformVersion: nil),
+            ])
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        
+        let moduleReference = try #require(context.soleRootModuleReference)
+        let moduleRenderNode = try makeRenderNode(for: moduleReference, in: context)
+        
+        #expect(moduleRenderNode.metadata.platforms?.map(\.name) == ["iOS", "macOS"])
+        
+        let reference = try #require(context.documentationCache.reference(symbolID: "symbol-id"))
+        let renderNode = try makeRenderNode(for: reference, in: context)
+        
+        #expect(renderNode.metadata.platforms?.map(\.name) == ["iOS", "macOS"])
+    }
+    
+    @Test
+    func symbolsFallbackForVersionedDefaultAvailability() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.macOS, symbols: [
+                makeSymbol(id: "symbol-id", kind: .struct, pathComponents: ["SomeStruct"]),
+            ]))
+            InfoPlist(defaultAvailability: [
+                .init(platformName: .iOS,   platformVersion: "1.1"),
+                .init(platformName: .macOS, platformVersion: "2.2"),
+            ])
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        
+        let moduleReference = try #require(context.soleRootModuleReference)
+        let moduleRenderNode = try makeRenderNode(for: moduleReference, in: context)
+        
+        #expect(moduleRenderNode.metadata.platforms?.map(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "macOS"])
+        #expect(moduleRenderNode.metadata.platforms?.map(\.introduced)  == ["1.1", "1.1", "1.1", "2.2", ])
+        
+        let reference = try #require(context.documentationCache.reference(symbolID: "symbol-id"))
+        let renderNode = try makeRenderNode(for: reference, in: context)
+        
+        #expect(renderNode.metadata.platforms?.map(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "macOS"])
+        #expect(renderNode.metadata.platforms?.map(\.introduced)  == ["1.1", "1.1", "1.1", "2.2", ])
+    }
+    
+    @Test(arguments: Self.allMainPlatforms)
+    func symbolsDoesNotDisplayFoundInSymbolGraphAvailabilityWithoutOtherAvailabilityInformation(platform: SymbolGraph.Platform) async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: [
+                makeSymbol(id: "symbol-id", kind: .struct, pathComponents: ["SomeStruct"]),
+            ]))
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        
+        let moduleReference = try #require(context.soleRootModuleReference)
+        let moduleRenderNode = try makeRenderNode(for: moduleReference, in: context)
+        
+        #expect(moduleRenderNode.metadata.platforms?.map(\.name) == nil)
+        
+        let reference = try #require(context.documentationCache.reference(symbolID: "symbol-id"))
+        let renderNode = try makeRenderNode(for: reference, in: context)
+        
+        #expect(renderNode.metadata.platforms?.map(\.name) == nil)
+    }
+    
+    @Test(arguments: ["1.2.3", nil])
+    func symbolsDisplayFoundInSymbolGraphAvailabilityWhenThereIsDefaultAvailability(defaultVersion: String?) async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            for (index, platform) in [Self.iOS, Self.tvOS].enumerated() {
+                JSONFile(name: "ModuleName-\(index).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: [
+                    makeSymbol(id: "symbol-id", kind: .struct, pathComponents: ["SomeStruct"]),
+                ]))
+            }
+            InfoPlist(defaultAvailability: [
+                .init(platformName: .iOS,   platformVersion: defaultVersion),
+                .init(platformName: .macOS, platformVersion: defaultVersion),
+            ])
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        
+        let moduleReference = try #require(context.soleRootModuleReference)
+        let moduleRenderNode = try makeRenderNode(for: moduleReference, in: context)
+        
+        // Module availability does not display any found-in-symbol-graph information (rdar://194192740).
+        if defaultVersion == nil {
+            // Module availability does not list fallbacks for versionless default availability (rdar://194172311)
+            #expect(moduleRenderNode.metadata.platforms?.map(\.name) == ["iOS", "macOS"])
+        } else {
+            #expect(moduleRenderNode.metadata.platforms?.map(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "macOS"])
+        }
+        
+        let reference = try #require(context.documentationCache.reference(symbolID: "symbol-id"))
+        let renderNode = try makeRenderNode(for: reference, in: context)
+        
+        #expect(renderNode.metadata.platforms?.map(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "macOS", "tvOS"])
+    }
+    
+    @Test(arguments: [
+        // iOS behaves differently from other platforms and is tested separately below
+        (PlatformName.catalyst, Self.catalyst),
+        (PlatformName.macOS,    Self.macOS),
+        (PlatformName.watchOS,  Self.watchOS),
+        (PlatformName.tvOS,     Self.tvOS),
+        (PlatformName.visionOS, Self.visionOS),
+    ], [
+        "1.2.3", nil
+    ])
+    func symbolWithWildcardUnconditionalDeprecationDisplayDefaultAvailability(platformInfo: (name: PlatformName, platform: SymbolGraph.Platform), defaultVersion: String?) async throws {
+        let platformName = platformInfo.name
+        let platform     = platformInfo.platform
+        
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: [
+                makeSymbol(id: "symbol-id", kind: .struct, pathComponents: ["SomeStruct"], availability: [
+                    .init(domainName: nil, introduced: nil, deprecated: nil, isUnconditionallyDeprecated: true),
+                ]),
+            ]))
+            InfoPlist(defaultAvailability: [
+                .init(platformName: platformName, platformVersion: defaultVersion),
+            ])
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        let expectedVersionString = defaultVersion ?? "<no-version>"
+        
+        let moduleReference = try #require(context.soleRootModuleReference)
+        let moduleRenderNode = try makeRenderNode(for: moduleReference, in: context)
+        #expect(moduleRenderNode.platformNamesAndIntroducedVersions() == ["\(platformName.displayName) \(expectedVersionString)"])
+        
+        let renderNode = try makeRenderNode(symbolID: "symbol-id", in: context)
+        #expect(renderNode.platformNamesAndIntroducedVersions() == ["\(platformName.displayName) \(expectedVersionString)"])
     }
     
     // MARK: In-Source Availability
@@ -833,9 +1070,7 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         #expect(renderNode.metadata.platforms == nil)
     }
@@ -846,20 +1081,18 @@ struct AvailabilityTests {
             JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                     // In-source availability attributes for many platforms
-                    .init(domainName: "iOS",         introduced: .init(major: 1, minor: 1, patch: 0), deprecated: nil),
-                    .init(domainName: "macCatalyst", introduced: .init(major: 2, minor: 2, patch: 0), deprecated: nil),
-                    .init(domainName: "macOS",       introduced: .init(major: 3, minor: 3, patch: 0), deprecated: nil),
-                    .init(domainName: "tvOS",        introduced: .init(major: 4, minor: 4, patch: 0), deprecated: nil),
-                    .init(domainName: "visionOS",    introduced: .init(major: 5, minor: 5, patch: 0), deprecated: nil),
-                    .init(domainName: "watchOS",     introduced: .init(major: 6, minor: 6, patch: 0), deprecated: nil),
+                    .init(domainName: "iOS",         introduced: "1.1", deprecated: nil),
+                    .init(domainName: "macCatalyst", introduced: "2.2", deprecated: nil),
+                    .init(domainName: "macOS",       introduced: "3.3", deprecated: nil),
+                    .init(domainName: "tvOS",        introduced: "4.4", deprecated: nil),
+                    .init(domainName: "visionOS",    introduced: "5.5", deprecated: nil),
+                    .init(domainName: "watchOS",     introduced: "6.6", deprecated: nil),
                 ])
             ]))
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "macOS", "tvOS", "visionOS", "watchOS"])
@@ -886,12 +1119,12 @@ struct AvailabilityTests {
             JSONFile(name: "ModuleName-\(platform.operatingSystem!.name).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                     // In-source availability attributes for many platforms
-                    .init(domainName: "iOS",         introduced: .init(major: 1, minor: 1, patch: 0), deprecated: nil),
-                    .init(domainName: "macCatalyst", introduced: .init(major: 2, minor: 2, patch: 0), deprecated: nil),
-                    .init(domainName: "macOS",       introduced: .init(major: 3, minor: 3, patch: 0), deprecated: nil),
-                    .init(domainName: "tvOS",        introduced: .init(major: 4, minor: 4, patch: 0), deprecated: nil),
-                    .init(domainName: "visionOS",    introduced: .init(major: 5, minor: 5, patch: 0), deprecated: nil),
-                    .init(domainName: "watchOS",     introduced: .init(major: 6, minor: 6, patch: 0), deprecated: nil),
+                    .init(domainName: "iOS",         introduced: "1.1", deprecated: nil),
+                    .init(domainName: "macCatalyst", introduced: "2.2", deprecated: nil),
+                    .init(domainName: "macOS",       introduced: "3.3", deprecated: nil),
+                    .init(domainName: "tvOS",        introduced: "4.4", deprecated: nil),
+                    .init(domainName: "visionOS",    introduced: "5.5", deprecated: nil),
+                    .init(domainName: "watchOS",     introduced: "6.6", deprecated: nil),
                 ])
             ]))
             
@@ -905,9 +1138,7 @@ struct AvailabilityTests {
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
         #expect(context.inputs.symbolGraphURLs.count == 3)
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         withKnownIssue("Platform specific symbols shouldn't display 'default' availability for other platforms (rdar://173691006)") {
@@ -930,16 +1161,16 @@ struct AvailabilityTests {
         let catalog = Folder(name: "unit-test.docc") {
             JSONFile(name: "ModuleName-ios.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: nil), symbols: [
                 makeSymbol(id: "first-symbol-id", kind: .class, pathComponents: ["First"], availability: [
-                    .init(domainName: "iOS", introduced: .init(major: 10, minor: 0, patch: 0), deprecated: nil)
+                    .init(domainName: "iOS", introduced: "10.0", deprecated: nil)
                 ])
             ]))
             
-            JSONFile(name: "ModuleName-catalyst.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: "macabi"), symbols: [
+            JSONFile(name: "ModuleName-catalyst.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.catalyst, symbols: [
                 makeSymbol(id: "first-symbol-id", kind: .class, pathComponents: ["First"], availability: [
-                    .init(domainName: "macCatalyst", introduced: .init(major: 12, minor: 0, patch: 0), deprecated: nil)
+                    .init(domainName: "macCatalyst", introduced: "12.0", deprecated: nil)
                 ]),
                 makeSymbol(id: "second-symbol-id", kind: .class, pathComponents: ["Second"], availability: [
-                    .init(domainName: "macCatalyst", introduced: .init(major: 12, minor: 0, patch: 0), deprecated: nil)
+                    .init(domainName: "macCatalyst", introduced: "12.0", deprecated: nil)
                 ]),
             ]))
             
@@ -984,16 +1215,16 @@ struct AvailabilityTests {
     @Test
     func unifiesCatalystAvailabilityWithDifferentSpellingFromDifferentSources() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(name: "ModuleName-tvos.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "tvos"), environment: nil), symbols: [
+            JSONFile(name: "ModuleName-tvos.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.tvOS, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
-                    .init(domainName: "tvOS", introduced: .init(major: 12, minor: 0, patch: 0), deprecated: nil)
+                    .init(domainName: "tvOS", introduced: "12.0", deprecated: nil)
                 ])
             ]))
             
-            JSONFile(name: "ModuleName-catalyst.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: "macabi"), symbols: [
+            JSONFile(name: "ModuleName-catalyst.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.catalyst, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                     // Even when the domain name is lowercased in the in-source availability attribute, DocC should unify it with the Info.plist information
-                    .init(domainName: "maccatalyst", introduced: .init(major: 15, minor: 2, patch: 0), deprecated: nil)
+                    .init(domainName: "maccatalyst", introduced: "15.2", deprecated: nil)
                 ]),
             ]))
             
@@ -1003,9 +1234,7 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         
         #expect(renderPlatforms.compactMap(\.name) == ["Mac Catalyst", "tvOS"])
@@ -1017,10 +1246,10 @@ struct AvailabilityTests {
     @Test
     func fallbackFromSourceAvailabilityTakesPrecedenceOverDefaultAvailability() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(name: "ModuleName-catalyst.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: "macabi"), symbols: [
+            JSONFile(name: "ModuleName-catalyst.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.catalyst, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                     // In the Mac Catalyst symbol graph file, the symbol only has iOS availability
-                    .init(domainName: "iOS", introduced: .init(major: 12, minor: 0, patch: 0), deprecated: nil)
+                    .init(domainName: "iOS", introduced: "12.0", deprecated: nil)
                 ]),
             ]))
             
@@ -1030,9 +1259,7 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst"])
@@ -1054,26 +1281,24 @@ struct AvailabilityTests {
         let catalog = Folder(name: "unit-test.docc") {
             JSONFile(name: "\(fakeExtensionGraph == .iOS ? "FakeExtension@" : "")ModuleName.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: nil), symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
-                    .init(domainName: "iOS",     introduced: nil,                                   deprecated: .init(major: 13, minor:  0, patch: 0)),
-                    .init(domainName: "macOS",   introduced: .init(major: 10, minor: 15, patch: 0), deprecated: nil),
-                    .init(domainName: "tvOS",    introduced: .init(major: 13, minor:  0, patch: 0), deprecated: nil),
-                    .init(domainName: "watchOS", introduced: .init(major:  6, minor:  0, patch: 0), deprecated: nil),
+                    .init(domainName: "iOS",     introduced: nil,     deprecated: "13.0"),
+                    .init(domainName: "macOS",   introduced: "10.15", deprecated: nil),
+                    .init(domainName: "tvOS",    introduced: "13.0",  deprecated: nil),
+                    .init(domainName: "watchOS", introduced:  "6.0",  deprecated: nil),
                 ]),
             ]))
             
-            JSONFile(name: "\(fakeExtensionGraph == .catalyst ? "FakeExtension@" : "")ModuleName.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios"), environment: "macabi"), symbols: [
+            JSONFile(name: "\(fakeExtensionGraph == .catalyst ? "FakeExtension@" : "")ModuleName.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.catalyst, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                     // Change the symbol's availability to have some differing data to verify
-                    .init(domainName: "iOS",         introduced: .init(major: 7, minor: 0, patch: 0), deprecated: nil),
-                    .init(domainName: "macCatalyst", introduced: .init(major: 1, minor: 0, patch: 0), deprecated: nil),
+                    .init(domainName: "iOS",         introduced: "7.0", deprecated: nil),
+                    .init(domainName: "macCatalyst", introduced: "1.0", deprecated: nil),
                 ]),
             ]))
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "macOS", "tvOS", "watchOS"])
@@ -1094,20 +1319,18 @@ struct AvailabilityTests {
     ])
     func filtersOutUnconditionallyUnavailablePlatforms(_ unavailablePlatform: SymbolGraph.Platform) async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                     // In-source availability attributes for many platforms
-                    .init(domainName: "iOS",         introduced: .init(major: 1, minor: 1, patch: 0), deprecated: nil, isUnconditionallyUnavailable: unavailablePlatform.name == "iOS"),
-                    .init(domainName: "macCatalyst", introduced: .init(major: 2, minor: 2, patch: 0), deprecated: nil, isUnconditionallyUnavailable: unavailablePlatform.name == "macCatalyst"),
-                    .init(domainName: "macOS",       introduced: .init(major: 3, minor: 3, patch: 0), deprecated: nil, isUnconditionallyUnavailable: unavailablePlatform.name == "macOS"),
+                    .init(domainName: "iOS",         introduced: "1.1", deprecated: nil, isUnconditionallyUnavailable: unavailablePlatform.name == "iOS"),
+                    .init(domainName: "macCatalyst", introduced: "2.2", deprecated: nil, isUnconditionallyUnavailable: unavailablePlatform.name == "macCatalyst"),
+                    .init(domainName: "macOS",       introduced: "3.3", deprecated: nil, isUnconditionallyUnavailable: unavailablePlatform.name == "macOS"),
                 ])
             ]))
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         
@@ -1144,7 +1367,7 @@ struct AvailabilityTests {
     @Test
     func doesNotRenderObsoleteAvailability() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                     makeAvailabilityItem(domainName: "iOS", obsoleted: .init(major: 1, minor: 2, patch: 3))
                 ])
@@ -1152,9 +1375,7 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         // Availability items that are obsolete are not rendered in the final documentation.
         // So the symbol has no platforms to display at all.
@@ -1169,17 +1390,15 @@ struct AvailabilityTests {
                     // In-source availability attributes for many platforms and their respective app extensions
                     zip(1..., ["iOS", "macCatalyst", "macOS", "tvOS", "watchOS", "visionOS"]).flatMap { (version: Int, name: String) in
                     [
-                        .init(domainName: name,                  introduced: .init(major: version, minor: version, patch: 0), deprecated: nil),
-                        .init(domainName: "\(name)AppExtension", introduced: .init(major: version, minor: version, patch: 0), deprecated: nil),
+                        .init(domainName: name,                  introduced: "\(version).\(version)", deprecated: nil),
+                        .init(domainName: "\(name)AppExtension", introduced: "\(version).\(version)", deprecated: nil),
                     ]
                 })
             ]))
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         #expect(renderPlatforms.compactMap(\.name) == [
@@ -1211,18 +1430,15 @@ struct AvailabilityTests {
         let catalog = Folder(name: "unit-test.docc") {
             JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: [
                 makeSymbol(id: "symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
-                    .init(domainName: swiftPlatformSpelling, introduced: .init(major: 6, minor: 4, patch: 1), deprecated: nil),
+                    .init(domainName: swiftPlatformSpelling, introduced: "6.4.1", deprecated: nil),
                 ]),
             ]))
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
         
-        let reference = try #require(context.documentationCache.reference(symbolID: "symbol-id"))
-        let renderNode = try makeRenderNode(for: reference, in: context)
-        #expect(renderNode.metadata.platforms?.compactMap { "\($0.name ?? "<no-name>") \($0.introduced ?? "<no-version>")" } == [
-            "Swift 6.4.1"
-        ])
+        let renderNode = try makeRenderNode(symbolID: "symbol-id", in: context)
+        #expect(renderNode.platformNamesAndIntroducedVersions() == ["Swift 6.4.1"])
     }
     
     // MARK: Deprecations
@@ -1233,23 +1449,22 @@ struct AvailabilityTests {
             JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                     // In-source availability attributes for many platforms
-                    .init(domainName: "iOS",         introduced: nil, deprecated: .init(major: 1, minor: 1, patch: 0)),
-                    .init(domainName: "macCatalyst", introduced: nil, deprecated: .init(major: 2, minor: 2, patch: 0)),
-                    .init(domainName: "macOS",       introduced: nil, deprecated: .init(major: 3, minor: 3, patch: 0)),
-                    .init(domainName: "tvOS",        introduced: nil, deprecated: .init(major: 4, minor: 4, patch: 0)),
-                    .init(domainName: "visionOS",    introduced: nil, deprecated: .init(major: 5, minor: 5, patch: 0)),
-                    .init(domainName: "watchOS",     introduced: nil, deprecated: .init(major: 6, minor: 6, patch: 0)),
+                    .init(domainName: "iOS",         introduced: nil, deprecated: "1.1"),
+                    .init(domainName: "macCatalyst", introduced: nil, deprecated: "2.2"),
+                    .init(domainName: "macOS",       introduced: nil, deprecated: "3.3"),
+                    .init(domainName: "tvOS",        introduced: nil, deprecated: "4.4"),
+                    .init(domainName: "visionOS",    introduced: nil, deprecated: "5.5"),
+                    .init(domainName: "watchOS",     introduced: nil, deprecated: "6.6"),
                 ])
             ]))
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
-        if platform == .init(operatingSystem: .init(name: "ios")) {
+        if platform == Self.iOS {
             #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "macOS", "tvOS", "visionOS", "watchOS"])
         } else {
             // ???: Why do we only fill "iPadOS" availability from the iOS symbol graph? (rdar://172280267)
@@ -1257,7 +1472,7 @@ struct AvailabilityTests {
         }
         
         #expect(renderPlatforms.first(where: { $0.name == "iOS"          })?.deprecated == "1.1")
-        if platform == .init(operatingSystem: .init(name: "ios")) {
+        if platform == Self.iOS {
             #expect(renderPlatforms.first(where: { $0.name == "iPadOS"   })?.deprecated == "1.1")
         } else {
             #expect(renderPlatforms.first(where: { $0.name == "iPadOS"   }) == nil)
@@ -1268,7 +1483,6 @@ struct AvailabilityTests {
         #expect(renderPlatforms.first(where: { $0.name == "visionOS"     })?.deprecated == "5.5")
         #expect(renderPlatforms.first(where: { $0.name == "watchOS"      })?.deprecated == "6.6")
         
-        let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
         #expect(renderReference.isDeprecated)
     }
     
@@ -1277,16 +1491,15 @@ struct AvailabilityTests {
         let catalog = Folder(name: "unit-test.docc") {
             JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
-                    .init(domainName: "iOS",   introduced: .init(major:  9, minor: 2, patch: 0), deprecated: nil),
-                    .init(domainName: "macOS", introduced: .init(major: 10, minor: 7, patch: 0), deprecated: .init(major: 10, minor: 9, patch: 2)),
+                    .init(domainName: "iOS",   introduced:  "9.2", deprecated: nil),
+                    .init(domainName: "macOS", introduced: "10.7", deprecated: "10.9.2"),
                 ]),
             ]))
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "macOS"])
@@ -1297,23 +1510,46 @@ struct AvailabilityTests {
         #expect(renderPlatforms.first(where: { $0.name == "macOS"        })?.introduced == "10.7")
         #expect(renderPlatforms.first(where: { $0.name == "macOS"        })?.deprecated == "10.9.2")
         
-        let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
+        #expect(renderReference.isDeprecated == false)
+    }
+
+    @Test
+    func symbolObsoletedOnAllPlatformsIsConsideredDeprecated() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
+                makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
+                    makeAvailabilityItem(domainName: "iOS", introduced: .init(major: 4, minor: 0, patch: 0), deprecated: nil, obsoleted: .init(major: 26, minor: 0, patch: 0)),
+                    makeAvailabilityItem(domainName: "macOS", introduced: .init(major: 4, minor: 0, patch: 0), deprecated: nil, obsoleted: .init(major: 26, minor: 0, patch: 0)),
+                ]),
+            ]))
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
+        #expect(renderNode.metadata.platforms == nil)
+        #expect(renderReference.isDeprecated)
+    }
+
+    @Test
+    func symbolObsoletedOnOnePlatformIsNotConsideredDeprecated() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: [
+                makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
+                    makeAvailabilityItem(domainName: "iOS", introduced: .init(major: 4, minor: 0, patch: 0), obsoleted: .init(major: 26, minor: 0, patch: 0)),
+                    makeAvailabilityItem(domainName: "macOS", introduced: .init(major: 10, minor: 7, patch: 0)),
+                ]),
+            ]))
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
+        #expect(renderNode.metadata.platforms?.compactMap(\.name) == ["macOS"])
         #expect(renderReference.isDeprecated == false)
     }
 
     // MARK: Module availability
-    
-    private func makeRenderNode(for reference: ResolvedTopicReference, in context: DocumentationContext, sourceLocation: SourceLocation = #_sourceLocation) throws -> RenderNode {
-        try makeRenderNodeAndRenderReference(for: reference, in: context, sourceLocation: sourceLocation).renderNode
-    }
-    
-    private func makeRenderNodeAndRenderReference(for reference: ResolvedTopicReference, in context: DocumentationContext, sourceLocation: SourceLocation = #_sourceLocation) throws -> (renderNode: RenderNode, topicReference: TopicRenderReference) {
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let node = try #require(context.documentationCache[reference], sourceLocation: sourceLocation)
-        let renderNode = try #require(converter.renderNode(for: node), sourceLocation: sourceLocation)
-        let topicReference = try #require(converter.renderContext.store.content(for: reference)?.renderReference as? TopicRenderReference, sourceLocation: sourceLocation)
-        return (renderNode, topicReference)
-    }
     
     @Test(arguments: Self.allMainPlatforms)
     func moduleWithoutAvailabilityInformationIsNotConsideredDeprecated(_ platform: SymbolGraph.Platform) async throws {
@@ -1338,7 +1574,7 @@ struct AvailabilityTests {
     @Test
     func moduleFillsInFallbackAvailabilityFromVersionedDefaultAvailability() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"]),
             ]))
             InfoPlist(defaultAvailability: [
@@ -1361,34 +1597,10 @@ struct AvailabilityTests {
         }
     }
     
-    @Test
-    func moduleDisplaysVersionlessDefaultAvailabilityButItsSymbolsDoNot() async throws {
-        let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: [
-                makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"]),
-            ]))
-            InfoPlist(defaultAvailability: [
-                .init(platformName: .iOS, platformVersion: nil)
-            ])
-        }
-        let context = try await load(catalog: catalog)
-        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        
-        // Known inconsistency (rdar://190715484): when the Info.plist default availability has no version,
-        // the module displays that platform but the symbols in the module don't.
-        let moduleReference = try #require(context.soleRootModuleReference)
-        let moduleRenderNode = try makeRenderNode(for: moduleReference, in: context)
-        #expect(moduleRenderNode.metadata.platforms?.compactMap(\.name) == ["iOS"])
-        #expect(moduleRenderNode.isDeprecated == false)
-        
-        let symbolReference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
-        #expect(try makeRenderNode(for: symbolReference, in: context).metadata.platforms == nil)
-    }
-    
     @Test(arguments: [true, false])
     func moduleDisplaysDirectiveAvailability(alsoHasDefaultAvailability: Bool) async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"]),
             ]))
             if alsoHasDefaultAvailability {
@@ -1413,7 +1625,7 @@ struct AvailabilityTests {
         
         let moduleReference = try #require(context.soleRootModuleReference)
         let moduleRenderNode = try makeRenderNode(for: moduleReference, in: context)
-        #expect(moduleRenderNode.metadata.platforms?.compactMap { "\($0.name ?? "<no-name>") \($0.introduced ?? "<no-version>")" } == [
+        #expect(moduleRenderNode.platformNamesAndIntroducedVersions() == [
             "iOS 4.5.6",
             "iPadOS 4.5", // Specifies its own availability in a directive
             "Mac Catalyst 4.5.6", // Derived from iOS
@@ -1427,7 +1639,7 @@ struct AvailabilityTests {
         let catalog = Folder(name: "unit-test.docc") {
             JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
-                    .init(domainName: "macOS", introduced: .init(major: 10, minor: 7, patch: 0), deprecated: .init(major: 10, minor: 9, patch: 2)),
+                    .init(domainName: "macOS", introduced: "10.7", deprecated: "10.9.2"),
                 ]),
             ]))
             
@@ -1437,9 +1649,8 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         
         if defaultIntroducedVersion != nil {
@@ -1455,7 +1666,6 @@ struct AvailabilityTests {
         #expect(renderPlatforms.first(where: { $0.name == "macOS"        })?.introduced == "10.7")
         #expect(renderPlatforms.first(where: { $0.name == "macOS"        })?.deprecated == "10.9.2")
         
-        let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
         #expect(renderReference.isDeprecated == false)
     }
 
@@ -1505,10 +1715,8 @@ struct AvailabilityTests {
         #expect(renderPlatforms.first(where: { $0.name == "iPadOS"       })?.deprecated == "13.0")
         #expect(renderPlatforms.first(where: { $0.name == "Mac Catalyst" })?.deprecated == "13.0")
         
-        withKnownIssue("Available directive isn't considered for TopicRenderReference deprecation (rdar://173761647)") {
-            let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
-            #expect(renderReference.isDeprecated)
-        }
+        let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
+        #expect(renderReference.isDeprecated)
     }
     
     @Test
@@ -1547,10 +1755,8 @@ struct AvailabilityTests {
         #expect(renderPlatforms.first(where: { $0.name == "iPadOS"       })?.deprecated == "13.0")
         #expect(renderPlatforms.first(where: { $0.name == "Mac Catalyst" })?.deprecated == "13.0")
         
-        withKnownIssue("Available directive isn't considered for TopicRenderReference deprecation (rdar://173761647)") {
-            let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
-            #expect(renderReference.isDeprecated)
-        }
+        let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
+        #expect(renderReference.isDeprecated)
     }
     
     @Test(arguments: DirectiveLocation.allCases)
@@ -1692,7 +1898,7 @@ struct AvailabilityTests {
                     \(deprecationSummaryLocation == .inSourceComment ? deprecationSummaryDirective : "")
                     """,
                     availability: availabilitySource == .inSourceAttribute ? [
-                        .init(domainName: "macOS", introduced: .init(major: 10, minor: 14, patch: 0), deprecated: nil)
+                        .init(domainName: "macOS", introduced: "10.14", deprecated: nil)
                     ] : [])
             ]))
             
@@ -1714,9 +1920,8 @@ struct AvailabilityTests {
         withKnownIssue("The DeprecationSummary validation doesn't know about default availability from the Info.plist", {
             #expect(context.diagnostics.map(\.identifier) == ["DeprecationSummaryForAvailableSymbol"], "Unexpected problems: \(context.diagnostics.map(\.summary))")
         }, when: { availabilitySource == .infoPlist })
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
         
         #expect(renderNode.deprecationSummary == [.paragraph(.init(inlineContent: [
             .text("Some message that describes why this symbol is deprecated")
@@ -1729,18 +1934,17 @@ struct AvailabilityTests {
         #expect(renderPlatforms.first(where: { $0.name == "macOS" })?.deprecated == nil)
         #expect(renderPlatforms.first(where: { $0.name == "macOS" })?.isUnconditionallyDeprecated != true)
         
-        let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
         #expect(renderReference.isDeprecated)
     }
     
     @Test(arguments: [false, true])
     func symbolIsConsideredDeprecatedWhenWildcardIsUnconditionallyDeprecated(withDirectiveAvailability: Bool) async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
-                    .init(domainName: nil,     introduced: nil,                                 deprecated: nil, isUnconditionallyDeprecated: true),
-                    .init(domainName: "macOS", introduced: .init(major: 1, minor: 2, patch: 3), deprecated: nil),
-                    .init(domainName: "iOS",   introduced: .init(major: 3, minor: 4, patch: 5), deprecated: nil),
+                    .init(domainName: nil,     introduced: nil,     deprecated: nil, isUnconditionallyDeprecated: true),
+                    .init(domainName: "macOS", introduced: "1.2.3", deprecated: nil),
+                    .init(domainName: "iOS",   introduced: "3.4.5", deprecated: nil),
                 ])
             ]))
             
@@ -1765,11 +1969,7 @@ struct AvailabilityTests {
         
         // ... but none of the per-platform information has any deprecation information
         let renderPlatforms = try #require(renderNode.metadata.platforms)
-        if withDirectiveAvailability {
-            #expect(renderPlatforms.map(\.name) == ["macOS"])
-        } else {
-            #expect(renderPlatforms.map(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "macOS"])
-        }
+        #expect(renderPlatforms.map(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "macOS"])
         for platform in renderPlatforms {
             #expect(platform.isUnconditionallyDeprecated == false)
             #expect(platform.deprecated == nil)
@@ -1790,7 +1990,7 @@ struct AvailabilityTests {
                     id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"],
                     docComment: source == .directiveInDocComment ? directiveAvailability : "",
                     availability: source == .inSourceAttribute ? [
-                        .init(domainName: "CustomPlatform", introduced: .init(major: 1, minor: 2, patch: 3), deprecated: .init(major: 4, minor: 5, patch: 6)),
+                        .init(domainName: "CustomPlatform", introduced: "1.2.3", deprecated: "4.5.6"),
                     ] : []
                 )
             ]))
@@ -1810,10 +2010,8 @@ struct AvailabilityTests {
         let (renderNode, topicReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
         #expect(renderNode.isDeprecated)
         
-        withKnownIssue("// Directives don't mark pages as deprecated (rdar://173761647)") {
-            // The page as a whole is considered deprecated
-            #expect(topicReference.isDeprecated)
-        } when: { source != .inSourceAttribute }
+        // The page as a whole is considered deprecated
+        #expect(topicReference.isDeprecated)
 
         
         let renderPlatforms = try #require(renderNode.metadata.platforms)
@@ -1828,15 +2026,14 @@ struct AvailabilityTests {
         let catalog = Folder(name: "unit-test.docc") {
             JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
-                    .init(domainName: "macOS", introduced: nil, deprecated: .init(major: 10, minor: 14, patch: 0), message: "Some message that describes why this symbol is deprecated")
+                    .init(domainName: "macOS", introduced: nil, deprecated: "10.14", message: "Some message that describes why this symbol is deprecated")
                 ])
             ]))
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
         
         #expect(renderNode.deprecationSummary == [.paragraph(.init(inlineContent: [
             .text("Some message that describes why this symbol is deprecated")
@@ -1849,12 +2046,11 @@ struct AvailabilityTests {
         #expect(renderPlatforms.first(where: { $0.name == "macOS" })?.deprecated == "10.14")
         #expect(renderPlatforms.first(where: { $0.name == "macOS" })?.isUnconditionallyDeprecated != true)
         
-        let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
         #expect(renderReference.isDeprecated)
     }
     
-    // FIXME: Articles don't display or consider DeprecationSummary information (rdar://173688303)
-    @Test(.bug("rdar://173688303"), arguments: [AvailabilitySource.directiveInExtensionFile])
+    // FIXME: Articles don't display or consider DeprecationSummary information (rdar://173763060)
+    @Test(.bug("rdar://173763060"), arguments: [AvailabilitySource.directiveInExtensionFile])
     func articleIsConsideredDeprecatedWhenAvailableWithDeprecationSummaryDirective(_ availabilitySource: AvailabilitySource) async throws {
         let availableDirective = """
         @Metadata {
@@ -1884,15 +2080,13 @@ struct AvailabilityTests {
             }
         }
         let context = try await load(catalog: catalog)
-        withKnownIssue("Articles don't display or consider DeprecationSummary information (rdar://173688303)") {
+        withKnownIssue("Articles don't display or consider DeprecationSummary information (rdar://173763060)") {
             #expect(context.diagnostics.map(\.identifier) == ["DeprecationSummaryForAvailableSymbol"], "Unexpected problems: \(context.diagnostics.map(\.summary))")
         }
         let reference = try #require(context.knownPages.first(where: { $0.lastPathComponent == "SomeArticle" }))
-        let node = try #require(context.documentationCache[reference])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
         
-        withKnownIssue("Articles don't display or consider DeprecationSummary information (rdar://173688303)") {
+        withKnownIssue("Articles don't display or consider DeprecationSummary information (rdar://173763060)") {
             #expect(renderNode.deprecationSummary == [.paragraph(.init(inlineContent: [
                 .text("Some message that describes why this article is deprecated")
             ]))])
@@ -1904,8 +2098,7 @@ struct AvailabilityTests {
         #expect(renderPlatforms.first(where: { $0.name == "macOS" })?.introduced == "10.14")
         #expect(renderPlatforms.first(where: { $0.name == "macOS" })?.deprecated == nil)
         
-        withKnownIssue("Articles don't display or consider DeprecationSummary information (rdar://173688303)") {
-            let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
+        withKnownIssue("Articles don't display or consider DeprecationSummary information (rdar://173763060)") {
             #expect(renderReference.isDeprecated)
         }
     }
@@ -1927,9 +2120,7 @@ struct AvailabilityTests {
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
         let reference = try #require(context.knownPages.first(where: { $0.lastPathComponent == "SomeArticle" }))
-        let node = try #require(context.documentationCache[reference])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(for: reference, in: context)
 
         // Until articles display default availability, they shouldn't display any of it.
         // Displaying the custom "Something" platform without the known "iOS" platform (and its fallbacks) is inconsistent.
@@ -1941,7 +2132,7 @@ struct AvailabilityTests {
     @Test
     func unconditionallyDeprecatedSymbolIsConsideredDeprecated() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                     .init(domainName: "iOS", introduced: nil, deprecated: nil, isUnconditionallyDeprecated: true)
                 ]),
@@ -1949,9 +2140,8 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst"])
@@ -1960,14 +2150,13 @@ struct AvailabilityTests {
         #expect(renderPlatforms.first(where: { $0.name == "iPadOS"       })?.isUnconditionallyDeprecated == true)
         #expect(renderPlatforms.first(where: { $0.name == "Mac Catalyst" })?.isUnconditionallyDeprecated == true)
         
-        let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
         #expect(renderReference.isDeprecated)
     }
     
     @Test
     func unconditionallyDeprecatedSymbolWithoutSpecificPlatformAvailabilityIsConsideredDeprecated() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
                     .init(domainName: nil /* not specific to any platform */, introduced: nil, deprecated: nil, isUnconditionallyDeprecated: true)
                 ]),
@@ -1975,30 +2164,121 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
         #expect(renderNode.metadata.platforms == nil)
         
-        let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
         #expect(renderReference.isDeprecated)
     }
     
     @Test
+    func unconditionallyDeprecatedSymbolDisplaysPlatformsFromSymbolGraphs() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.macOS, symbols: [
+                makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
+                    .init(domainName: nil, introduced: nil, deprecated: nil, isUnconditionallyDeprecated: true)
+                ]),
+            ]))
+            InfoPlist(defaultAvailability: [
+                .init(platformName: .iOS, platformVersion: nil),
+            ])
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
+        #expect(renderNode.metadata.platforms?.compactMap(\.name) == ["iOS", "macOS"])
+        #expect(renderReference.isDeprecated)
+    }
+
+    @Test(arguments: Self.platformIndependentDomains, [false, true])
+    func symbolDeprecatedOrObsoletedInPlatformIndependentDomainIsConsideredDeprecated(_ domainName: String, isObsoleted: Bool) async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            for (index, platform) in [Self.iOS, Self.macOS].enumerated() {
+                JSONFile(name: "ModuleName-\(index).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: [
+                    makeSymbol(id: "some-symbol-id", kind: .func, pathComponents: ["someFunction()"], availability: [
+                        isObsoleted
+                            ? makeAvailabilityItem(domainName: domainName, obsoleted: .init(major: 4, minor: 0, patch: 0))
+                            : makeAvailabilityItem(domainName: domainName, deprecated: .init(major: 4, minor: 0, patch: 0))
+                    ]),
+                ]))
+            }
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let (_, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
+        #expect(renderReference.isDeprecated)
+    }
+
+    @Test(arguments: Self.platformIndependentDomains)
+    func symbolObsoletedInPlatformIndependentDomainDisplaysOtherPlatforms(_ domainName: String) async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            for platform in [Self.iOS, Self.macOS] {
+                JSONFile(name: "ModuleName-\(platform.operatingSystem!.name).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: [
+                    makeSymbol(id: "some-symbol-id", kind: .func, pathComponents: ["someFunction()"], availability: [
+                        makeAvailabilityItem(domainName: domainName, obsoleted: .init(major: 5, minor: 3, patch: 0)),
+                        makeAvailabilityItem(domainName: "iOS", introduced: .init(major: 13, minor: 0, patch: 0)),
+                    ]),
+                ]))
+            }
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
+        #expect(renderNode.platformNamesAndIntroducedVersions() == ["iOS 13.0", "iPadOS 13.0", "Mac Catalyst 13.0", "macOS <no-version>"])
+        #expect(renderReference.isDeprecated)
+    }
+
+    @Test(arguments: Self.platformIndependentDomains)
+    func platformIndependentDomainIsNotReasonToDisplaySymbolGraphPlatforms(_ domainName: String) async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            for platform in [Self.iOS, Self.macOS] {
+                JSONFile(name: "ModuleName-\(platform.operatingSystem!.name).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: [
+                    makeSymbol(id: "some-symbol-id", kind: .func, pathComponents: ["someFunction()"], availability: [
+                        makeAvailabilityItem(domainName: domainName, introduced: .init(major: 5, minor: 6, patch: 0))
+                    ]),
+                ]))
+            }
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
+        #expect(renderNode.platformNamesAndIntroducedVersions() == ["\(domainName) 5.6"])
+    }
+
+    @Test
+    func platformsWithInformationAreDisplayedAlongsidePlatformIndependentDomains() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            for platform in [Self.iOS, Self.macOS] {
+                JSONFile(name: "ModuleName-\(platform.operatingSystem!.name).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: [
+                    makeSymbol(id: "some-symbol-id", kind: .func, pathComponents: ["someFunction()"], availability: [
+                        makeAvailabilityItem(domainName: "Swift", introduced: .init(major: 5, minor: 6, patch: 0)),
+                        makeAvailabilityItem(domainName: "iOS", introduced: .init(major: 13, minor: 0, patch: 0)),
+                    ]),
+                ]))
+            }
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
+        #expect(renderNode.platformNamesAndIntroducedVersions() == ["iOS 13.0", "iPadOS 13.0", "Mac Catalyst 13.0", "macOS <no-version>", "Swift 5.6"])
+    }
+
+    @Test
     func symbolWithoutAnyPlatformAvailabilityIsNotConsideredDeprecated() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [ /* No specific availability info */ ]),
             ]))
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
         #expect(renderNode.metadata.platforms == nil)
         
-        let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
         #expect(renderReference.isDeprecated == false)
     }
     
@@ -2006,7 +2286,7 @@ struct AvailabilityTests {
     func articleWithoutAnyPlatformAvailabilityIsNotConsideredDeprecated() async throws {
         let catalog = Folder(name: "unit-test.docc") {
             // Add an empty module so that DocC doesn't transform the lone article into a root page
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: []))
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: []))
             
             TextFile(name: "SomeArticle.md", utf8Content: """
             # Some Article
@@ -2017,12 +2297,9 @@ struct AvailabilityTests {
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
         let reference = try #require(context.knownPages.first(where: { $0.lastPathComponent == "SomeArticle" }))
-        let node = try #require(context.documentationCache[reference])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
         #expect(renderNode.metadata.platforms == nil)
         
-        let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
         #expect(renderReference.isDeprecated == false)
     }
     
@@ -2046,7 +2323,7 @@ struct AvailabilityTests {
                     \(availabilitySource == .directiveInDocComment ? availableDirective : "")
                     """,
                     availability: availabilitySource == .inSourceAttribute ? [
-                        .init(domainName: "macOS", introduced: .init(major: 10, minor: 14, patch: 0), deprecated: nil)
+                        .init(domainName: "macOS", introduced: "10.14", deprecated: nil)
                     ] : [])
             ]))
             
@@ -2070,9 +2347,8 @@ struct AvailabilityTests {
         ]
         let context = try await load(catalog: catalog, configuration: configuration)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
 
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         
@@ -2082,15 +2358,34 @@ struct AvailabilityTests {
         
         #expect(renderNode.metadata.isBeta)
         
-        try withKnownIssue("Symbols are only considered in-beta when the introduced version is from in-source attributes (rdar://173773442)", {
-            let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
-            #expect(renderReference.isBeta)
-        }, when: { availabilitySource != .inSourceAttribute })
+        #expect(renderReference.isBeta)
     }
     
+    @Test(arguments: [true, false])
+    func symbolIsConsideredInBetaWhenCustomPlatformIsCurrentlyInBeta(isInBeta: Bool) async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: [
+                makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
+                    .init(domainName: "CustomOS", introduced: "2.0", deprecated: nil)
+                ])
+            ]))
+        }
+
+        var configuration = DocumentationContext.Configuration()
+        configuration.externalMetadata.currentPlatforms = [
+            "CustomOS": .init(.init(2, 0, 0), beta: isInBeta),
+        ]
+        let context = try await load(catalog: catalog, configuration: configuration)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let (_, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
+
+        #expect(renderReference.isBeta == isInBeta)
+    }
+
     // FIXME: Articles don't display default availability (rdar://173688303)
-    // FIXME: Articles are not considered in-beta for any source of availability (rdar://173773442)
-    @Test(.bug("rdar://173773442&173688303"), arguments: [AvailabilitySource.infoPlist, .directiveInExtensionFile])
+    // FIXME: Articles are not considered in-beta for any source of availability (rdar://189415274)
+    @Test(.bug("rdar://189415274&173688303"), arguments: [AvailabilitySource.infoPlist, .directiveInExtensionFile])
     func articleIsConsideredInBetaWhenOnlyPlatformIsCurrentlyInBeta(_ availabilitySource: AvailabilitySource) async throws {
         let availableDirective = """
         @Metadata {
@@ -2122,11 +2417,9 @@ struct AvailabilityTests {
         let context = try await load(catalog: catalog, configuration: configuration)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
         let reference = try #require(context.knownPages.first(where: { $0.lastPathComponent == "SomeArticle" }))
-        let node = try #require(context.documentationCache[reference])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
         
-        withKnownIssue("Articles don't display default availability (rdar://173688303) and don't consider in-beta from any source of availability (rdar://173773442)") {
+        withKnownIssue("Articles don't display default availability (rdar://173688303) and don't consider in-beta from any source of availability (rdar://189415274)") {
             let renderPlatforms = try #require(renderNode.metadata.platforms)
             
             #expect(renderPlatforms.compactMap(\.name) == ["macOS"])
@@ -2135,7 +2428,6 @@ struct AvailabilityTests {
             
             #expect(renderNode.metadata.isBeta)
             
-            let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
             #expect(renderReference.isBeta)
         }
     }
@@ -2158,7 +2450,7 @@ struct AvailabilityTests {
                     \(availabilitySource == .directiveInDocComment ? availableDirective : "")
                     """,
                     availability: availabilitySource == .inSourceAttribute ? [
-                        .init(domainName: "macOS", introduced: .init(major: 10, minor: 14, patch: 0), deprecated: nil)
+                        .init(domainName: "macOS", introduced: "10.14", deprecated: nil)
                     ] : [])
             ]))
             
@@ -2182,9 +2474,8 @@ struct AvailabilityTests {
         ]
         let context = try await load(catalog: catalog, configuration: configuration)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
 
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         
@@ -2194,7 +2485,6 @@ struct AvailabilityTests {
         
         #expect(renderNode.metadata.isBeta == false)
         
-        let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
         #expect(renderReference.isBeta == false)
     }
     
@@ -2231,9 +2521,7 @@ struct AvailabilityTests {
         let context = try await load(catalog: catalog, configuration: configuration)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
         let reference = try #require(context.knownPages.first(where: { $0.lastPathComponent == "SomeArticle" }))
-        let node = try #require(context.documentationCache[reference])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
         
         try withKnownIssue("Articles don't display default availability (rdar://173688303)", {
             let renderPlatforms = try #require(renderNode.metadata.platforms)
@@ -2244,7 +2532,6 @@ struct AvailabilityTests {
             
             #expect(renderNode.metadata.isBeta == false)
             
-            let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
             #expect(renderReference.isBeta == false)
         }, when: { availabilitySource == .infoPlist })
     }
@@ -2268,8 +2555,8 @@ struct AvailabilityTests {
                     \(availabilitySource == .directiveInDocComment ? availableDirective : "")
                     """,
                     availability: availabilitySource == .inSourceAttribute ? [
-                        .init(domainName: "macOS", introduced: .init(major: 10, minor: 14, patch: 0), deprecated: nil),
-                        .init(domainName: "iOS",   introduced: .init(major:  9, minor:  2, patch: 0), deprecated: nil),
+                        .init(domainName: "macOS", introduced: "10.14", deprecated: nil),
+                        .init(domainName: "iOS",   introduced:  "9.2",  deprecated: nil),
                     ] : [])
             ]))
             
@@ -2294,10 +2581,8 @@ struct AvailabilityTests {
         ]
         let context = try await load(catalog: catalog, configuration: configuration)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
-
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let (renderNode, renderReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "macOS"])
@@ -2313,7 +2598,6 @@ struct AvailabilityTests {
         
         #expect(renderNode.metadata.isBeta == false)
         
-        let renderReference = try #require(converter.renderContext.store.content(for: node.reference)?.renderReference as? TopicRenderReference)
         #expect(renderReference.isBeta == false)
     }
     
@@ -2327,7 +2611,7 @@ struct AvailabilityTests {
                     Some in-source documentation for this class.
                     
                     """, availability: [
-                        .init(domainName: "iOS", introduced: .init(major: 9, minor: 2, patch: 0), deprecated: nil)
+                        .init(domainName: "iOS", introduced: "9.2", deprecated: nil)
                     ])
             ]))
             
@@ -2343,9 +2627,7 @@ struct AvailabilityTests {
         ]
         let context = try await load(catalog: catalog, configuration: configuration)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "Something"])
@@ -2375,7 +2657,7 @@ struct AvailabilityTests {
                     
                     \(directiveLocation == .inSourceComment ? availableDirective : "")
                     """, availability: [
-                        .init(domainName: "iOS", introduced: .init(major: 9, minor: 2, patch: 0), deprecated: nil)
+                        .init(domainName: "iOS", introduced: "9.2", deprecated: nil)
                     ])
             ]))
             
@@ -2444,9 +2726,7 @@ struct AvailabilityTests {
         let context = try await load(catalog: catalog, configuration: configuration)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
         let reference = try #require(context.knownPages.first(where: { $0.lastPathComponent == "SomeArticle" }))
-        let node = try #require(context.documentationCache[reference])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(for: reference, in: context)
         
         withKnownIssue("Articles don't display default availability (rdar://173688303)") {
             let renderPlatforms = try #require(renderNode.metadata.platforms)
@@ -2490,9 +2770,7 @@ struct AvailabilityTests {
         let context = try await load(catalog: catalog, configuration: configuration)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
         let reference = try #require(context.knownPages.first(where: { $0.lastPathComponent == "SomeArticle" }))
-        let node = try #require(context.documentationCache[reference])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(for: reference, in: context)
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "Something"])
@@ -2529,9 +2807,7 @@ struct AvailabilityTests {
         
         // Verify the symbol
         do {
-            let node = try #require(context.documentationCache["some-symbol-id"])
-            let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-            let renderNode = try #require(converter.renderNode(for: node))
+            let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
             let renderPlatforms = try #require(renderNode.metadata.platforms)
             
             #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "macOS", "AAA", "BBB", "CCC"])
@@ -2540,9 +2816,7 @@ struct AvailabilityTests {
         // Verify the article
         do {
             let reference = try #require(context.knownPages.first(where: { $0.lastPathComponent == "SomeArticle" }))
-            let node = try #require(context.documentationCache[reference])
-            let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-            let renderNode = try #require(converter.renderNode(for: node))
+            let renderNode = try makeRenderNode(for: reference, in: context)
             withKnownIssue("Articles don't display default availability (rdar://173688303)") {
                 let renderPlatforms = try #require(renderNode.metadata.platforms)
                 
@@ -2557,17 +2831,17 @@ struct AvailabilityTests {
     func symbolVariantDisplaysTheirOwnInSourceAvailability(defaultIntroducedVersion: String?) async throws {
         let catalog = Folder(name: "unit-test.docc") {
             Folder(name: "swift") {
-                JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: [
+                JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
                     makeSymbol(id: "some-symbol-id", language: .swift, kind: .class, pathComponents: ["SomeClass"], availability: [
-                        .init(domainName: "iOS",   introduced: .init(major:  9, minor: 2, patch: 0), deprecated: nil),
-                        .init(domainName: "macOS", introduced: .init(major: 10, minor: 7, patch: 0), deprecated: nil),
+                        .init(domainName: "iOS",   introduced:  "9.2", deprecated: nil),
+                        .init(domainName: "macOS", introduced: "10.7", deprecated: nil),
                     ])
                 ]))
             }
             Folder(name: "clang") {
-                JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "macosx")), symbols: [
+                JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.macOS, symbols: [
                     makeSymbol(id: "some-symbol-id", language: .objectiveC, kind: .class, pathComponents: ["SomeClass"], availability: [
-                        .init(domainName: "macOS", introduced: .init(major: 12, minor: 1, patch: 0), deprecated: nil)
+                        .init(domainName: "macOS", introduced: "12.1", deprecated: nil)
                     ])
                 ]))
             }
@@ -2579,9 +2853,7 @@ struct AvailabilityTests {
         
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         let swiftRenderPlatforms = try #require(renderNode.metadata.platformsVariants.value(for: .swift))
         
         #expect(swiftRenderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "macOS"])
@@ -2609,29 +2881,26 @@ struct AvailabilityTests {
     @Test
     func combinesInSourceAvailabilityFromDifferentSpellingsOfTheSameLanguage() async throws {
         var macOSSymbol = makeSymbol(id: "some-symbol-id", language: .objectiveC, kind: .class, pathComponents: ["SomeClass"], availability: [
-            .init(domainName: "macOS", introduced: .init(major: 12, minor: 1, patch: 0), deprecated: nil)
+            .init(domainName: "macOS", introduced: "12.1", deprecated: nil)
         ])
         macOSSymbol.identifier.interfaceLanguage = "objective-c"
 
         var iOSSymbol = makeSymbol(id: "some-symbol-id", language: .objectiveC, kind: .class, pathComponents: ["SomeClass"], availability: [
-            .init(domainName: "iOS", introduced: .init(major: 15, minor: 0, patch: 0), deprecated: nil)
+            .init(domainName: "iOS", introduced: "15.0", deprecated: nil)
         ])
         iOSSymbol.identifier.interfaceLanguage = "occ"
 
         let catalog = Folder(name: "unit-test.docc") {
             Folder(name: "macos") {
-                JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "macosx")), symbols: [macOSSymbol]))
+                JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.macOS, symbols: [macOSSymbol]))
             }
             Folder(name: "ios") {
-                JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: [iOSSymbol]))
+                JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [iOSSymbol]))
             }
         }
-
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         let renderPlatforms = try #require(renderNode.metadata.platforms)
 
         #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "macOS"])
@@ -2660,7 +2929,7 @@ struct AvailabilityTests {
                     \(directiveLocation == .inSourceComment ? availableDirective : "")
                     """,
                     availability: [
-                        .init(domainName: "macOS", introduced: .init(major: 10, minor: 14, patch: 0), deprecated: nil),
+                        .init(domainName: "macOS", introduced: "10.14", deprecated: nil),
                     ]
                 )
             ]))
@@ -2678,17 +2947,12 @@ struct AvailabilityTests {
         }
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
-        let node = try #require(context.documentationCache["some-symbol-id"])
-        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
-        let renderNode = try #require(converter.renderNode(for: node))
-
+        
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
         let renderPlatforms = try #require(renderNode.metadata.platforms)
         
-        withKnownIssue("Available directives remove all in-source availability information (rdar://171807245)") {
-            #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "macOS", "tvOS"])
-            #expect(renderPlatforms.first(where: { $0.name == "macOS"        })?.introduced == "10.14")
-        }
-        #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "tvOS"])
+        #expect(renderPlatforms.compactMap(\.name) == ["iOS", "iPadOS", "Mac Catalyst", "macOS", "tvOS"])
+        #expect(renderPlatforms.first(where: { $0.name == "macOS"        })?.introduced == "10.14")
         #expect(renderPlatforms.first(where: { $0.name == "iOS"          })?.introduced ==  "9.2")
         #expect(renderPlatforms.first(where: { $0.name == "iPadOS"       })?.introduced ==  "9.2")
         #expect(renderPlatforms.first(where: { $0.name == "Mac Catalyst" })?.introduced ==  "9.2")
@@ -2697,17 +2961,16 @@ struct AvailabilityTests {
     
     @Test(arguments: [true, false])
     func symbolMissingFromSpecificPlatformWithDefaultAvailabilityForThatPlatformDoesNotImpactDeprecation(isAlsoInMacOSSymbolGraph: Bool) async throws {
-        let deprecatedVersion = SymbolGraph.SemanticVersion(major: 13, minor: 0, patch: 0)
         let catalog = Folder(name: "unit-test.docc") {
             // The symbol is deprecated for all the platforms that it's available for.
-            JSONFile(name: "ModuleName-ios.symbols.json", symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "ios")), symbols: [
+            JSONFile(name: "ModuleName-ios.symbols.json", symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
                 makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
-                    .init(domainName: "iOS", introduced: .init(major: 7, minor: 0, patch: 0), deprecated: deprecatedVersion),
+                    .init(domainName: "iOS", introduced: "7.0", deprecated: "13.0"),
                 ])
             ]))
             // The macOS symbol graph either includes this symbol without any availability annotations (so it's available on macOS)
             // or it excludes this symbol so the symbol isn't available on macOS.
-            JSONFile(name: "ModuleName-macos.symbols.json", symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: .init(operatingSystem: .init(name: "macosx")), symbols: [
+            JSONFile(name: "ModuleName-macos.symbols.json", symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.macOS, symbols: [
                 isAlsoInMacOSSymbolGraph
                     ? makeSymbol(id: "some-symbol-id",  kind: .class, pathComponents: ["SomeClass"])
                     : makeSymbol(id: "other-symbol-id", kind: .class, pathComponents: ["OtherClass"])
@@ -2715,7 +2978,7 @@ struct AvailabilityTests {
             
             // The Info.plist specifies default availability for both platforms.
             InfoPlist(defaultAvailability: [
-                .init(platformName: .iOS,   platformVersion: "2.0"),
+                .init(platformName: .iOS,   platformVersion:  "2.0"),
                 .init(platformName: .macOS, platformVersion: "10.0"),
             ])
         }
@@ -2739,11 +3002,11 @@ struct AvailabilityTests {
         """
         
         let catalog = Folder(name: "unit-test.docc") {
-            for (fileName, platform) in [
-                ("ModuleName-ios.symbols.json",      SymbolGraph.Platform(operatingSystem: .init(name: "ios")) ),
-                ("ModuleName-catalyst.symbols.json", SymbolGraph.Platform(operatingSystem: .init(name: "ios"), environment: "macabi") ),
+            for (name, platform) in [
+                ("ios",      Self.iOS),
+                ("catalyst", Self.catalyst),
             ] {
-                JSONFile(name: fileName, content: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: [
+                JSONFile(name: "ModuleName-\(name).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: [
                     makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], docComment: """
                     Some in-source documentation for this class.
                     
@@ -2783,14 +3046,180 @@ struct AvailabilityTests {
         #expect(renderPlatforms.first(where: { $0.name == "iPadOS"       })?.introduced == "4.5.6")
         #expect(renderPlatforms.first(where: { $0.name == "Mac Catalyst" })?.introduced == "7.8.9")
     }
+
+    @Test
+    func doesNotFillInDefaultAvailabilityForFallbackPlatformsWhenUnavailableOnMainPlatform() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(name: "ModuleName-ios.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
+                makeSymbol(id: "unavailable-on-ios-symbol-id", kind: .class, pathComponents: ["UnavailableOnIOS"], availability: [
+                    .init(domainName: "iOS", introduced: nil, deprecated: nil, isUnconditionallyUnavailable: true)
+                ]),
+            ]))
+            JSONFile(name: "ModuleName-visionos.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.visionOS, symbols: [
+                makeSymbol(id: "unavailable-on-ios-symbol-id", kind: .class, pathComponents: ["UnavailableOnIOS"], availability: [
+                    .init(domainName: "iOS",      introduced: nil,   deprecated: nil, isUnconditionallyUnavailable: true),
+                    .init(domainName: "visionOS", introduced: "1.0", deprecated: nil),
+                ]),
+                makeSymbol(id: "missing-from-ios-symbol-id", kind: .class, pathComponents: ["MissingFromIOS"], availability: [
+                    .init(domainName: "visionOS", introduced: "26.0", deprecated: nil)
+                ]),
+            ]))
+            InfoPlist(defaultAvailability: [
+                .init(platformName: .iOS, platformVersion: nil),
+                .init(platformName: .iPadOS, platformVersion: nil),
+                .init(platformName: .catalyst, platformVersion: nil),
+                .init(platformName: .visionOS, platformVersion: nil),
+            ])
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+
+        let unavailableOnIOS = try makeRenderNode(symbolID: "unavailable-on-ios-symbol-id", in: context)
+        #expect(unavailableOnIOS.platformNamesAndIntroducedVersions() == ["visionOS 1.0"])
+
+        let missingFromIOS = try makeRenderNode(symbolID: "missing-from-ios-symbol-id", in: context)
+        #expect(missingFromIOS.platformNamesAndIntroducedVersions() == ["visionOS 26.0"])
+    }
+    
+    @Test
+    func catalystUsesVersionedFallbackFromDefaultAvailabilityWhenItIsOnlyVersionlessFoundInSymbolGraph() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.catalyst, symbols: [
+                makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"]),
+            ]))
+            InfoPlist(defaultAvailability: [
+                .init(platformName: .iOS, platformVersion: "1.1"),
+            ])
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
+        
+        #expect(renderNode.platformNamesAndIntroducedVersions() == ["iOS 1.1", "iPadOS 1.1", "Mac Catalyst 1.1"])
+    }
+    
+    @Test
+    func fallbackPlatformsPrefersMainPlatformsDirectiveAvailabilityOverDefaultAvailability() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.catalyst, symbols: [
+                makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], docComment: """
+                @Metadata {
+                    @Available(iOS, introduced: "2.2")
+                }
+                """),
+            ]))
+            InfoPlist(defaultAvailability: [
+                .init(platformName: .iOS, platformVersion: "1.1"),
+            ])
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
+        
+        #expect(renderNode.platformNamesAndIntroducedVersions() == ["iOS 2.2", "iPadOS 2.2", "Mac Catalyst 2.2"])
+    }
+    
+    @Test
+    func fallbackPlatformsPrefersMainPlatformsInSourceAvailabilityOverDefaultAvailability() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", platform: Self.catalyst, symbols: [
+                makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"], availability: [
+                    .init(domainName: "iOS", introduced: "2.2", deprecated: nil),
+                ]),
+            ]))
+            InfoPlist(defaultAvailability: [
+                .init(platformName: .iOS, platformVersion: "1.1"),
+            ])
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        let renderNode = try makeRenderNode(symbolID: "some-symbol-id", in: context)
+        
+        #expect(renderNode.platformNamesAndIntroducedVersions() == ["iOS 2.2", "iPadOS 2.2", "Mac Catalyst 2.2"])
+    }
+    
+    @Test
+    func symbolDoesNotFillFallbackFromPlatformWhereSymbolIsMissingFromSymbolGraphFile() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(name: "ModuleName-1.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.catalyst, symbols: [
+                makeSymbol(id: "catalyst-only-symbol-id", kind: .class, pathComponents: ["SomeClass"]),
+            ]))
+            JSONFile(name: "ModuleName-2.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
+                // symbol is not present in this iOS symbol graph
+            ]))
+            InfoPlist(defaultAvailability: [
+                .init(platformName: .iOS, platformVersion: "1.1"),
+            ])
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        let renderNode = try makeRenderNode(symbolID: "catalyst-only-symbol-id", in: context)
+        
+        #expect(renderNode.platformNamesAndIntroducedVersions() == nil)
+    }
+    
+    @Test
+    func symbolDisplayVersionlessFoundInSymbolGraphAvailabiltyIfThereIsAlsoDefaultAvailability() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(name: "ModuleName-1.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.catalyst, symbols: [
+                makeSymbol(id: "catalyst-only-symbol-id", kind: .class, pathComponents: ["SomeClass"]),
+            ]))
+            JSONFile(name: "ModuleName-2.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.iOS, symbols: [
+                // symbol is not present in this iOS symbol graph
+            ]))
+            InfoPlist(defaultAvailability: [
+                .init(platformName: .iOS,   platformVersion: "1.1"),
+                .init(platformName: .macOS, platformVersion: "2.2"),
+            ])
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+        let renderNode = try makeRenderNode(symbolID: "catalyst-only-symbol-id", in: context)
+        
+        #expect(renderNode.platformNamesAndIntroducedVersions() == ["Mac Catalyst <no-version>", "macOS 2.2"])
+    }
+    
+    // MARK: Test helpers
+    
+    private func makeRenderNode(symbolID: String, in context: DocumentationContext, sourceLocation: SourceLocation = #_sourceLocation) throws -> RenderNode {
+        let reference = try #require(context.documentationCache.reference(symbolID: symbolID), sourceLocation: sourceLocation)
+        return try makeRenderNodeAndRenderReference(for: reference, in: context, sourceLocation: sourceLocation).renderNode
+    }
+    
+    private func makeRenderNode(for reference: ResolvedTopicReference, in context: DocumentationContext, sourceLocation: SourceLocation = #_sourceLocation) throws -> RenderNode {
+        try makeRenderNodeAndRenderReference(for: reference, in: context, sourceLocation: sourceLocation).renderNode
+    }
+    
+    private func makeRenderNodeAndRenderReference(for reference: ResolvedTopicReference, in context: DocumentationContext, sourceLocation: SourceLocation = #_sourceLocation) throws -> (renderNode: RenderNode, topicReference: TopicRenderReference) {
+        let converter = DocumentationContextConverter(context: context, renderContext: .init(documentationContext: context))
+        let node = try #require(context.documentationCache[reference], sourceLocation: sourceLocation)
+        let renderNode = try #require(converter.renderNode(for: node), sourceLocation: sourceLocation)
+        let topicReference = try #require(converter.renderContext.store.content(for: reference)?.renderReference as? TopicRenderReference, sourceLocation: sourceLocation)
+        return (renderNode, topicReference)
+    }
+    
+    private static let iOS      = SymbolGraph.Platform(operatingSystem: .init(name: "ios"))
+    private static let catalyst = SymbolGraph.Platform(operatingSystem: .init(name: "ios"), environment: "macabi")
+    private static let macOS    = SymbolGraph.Platform(operatingSystem: .init(name: "macosx"))
+    private static let watchOS  = SymbolGraph.Platform(operatingSystem: .init(name: "watchos"))
+    private static let tvOS     = SymbolGraph.Platform(operatingSystem: .init(name: "tvos"))
+    private static let visionOS = SymbolGraph.Platform(operatingSystem: .init(name: "visionos"))
     
     private static let allMainPlatforms: [SymbolGraph.Platform] = [
-        .init(operatingSystem: .init(name: "ios")),
-        .init(operatingSystem: .init(name: "ios"), environment: "macabi"), // Mac Catalyst
-        .init(operatingSystem: .init(name: "macosx")),
-        .init(operatingSystem: .init(name: "macos")),
-        .init(operatingSystem: .init(name: "watchos")),
-        .init(operatingSystem: .init(name: "tvos")),
-        .init(operatingSystem: .init(name: "visionos")),
+        Self.iOS,
+        Self.catalyst,
+        Self.macOS,
+        .init(operatingSystem: .init(name: "macos")), // an alternate spelling of the OS name
+        Self.watchOS,
+        Self.tvOS,
+        Self.visionOS,
     ]
+
+    private static let platformIndependentDomains = ["Swift", "SwiftPM"]
+}
+
+private extension RenderNode {
+    func platformNamesAndIntroducedVersions() -> [String]? {
+        metadata.platforms?.map { "\($0.name ?? "<no-name>") \($0.introduced ?? "<no-version>")" }
+    }
 }

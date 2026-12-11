@@ -37,6 +37,48 @@ struct MarkdownRendererTests {
     }
     
     @Test
+    func levelOneHeadingsOffsetThemselvesAndAllLaterHeadings() {
+        assert(
+            rendering: """
+            ##  A
+            ### B
+            #   C
+            ##  D 
+            ### E
+            #   F
+            ##  G
+            ### H
+            """,
+            matches: """
+            <h2 id="A">
+              <a href="#A">A</a>
+            </h2>
+            <h3 id="B">
+              <a href="#B">B</a>
+            </h3>
+            <h2 id="C">
+              <a href="#C">C</a>
+            </h2>
+            <h3 id="D">
+              <a href="#D">D</a>
+            </h3>
+            <h4 id="E">
+              <a href="#E">E</a>
+            </h4>
+            <h2 id="F">
+              <a href="#F">F</a>
+            </h2>
+            <h3 id="G">
+              <a href="#G">G</a>
+            </h3>
+            <h4 id="H">
+              <a href="#H">H</a>
+            </h4>
+            """
+        )
+    }
+    
+    @Test
     func headingsLinkToThemselves() {
         assert(
             rendering: """
@@ -47,15 +89,15 @@ struct MarkdownRendererTests {
             ### Three
             """,
             matches: """
-            <h1 id="One">
+            <h2 id="One">
               <a href="#One">One</a>
-            </h1>
-            <h2 id="Two">
-              <a href="#Two">Two</a>
             </h2>
-            <h3 id="Three">
-              <a href="#Three">Three</a>
+            <h3 id="Two">
+              <a href="#Two">Two</a>
             </h3>
+            <h4 id="Three">
+              <a href="#Three">Three</a>
+            </h4>
             """
         )
         
@@ -68,12 +110,12 @@ struct MarkdownRendererTests {
             ---
             """,
             matches: """
-            <h1 id="One">
+            <h2 id="One">
               <a href="#One">One</a>
-            </h1>
-            <h2 id="Two">
-              <a href="#Two">Two</a>
             </h2>
+            <h3 id="Two">
+              <a href="#Two">Two</a>
+            </h3>
             """
         )
     }
@@ -89,21 +131,45 @@ struct MarkdownRendererTests {
             ### `Three`
             """,
             matches: """
-            <h1 id="One">
+            <h2 id="One">
               <a href="#One">
                 <em>One</em>
               </a>
-            </h1>
-            <h2 id="Two">
+            </h2>
+            <h3 id="Two">
               <a href="#Two">
                 <strong>Two</strong>
               </a>
-            </h2>
-            <h3 id="Three">
+            </h3>
+            <h4 id="Three">
               <a href="#Three">
                 <code>Three</code>
               </a>
-            </h3>
+            </h4>
+            """
+        )
+    }
+    
+    @Test
+    func wordBreaksInlineCodeWithoutWhitespace() {
+        assert(
+            rendering: "`SomeClassName`",
+            matches: """
+            <p>
+              <code>
+                Some<wbr>Class<wbr>Name
+              </code>
+            </p>
+            """
+        )
+        
+        // Should not word break
+        assert(
+            rendering: "`command --flag --other-flag`",
+            matches: """
+            <p>
+              <code>command --flag --other-flag</code>
+            </p>
             """
         )
     }
@@ -297,6 +363,96 @@ struct MarkdownRendererTests {
     }
     
     @Test
+    func termListsRenderAsDescriptionLists() {
+        assert(
+            rendering: """
+            - term First term: Definition of the first term.
+            - term `Second`: Definition with more content.
+
+              A second paragraph in the same definition.
+            """,
+            matches: """
+            <dl>
+              <dt>First term</dt>
+              <dd>
+                <p>Definition of the first term.</p>
+              </dd>
+              <dt>
+                <code>Second</code>
+              </dt>
+              <dd>
+                <p>Definition with more content.</p>
+                <p>A second paragraph in the same definition.</p>
+              </dd>
+            </dl>
+            """
+        )
+    }
+    
+    @Test
+    func listsThatMixTermListItemsAndOtherItemsRenderAsSiblingLists() {
+        assert(
+            rendering: """
+            - term Ice: Thrives below freezing.
+            - A normal bullet.
+            - term Fire: Thrives at boiling.
+            """,
+            matches: """
+            <dl>
+              <dt>Ice</dt>
+              <dd>
+                <p>Thrives below freezing.</p>
+              </dd>
+            </dl>
+            <ul>
+              <li>
+                <p>A normal bullet.</p>
+              </li>
+            </ul>
+            <dl>
+              <dt>Fire</dt>
+              <dd>
+                <p>Thrives at boiling.</p>
+              </dd>
+            </dl>
+            """
+        )
+    }
+    
+    @Test
+    func orderedListsAreNeverTermLists() {
+        assert(
+            rendering: "1. term Ordered term: Ordered description.",
+            prettyFormatted: false,
+            matches: "<ol><li><p>term Ordered term: Ordered description.</p></li></ol>"
+        )
+    }
+    
+    @Test
+    func termListsNestedInDefinitionsRenderAsNestedDescriptionLists() {
+        assert(
+            rendering: """
+            - term Outer term: Outer description.
+              - term Inner term: Inner description.
+            """,
+            matches: """
+            <dl>
+              <dt>Outer term</dt>
+              <dd>
+                <p>Outer description.</p>
+                <dl>
+                  <dt>Inner term</dt>
+                  <dd>
+                    <p>Inner description.</p>
+                  </dd>
+                </dl>
+              </dd>
+            </dl>
+            """
+        )
+    }
+    
+    @Test
     func nestedAsidesRenderAsSemanticElements() {
         assert(
             rendering: """
@@ -408,9 +564,8 @@ struct MarkdownRendererTests {
             matches: """
             <figure>
               <picture>
-                <source media="(prefers-color-scheme: light)" srcset="../../../test_source@2x.png">
                 <source media="(prefers-color-scheme: dark)" srcset="../../../test_source~dark@2x.png">
-                <img alt="This is some alt text" decoding="async" loading="lazy">
+                <img alt="This is some alt text" decoding="async" loading="lazy" src="../../../test_source@2x.png">
               </picture>
               <figcaption>
                 This is the <strong>caption</strong>.
@@ -426,9 +581,8 @@ struct MarkdownRendererTests {
             directiveToReturn: RenderableDirective.image(source: "test_source", alt: "This is some alt text", caption: []),
             matches: """
             <picture>
-              <source media="(prefers-color-scheme: light)" srcset="../../../test_source@2x.png">
               <source media="(prefers-color-scheme: dark)" srcset="../../../test_source~dark@2x.png">
-              <img alt="This is some alt text" decoding="async" loading="lazy">
+              <img alt="This is some alt text" decoding="async" loading="lazy" src="../../../test_source@2x.png">
             </picture>
             """)
         
@@ -440,9 +594,8 @@ struct MarkdownRendererTests {
             directiveToReturn: .image(source: "test_source", alt: "This is some alt text", caption: [Paragraph([])]),
             matches: """
             <picture>
-              <source media="(prefers-color-scheme: light)" srcset="../../../test_source@2x.png">
               <source media="(prefers-color-scheme: dark)" srcset="../../../test_source~dark@2x.png">
-              <img alt="This is some alt text" decoding="async" loading="lazy">
+              <img alt="This is some alt text" decoding="async" loading="lazy" src="../../../test_source@2x.png">
             </picture>
             """)
     }
@@ -498,7 +651,7 @@ struct MarkdownRendererTests {
     
     @Test
     func codeBlocksRenderAsSemanticElements() {
-        assert(
+        var renderer = assert(
             rendering: """
             ~~~
             Some block of code
@@ -509,8 +662,9 @@ struct MarkdownRendererTests {
             </code></pre>
             """
         )
+        #expect(renderer.encounteredCodeBlockLanguages.isEmpty)
         
-        assert(
+        renderer = assert(
             rendering: """
                 Some block of code
             """,
@@ -519,21 +673,38 @@ struct MarkdownRendererTests {
             </code></pre>
             """
         )
+        #expect(renderer.encounteredCodeBlockLanguages.isEmpty)
     }
     
     @Test
     func codeBlockRepresentSyntaxHighlightingAsClassName() {
-        assert(
+        var renderer = assert(
             rendering: """
-            ```lang
+            ```swift
             Some block of code
             ```
             """,
             matches: """
-            <pre class="lang"><code>Some block of code
+            <pre class="swift"><code>Some block of code
             </code></pre>
             """
         )
+        #expect(renderer.encounteredCodeBlockLanguages == [.swift])
+        
+        renderer = assert(
+            rendering: """
+            ```
+            Some block of code
+            ```
+            """,
+            prettyFormatted: true,
+            defaultCodeListingLanguage: "json",
+            matches: """
+            <pre class="json"><code>Some block of code
+            </code></pre>
+            """
+        )
+        #expect(renderer.encounteredCodeBlockLanguages == [.json])
     }
     
     @Test
@@ -770,9 +941,8 @@ struct MarkdownRendererTests {
             ]),
             matches: """
             <picture>
-              <source media="(prefers-color-scheme: light)" srcset="../../../images/com.test.example/some-image.png">
               <source media="(prefers-color-scheme: dark)" srcset="../../../images/com.test.example/some-image~dark.png">
-              <img alt="Some alt text" decoding="async" loading="lazy">
+              <img alt="Some alt text" decoding="async" loading="lazy" src="../../../images/com.test.example/some-image.png">
             </picture>
             """
         )
@@ -792,9 +962,8 @@ struct MarkdownRendererTests {
             ]),
             matches: """
             <picture>
-              <source media="(prefers-color-scheme: light)" srcset="../../../images/com.test.example/some-image@2x.png 2x, ../../../images/com.test.example/some-image.png 1x">
               <source media="(prefers-color-scheme: dark)" srcset="../../../images/com.test.example/some-image~dark@2x.png 2x, ../../../images/com.test.example/some-image~dark.png 1x">
-              <img alt="Some alt text" decoding="async" loading="lazy">
+              <img alt="Some alt text" decoding="async" loading="lazy" srcset="../../../images/com.test.example/some-image@2x.png 2x, ../../../images/com.test.example/some-image.png 1x">
             </picture>
             """
         )
@@ -916,6 +1085,7 @@ struct MarkdownRendererTests {
         )
     }
     
+    @discardableResult
     private func assert(
         rendering markdownContent: String,
         elementToReturn: LinkedElement? = nil,
@@ -923,10 +1093,11 @@ struct MarkdownRendererTests {
         fallbackLinkTextToReturn: String? = nil,
         prettyFormatted: Bool = true,
         directiveToReturn: RenderableDirective? = nil,
+        defaultCodeListingLanguage: String? = nil,
         matches expectedHTML: String,
         sourceLocation: Testing.SourceLocation = #_sourceLocation
-    ) {
-        let renderer = MarkdownRenderer(
+    ) -> MarkdownRenderer<SingleValueLinkProvider, SingleValueDirectiveParser> {
+        var renderer = MarkdownRenderer(
             path: "documentation/Something/ThisPage/index.html".lowercased(),
             goal: .richness,
             linkProvider: SingleValueLinkProvider(
@@ -934,13 +1105,16 @@ struct MarkdownRendererTests {
                 assetToReturn: assetToReturn,
                 fallbackLinkTextToReturn: fallbackLinkTextToReturn
             ),
-            renderableDirectiveParser: SingleValueDirectiveParser(directiveToReturn: directiveToReturn)
+            renderableDirectiveParser: SingleValueDirectiveParser(directiveToReturn: directiveToReturn),
+            defaultCodeListingLanguage: defaultCodeListingLanguage
         )
         var htmlNodes = [HTMLNode]()
         for markup in Document(parsing: markdownContent, options: [.parseSymbolLinks, .parseBlockDirectives]).children {
             renderer.visit(markup, into: &htmlNodes)
         }
         htmlNodes.assertMatches(prettyFormatted: prettyFormatted, expected: expectedHTML, sourceLocation: sourceLocation)
+        
+        return renderer
     }
     
     private func makeExampleMethodWithDifferentLanguageRepresentations() -> LinkedElement {

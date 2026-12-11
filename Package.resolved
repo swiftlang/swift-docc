@@ -1,13 +1,13 @@
 {
-  "originHash" : "0390bc171132f130124647214967f2a05fef9188ec6ea8045c01ed806eedbefd",
+  "originHash" : "760e8eeb3d474c33b4314c4d6b9103d497fe5b1588db28e2abebc75664b2638a",
   "pins" : [
     {
       "identity" : "swift-argument-parser",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-argument-parser.git",
       "state" : {
-        "revision" : "0fbc8848e389af3bb55c182bc19ca9d5dc2f255b",
-        "version" : "1.4.0"
+        "revision" : "6a52f3251125d74daf04fcbd5e6f08a75d074382",
+        "version" : "1.8.2"
       }
     },
     {
@@ -79,7 +79,7 @@
       "location" : "https://github.com/swiftlang/swift-lmdb.git",
       "state" : {
         "branch" : "main",
-        "revision" : "a4bc87807721c1fd114bf35464457e2db0d0e6c0"
+        "revision" : "7f4ee94510991a1dd30afe62a632bdd169e1ea70"
       }
     },
     {

@@ -15,14 +15,17 @@ package extension MarkdownRenderer {
     /// Creates a discussion section with the given markup.
     ///
     /// If the markup doesn't start with a level-2 heading, the renderer will insert a level-2 heading based on the `fallbackSectionName`.
-    func discussion(_ markup: [any Markup], fallbackSectionName: String) -> [HTMLNode] {
+    mutating func discussion(_ markup: [any Markup], fallbackSectionName: String) -> [HTMLNode] {
         guard !markup.isEmpty else { return [] }
         var remaining = markup[...]
         
         let sectionName: String
         // Check if the markup already contains an explicit heading
-        if let heading = remaining.first as? Heading, heading.level == 2 {
+        if let heading = remaining.first as? Heading, heading.level <= 2 {
             _ = remaining.removeFirst() // Remove the heading so that it's not rendered twice
+            if heading.level == 1 {
+                _headingOffset = 1
+            }
             sectionName = heading.plainText
         } else {
             sectionName = fallbackSectionName

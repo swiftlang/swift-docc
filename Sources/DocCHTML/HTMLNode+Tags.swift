@@ -21,6 +21,10 @@
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<html>` element.
+package func html(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    ._element(.html, attributes: attributes , contents: contents())
+}
+@available(*, deprecated, message: "Use the new result builder syntax instead. This overload will be removed sometime soon (before the next release)")
 package func html(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
     ._element(.html, attributes: attributes , contents: contents)
 }
@@ -35,6 +39,10 @@ package func html(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<head>` element.
+package func head(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    ._element(.head, attributes: attributes, contents: contents())
+}
+@available(*, deprecated, message: "Use the new result builder syntax instead. This overload will be removed sometime soon (before the next release)")
 package func head(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
     ._element(.head, attributes: attributes, contents: contents)
 }
@@ -94,6 +102,10 @@ package func title(attributes: [HTMLNode.Attribute] = [], text: String) -> HTMLN
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<body>` element.
+package func body(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    ._element(.body, attributes: attributes, contents: contents())
+}
+@available(*, deprecated, message: "Use the new result builder syntax instead. This overload will be removed sometime soon (before the next release)")
 package func body(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
     ._element(.body, attributes: attributes, contents: contents)
 }
@@ -142,6 +154,10 @@ package func aside(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) 
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<footer>` element.
+package func footer(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    ._element(.footer, attributes: attributes, contents: contents())
+}
+@available(*, deprecated, message: "Use the new result builder syntax instead. This overload will be removed sometime soon (before the next release)")
 package func footer(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
     ._element(.footer, attributes: attributes, contents: contents)
 }
@@ -154,6 +170,10 @@ package func footer(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode])
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<h1>` element.
+package func h1(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    ._element(.h1, attributes: attributes, contents: contents())
+}
+@available(*, deprecated, message: "Use the new result builder syntax instead. This overload will be removed sometime soon (before the next release)")
 package func h1(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
     ._element(.h1, attributes: attributes, contents: contents)
 }
@@ -166,6 +186,10 @@ package func h1(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> 
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<h2>` element.
+package func h2(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    ._element(.h2, attributes: attributes, contents: contents())
+}
+@available(*, deprecated, message: "Use the new result builder syntax instead. This overload will be removed sometime soon (before the next release)")
 package func h2(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
     ._element(.h2, attributes: attributes, contents: contents)
 }
@@ -200,7 +224,8 @@ func heading(level: Int, attributes: [HTMLNode.Attribute] = [], contents: [HTMLN
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<hgroup>` element.
-package func hgroup(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
+package func hgroup(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    let contents = contents()
     assert(contents.allSatisfy {
         switch $0._tag {
             case .p, .h1, .h2, .h3, .h4, .h5, .h6: true
@@ -218,6 +243,10 @@ package func hgroup(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode])
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<header>` element.
+package func header(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    ._element(.header, attributes: attributes, contents: contents())
+}
+@available(*, deprecated, message: "Use the new result builder syntax instead. This overload will be removed sometime soon (before the next release)")
 package func header(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
     ._element(.header, attributes: attributes, contents: contents)
 }
@@ -460,6 +489,10 @@ package func ul(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> 
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<a>` element.
+package func a(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    ._element(.a, attributes: attributes, contents: contents())
+}
+@available(*, deprecated, message: "Use the new result builder syntax instead. This overload will be removed sometime soon (before the next release)")
 package func a(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
     ._element(.a, attributes: attributes, contents: contents)
 }
@@ -706,7 +739,7 @@ func samp(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNo
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<small>` element.
-func small(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
+package func small(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
     ._element(.small, attributes: attributes, contents: contents)
 }
 
@@ -1110,6 +1143,10 @@ func dataList(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HT
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<fieldset>` element.
+package func fieldSet(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    ._element(.fieldset, attributes: attributes, contents: contents())
+}
+@available(*, deprecated, message: "Use the new result builder syntax instead. This overload will be removed sometime soon (before the next release)")
 package func fieldSet(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
     ._element(.fieldset, attributes: attributes, contents: contents)
 }
@@ -1147,6 +1184,10 @@ package func input(_ attributes: HTMLNode.Attribute...) -> HTMLNode {
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<label>` element.
+package func label(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    ._element(.label, attributes: attributes, contents: contents())
+}
+@available(*, deprecated, message: "Use the new result builder syntax instead. This overload will be removed sometime soon (before the next release)")
 package func label(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
     ._element(.label, attributes: attributes, contents: contents)
 }
@@ -1160,6 +1201,10 @@ package func label(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) 
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<legend>` element.
+package func legend(_ attributes: HTMLNode.Attribute..., @HTMLBuilder contents: () -> [HTMLNode]) -> HTMLNode {
+    ._element(.legend, attributes: attributes, contents: contents())
+}
+@available(*, deprecated, message: "Use the new result builder syntax instead. This overload will be removed sometime soon (before the next release)")
 package func legend(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
     ._element(.legend, attributes: attributes, contents: contents)
 }
