@@ -173,7 +173,7 @@ article > section:first-of-type:not(#hero) + section
 
 hr {
   max-width: 820px;
-  margin: 0 auto;
+  margin: 1.6em auto 8.5px;
   
   @media only screen and (max-width: 1250px) {
     max-width: 660px;
@@ -216,8 +216,17 @@ hr {
   height: 1px;
 }
 
-h1, h2, h3 {
+h1, h2, h3, h4, h5, h6 {
   font-weight: 400;
+  margin-top: 1.6em;
+}
+/* Smaller margin for empty heading */
+h2+h2, h2+h3,
+h3+h3, h3+h4,
+h4+h4, h4+h5,
+h5+h5, h5+h6,
+h6 {
+  margin-top: 0.8em;
 }
 
 h4, h5, h6 {
@@ -227,7 +236,6 @@ h4, h5, h6 {
 h1 {
   font-size: 40px;
   line-height: 44px;
-  margin-top: 1.6em;
   
   @media only screen and (max-width: 1250px) {
     font-size: 32px;
@@ -243,7 +251,6 @@ h1 {
 h2 {
   font-size: 32px;
   line-height: 36px;
-  margin-top: 1.6em;
   
   @media only screen and (max-width: 1250px) {
     font-size: 28px;
@@ -260,7 +267,6 @@ h3 {
   /* Note that this is different inside a Topics/SeeAlso section */
   font-size: 28px;
   line-height: 32px;
-  padding-top: 36px;
   
   @media only screen and (max-width: 1250px) {
     font-size: 24px;
@@ -308,7 +314,13 @@ a {
 }
 
 picture > img {
-  width: 100%;
+  margin: auto;
+  max-width: 100%;
+  display: block;
+}
+section > picture > img {
+  width: 720px;
+  margin-bottom: 1.6em;
 }
 
 /* The "eyebrow" subheading */
@@ -352,6 +364,7 @@ h1 > .beta-tag {
   &>li {
     font-size: 14px;
     line-height: 20px;
+    margin-top: 0;
     a {
       color: #000;
     }
@@ -378,6 +391,7 @@ h1 > .beta-tag {
   &>li {
     font-size: 14px;
     line-height: 20px;
+    margin-top: 0;
     height: 20px;
 
     /* Center the content of each item on the same line. */
@@ -513,7 +527,7 @@ h1, h2, h3, h4, h5, h6 {
   background-size: var(--icon-size) var(--icon-size);
 }
 
-section :first-child {
+section > :first-child {
   margin-top: 0;
 }
 
@@ -606,15 +620,26 @@ pre.markdown {
   text-decoration: none;
 }
 
-pre {
+pre, aside {
   margin-top: 2.1em;
 }
+pre+p, aside+p {
+  margin-top: 1.6em;
+}
+pre:not(:last-child), aside:not(:last-child) {
+  margin-bottom: 1.6em;
+}
 
-p {
+p, li, dd, hr {
   font-size: 17px;
-  line-height: 24px;
-  
+  line-height: 25px;
+}
+p, li {
   margin-top: 0.8em;
+}
+
+ul, ol {
+  padding-left: 20px;
 }
 
 /* The "Available when…" and "Conforms when…" sentences that describe a conditional conformance's constraints */
@@ -646,21 +671,26 @@ dl {
 #Parameters > dl {
   --term-spacing: var(--spacing-param);
   --term-indent: 17px;
+  /* Apply that smaller indentation for nested definition lists */
+  dl {
+    --definition-indent: 17px;
+  }
   
   @media only screen and (max-width: 735px) {
     --term-indent: 0px;
     --definition-indent: 0px;
   }
   
-  &> dt {
+  dt {
     font-weight: 600;
     font-family: var(--font-mono);
+  }
+  &> dt {
     padding-left: var(--term-indent);
   }
   
   &> dd p {
     margin: 0;
-    line-height: 23px;
   }
 }
 
@@ -683,7 +713,7 @@ dl {
         
         &> code {
           font-size: 17px;
-          line-height: 24px;
+          line-height: 25px;
           color: rgb(102, 102, 102);
           
           &>b {
@@ -695,7 +725,7 @@ dl {
       &> p {
         margin: 0;
         margin-inline-start: 2.294em; /* it's defined like this in DocC Render */
-        line-height: 24px;
+        line-height: 25px;
       }
       
       /* Display icons for articles and API collections */
@@ -719,7 +749,7 @@ dl {
   &> h3 {
     font-size: 24px;
     line-height: 28px;
-    padding-top: 39px;
+    margin-top: 40px;
     
     @media only screen and (max-width: 1250px) {
       font-size: 21px;
@@ -1185,6 +1215,9 @@ body > header {
     content: "Deprecated";
   }
   
+  li, h3 {
+    margin: 0;
+  }
   &> ul {
     flex: 1 1 auto;
     overflow-y: auto;
@@ -1197,7 +1230,6 @@ body > header {
       padding: 0;
       list-style: none;
     }
-    
     /* Each row is a heading, a list item with a link, or for an item with children, the `<summary>` of a `<details>` element. */
     li > h3, li:has(> a), summary {
       position: relative;
@@ -1364,7 +1396,7 @@ body > header {
 
 body > footer {
   width: 100%;
-  height: 63px;
+  height: 64px;
   
   display: flex;
   align-items: center;
@@ -1421,35 +1453,38 @@ body > footer {
   }
 }
 
-figure, picture {
-    display: block;
-    margin-top: var(--spacing-stacked-margin-xlarge);
+figure, section > picture {
+  display: block;
+  margin-top: var(--spacing-stacked-margin-xlarge);
 }
 
 figcaption {
-    text-align: center;
-    
-    p {
-      font-size: 0.82rem;
-    }
+  text-align: center;
+  
+  p {
+    font-size: 0.82rem;
+  }
 }
 
 .row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.5rem;
-    margin-top: var(--spacing-stacked-margin-xlarge);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-top: var(--spacing-stacked-margin-xlarge);
+  &>div>:first-child {
+    margin-top: 0;
+  }
 }
 
 .row > div {
-    /* column-size acts as a proportion; */
-    flex: var(--column-size, 1) 1 0;
-    text-align: var(--alignment, center);
-    min-width: 0; /* lets long columns shrink below their content's width and scroll */
-    
-    @media only screen and (max-width: 735px) {
-        flex-basis: 100%;
-    }
+  /* column-size acts as a proportion; */
+  flex: var(--column-size, 1) 1 0;
+  text-align: var(--alignment, center);
+  min-width: 0; /* lets long columns shrink below their content's width and scroll */
+  
+  @media only screen and (max-width: 735px) {
+    flex-basis: 100%;
+  }
 }
 """.utf8))
     
