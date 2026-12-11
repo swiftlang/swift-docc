@@ -50,6 +50,7 @@ package extension HTMLRenderer {
                 link(
                     .href("\(pathPrefixToArchiveRoot)\(StaticResources.faviconSVG.filename)"),
                     .rel(.maskIcon),
+                    .maskIconColor("#333333"),
                 )
                 link(
                     .href("\(pathPrefixToArchiveRoot)reference.css"),

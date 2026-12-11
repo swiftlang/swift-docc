@@ -266,6 +266,9 @@ extension HTMLNode {
 
         /// The upper bound of of the low end of the `<meter>` element's measured range.
         package static func low(_ value: Int) -> Attribute { .init(name: "low", value: value.description) }
+        
+        /// The color that Safari uses to fill the monochrome icon of a `<link rel="mask-icon">` element, for example in pinned tabs.
+        package static func maskIconColor(_ value: String) -> Attribute { .init(name: "color", value: value) }
 
         /// The upper bound of the `<meter>` element's measured range.
         package static func max(_ value: Int) -> Attribute { .init(name: "max", value: value.description) }
