@@ -472,6 +472,28 @@ extension MarkdownOutputMarkupWalker {
         markdown.append(quoted)
     }
 
+    mutating func visitDoxygenAbstract(_ doxygenAbstract: DoxygenAbstract) {
+        descendInto(doxygenAbstract)
+    }
+    
+    mutating func visitDoxygenDiscussion(_ doxygenDiscussion: DoxygenDiscussion) {
+        descendInto(doxygenDiscussion)
+    }
+    
+    /// A note is rendered in the same form as a `> Note:` aside.
+    mutating func visitDoxygenNote(_ doxygenNote: DoxygenNote) {
+        var children: [any BlockMarkup] = doxygenNote.children.compactMap { $0.detachedFromParent as? any BlockMarkup }
+        
+        // Add the "Note: " label to the start of the first paragraph, or add a label paragraph if the note doesn't start with one.
+        if let firstParagraph = children.first as? Paragraph {
+            let inlineChildren = firstParagraph.children.compactMap { $0.detachedFromParent as? any InlineMarkup }
+            children[0] = Paragraph([Text("Note: ")] + inlineChildren)
+        } else {
+            children.insert(Paragraph(Text("Note:")), at: 0)
+        }
+        
+        visit(BlockQuote(children))
+    }
 }
 
 // Semantic handling
