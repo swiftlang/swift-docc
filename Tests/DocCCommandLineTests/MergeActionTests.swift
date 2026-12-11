@@ -784,6 +784,57 @@ class MergeActionTests: XCTestCase {
         XCTAssertEqual(fileSystem.dump(subHierarchyFrom: "/Output.doccarchive"), "Output.doccarchive/", "Nothing was written to the output directory")
     }
     
+    func testCombinesDigestFilesFromAllArchives() async throws {
+        func makeArchiveWithDigest(name: String, assetIdentifiers: [String]) -> Folder {
+            let archive = Self.makeArchive(
+                name: name,
+                documentationPages: [name],
+                tutorialPages: [],
+                images: [],
+                videos: [],
+                downloads: []
+            )
+            let images = assetIdentifiers.map { #"{"identifier":"\#($0)"}"# }.joined(separator: ",")
+            return Folder(name: archive.name, content: archive.content + [
+                TextFile(name: "indexing-records.json", utf8Content: #"[{"title":"\#(name)"}]"#),
+                TextFile(name: "linkable-entities.json", utf8Content: #"[{"title":"\#(name)"}]"#),
+                TextFile(name: "assets.json", utf8Content: #"{"images":[\#(images)],"videos":[],"downloads":[]}"#),
+            ])
+        }
+        
+        let fileSystem = try TestFileSystem(
+            folders: [
+                Folder(name: "Output.doccarchive", content: []),
+                makeArchiveWithDigest(name: "First", assetIdentifiers: ["shared.png", "first.png"]),
+                makeArchiveWithDigest(name: "Second", assetIdentifiers: ["shared.png", "second.png"]),
+                makeArchiveWithDigest(name: "Third", assetIdentifiers: []),
+            ]
+        )
+        
+        let action = MergeAction(
+            archives: [
+                URL(fileURLWithPath: "/First.doccarchive"),
+                URL(fileURLWithPath: "/Second.doccarchive"),
+                URL(fileURLWithPath: "/Third.doccarchive"),
+            ],
+            landingPageInfo: testLandingPageInfo,
+            outputURL: URL(fileURLWithPath: "/Output.doccarchive"),
+            fileManager: fileSystem
+        )
+        _ = try await action.perform(logHandle: .none)
+        
+        func titles(in fileName: String) throws -> [String] {
+            let data = try fileSystem.contents(of: URL(fileURLWithPath: "/Output.doccarchive/\(fileName)"))
+            return try JSONDecoder().decode([[String: String]].self, from: data).compactMap { $0["title"] }
+        }
+        XCTAssertEqual(try titles(in: "indexing-records.json"), ["First", "Second", "Third"])
+        XCTAssertEqual(try titles(in: "linkable-entities.json"), ["First", "Second", "Third"])
+        
+        let assetsData = try fileSystem.contents(of: URL(fileURLWithPath: "/Output.doccarchive/assets.json"))
+        let assets = try JSONDecoder().decode([String: [[String: String]]].self, from: assetsData)
+        XCTAssertEqual(assets["images"]?.compactMap { $0["identifier"] }, ["shared.png", "first.png", "second.png"], "Assets that are used by multiple archives are only listed once")
+    }
+    
     func testErrorWhenOutputDirectoryIsNotEmpty() async throws {
         let fileSystem = try TestFileSystem(folders: [
             Self.makeArchive(name: "Output", documentationPages: [
