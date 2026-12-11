@@ -1209,104 +1209,64 @@ struct HTMLRenderingTests {
             </h2>
             <ul>
               <li>
-                <p>
-                  <a href="../unit-test/article/index.html">Some article</a>
-                </p>
+                <a href="../unit-test/article/index.html">Some article</a>
               </li>
               <li>
-                <p>
-                  <a href="index.html#Root-page-section">Root page section</a>
-                </p>
+                <a href="index.html#Root-page-section">Root page section</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article/index.html#Article-section">Article section</a>
-                </p>
+                <a href="../unit-test/article/index.html#Article-section">Article section</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article/index.html#Article-section">custom text</a>
-                </p>
+                <a href="../unit-test/article/index.html#Article-section">custom text</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article/index.html#Comma-first-second">Comma: first, second</a>
-                </p>
+                <a href="../unit-test/article/index.html#Comma-first-second">Comma: first, second</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article/index.html#Comma-first-second">Comma: first, second</a>
-                </p>
+                <a href="../unit-test/article/index.html#Comma-first-second">Comma: first, second</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article/index.html#Apostrophe-firsts-second">Apostrophe: first’s second</a>
-                </p>
+                <a href="../unit-test/article/index.html#Apostrophe-firsts-second">Apostrophe: first’s second</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article/index.html#Apostrophe-firsts-second">Apostrophe: first’s second</a>
-                </p>
+                <a href="../unit-test/article/index.html#Apostrophe-firsts-second">Apostrophe: first’s second</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article/index.html#Prime-firsts-second">Prime: first′s second</a>
-                </p>
+                <a href="../unit-test/article/index.html#Prime-firsts-second">Prime: first′s second</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article/index.html#Prime-firsts-second">Prime: first′s second</a>
-                </p>
+                <a href="../unit-test/article/index.html#Prime-firsts-second">Prime: first′s second</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article/index.html#En-dash-first-second">En dash: first–second</a>
-                </p>
+                <a href="../unit-test/article/index.html#En-dash-first-second">En dash: first–second</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article/index.html#En-dash-first-second">En dash: first–second</a>
-                </p>
+                <a href="../unit-test/article/index.html#En-dash-first-second">En dash: first–second</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article/index.html#Double-hyphen-first-second">Double hyphen: first–second</a>
-                </p>
+                <a href="../unit-test/article/index.html#Double-hyphen-first-second">Double hyphen: first–second</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article/index.html#Double-hyphen-first-second">Double hyphen: first–second</a>
-                </p>
+                <a href="../unit-test/article/index.html#Double-hyphen-first-second">Double hyphen: first–second</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article/index.html#Em-dash-first-second">Em dash: first—second</a>
-                </p>
+                <a href="../unit-test/article/index.html#Em-dash-first-second">Em dash: first—second</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article/index.html#Em-dash-first-second">Em dash: first—second</a>
-                </p>
+                <a href="../unit-test/article/index.html#Em-dash-first-second">Em dash: first—second</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article/index.html#Triple-hyphen-first-second">Triple hyphen: first—second</a>
-                </p>
+                <a href="../unit-test/article/index.html#Triple-hyphen-first-second">Triple hyphen: first—second</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article/index.html#Triple-hyphen-first-second">Triple hyphen: first—second</a>
-                </p>
+                <a href="../unit-test/article/index.html#Triple-hyphen-first-second">Triple hyphen: first—second</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article/index.html#Emoji-%F0%9F%92%BB">Emoji: 💻</a>
-                </p>
+                <a href="../unit-test/article/index.html#Emoji-%F0%9F%92%BB">Emoji: 💻</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article/index.html#Emoji-%F0%9F%92%BB">Emoji: 💻</a>
-                </p>
+                <a href="../unit-test/article/index.html#Emoji-%F0%9F%92%BB">Emoji: 💻</a>
               </li>
             </ul>
             <h2 id="Root-page-section">

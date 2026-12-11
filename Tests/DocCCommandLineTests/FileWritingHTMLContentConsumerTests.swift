@@ -374,15 +374,11 @@ struct FileWritingHTMLContentConsumerTests {
           <dl>
             <dt>first</dt>
             <dd>
-              <p>
-                Description of the <code>first</code> parameter.
-              </p>
+              Description of the <code>first</code> parameter.
             </dd>
             <dt>second</dt>
             <dd>
-              <p>
-                Description of the <code>second</code> parameter.
-              </p>
+              Description of the <code>second</code> parameter.
             </dd>
           </dl>
           <h2>Return value</h2>
