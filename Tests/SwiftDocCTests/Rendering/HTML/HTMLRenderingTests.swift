@@ -878,7 +878,7 @@ struct HTMLRenderingTests {
         </article>
         """)
         // The same abstract is used for the page's `<meta name="description">`.
-        #expect(pageInfo.metadata.plainDescription == "Inherited from `SomeProtocol.doSomething()`.")
+        #expect(pageInfo.metadata.plainDescription == "Inherited from SomeProtocol.doSomething().")
     }
     
     @Test
@@ -981,6 +981,57 @@ struct HTMLRenderingTests {
           </section>
         </article>
         """)
+    }
+    
+    @Test
+    func removesFormattingFromMetaDescriptions() async throws {
+        let symbolAbstracts = [
+            #"Abstract with _emphasized_, `code`, and **important** text."#,
+            #"Abstract with resolved symbol link to ``/ModuleName/Symbol4-struct``."#,
+            #"Abstract with resolved link to <doc:Article>."#,
+            #"Abstract with unresolved link to <doc://example.com/path/to/NotFound>."#,
+            #"Abstract with resolved link to [Custom title](doc://unit-test/documentation/ModuleName/Symbol1)."#,
+            #"Abstract with web link to [link text](http://example.com)."#,
+            #"Abstract with web link to <http://example.com>."#,
+            #"Abstract with inline image: ![Some alt text](some-image.png)."#,
+            #"Abstract with inline image: ![](some-image.png "Some image title")."#,
+        ]
+        
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: zip(1..., symbolAbstracts).map { number, abstract in
+                makeSymbol(id: "symbol-\(number)-id", kind: .struct, pathComponents: ["Symbol\(number)"], docComment: abstract)
+            }))
+                
+            TextFile(name: "Article.md", utf8Content: """
+            # Some article title
+            """)
+        }
+        let context = try await load(catalog: catalog)
+        // This catalog references images and pages that don't exist.
+        #expect(context.diagnostics.map(\.identifier).sorted() == [
+            "org.swift.docc.unresolvedResource",
+            "org.swift.docc.unresolvedResource",
+            "org.swift.docc.unresolvedTopicReference",
+        ], "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
+        
+        // Only iterate over certain symbol references to avoid including the module page's reference.
+        let metaDescriptions = try (1...9).map {
+            let reference = try #require(context.documentationCache.reference(symbolID: "symbol-\($0)-id"))
+            let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
+            var renderer = makeHTMLRenderer(for: reference, in: context)
+            let pageInfo = renderer.renderSymbol(symbol)
+            return pageInfo.metadata.plainDescription
+        }
+        
+        #expect(metaDescriptions.dropFirst(0).first == "Abstract with emphasized, code, and important text.")
+        #expect(metaDescriptions.dropFirst(1).first == "Abstract with resolved symbol link to Symbol4.")
+        #expect(metaDescriptions.dropFirst(2).first == "Abstract with resolved link to Some article title.")
+        #expect(metaDescriptions.dropFirst(3).first == "Abstract with unresolved link to NotFound.")
+        #expect(metaDescriptions.dropFirst(4).first == "Abstract with resolved link to Custom title.")
+        #expect(metaDescriptions.dropFirst(5).first == "Abstract with web link to link text.")
+        #expect(metaDescriptions.dropFirst(6).first == "Abstract with web link to http://example.com.")
+        #expect(metaDescriptions.dropFirst(7).first == "Abstract with inline image: Some alt text.")
+        #expect(metaDescriptions.dropFirst(8).first == "Abstract with inline image: Some image title.")
     }
 
     @Test
