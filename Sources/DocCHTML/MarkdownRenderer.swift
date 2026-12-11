@@ -527,11 +527,11 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     /// ```
     /// <dl>
     ///   <dt>First</dt>
-    ///   <dd>The first term's definition.</dd>
+    ///   <dd>The first term’s definition.</dd>
     ///   <dt>Second</dt>
     ///   <dd>
-    ///     <p>The first paragraph of the second termʹs definition.</p>
-    ///     <p>The second paragraph of the second termʹs definition.</p>
+    ///     <p>The first paragraph of the second term’s definition.</p>
+    ///     <p>The second paragraph of the second term’s definition.</p>
     ///   </dd>
     /// </dl>
     /// ```
@@ -547,7 +547,7 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
                 contents.reserveCapacity(termListItems.count * 2)
                 for item in termListItems {
                     contents.append(
-                        dt(contents: _visitSequenceIntoNewAllocation(item.term)),
+                        dt(contents: _visitSequenceIntoNewAllocation(item.term))
                     )
                     contents.append(
                         dd(contents: _visitSequenceIntoNewAllocationAndFlatteningSingleParagraph(item.definition))
