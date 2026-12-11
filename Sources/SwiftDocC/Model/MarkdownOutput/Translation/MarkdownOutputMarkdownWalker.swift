@@ -473,15 +473,11 @@ extension MarkdownOutputMarkupWalker {
     }
 
     mutating func visitDoxygenAbstract(_ doxygenAbstract: DoxygenAbstract) {
-        for child in doxygenAbstract.children {
-            visit(child)
-        }
+        descendInto(doxygenAbstract)
     }
     
     mutating func visitDoxygenDiscussion(_ doxygenDiscussion: DoxygenDiscussion) {
-        for child in doxygenDiscussion.children {
-            visit(child)
-        }
+        descendInto(doxygenDiscussion)
     }
     
     /// A note is rendered in the same form as a `> Note:` aside.
