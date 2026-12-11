@@ -2959,7 +2959,39 @@ class ConvertActionTests: XCTestCase {
         </footer>
         """)
     }
-    
+
+    func testStaticHTMLOutputIncludesDefaultFaviconFiles() async throws {
+        
+        func convertToStaticHTML(_ catalog: Folder) async throws -> TestFileSystem {
+            let fileSystem = try TestFileSystem(folders: [catalog])
+            let action = try ConvertAction(
+                documentationBundleURL: catalog.absoluteURL,
+                outOfProcessResolver: nil,
+                analyze: false,
+                outputLocation: URL(fileURLWithPath: "/output"),
+                htmlTemplateDirectory: nil,
+                emitDigest: false,
+                currentPlatforms: nil,
+                outputFileManager: fileSystem,
+                temporaryDirectory: fileSystem.uniqueTemporaryDirectory(),
+                outputFormat: .experimentalHTML
+            )
+            _ = try await action.perform(logHandle: .none)
+            return fileSystem
+        }
+
+        let catalog = Folder(name: "unit-test.docc", content: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: [
+                makeSymbol(id: "some-struct-id", kind: .struct, pathComponents: ["SomeStruct"]),
+            ])),
+        ])
+
+        let fileSystem = try await convertToStaticHTML(catalog)
+
+        XCTAssertTrue(fileSystem.fileExists(atPath: "/output/favicon.ico"), "The default favicon.ico file wasn't written to the output.")
+        XCTAssertTrue(fileSystem.fileExists(atPath: "/output/favicon.svg"), "The default favicon.svg file wasn't written to the output.")
+    }
+
     #endif
 }
 

@@ -751,6 +751,8 @@ extension HTMLNode.Attribute {
         case license
         /// A web app manifest (only allowed in `<link>` elements)
         case manifest
+        /// A monochrome icon that the browser can use, for example, as a pinned tab icon in Safari (only allowed in `<link>` elements).
+        case maskIcon = "mask-icon"
         /// An indication that the current document represents the person who owns the linked content.
         case me
         /// A configuration that the browser should preemptively fetch the script and store it in the document's module map for later evaluation.
