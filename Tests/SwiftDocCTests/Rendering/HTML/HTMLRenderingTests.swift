@@ -492,8 +492,8 @@ struct HTMLRenderingTests {
         
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
-        
         let symbolHTML = try prettyHTMLString(symbolID: "struct-id", in: context)
+        
         #expect(symbolHTML == """
         <article>
           <section>
@@ -870,7 +870,9 @@ struct HTMLRenderingTests {
               </h1>
             </hgroup>
             <p>
-              Inherited from <code>SomeProtocol.doSomething()</code>.
+              Inherited from <code>
+                Some<wbr>Protocol.do<wbr>Something()
+              </code>.
             </p>
           </section>
         </article>
@@ -1116,6 +1118,215 @@ struct HTMLRenderingTests {
                       something<wbr>Deprecated
                     </b>
                   </code>
+                </a>
+              </li>
+            </ul>
+          </section>
+        </article>
+        """)
+    }
+
+    @Test
+    func linksToSectionHeadings() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: []))
+            
+            TextFile(name: "ModuleName.md", utf8Content: """
+            # ``ModuleName``
+
+            A root page with links to sections on the same and other pages:
+            
+            - <doc:Article>
+            - <doc:#Root-page-section>
+            - <doc:Article#Article-section>
+            - [custom text](doc:Article#Article-section)
+            
+            - <doc:Article#Comma:-first,-second>
+            - <doc:Article#Comma:-first-second>
+            
+            - <doc:Article#Apostrophe:-first's-second>
+            - <doc:Article#Apostrophe:-firsts-second>
+            
+            - <doc:Article#Prime:-first′s-second>
+            - <doc:Article#Prime:-firsts-second>
+            
+            - <doc:Article#En-dash:-first–second>
+            - <doc:Article#En-dash:-first-second>
+            
+            - <doc:Article#Double-hyphen:-first--second>
+            - <doc:Article#Double-hyphen:-first-second>
+            
+            - <doc:Article#Em-dash:-first-second>
+            - <doc:Article#Em-dash:-first---second>
+            
+            - <doc:Article#Triple-hyphen:-first---second>
+            - <doc:Article#Triple-hyphen:-first-second>
+            
+            - <doc:Article#Emoji:-💻>
+            - <doc:Article#Emoji:-%F0%9F%92%BB>
+            
+            ## Root page section
+            This section exist so that the root page can link to it
+            """)
+            
+            TextFile(name: "Article.md", utf8Content: """
+            # Some article
+
+            ## Article section
+            All these header can be linked to
+            
+            ### Comma: first, second
+            ### Apostrophe: first's second
+            ### Prime: first′s second
+            ### En dash: first–second
+            ### Double hyphen: first--second
+            ### Em dash: first—second
+            ### Triple hyphen: first---second
+            ### Emoji: 💻
+            """)
+        }
+
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
+
+        let reference = try #require(context.soleRootModuleReference)
+        // Note: it's a bug that the article is classified as an "api-collection" in the topics section. That will be fixed separately.
+        let html = try prettyHTMLString(reference: reference, in: context)
+        #expect(html == """
+        <article>
+          <section id="hero" class="module">
+            <hgroup>
+              <p>Framework</p>
+              <h1>
+                Module<wbr>Name
+              </h1>
+            </hgroup>
+            <p>A root page with links to sections on the same and other pages:</p>
+          </section>
+          <section id="Overview">
+            <h2>
+              <a href="#Overview">Overview</a>
+            </h2>
+            <ul>
+              <li>
+                <p>
+                  <a href="../unit-test/article/index.html">Some article</a>
+                </p>
+              </li>
+              <li>
+                <p>
+                  <a href="index.html#Root-page-section">Root page section</a>
+                </p>
+              </li>
+              <li>
+                <p>
+                  <a href="../unit-test/article/index.html#Article-section">Article section</a>
+                </p>
+              </li>
+              <li>
+                <p>
+                  <a href="../unit-test/article/index.html#Article-section">custom text</a>
+                </p>
+              </li>
+              <li>
+                <p>
+                  <a href="../unit-test/article/index.html#Comma-first-second">Comma: first, second</a>
+                </p>
+              </li>
+              <li>
+                <p>
+                  <a href="../unit-test/article/index.html#Comma-first-second">Comma: first, second</a>
+                </p>
+              </li>
+              <li>
+                <p>
+                  <a href="../unit-test/article/index.html#Apostrophe-firsts-second">Apostrophe: first’s second</a>
+                </p>
+              </li>
+              <li>
+                <p>
+                  <a href="../unit-test/article/index.html#Apostrophe-firsts-second">Apostrophe: first’s second</a>
+                </p>
+              </li>
+              <li>
+                <p>
+                  <a href="../unit-test/article/index.html#Prime-firsts-second">Prime: first′s second</a>
+                </p>
+              </li>
+              <li>
+                <p>
+                  <a href="../unit-test/article/index.html#Prime-firsts-second">Prime: first′s second</a>
+                </p>
+              </li>
+              <li>
+                <p>
+                  <a href="../unit-test/article/index.html#En-dash-first-second">En dash: first–second</a>
+                </p>
+              </li>
+              <li>
+                <p>
+                  <a href="../unit-test/article/index.html#En-dash-first-second">En dash: first–second</a>
+                </p>
+              </li>
+              <li>
+                <p>
+                  <a href="../unit-test/article/index.html#Double-hyphen-first-second">Double hyphen: first–second</a>
+                </p>
+              </li>
+              <li>
+                <p>
+                  <a href="../unit-test/article/index.html#Double-hyphen-first-second">Double hyphen: first–second</a>
+                </p>
+              </li>
+              <li>
+                <p>
+                  <a href="../unit-test/article/index.html#Em-dash-first-second">Em dash: first—second</a>
+                </p>
+              </li>
+              <li>
+                <p>
+                  <a href="../unit-test/article/index.html#Em-dash-first-second">Em dash: first—second</a>
+                </p>
+              </li>
+              <li>
+                <p>
+                  <a href="../unit-test/article/index.html#Triple-hyphen-first-second">Triple hyphen: first—second</a>
+                </p>
+              </li>
+              <li>
+                <p>
+                  <a href="../unit-test/article/index.html#Triple-hyphen-first-second">Triple hyphen: first—second</a>
+                </p>
+              </li>
+              <li>
+                <p>
+                  <a href="../unit-test/article/index.html#Emoji-%F0%9F%92%BB">Emoji: 💻</a>
+                </p>
+              </li>
+              <li>
+                <p>
+                  <a href="../unit-test/article/index.html#Emoji-%F0%9F%92%BB">Emoji: 💻</a>
+                </p>
+              </li>
+            </ul>
+            <h2 id="Root-page-section">
+              <a href="#Root-page-section">Root page section</a>
+            </h2>
+            <p>This section exist so that the root page can link to it</p>
+          </section>
+          <section id="Topics">
+            <h2>
+              <a href="#Topics">Topics</a>
+            </h2>
+            <h3 id="Articles">
+              <a href="#Articles">Articles</a>
+            </h3>
+            <ul>
+              <li>
+                <a href="../unit-test/article/index.html">
+                  <p class="api-collection">
+                    Some article
+                  </p>
                 </a>
               </li>
             </ul>
