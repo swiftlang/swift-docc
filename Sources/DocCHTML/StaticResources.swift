@@ -1406,6 +1406,18 @@ body > header {
     }
   }
 
+  p {
+    margin: 0;
+    text-align: center;
+    line-height: 25px;
+
+    /* No results found. */
+    &:not(:empty) {
+      padding: 15px;
+      border-top: 1px solid var(--color-grid);
+    }
+  }
+
   ul {
     max-height: 450px;
     overflow-y: auto;
@@ -1729,9 +1741,10 @@ figcaption {
   const dialog = document.createElement("dialog");
   dialog.id = "quick-navigation";
   dialog.setAttribute("aria-label", "Quick Navigation");
-  dialog.innerHTML = `<input type="text" aria-label="Search" placeholder="Search" autocomplete="off" spellcheck="false"><ul></ul>`;
+  dialog.innerHTML = `<input type="text" aria-label="Search" placeholder="Search" autocomplete="off" spellcheck="false"><p role="status"></p><ul></ul>`;
   document.body.append(dialog);
   const input = dialog.querySelector("input");
+  const status = dialog.querySelector("p");
   const results = dialog.querySelector("ul");
 
   // MARK: Pages
@@ -1818,6 +1831,7 @@ figcaption {
     const text = normalize(input.value);
     const matches = text ? search(pages, text) : [];
     results.replaceChildren(...matches.map(makeRow));
+    status.textContent = text && !matches.length ? "No results found." : "";
   });
 
   // The Escape key closes the dialog. So does a click outside of it.
