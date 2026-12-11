@@ -21,15 +21,32 @@ private struct ContextLinkProvider: LinkProvider {
     let goal: RenderGoal
     
     func element(for reference: String) -> LinkedElement? {
-        guard let url = URL(string: reference),
-              url.scheme == "doc",
-              let rawBundleID = url.host,
-              // TODO: Support returning information about external pages (rdar://165912415)
-              let node = context.documentationCache[ResolvedTopicReference(bundleID: .init(rawValue: rawBundleID), path: url.path, fragment: url.fragment, sourceLanguage: .swift /* The reference's language doesn't matter */)]
-        else {
+        guard let url = URL(string: reference), url.scheme == "doc", let rawBundleID = url.host else {
             return nil
         }
-        
+        let reference = ResolvedTopicReference(
+            bundleID: .init(rawValue: rawBundleID),
+            path: url.path,
+            fragment: url.fragment(percentEncoded: false), // The reference initializer re-encodes the fragment, so we need to decode it first
+            sourceLanguage: .swift // The reference's language doesn't matter
+        )
+        if let node = context.documentationCache[reference] {
+            return makeLocalPageElement(for: node)
+        } else if let anchor = context.nodeAnchorSections[reference] {
+            return .init(
+                path: "\(Self.filePath(for: reference))#\(url.fragment() ?? "")",
+                names: .single(.conceptual(anchor.title)),
+                subheadings: .single(.conceptual(anchor.title)),
+                abstract: nil,
+                isDeprecated: false,
+                isBeta: false
+            )
+        }
+        // TODO: Support returning information about external pages (rdar://165912415)
+        return nil
+    }
+    
+    private func makeLocalPageElement(for node: DocumentationNode) -> LinkedElement {
         // A helper function that transforms SymbolKit fragments into renderable identifier/decorator fragments
         func convert(_ fragments: [SymbolGraph.Symbol.DeclarationFragments.Fragment]) -> [LinkedElement.SymbolNameFragment] {
             func convert(_ fragment: SymbolGraph.Symbol.DeclarationFragments.Fragment) -> LinkedElement.SymbolNameFragment.Kind {
@@ -186,29 +203,37 @@ package struct HTMLRenderer {
         let node = context.documentationCache[reference]!
         let isDeprecated = article.availability.isDeprecated
         let hasTopics = article.topics != nil || !article.automaticTaskGroups.isEmpty
-        var heroElements: [HTMLNode]
-        if node.kind == .collection {
+        var heroElements = if node.kind == .collection {
             // Root pages don't display breadcrumbs. Additionally, root _articles_ don't display an "eyebrow"
-            heroElements = [
-                h1(contents: [.text(node.name.plainText)] + (isDeprecated ? [small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])] : [])),
+            [
+                h1 {
+                    node.name.plainText
+                    if isDeprecated {
+                        small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])
+                    }
+                }
             ]
         } else {
-            let hgroupElements: [HTMLNode] = [
-                p(contents: [.text(hasTopics ? "API collection" : "Article")]),
-                h1(contents: [.text(node.name.plainText)] + (isDeprecated ? [small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])] : [])),
-            ]
-            heroElements = [
+            [
                 // Breadcrumbs
                 renderer.breadcrumbs(
                     references: (context.shortestFinitePath(to: reference) ?? [context.soleRootModuleReference!]).map { $0.absoluteString },
                     currentPageNames: .single(.conceptual(node.name.plainText)),
                     isDeprecated: isDeprecated
                 ),
-                // Eyebrow, title and deprecated/beta status
-                hgroup(contents: hgroupElements),
+                // Eyebrow, title, and deprecated/beta status
+                hgroup {
+                    p(contents: [.text(hasTopics ? "API collection" : "Article")])
+                    h1 {
+                        node.name.plainText
+                        if isDeprecated {
+                            small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])
+                        }
+                    }
+                }
             ]
         }
-        
+
         // Abstract
         if let abstract = article.abstract {
             renderer.visit(abstract, into: &heroElements)
@@ -308,34 +333,38 @@ package struct HTMLRenderer {
         }
         
         // Eyebrow and title, and status tag if applicable.
-        let statusTag: [HTMLNode] = if isDeprecated {
-            [small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])]
+        let statusTag: HTMLNode? = if isDeprecated {
+            small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])
         } else if isBeta {
-            [small(attributes: [.class("beta-tag")], contents: [.text("Beta")])]
+            small(attributes: [.class("beta-tag")], contents: [.text("Beta")])
         } else {
-            []
+            nil
         }
-        var hgroupElements = [
+        heroElements.append(hgroup {
             p(contents: [.text(symbol.roleHeading)])
-        ]
-        switch symbol.titleVariants.values(goal: goal) {
-            case .single(let title):
-                hgroupElements.append(
-                    h1(contents: renderer.wordBreak(symbolName: title) + statusTag)
-                )
-            case .languageSpecific(let languageSpecificTitles):
-                for (language, languageSpecificTitle) in languageSpecificTitles.sorted(by: { $0.key < $1.key }) {
-                    hgroupElements.append(
-                        h1(attributes: [language.filterAttribute], contents: renderer.wordBreak(symbolName: languageSpecificTitle) + statusTag)
-                    )
-                }
-            case .empty:
-                // This shouldn't happen but because of a shortcoming in the API design of `DocumentationDataVariants`, it can't be guaranteed.
-                hgroupElements.append(
-                    h1(contents: renderer.wordBreak(symbolName: symbol.title /* This is internally force unwrapped */) + statusTag)
-                )
-        }
-        heroElements.append(hgroup(contents: consume hgroupElements))
+            
+            switch symbol.titleVariants.values(goal: goal) {
+                case .single(let title):
+                    h1 {
+                        renderer.wordBreak(symbolName: title)
+                        if let statusTag { statusTag }
+                    }
+                    
+                case .languageSpecific(let languageSpecificTitles):
+                    for (language, languageSpecificTitle) in languageSpecificTitles.sorted(by: { $0.key < $1.key }) {
+                        h1(language.filterAttribute) {
+                            renderer.wordBreak(symbolName: languageSpecificTitle)
+                            if let statusTag { statusTag }
+                        }
+                    }
+                case .empty:
+                    // This shouldn't happen but because of a shortcoming in the API design of `DocumentationDataVariants`, it can't be guaranteed.
+                    h1 {
+                        renderer.wordBreak(symbolName: symbol.title /* This is internally force unwrapped */)
+                        if let statusTag { statusTag }
+                    }
+            }
+        })
         
         // Abstract
         let inheritDocs = context.configuration.externalMetadata.inheritDocs

@@ -144,7 +144,7 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
             let id = urlReadableFragment(plainTextTitle())
             return heading(level: level, attributes: [.id(id)], contents: [
                 // Wrap the heading content in an anchor that references the heading element
-                a(attributes: [.href("#\(id)")], contents: content)
+                a(.href("#\(id)")) { content }
             ])
         }
     }
@@ -164,12 +164,12 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
             let id = urlReadableFragment(sectionName)
             
             return [section(attributes: [.id(id)], contents: [
-                h2(contents: [
-                    a(attributes: [.href("#\(id)")], contents: [.text(sectionName)])
-                ])
+                h2 {
+                    a(.href("#\(id)")) { sectionName }
+                }
             ] + content)]
         case .conciseness:
-            return [h2(contents: [.text(sectionName)])] + content
+            return [h2 { sectionName }] + content
         }
     }
     
@@ -190,7 +190,13 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     
     /// Transforms a markdown inline code into a`<code>` HTML element.
     func visitInlineCode(_ inlineCode: InlineCode, into output: inout [HTMLNode]) {
-        output.append(code(contents: [.text(inlineCode.code)]))
+        let text = inlineCode.code
+        let content: [HTMLNode] = if text.utf8.contains(.init(ascii: " ")) {
+            [.text(inlineCode.code)]
+        } else {
+            wordBreak(symbolName: text)
+        }
+        output.append(code(contents: content))
     }
     
     /// Transforms a markdown text into an HTML escaped text node.
@@ -299,10 +305,10 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
                 }
             }
             
-            output.append(a(attributes: [
-                // Use relative links for DocC elements and the full link otherwise.
-                .href(linkedElement.flatMap { path(to: $0.path) } ?? destination)
-            ], contents: customTitle))
+            // Use relative links for DocC elements and the full link otherwise.
+            output.append(a(.href(linkedElement.flatMap { path(to: $0.path) } ?? destination)) {
+                customTitle
+            })
             return
         }
         
@@ -329,10 +335,9 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
             output.append(.text(linkProvider.fallbackLinkText(linkString: String(path))))
         } else {
             // This could be a http link
-            output.append(a(
-                attributes: [.href(destination)],
-                contents:   [.text(destination)]
-            ))
+            output.append(a(.href(destination)) {
+                destination
+            })
         }
     }
     
@@ -505,18 +510,12 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     /// into nodes representing this HTML structure
     /// ```
     /// <ul>
-    ///   <li>
-    ///     <p>First</p>
-    ///   </li>
+    ///   <li>First</li>
     ///   <li>
     ///     <p>Second</p>
     ///     <ul>
-    ///       <li>
-    ///         <p>A</p>
-    ///       </li>
-    ///       <li>
-    ///         <p>B</p>
-    ///       </li>
+    ///       <li>A</li>
+    ///       <li>B</li>
     ///     </ul>
     ///   </li>
     /// </ul>
@@ -526,18 +525,19 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     /// For example, the renderer transforms this markdown
     /// ```md
     /// - term First: The first term's definition.
-    /// - term Second: The second term's definition.
+    /// - term Second: The first paragraph of the second term's definition.
+    ///
+    ///   The second paragraph of the second term's definition.
     /// ```
     /// into nodes representing this HTML structure
     /// ```
     /// <dl>
     ///   <dt>First</dt>
-    ///   <dd>
-    ///     <p>The first term's definition.</p>
-    ///   </dd>
+    ///   <dd>The first term’s definition.</dd>
     ///   <dt>Second</dt>
     ///   <dd>
-    ///     <p>The second term's definition.</p>
+    ///     <p>The first paragraph of the second term’s definition.</p>
+    ///     <p>The second paragraph of the second term’s definition.</p>
     ///   </dd>
     /// </dl>
     /// ```
@@ -549,12 +549,17 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
             case .otherItems(let listItems):
                 output.append(ul(contents: _visitSequenceIntoNewAllocation(listItems)))
             case .termItems(let termListItems):
-                output.append(dl(contents: termListItems.flatMap { termListItem in
-                    [
-                        dt(contents: _visitSequenceIntoNewAllocation(termListItem.term)),
-                        dd(contents: _visitSequenceIntoNewAllocation(termListItem.definition)),
-                    ]
-                }))
+                var contents = [HTMLNode]()
+                contents.reserveCapacity(termListItems.count * 2)
+                for item in termListItems {
+                    contents.append(
+                        dt(contents: _visitSequenceIntoNewAllocation(item.term))
+                    )
+                    contents.append(
+                        dd(contents: _visitSequenceIntoNewAllocationAndFlatteningSingleParagraph(item.definition))
+                    )
+                }
+                output.append(dl(contents: contents))
             }
         }
     }
@@ -566,15 +571,16 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     /// ```md
     /// 1. One
     /// 2. Two
+    ///
+    ///    Three
     /// ```
     /// into nodes representing this HTML structure
     /// ```
     /// <ol>
-    ///   <li>
-    ///     <p>One</p>
-    ///   </li>
+    ///   <li>One</li>
     ///   <li>
     ///     <p>Two</p>
+    ///     <p>Three</p>
     ///   </li>
     /// </ol>
     /// ```
@@ -586,7 +592,7 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     ///
     /// See ``visitUnorderedList(_:into:)`` or ``visitOrderedList(_:into:)`` for examples.
     mutating func visitListItem(_ listItem: ListItem, into output: inout [HTMLNode]) {
-        output.append(li(contents: _visitSequenceIntoNewAllocation(listItem.children)))
+        output.append(li(contents: _visitChildrenIntoNewAllocationAndFlatteningSingleParagraph(listItem)))
     }
     
     // MARK: Tables
@@ -713,6 +719,34 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
         output.reserveCapacity(container.underestimatedCount)
         
         visitSequence(container, into: &output)
+        
+        return output
+    }
+    
+    mutating func _visitSequenceIntoNewAllocationAndFlatteningSingleParagraph(_ container: some Collection<any Markup>) -> [HTMLNode] {
+        var output: [HTMLNode] = []
+        
+        if container.count == 1, let paragraph = container.first as? Paragraph {
+            output.reserveCapacity(paragraph.childCount)
+            visitSequence(paragraph.children, into: &output)
+        } else {
+            output.reserveCapacity(container.count)
+            visitSequence(container, into: &output)
+        }
+        
+        return output
+    }
+    
+    private mutating func _visitChildrenIntoNewAllocationAndFlatteningSingleParagraph(_ container: some Markup) -> [HTMLNode] {
+        var output: [HTMLNode] = []
+        
+        if container.childCount == 1, let paragraph = container.child(at: 0) as? Paragraph {
+            output.reserveCapacity(paragraph.childCount)
+            visitSequence(paragraph.children, into: &output)
+        } else {
+            output.reserveCapacity(container.childCount)
+            visitSequence(container.children, into: &output)
+        }
         
         return output
     }
@@ -1024,7 +1058,7 @@ func urlReadableFragment(_ fragment: some StringProtocol) -> String {
 extension MarkdownRenderer {
     /// Creates an `<a>` element with a relative link to the given element.
     func anchor(linkingTo element: LinkedElement, contents: [HTMLNode]) -> HTMLNode {
-        a(attributes: [.href(path(to: element.path))], contents: contents)
+        a(.href(path(to: element.path))) { contents }
     }
 }
 
