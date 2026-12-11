@@ -305,7 +305,11 @@ a {
 }
 
 picture > img {
-  width: 100%;
+    margin: auto;
+    width: 720px;
+    max-width: 100%;
+    display: block;
+    margin-bottom: 1.6em;
 }
 
 /* The "eyebrow" subheading */
