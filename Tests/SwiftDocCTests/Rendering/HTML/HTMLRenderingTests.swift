@@ -870,7 +870,9 @@ struct HTMLRenderingTests {
               </h1>
             </hgroup>
             <p>
-              Inherited from <code>SomeProtocol.doSomething()</code>.
+              Inherited from <code>
+                Some<wbr>Protocol.do<wbr>Something()
+              </code>.
             </p>
           </section>
         </article>
