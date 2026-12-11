@@ -247,13 +247,13 @@ extension Docc {
                             explanation: "DocC uses the provided canonical location as a base and appends each page's path to compute each page's absolute canonical location. DocC writes canonical links without this query."
                         ))
                     }
-                    if components.fragment != nil {
+                    if let fragment = components.fragment {
                         components.fragment = nil
                         warnAboutDiagnostic(.init(
                             severity: .warning,
                             identifier: "IncludesFragment",
                             groupIdentifier: "CanonicalLocationValidation",
-                            summary: "Ignoring fragment in '--canonical-location'",
+                            summary: "Fragment '\(fragment)' provided for canonical location base",
                             explanation: "DocC removes the fragment because the canonical location is a base URL for all pages, not a link to a section of one page."
                         ))
                     }
