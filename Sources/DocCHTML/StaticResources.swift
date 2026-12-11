@@ -317,10 +317,10 @@ picture > img {
   margin: auto;
   max-width: 100%;
   display: block;
-  margin-bottom: 1.6em;
 }
 section > picture > img {
   width: 720px;
+  margin-bottom: 1.6em;
 }
 
 /* The "eyebrow" subheading */
@@ -1215,6 +1215,9 @@ body > header {
     content: "Deprecated";
   }
   
+  li, h3 {
+    margin: 0;
+  }
   &> ul {
     flex: 1 1 auto;
     overflow-y: auto;
@@ -1226,9 +1229,6 @@ body > header {
       margin: 0;
       padding: 0;
       list-style: none;
-    }
-    &>li, h3 {
-        margin: 0;
     }
     /* Each row is a heading, a list item with a link, or for an item with children, the `<summary>` of a `<details>` element. */
     li > h3, li:has(> a), summary {
@@ -1453,7 +1453,7 @@ body > footer {
   }
 }
 
-figure, picture {
+figure, section > picture {
   display: block;
   margin-top: var(--spacing-stacked-margin-xlarge);
 }
