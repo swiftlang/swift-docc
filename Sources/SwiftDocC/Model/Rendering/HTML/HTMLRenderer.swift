@@ -521,19 +521,23 @@ package struct HTMLRenderer {
             .valuesByLanguage()
         {
             articleElements.append(contentsOf:
-                renderer.groupedListSection(named: "Relationships", groups: relationships.mapValues { section in
-                    section.groups.sorted(by: \.sectionOrder).map { group in
-                        var references = [(String, ConditionalConformance?)]()
-                        
-                        for topic in group.destinations {
-                            guard case .resolved(.success(let reference)) = topic else { continue }
-                            let conditionalConformance = ConditionalConformance(for: reference, collectedConstraints: section.constraints, context: context)
-                            references.append((reference.absoluteString, conditionalConformance))
-                        }
-                        
-                        return .init(title: group.sectionTitle, references: references)
-                    }
-                })
+                renderer.groupedListSection(
+                    named: "Relationships",
+                    groups: Dictionary(uniqueKeysWithValues: relationships.map { language, section in
+                        let trait = symbol.relationshipsVariants.trait(for: language)
+                        return (language, section.groups.sorted(by: \.sectionOrder).map { group in
+                            var references = [(String, ConditionalConformance?)]()
+                            
+                            for topic in section.destinationsInTitleOrder(of: group, for: trait, in: context) {
+                                guard case .resolved(.success(let reference)) = topic else { continue }
+                                let conditionalConformance = ConditionalConformance(for: reference, collectedConstraints: section.constraints, context: context)
+                                references.append((reference.absoluteString, conditionalConformance))
+                            }
+                            
+                            return .init(title: group.sectionTitle, references: references)
+                        })
+                    })
+                )
             )
         }
         
@@ -688,6 +692,18 @@ private enum VariantValues<Value> {
 // - Allows the caller to iterate over all the values.
 // TODO: Design and implement a better solution for representing language specific variations of a value (rdar://166211961)
 private extension DocumentationDataVariants {
+    /// Returns the trait of the variant that `valuesByLanguage()` lists for the given language.
+    ///
+    /// `valuesByLanguage()` lists a value that's the same in every language as Swift.
+    /// When there's no Swift variant, this returns the trait of the variant that the value comes from.
+    func trait(for language: SourceLanguage) -> DocumentationDataVariantsTrait {
+        let trait = DocumentationDataVariantsTrait(sourceLanguage: language)
+        if hasVariant(for: trait) {
+            return trait
+        }
+        return allValues.first?.trait ?? .fallback
+    }
+    
     func values(goal: RenderGoal, by areEquivalent: (Variant, Variant) -> Bool) -> VariantValues<Variant> {
         guard let primaryValue = firstValue else {
             return .empty

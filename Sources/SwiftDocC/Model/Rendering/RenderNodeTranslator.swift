@@ -1240,21 +1240,6 @@ public struct RenderNodeTranslator: SemanticVisitor {
         }
     }
     
-    /// A comparator that orders relationship destinations by their display title.
-    /// If the titles are identical, the reference URL is used as the tiebreaker.
-    static func relationshipDestinationsAreInIncreasingOrder(
-        _ lhs: TopicReference,
-        _ rhs: TopicReference,
-        titles: [TopicReference: String]
-    ) -> Bool {
-        let lhsTitle = titles[lhs] ?? ""
-        let rhsTitle = titles[rhs] ?? ""
-        if lhsTitle != rhsTitle {
-            return lhsTitle < rhsTitle
-        }
-        return (lhs.url?.absoluteString ?? "") < (rhs.url?.absoluteString ?? "")
-    }
-
     @discardableResult
     private mutating func collectUnresolvableSymbolReference(destination: UnresolvedTopicReference, title: String) -> UnresolvedTopicReference? {
         guard let url = ValidatedURL(destination.topicURL.url) else {
@@ -1486,9 +1471,6 @@ public struct RenderNodeTranslator: SemanticVisitor {
             let eligibleGroups = relationships.groups.sorted(by: \.sectionOrder)
             
             for group in eligibleGroups {
-                // destination url → symbol title
-                var destinationsMap = [TopicReference: String]()
-                
                 for destination in group.destinations {
                     if let constraints = relationships.constraints[destination] {
                         collectedConstraints[destination] = constraints
@@ -1497,10 +1479,6 @@ public struct RenderNodeTranslator: SemanticVisitor {
                     switch destination {
                     case .resolved(.success(let resolved)):
                         if let node = context.documentationCache[resolved] {
-                            let resolver = LinkTitleResolver(context: context, source: resolved.url)
-                            let resolvedTitle = resolver.title(for: node)
-                            destinationsMap[destination] = resolvedTitle?[trait]
-                            
                             let dropLink = context.topicGraph.nodeWithReference(resolved)?.isEmptyExtension ?? false
                             
                             if !dropLink {
@@ -1510,34 +1488,32 @@ public struct RenderNodeTranslator: SemanticVisitor {
                                 // If the topic isn't linkable (e.g. an extended type), then we shouldn't
                                 // add a resolved relationship - deconstruct the resolved reference so
                                 // we can still display it, though
+                                let resolver = LinkTitleResolver(context: context, source: resolved.url)
+                                let resolvedTitle = resolver.title(for: node)
                                 let title = resolvedTitle?[trait] ?? resolved.lastPathComponent
                                 let reference = UnresolvedTopicReference(topicURL: topicUrl, title: title)
                                 collectedUnresolvedTopicReferences.append(reference)
                             }
-                        } else if let entity = context.externalCache[resolved] {
+                        } else if context.externalCache[resolved] != nil {
                             collectedTopicReferences.append(resolved)
-                            destinationsMap[destination] = entity.title
                         } else {
                             fatalError("A successfully resolved reference should have either local or external content.")
                         }
 
                     case .unresolved(let unresolved), .resolved(.failure(let unresolved, _)):
                         // Try creating a render reference anyway
-                        if let title = relationships.targetFallbacks[destination],
-                           let reference = collectUnresolvableSymbolReference(destination: unresolved, title: title) {
-                            destinationsMap[destination] = reference.title
+                        if let title = relationships.targetFallbacks[destination] {
+                            collectUnresolvableSymbolReference(destination: unresolved, title: title)
                         }
                     }
                 }
                 
                 // Links section
-                var orderedDestinations = Array(destinationsMap.keys)
-                orderedDestinations.sort { destination1, destination2 -> Bool in
-                    Self.relationshipDestinationsAreInIncreasingOrder(
-                        destination1, destination2,
-                        titles: destinationsMap
-                    )
-                }
+                let orderedDestinations = relationships.destinationsInTitleOrder(
+                    of: group,
+                    for: trait,
+                    in: context
+                )
                 let groupSection = RelationshipsRenderSection(type: group.kind.rawValue, title: group.heading.plainText, identifiers: orderedDestinations.map({ $0.url!.absoluteString }))
                 groupSections.append(groupSection)
             }

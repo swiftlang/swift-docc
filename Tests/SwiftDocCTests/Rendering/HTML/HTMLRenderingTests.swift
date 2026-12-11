@@ -10,6 +10,7 @@
 
 import Testing
 import Foundation
+import DocCCommon
 import DocCHTML
 @testable import SwiftDocC
 import DocCTestUtilities
@@ -325,6 +326,251 @@ struct HTMLRenderingTests {
                   <code>
                     Some<wbr>Protocol
                   </code>
+                </a>
+              </li>
+            </ul>
+          </section>
+        </article>
+        """)
+    }
+    
+    @Test
+    func ordersRelationshipsByTitle() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: [
+                makeSymbol(id: "alpha-id",   kind: .protocol, pathComponents: ["Alpha"]),
+                makeSymbol(id: "bravo-id",   kind: .protocol, pathComponents: ["Bravo"]),
+                makeSymbol(id: "charlie-id", kind: .protocol, pathComponents: ["Charlie"]),
+                makeSymbol(id: "delta-id",   kind: .protocol, pathComponents: ["Delta"]),
+                makeSymbol(id: "echo-id",    kind: .protocol, pathComponents: ["Echo"]),
+                makeSymbol(id: "struct-id",  kind: .struct,   pathComponents: ["SomeStruct"]),
+            ], relationships: [
+                .init("struct-id", .conformsTo, "alpha-id"),
+                .init("struct-id", .conformsTo, "bravo-id"),
+                .init("struct-id", .conformsTo, "charlie-id"),
+                .init("struct-id", .conformsTo, "delta-id"),
+                .init("struct-id", .conformsTo, "echo-id"),
+            ]))
+        }
+        
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
+        
+        let reference = try #require(context.documentationCache.reference(symbolID: "struct-id"))
+        let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
+        
+        var renderer = makeHTMLRenderer(for: reference, in: context)
+        let pageInfo = renderer.renderSymbol(symbol)
+        
+        let html = try #require(pageInfo.prettyHTMLString)
+        #expect(html == """
+        <article>
+          <section>
+            <nav id="breadcrumbs">
+              <ul>
+                <li>
+                  <a href="../index.html">ModuleName</a>
+                </li>
+                <li>SomeStruct</li>
+              </ul>
+            </nav>
+            <hgroup>
+              <p>Structure</p>
+              <h1>
+                Some<wbr>Struct
+              </h1>
+            </hgroup>
+          </section>
+          <section id="Relationships">
+            <h2>
+              <a href="#Relationships">Relationships</a>
+            </h2>
+            <h3 id="Conforms-to">
+              <a href="#Conforms-to">Conforms to</a>
+            </h3>
+            <ul>
+              <li>
+                <a href="../alpha/index.html">
+                  <code>Alpha</code>
+                </a>
+              </li>
+              <li>
+                <a href="../bravo/index.html">
+                  <code>Bravo</code>
+                </a>
+              </li>
+              <li>
+                <a href="../charlie/index.html">
+                  <code>Charlie</code>
+                </a>
+              </li>
+              <li>
+                <a href="../delta/index.html">
+                  <code>Delta</code>
+                </a>
+              </li>
+              <li>
+                <a href="../echo/index.html">
+                  <code>Echo</code>
+                </a>
+              </li>
+            </ul>
+          </section>
+        </article>
+        """)
+    }
+    
+    @Test
+    func ordersNestedTypesInRelationshipsByTheirFullTitle() async throws {
+        // public protocol SomeProtocol {}
+        // public struct Beta: SomeProtocol {}
+        // public struct First { public struct Iterator: SomeProtocol {} }
+        // public struct Second { public struct Iterator: SomeProtocol {} }
+        // public struct Zoo { public struct Alpha: SomeProtocol {} }
+        var symbols = [
+            makeSymbol(id: "protocol-id",        kind: .protocol, pathComponents: ["SomeProtocol"]),
+            makeSymbol(id: "beta-id",            kind: .struct,   pathComponents: ["Beta"]),
+            makeSymbol(id: "first-id",           kind: .struct,   pathComponents: ["First"]),
+            makeSymbol(id: "first-iterator-id",  kind: .struct,   pathComponents: ["First", "Iterator"]),
+            makeSymbol(id: "second-id",          kind: .struct,   pathComponents: ["Second"]),
+            makeSymbol(id: "second-iterator-id", kind: .struct,   pathComponents: ["Second", "Iterator"]),
+            makeSymbol(id: "zoo-id",             kind: .struct,   pathComponents: ["Zoo"]),
+            makeSymbol(id: "zoo-alpha-id",       kind: .struct,   pathComponents: ["Zoo", "Alpha"]),
+        ]
+        for index in symbols.indices {
+            symbols[index].names.title = symbols[index].pathComponents.joined(separator: ".")
+        }
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: symbols, relationships: [
+                .init("first-iterator-id",  .memberOf,   "first-id"),
+                .init("second-iterator-id", .memberOf,   "second-id"),
+                .init("zoo-alpha-id",       .memberOf,   "zoo-id"),
+                .init("beta-id",            .conformsTo, "protocol-id"),
+                .init("first-iterator-id",  .conformsTo, "protocol-id"),
+                .init("second-iterator-id", .conformsTo, "protocol-id"),
+                .init("zoo-alpha-id",       .conformsTo, "protocol-id"),
+            ]))
+        }
+        
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
+        
+        let reference = try #require(context.documentationCache.reference(symbolID: "protocol-id"))
+        let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
+        
+        var renderer = makeHTMLRenderer(for: reference, in: context)
+        let pageInfo = renderer.renderSymbol(symbol)
+        
+        let html = try #require(pageInfo.prettyHTMLString)
+        #expect(html == """
+        <article>
+          <section>
+            <nav id="breadcrumbs">
+              <ul>
+                <li>
+                  <a href="../index.html">ModuleName</a>
+                </li>
+                <li>SomeProtocol</li>
+              </ul>
+            </nav>
+            <hgroup>
+              <p>Protocol</p>
+              <h1>
+                Some<wbr>Protocol
+              </h1>
+            </hgroup>
+          </section>
+          <section id="Relationships">
+            <h2>
+              <a href="#Relationships">Relationships</a>
+            </h2>
+            <h3 id="Conforming-types">
+              <a href="#Conforming-types">Conforming types</a>
+            </h3>
+            <ul>
+              <li>
+                <a href="../beta/index.html">
+                  <code>Beta</code>
+                </a>
+              </li>
+              <li>
+                <a href="../first/iterator/index.html">
+                  <code>First.Iterator</code>
+                </a>
+              </li>
+              <li>
+                <a href="../second/iterator/index.html">
+                  <code>Second.Iterator</code>
+                </a>
+              </li>
+              <li>
+                <a href="../zoo/alpha/index.html">
+                  <code>Zoo.Alpha</code>
+                </a>
+              </li>
+            </ul>
+          </section>
+        </article>
+        """)
+    }
+    
+    @Test
+    func listsRelationshipsOfObjectiveCOnlySymbols() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: [
+                makeSymbol(id: "alpha-id",  language: .objectiveC, kind: .protocol, pathComponents: ["Alpha"]),
+                makeSymbol(id: "bravo-id",  language: .objectiveC, kind: .protocol, pathComponents: ["Bravo"]),
+                makeSymbol(id: "struct-id", language: .objectiveC, kind: .struct,   pathComponents: ["SomeStruct"]),
+            ], relationships: [
+                .init("struct-id", .conformsTo, "alpha-id"),
+                .init("struct-id", .conformsTo, "bravo-id"),
+            ]))
+        }
+        
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
+        
+        let reference = try #require(context.documentationCache.reference(symbolID: "struct-id"))
+        let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
+        
+        var renderer = makeHTMLRenderer(for: reference, in: context)
+        let pageInfo = renderer.renderSymbol(symbol)
+        
+        let html = try #require(pageInfo.prettyHTMLString)
+        #expect(html == """
+        <article>
+          <section>
+            <nav id="breadcrumbs">
+              <ul>
+                <li>
+                  <a href="../index.html">ModuleName</a>
+                </li>
+                <li>SomeStruct</li>
+              </ul>
+            </nav>
+            <hgroup>
+              <p>Structure</p>
+              <h1>
+                Some<wbr>Struct
+              </h1>
+            </hgroup>
+          </section>
+          <section id="Relationships">
+            <h2>
+              <a href="#Relationships">Relationships</a>
+            </h2>
+            <h3 id="Conforms-to">
+              <a href="#Conforms-to">Conforms to</a>
+            </h3>
+            <ul>
+              <li>
+                <a href="../alpha/index.html">
+                  <code>Alpha</code>
+                </a>
+              </li>
+              <li>
+                <a href="../bravo/index.html">
+                  <code>Bravo</code>
                 </a>
               </li>
             </ul>
