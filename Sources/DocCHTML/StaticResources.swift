@@ -216,10 +216,10 @@ hr {
   height: 1px;
 }
 
-h1, h2, h3 {
+h1, h2, h3, h4, h5, h6 {
   font-weight: 400;
+  margin-top: 1.6em;
 }
-
 h4, h5, h6 {
   font-weight: 600;
 }
@@ -227,7 +227,6 @@ h4, h5, h6 {
 h1 {
   font-size: 40px;
   line-height: 44px;
-  margin-top: 1.6em;
   
   @media only screen and (max-width: 1250px) {
     font-size: 32px;
@@ -243,7 +242,6 @@ h1 {
 h2 {
   font-size: 32px;
   line-height: 36px;
-  margin-top: 1.6em;
   
   @media only screen and (max-width: 1250px) {
     font-size: 28px;
@@ -260,7 +258,6 @@ h3 {
   /* Note that this is different inside a Topics/SeeAlso section */
   font-size: 28px;
   line-height: 32px;
-  padding-top: 36px;
   
   @media only screen and (max-width: 1250px) {
     font-size: 24px;
@@ -352,6 +349,7 @@ h1 > .beta-tag {
   &>li {
     font-size: 14px;
     line-height: 20px;
+    margin-top: 0;
     a {
       color: #000;
     }
@@ -378,6 +376,7 @@ h1 > .beta-tag {
   &>li {
     font-size: 14px;
     line-height: 20px;
+    margin-top: 0;
     height: 20px;
 
     /* Center the content of each item on the same line. */
@@ -513,7 +512,7 @@ h1, h2, h3, h4, h5, h6 {
   background-size: var(--icon-size) var(--icon-size);
 }
 
-section :first-child {
+section >:first-child {
   margin-top: 0;
 }
 
@@ -606,15 +605,23 @@ pre.markdown {
   text-decoration: none;
 }
 
-pre {
-  margin-top: 2.1em;
+pre, aside {
+    margin-top: 2.1em;
+}
+pre+:not(:last-child), aside:not(:last-child) {
+  margin-bottom: 1.6em;
 }
 
-p {
+p, li, dd {
   font-size: 17px;
-  line-height: 24px;
-  
+  line-height: 25px;
+}
+p, li {  
   margin-top: 0.8em;
+}
+
+ul, ol {
+    padding-left: 20px;
 }
 
 /* The "Available when…" and "Conforms when…" sentences that describe a conditional conformance's constraints */
@@ -646,21 +653,26 @@ dl {
 #Parameters > dl {
   --term-spacing: var(--spacing-param);
   --term-indent: 17px;
+  /* Apply that smaller indentation for nested definition lists */
+  dl {
+    --definition-indent: 17px;
+  }
   
   @media only screen and (max-width: 735px) {
     --term-indent: 0px;
     --definition-indent: 0px;
   }
   
-  &> dt {
+  dt {
     font-weight: 600;
     font-family: var(--font-mono);
+  }
+  &> dt {
     padding-left: var(--term-indent);
   }
   
   &> dd p {
     margin: 0;
-    line-height: 23px;
   }
 }
 
@@ -683,7 +695,7 @@ dl {
         
         &> code {
           font-size: 17px;
-          line-height: 24px;
+          line-height: 25px;
           color: rgb(102, 102, 102);
           
           &>b {
@@ -695,7 +707,7 @@ dl {
       &> p {
         margin: 0;
         margin-inline-start: 2.294em; /* it's defined like this in DocC Render */
-        line-height: 24px;
+        line-height: 25px;
       }
       
       /* Display icons for articles and API collections */
@@ -719,7 +731,7 @@ dl {
   &> h3 {
     font-size: 24px;
     line-height: 28px;
-    padding-top: 39px;
+    margin-top: 40px;
     
     @media only screen and (max-width: 1250px) {
       font-size: 21px;
@@ -1364,7 +1376,7 @@ body > header {
 
 body > footer {
   width: 100%;
-  height: 63px;
+  height: 64px;
   
   display: flex;
   align-items: center;
