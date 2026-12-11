@@ -314,10 +314,10 @@ a {
 }
 
 picture > img {
-    margin: auto;
-    max-width: 100%;
-    display: block;
-    margin-bottom: 1.6em;
+  margin: auto;
+  max-width: 100%;
+  display: block;
+  margin-bottom: 1.6em;
 }
 section > picture > img {
   width: 720px;
@@ -621,10 +621,10 @@ pre.markdown {
 }
 
 pre, aside {
-    margin-top: 2.1em;
+  margin-top: 2.1em;
 }
 pre+p, aside+p {
-    margin-top: 1.6em;
+  margin-top: 1.6em;
 }
 pre:not(:last-child), aside:not(:last-child) {
   margin-bottom: 1.6em;
@@ -639,7 +639,7 @@ p, li {
 }
 
 ul, ol {
-    padding-left: 20px;
+  padding-left: 20px;
 }
 
 /* The "Available when…" and "Conforms when…" sentences that describe a conditional conformance's constraints */
@@ -1454,37 +1454,37 @@ body > footer {
 }
 
 figure, picture {
-    display: block;
-    margin-top: var(--spacing-stacked-margin-xlarge);
+  display: block;
+  margin-top: var(--spacing-stacked-margin-xlarge);
 }
 
 figcaption {
-    text-align: center;
-    
-    p {
-      font-size: 0.82rem;
-    }
+  text-align: center;
+  
+  p {
+    font-size: 0.82rem;
+  }
 }
 
 .row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.5rem;
-    margin-top: var(--spacing-stacked-margin-xlarge);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-top: var(--spacing-stacked-margin-xlarge);
   &>div>:first-child {
     margin-top: 0;
   }
 }
 
 .row > div {
-    /* column-size acts as a proportion; */
-    flex: var(--column-size, 1) 1 0;
-    text-align: var(--alignment, center);
-    min-width: 0; /* lets long columns shrink below their content's width and scroll */
-    
-    @media only screen and (max-width: 735px) {
-        flex-basis: 100%;
-    }
+  /* column-size acts as a proportion; */
+  flex: var(--column-size, 1) 1 0;
+  text-align: var(--alignment, center);
+  min-width: 0; /* lets long columns shrink below their content's width and scroll */
+  
+  @media only screen and (max-width: 735px) {
+    flex-basis: 100%;
+  }
 }
 """.utf8))
     
