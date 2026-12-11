@@ -24,12 +24,17 @@ private struct ContextLinkProvider: LinkProvider {
         guard let url = URL(string: reference), url.scheme == "doc", let rawBundleID = url.host else {
             return nil
         }
-        let reference = ResolvedTopicReference(bundleID: .init(rawValue: rawBundleID), path: url.path, fragment: url.fragment, sourceLanguage: .swift /* The reference's language doesn't matter */)
+        let reference = ResolvedTopicReference(
+            bundleID: .init(rawValue: rawBundleID),
+            path: url.path,
+            fragment: url.fragment(percentEncoded: false), // The reference initializer re-encodes the fragment, so we need to decode it first
+            sourceLanguage: .swift // The reference's language doesn't matter
+        )
         if let node = context.documentationCache[reference] {
             return makeLocalPageElement(for: node)
         } else if let anchor = context.nodeAnchorSections[reference] {
             return .init(
-                path: "\(Self.filePath(for: reference))#\(urlReadableFragment(anchor.title))",
+                path: "\(Self.filePath(for: reference))#\(url.fragment() ?? "")",
                 names: .single(.conceptual(anchor.title)),
                 subheadings: .single(.conceptual(anchor.title)),
                 abstract: nil,
