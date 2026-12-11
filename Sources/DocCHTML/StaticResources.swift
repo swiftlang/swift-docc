@@ -1698,6 +1698,21 @@ figcaption {
 
   // MARK: Pages
 
+  // Returns a list of every page in the index, including the nested ones.
+  function flatten(items, pages) {
+    for (const item of items) {
+      // Group markers don't have a page.
+      if (!item.path) {
+        continue;
+      }
+      pages.push({ title: item.title, path: item.path });
+      if (item.children) {
+        flatten(item.children, pages);
+      }
+    }
+    return pages;
+  }
+
   // The pages load the first time the dialog opens.
   let loading;
   async function loadPages() {
@@ -1706,7 +1721,7 @@ figcaption {
     // The index has the top-level pages (the modules) of each language, like "swift" and "occ".
     // Like the navigator, use the Swift pages, or else the first language that has any.
     const modules = languages.swift?.length ? languages.swift : Object.values(languages).find((modules) => modules.length) ?? [];
-    return modules;
+    return flatten(modules, []);
   }
 
   // The Escape key closes the dialog. So does a click outside of it.
