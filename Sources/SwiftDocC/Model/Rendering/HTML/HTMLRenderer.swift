@@ -148,7 +148,6 @@ private struct ContextLinkProvider: LinkProvider {
     
     static func filePath(for reference: ResolvedTopicReference) -> String {
         NodeURLGenerator.fileSafeReferencePath(reference, lowercased: true)
-            .appending("/index.html") // Including the "index.html" file makes links work locally without a web server
     }
 }
 

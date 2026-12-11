@@ -740,14 +740,14 @@ struct MarkdownRendererTests {
         assert(
             rendering: "<doc://com.example.test/documentation/Something/SomeArticle>", // Simulate a link that's been locally resolved already
             elementToReturn: .init(
-                path: "documentation/Something/SomeArticle/index.html".lowercased(),
+                path: "documentation/Something/SomeArticle".lowercased(),
                 names: .single(.conceptual("Some Article Title")),
                 subheadings: .single(.conceptual("Some Article Title")), // Not relevant for inline links
                 abstract: nil // Not relevant for inline links
             ),
             matches: """
             <p>
-              <a href="../somearticle/index.html">Some Article Title</a>
+              <a href="../somearticle">Some Article Title</a>
             </p>
             """
         )
@@ -756,7 +756,7 @@ struct MarkdownRendererTests {
         assert(
             rendering: "<doc://com.example.test/documentation/Something/SomeClass/someMethod(_:_:)>", // Simulate a link that's been locally resolved already
             elementToReturn: .init(
-                path: "documentation/Something/SomeClass/someMethod(_:_:)/index.html".lowercased(),
+                path: "documentation/Something/SomeClass/someMethod(_:_:)".lowercased(),
                 names: .single(.symbol("someMethod(_:_:)")),
                 subheadings: .single(.symbol([ // Not relevant for inline links
                     .init(text: "func ", kind: .decorator),
@@ -767,7 +767,7 @@ struct MarkdownRendererTests {
             ),
             matches: """
             <p>
-              <a href="../someclass/somemethod(_:_:)/index.html">
+              <a href="../someclass/somemethod(_:_:)">
                 <code>
                   some<wbr>Method(<wbr>_:<wbr>_:)
                 </code>
@@ -782,7 +782,7 @@ struct MarkdownRendererTests {
             elementToReturn: makeExampleMethodWithDifferentLanguageRepresentations(),
             matches: """
             <p>
-              <a href="../someclass/somemethod(_:_:)/index.html">
+              <a href="../someclass/somemethod(_:_:)">
                 <code class="swift-only">
                   do<wbr>Something(<wbr>with:<wbr>and:)
                 </code>
@@ -800,7 +800,7 @@ struct MarkdownRendererTests {
             elementToReturn: makeExampleMethodWithDifferentLanguageRepresentations(),
             matches: """
             <p>
-              <a href="../someclass/somemethod(_:_:)/index.html">
+              <a href="../someclass/somemethod(_:_:)">
                 Custom <em>formatted</em> title
               </a>
             </p>
@@ -812,7 +812,7 @@ struct MarkdownRendererTests {
             rendering: "[Some `CustomSymbolName` title](doc://com.example.test/documentation/Something/SomeClass/someMethod(_:_:))", // Simulate a link that's been locally resolved already
             elementToReturn: makeExampleMethodWithDifferentLanguageRepresentations(),
             prettyFormatted: false,
-            matches: #"<p><a href="../someclass/somemethod(_:_:)/index.html">Some <code>Custom<wbr>Symbol<wbr>Name</code> title</a></p>"#
+            matches: #"<p><a href="../someclass/somemethod(_:_:)">Some <code>Custom<wbr>Symbol<wbr>Name</code> title</a></p>"#
         )
         
         // Unresolved documentation link with fallback link text
@@ -1074,7 +1074,7 @@ struct MarkdownRendererTests {
         sourceLocation: Testing.SourceLocation = #_sourceLocation
     ) -> MarkdownRenderer<SingleValueLinkProvider, SingleValueDirectiveParser> {
         var renderer = MarkdownRenderer(
-            path: "documentation/Something/ThisPage/index.html".lowercased(),
+            path: "documentation/Something/ThisPage".lowercased(),
             goal: .richness,
             linkProvider: SingleValueLinkProvider(
                 elementToReturn: elementToReturn,
@@ -1095,7 +1095,7 @@ struct MarkdownRendererTests {
     
     private func makeExampleMethodWithDifferentLanguageRepresentations() -> LinkedElement {
         LinkedElement(
-            path: "documentation/Something/SomeClass/someMethod(_:_:)/index.html".lowercased(),
+            path: "documentation/Something/SomeClass/someMethod(_:_:)".lowercased(),
             names: .languageSpecificSymbol([
                 .swift:      "doSomething(with:and:)",
                 .objectiveC: "doSomethingWithFirst:andSecond:",

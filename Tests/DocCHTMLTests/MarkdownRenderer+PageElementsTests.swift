@@ -21,13 +21,13 @@ struct MarkdownRenderer_PageElementsTests {
     func renderingBreadcrumbs(goal: RenderGoal) {
         let elements = [
             LinkedElement(
-                path: "documentation/ModuleName/index.html".lowercased(),
+                path: "documentation/ModuleName".lowercased(),
                 names: .single(.symbol("ModuleName")),
                 subheadings: .single(.symbol([.init(text: "ModuleName", kind: .identifier)])),
                 abstract: nil
             ),
             LinkedElement(
-                path: "documentation/ModuleName/Something/index.html".lowercased(),
+                path: "documentation/ModuleName/Something".lowercased(),
                 names: .languageSpecificSymbol([
                     .swift:      "Something",
                     .objectiveC: "TLASomething",
@@ -52,10 +52,10 @@ struct MarkdownRenderer_PageElementsTests {
             <nav id="breadcrumbs">
               <ul>
                 <li>
-                  <a href="../../index.html">ModuleName</a>
+                  <a href="../..">ModuleName</a>
                 </li>
                 <li>
-                  <a href="../index.html">
+                  <a href="..">
                     <span class="swift-only">Something</span>
                     <span class="occ-only">TLASomething</span>
                   </a>
@@ -68,10 +68,10 @@ struct MarkdownRenderer_PageElementsTests {
             breadcrumbs.assertMatches(prettyFormatted: true, expected: """
             <ul>
               <li>
-                <a href="../../index.html">ModuleName</a>
+                <a href="../..">ModuleName</a>
               </li>
               <li>
-                <a href="../index.html">Something</a>
+                <a href="..">Something</a>
               </li>
               <li>ThisPage</li>
             </ul>
@@ -85,10 +85,10 @@ struct MarkdownRenderer_PageElementsTests {
             <nav id="breadcrumbs">
               <ul>
                 <li>
-                  <a href="../../index.html">ModuleName</a>
+                  <a href="../..">ModuleName</a>
                 </li>
                 <li>
-                  <a href="../index.html">
+                  <a href="..">
                     <span class="swift-only">Something</span>
                     <span class="occ-only">TLASomething</span>
                   </a>
@@ -103,10 +103,10 @@ struct MarkdownRenderer_PageElementsTests {
             currentPageDeprecatedBreadcrumbs.assertMatches(prettyFormatted: true, expected: """
             <ul>
               <li>
-                <a href="../../index.html">ModuleName</a>
+                <a href="../..">ModuleName</a>
               </li>
               <li>
-                <a href="../index.html">Something</a>
+                <a href="..">Something</a>
               </li>
               <li class="deprecated-badge">
                 ThisPage
@@ -122,10 +122,10 @@ struct MarkdownRenderer_PageElementsTests {
             <nav id="breadcrumbs">
               <ul>
                 <li>
-                  <a href="../../index.html">ModuleName</a>
+                  <a href="../..">ModuleName</a>
                 </li>
                 <li>
-                  <a href="../index.html">
+                  <a href="..">
                     <span class="swift-only">Something</span>
                     <span class="occ-only">TLASomething</span>
                   </a>
@@ -140,10 +140,10 @@ struct MarkdownRenderer_PageElementsTests {
             currentPageBetaBreadcrumbs.assertMatches(prettyFormatted: true, expected: """
             <ul>
               <li>
-                <a href="../../index.html">ModuleName</a>
+                <a href="../..">ModuleName</a>
               </li>
               <li>
-                <a href="../index.html">Something</a>
+                <a href="..">Something</a>
               </li>
               <li class="beta-badge">
                 ThisPage
@@ -273,21 +273,21 @@ struct MarkdownRenderer_PageElementsTests {
     func renderingGroupedSectionWithDeprecatedAndBetaItems(goal: RenderGoal) {
         let elements = [
             LinkedElement(
-                path: "documentation/ModuleName/Deprecated/index.html".lowercased(),
+                path: "documentation/ModuleName/Deprecated".lowercased(),
                 names: .single(.symbol("Deprecated")),
                 subheadings: .single(.symbol([.init(text: "Deprecated", kind: .identifier)])),
                 abstract: nil,
                 isDeprecated: true
             ),
             LinkedElement(
-                path: "documentation/ModuleName/Beta/index.html".lowercased(),
+                path: "documentation/ModuleName/Beta".lowercased(),
                 names: .single(.symbol("Beta")),
                 subheadings: .single(.symbol([.init(text: "Beta", kind: .identifier)])),
                 abstract: nil,
                 isBeta: true
             ),
             LinkedElement(
-                path: "documentation/ModuleName/Both/index.html".lowercased(),
+                path: "documentation/ModuleName/Both".lowercased(),
                 names: .single(.symbol("Both")),
                 subheadings: .single(.symbol([.init(text: "Both", kind: .identifier)])),
                 abstract: Paragraph([Text("When a symbol is both deprecated and in beta the deprecation takes precedence")]),
@@ -296,7 +296,7 @@ struct MarkdownRenderer_PageElementsTests {
                 isBeta: true
             ),
             LinkedElement(
-                path: "documentation/ModuleName/Neither/index.html".lowercased(),
+                path: "documentation/ModuleName/Neither".lowercased(),
                 names: .single(.symbol("Neither")),
                 subheadings: .single(.symbol([.init(text: "Neither", kind: .identifier)])),
                 abstract: Paragraph([Text("This symbol is neither deprecated not in beta")])
@@ -307,10 +307,10 @@ struct MarkdownRenderer_PageElementsTests {
             var renderer = makeRenderer(goal: goal, elementsToReturn: elements)
             let group = renderer.groupedSection(named: "Section name", groups: [.swift: [
                 .init(title: "Group name", content: [Paragraph([Text("Some group content")])], references: [
-                    "documentation/modulename/deprecated/index.html",
-                    "documentation/modulename/beta/index.html",
-                    "documentation/modulename/both/index.html",
-                    "documentation/modulename/neither/index.html",
+                    "documentation/modulename/deprecated",
+                    "documentation/modulename/beta",
+                    "documentation/modulename/both",
+                    "documentation/modulename/neither",
                 ])
             ]])
             switch goal {
@@ -326,21 +326,21 @@ struct MarkdownRenderer_PageElementsTests {
                   <p>Some group content</p>
                   <ul>
                     <li class="deprecated-badge">
-                      <a href="../../deprecated/index.html">
+                      <a href="../../deprecated">
                         <code>
                           <b>Deprecated</b>
                         </code>
                       </a>
                     </li>
                     <li class="beta-badge">
-                      <a href="../../beta/index.html">
+                      <a href="../../beta">
                         <code>
                           <b>Beta</b>
                         </code>
                       </a>
                     </li>
                     <li class="deprecated-badge">
-                      <a href="../../both/index.html">
+                      <a href="../../both">
                         <code>
                           <b>Both</b>
                         </code>
@@ -348,7 +348,7 @@ struct MarkdownRenderer_PageElementsTests {
                       <p>When a symbol is both deprecated and in beta the deprecation takes precedence</p>
                     </li>
                     <li>
-                      <a href="../../neither/index.html">
+                      <a href="../../neither">
                         <code>
                           <b>Neither</b>
                         </code>
@@ -365,23 +365,23 @@ struct MarkdownRenderer_PageElementsTests {
                 <p>Some group content</p>
                 <ul>
                   <li class="deprecated-badge">
-                    <a href="../../deprecated/index.html">
+                    <a href="../../deprecated">
                       <code>Deprecated</code>
                     </a>
                   </li>
                   <li class="beta-badge">
-                    <a href="../../beta/index.html">
+                    <a href="../../beta">
                       <code>Beta</code>
                     </a>
                   </li>
                   <li class="deprecated-badge">
-                    <a href="../../both/index.html">
+                    <a href="../../both">
                       <code>Both</code>
                     </a>
                     <p>When a symbol is both deprecated and in beta the deprecation takes precedence</p>
                   </li>
                   <li>
-                    <a href="../../neither/index.html">
+                    <a href="../../neither">
                       <code>Neither</code>
                     </a>
                     <p>This symbol is neither deprecated not in beta</p>
@@ -606,9 +606,9 @@ struct MarkdownRenderer_PageElementsTests {
     @Test(arguments: RenderGoal.allCases)
     func renderingSwiftDeclaration(goal: RenderGoal) {
         let symbolPaths = [
-            "first-parameter-symbol-id":  "documentation/ModuleName/FirstParameterValue/index.html".lowercased(),
-            "second-parameter-symbol-id": "documentation/ModuleName/SecondParameterValue/index.html".lowercased(),
-            "return-value-symbol-id":     "documentation/ModuleName/ReturnValue/index.html".lowercased(),
+            "first-parameter-symbol-id":  "documentation/ModuleName/FirstParameterValue".lowercased(),
+            "second-parameter-symbol-id": "documentation/ModuleName/SecondParameterValue".lowercased(),
+            "return-value-symbol-id":     "documentation/ModuleName/ReturnValue".lowercased(),
         ]
         
         let declaration = makeRenderer(goal: goal, pathsToReturn: symbolPaths).declaration([
@@ -644,9 +644,9 @@ struct MarkdownRenderer_PageElementsTests {
             """)
             declaration.assertMatches(prettyFormatted: true, expected: """
             <pre id="declaration"><code><span class="keyword">func</span> doSomething(
-                with <span class="internalParameter">first</span>: <a class="typeIdentifier" href="../../firstparametervalue/index.html">FirstParameterValue</a>,
-                and <span class="internalParameter">second</span>: <a class="typeIdentifier" href="../../secondparametervalue/index.html">SecondParameterValue</a>
-            ) <span class="keyword">throws</span> -> <a class="typeIdentifier" href="../../returnvalue/index.html">ReturnValue</a></code></pre>
+                with <span class="internalParameter">first</span>: <a class="typeIdentifier" href="../../firstparametervalue">FirstParameterValue</a>,
+                and <span class="internalParameter">second</span>: <a class="typeIdentifier" href="../../secondparametervalue">SecondParameterValue</a>
+            ) <span class="keyword">throws</span> -> <a class="typeIdentifier" href="../../returnvalue">ReturnValue</a></code></pre>
             """)
         case .conciseness:
             declaration.assertMatches(prettyFormatted: true, expected: """
@@ -658,9 +658,9 @@ struct MarkdownRenderer_PageElementsTests {
     @Test
     func prettyPrintsSwiftDeclarations() {
         let symbolPaths = [
-            "first-parameter-symbol-id":  "documentation/ModuleName/FirstParameterValue/index.html".lowercased(),
-            "second-parameter-symbol-id": "documentation/ModuleName/SecondParameterValue/index.html".lowercased(),
-            "return-value-symbol-id":     "documentation/ModuleName/ReturnValue/index.html".lowercased(),
+            "first-parameter-symbol-id":  "documentation/ModuleName/FirstParameterValue".lowercased(),
+            "second-parameter-symbol-id": "documentation/ModuleName/SecondParameterValue".lowercased(),
+            "return-value-symbol-id":     "documentation/ModuleName/ReturnValue".lowercased(),
         ]
         
         // func withUnsafeTemporaryAllocation<T, R, E>(of type: T.Type, capacity: Int, _ body: (UnsafeMutableBufferPointer<T>) throws(E) -> R) throws(E) -> R where E : Error, T : ~Copyable, R : ~Copyable
@@ -921,10 +921,10 @@ struct MarkdownRenderer_PageElementsTests {
     @Test(arguments: RenderGoal.allCases)
     func prettyPrintsCDeclarations(goal: RenderGoal) {
         let symbolPaths = [
-            "first-parameter-symbol-id":  "documentation/ModuleName/FirstParameterValue/index.html".lowercased(),
-            "second-parameter-symbol-id": "documentation/ModuleName/SecondParameterValue/index.html".lowercased(),
-            "third-parameter-symbol-id":  "documentation/ModuleName/ThirdParameterValue/index.html".lowercased(),
-            "return-value-symbol-id":     "documentation/ModuleName/ReturnValue/index.html".lowercased(),
+            "first-parameter-symbol-id":  "documentation/ModuleName/FirstParameterValue".lowercased(),
+            "second-parameter-symbol-id": "documentation/ModuleName/SecondParameterValue".lowercased(),
+            "third-parameter-symbol-id":  "documentation/ModuleName/ThirdParameterValue".lowercased(),
+            "return-value-symbol-id":     "documentation/ModuleName/ReturnValue".lowercased(),
         ]
         
         let singleParameterFunction = makeRenderer(goal: goal, pathsToReturn: symbolPaths).declaration([
@@ -949,7 +949,7 @@ struct MarkdownRenderer_PageElementsTests {
             extern ReturnValue functionName(FirstParameterValue first);
             """)
             singleParameterFunction.assertMatches(prettyFormatted: true, expected: """
-            <pre id="declaration"><code><span class="keyword">extern</span> <a class="typeIdentifier" href="../../returnvalue/index.html">ReturnValue</a> functionName(<a class="typeIdentifier" href="../../firstparametervalue/index.html">FirstParameterValue</a> <span class="internalParameter">first</span>);</code></pre>
+            <pre id="declaration"><code><span class="keyword">extern</span> <a class="typeIdentifier" href="../../returnvalue">ReturnValue</a> functionName(<a class="typeIdentifier" href="../../firstparametervalue">FirstParameterValue</a> <span class="internalParameter">first</span>);</code></pre>
             """)
             
         case .conciseness:
@@ -992,10 +992,10 @@ struct MarkdownRenderer_PageElementsTests {
             );
             """)
             multiParameterFunction.assertMatches(prettyFormatted: true, expected: """
-            <pre id="declaration"><code><span class="keyword">extern</span> <a class="typeIdentifier" href="../../returnvalue/index.html">ReturnValue</a> functionName(
-                <a class="typeIdentifier" href="../../firstparametervalue/index.html">FirstParameterValue</a> <span class="internalParameter">first</span>,
-                <a class="typeIdentifier" href="../../secondparametervalue/index.html">SecondParameterValue</a> <span class="internalParameter">second</span>,
-                <a class="typeIdentifier" href="../../thirdparametervalue/index.html">ThirdParameterValue</a> <span class="internalParameter">third</span>
+            <pre id="declaration"><code><span class="keyword">extern</span> <a class="typeIdentifier" href="../../returnvalue">ReturnValue</a> functionName(
+                <a class="typeIdentifier" href="../../firstparametervalue">FirstParameterValue</a> <span class="internalParameter">first</span>,
+                <a class="typeIdentifier" href="../../secondparametervalue">SecondParameterValue</a> <span class="internalParameter">second</span>,
+                <a class="typeIdentifier" href="../../thirdparametervalue">ThirdParameterValue</a> <span class="internalParameter">third</span>
             );</code></pre>
             """)
             
@@ -1065,7 +1065,7 @@ struct MarkdownRenderer_PageElementsTests {
             );
             """)
             blockParameterFunction.assertMatches(prettyFormatted: true, expected: """
-            <pre id="declaration"><code><span class="keyword">extern</span> <a class="typeIdentifier" href="../../returnvalue/index.html">ReturnValue</a> functionName(
+            <pre id="declaration"><code><span class="keyword">extern</span> <a class="typeIdentifier" href="../../returnvalue">ReturnValue</a> functionName(
                 <span class="typeIdentifier">void</span> *<span class="internalParameter">info</span>,
                 <span class="typeIdentifier">size_t</span> <span class="internalParameter">size</span>,
                 <span class="typeIdentifier">void</span> * (^<span class="internalParameter">lockPointer</span>)(<span class="typeIdentifier">void</span> *<span class="internalParameter">info</span>),
@@ -1084,10 +1084,10 @@ struct MarkdownRenderer_PageElementsTests {
     @Test(arguments: RenderGoal.allCases)
     func renderingLanguageSpecificDeclarations(goal: RenderGoal) {
         let symbolPaths = [
-            "first-parameter-symbol-id":  "documentation/ModuleName/FirstParameterValue/index.html".lowercased(),
-            "second-parameter-symbol-id": "documentation/ModuleName/SecondParameterValue/index.html".lowercased(),
-            "return-value-symbol-id":     "documentation/ModuleName/ReturnValue/index.html".lowercased(),
-            "error-parameter-symbol-id":  "documentation/Foundation/NSError/index.html".lowercased(),
+            "first-parameter-symbol-id":  "documentation/ModuleName/FirstParameterValue".lowercased(),
+            "second-parameter-symbol-id": "documentation/ModuleName/SecondParameterValue".lowercased(),
+            "return-value-symbol-id":     "documentation/ModuleName/ReturnValue".lowercased(),
+            "error-parameter-symbol-id":  "documentation/Foundation/NSError".lowercased(),
         ]
         
         let declaration = makeRenderer(goal: goal, pathsToReturn: symbolPaths).declaration([
@@ -1153,11 +1153,11 @@ struct MarkdownRenderer_PageElementsTests {
             """)
             declaration.assertMatches(prettyFormatted: true, expected: """
             <pre id="declaration"><code class="swift-only"><span class="keyword">func</span> doSomething(
-                with <span class="internalParameter">first</span>: <a class="typeIdentifier" href="../../firstparametervalue/index.html">FirstParameterValue</a>,
-                and <span class="internalParameter">second</span>: <a class="typeIdentifier" href="../../secondparametervalue/index.html">SecondParameterValue</a>
-            ) <span class="keyword">throws</span> -> <a class="typeIdentifier" href="../../returnvalue/index.html">ReturnValue</a></code><code class="occ-only">- (<a class="typeIdentifier" href="../../returnvalue/index.html">ReturnValue</a>) doSomethingWithFirst: (<a class="typeIdentifier" href="../../firstparametervalue/index.html">FirstParameterValue</a>) <span class="internalParameter">first</span>
-                                       andSecond: (<a class="typeIdentifier" href="../../secondparametervalue/index.html">SecondParameterValue</a>) <span class="internalParameter">second</span>
-                                           error: (<a class="typeIdentifier" href="../../../foundation/nserror/index.html">NSError</a> **) <span class="internalParameter">error</span>;</code></pre>
+                with <span class="internalParameter">first</span>: <a class="typeIdentifier" href="../../firstparametervalue">FirstParameterValue</a>,
+                and <span class="internalParameter">second</span>: <a class="typeIdentifier" href="../../secondparametervalue">SecondParameterValue</a>
+            ) <span class="keyword">throws</span> -> <a class="typeIdentifier" href="../../returnvalue">ReturnValue</a></code><code class="occ-only">- (<a class="typeIdentifier" href="../../returnvalue">ReturnValue</a>) doSomethingWithFirst: (<a class="typeIdentifier" href="../../firstparametervalue">FirstParameterValue</a>) <span class="internalParameter">first</span>
+                                       andSecond: (<a class="typeIdentifier" href="../../secondparametervalue">SecondParameterValue</a>) <span class="internalParameter">second</span>
+                                           error: (<a class="typeIdentifier" href="../../../foundation/nserror">NSError</a> **) <span class="internalParameter">error</span>;</code></pre>
             """)
             
         case .conciseness:
@@ -1171,7 +1171,7 @@ struct MarkdownRenderer_PageElementsTests {
     func renderingSingleLanguageGroupedSectionsWithMultiLanguageLinks(goal: RenderGoal, expectedGroupTitle: String) {
         let elements = [
             LinkedElement(
-                path: "documentation/ModuleName/SomeClass/index.html".lowercased(),
+                path: "documentation/ModuleName/SomeClass".lowercased(),
                 names: .languageSpecificSymbol([
                     .swift:      "SomeClass",
                     .objectiveC: "TLASomeClass",
@@ -1189,13 +1189,13 @@ struct MarkdownRenderer_PageElementsTests {
                 abstract: parseMarkup(string: "Some _formatted_ description of this class").first as? Paragraph
             ),
             LinkedElement(
-                path: "documentation/ModuleName/SomeArticle/index.html".lowercased(),
+                path: "documentation/ModuleName/SomeArticle".lowercased(),
                 names: .single(.conceptual("Some Article")),
                 subheadings: .single(.conceptual("Some Article")),
                 abstract: parseMarkup(string: "Some **formatted** description of this _article_.").first as? Paragraph
             ),
             LinkedElement(
-                path: "documentation/ModuleName/SomeClass/someMethod(with:and:)/index.html".lowercased(),
+                path: "documentation/ModuleName/SomeClass/someMethod(with:and:)".lowercased(),
                 names: .languageSpecificSymbol([
                     .swift:      "someMethod(with:and:)",
                     .objectiveC: "someMethodWithFirst:andSecond:",
@@ -1224,9 +1224,9 @@ struct MarkdownRenderer_PageElementsTests {
         let groupedSection = renderer.groupedSection(named: expectedGroupTitle, groups: [
             .swift: [
                 .init(title: "Group title", content: parseMarkup(string: "Some description of this group"), references: [
-                    "documentation/ModuleName/SomeClass/index.html".lowercased(),
-                    "documentation/ModuleName/SomeArticle/index.html".lowercased(),
-                    "documentation/ModuleName/SomeClass/someMethod(with:and:)/index.html".lowercased(),
+                    "documentation/ModuleName/SomeClass".lowercased(),
+                    "documentation/ModuleName/SomeArticle".lowercased(),
+                    "documentation/ModuleName/SomeClass/someMethod(with:and:)".lowercased(),
                 ])
             ]
         ])
@@ -1244,7 +1244,7 @@ struct MarkdownRenderer_PageElementsTests {
               <p>Some description of this group</p>
               <ul>
                 <li>
-                  <a href="../../someclass/index.html">
+                  <a href="../../someclass">
                     <code class="swift-only">
                       class <b>
                         Some<wbr>Class
@@ -1261,7 +1261,7 @@ struct MarkdownRenderer_PageElementsTests {
                   </p>
                 </li>
                 <li>
-                  <a href="../../somearticle/index.html">
+                  <a href="../../somearticle">
                     <p class="api-collection">
                       Some Article
                     </p>
@@ -1271,7 +1271,7 @@ struct MarkdownRenderer_PageElementsTests {
                   </p>
                 </li>
                 <li>
-                  <a href="../../someclass/somemethod(with:and:)/index.html">
+                  <a href="../../someclass/somemethod(with:and:)">
                     <code class="swift-only">
                       func <b>
                         some<wbr>Method
@@ -1294,7 +1294,7 @@ struct MarkdownRenderer_PageElementsTests {
             <p>Some description of this group</p>
             <ul>
               <li>
-                <a href="../../someclass/index.html">
+                <a href="../../someclass">
                   <code>class SomeClass</code>
                 </a>
                 <p>
@@ -1302,7 +1302,7 @@ struct MarkdownRenderer_PageElementsTests {
                 </p>
               </li>
               <li>
-                <a href="../../somearticle/index.html">
+                <a href="../../somearticle">
                   <p>Some Article</p>
                 </a>
                 <p>
@@ -1310,7 +1310,7 @@ struct MarkdownRenderer_PageElementsTests {
                 </p>
               </li>
               <li>
-                <a href="../../someclass/somemethod(with:and:)/index.html">
+                <a href="../../someclass/somemethod(with:and:)">
                   <code>func someMethod(with: Int, and: String)</code>
                 </a>
               </li>
@@ -1321,9 +1321,9 @@ struct MarkdownRenderer_PageElementsTests {
     
     @Test(arguments: RenderGoal.allCases)
     func renderingRelationshipsWithConditionalConformance(goal: RenderGoal) throws {
-        let equatablePath = "documentation/Swift/Equatable/index.html".lowercased()
-        let hashablePath  = "documentation/Swift/Hashable/index.html".lowercased()
-        let sendablePath  = "documentation/Swift/Sendable/index.html".lowercased()
+        let equatablePath = "documentation/Swift/Equatable".lowercased()
+        let hashablePath  = "documentation/Swift/Hashable".lowercased()
+        let sendablePath  = "documentation/Swift/Sendable".lowercased()
 
         let elements = [equatablePath: "Equatable", hashablePath: "Hashable", sendablePath: "Sendable"].map { path, name in
             LinkedElement(
@@ -1375,7 +1375,7 @@ struct MarkdownRenderer_PageElementsTests {
               </h3>
               <ul>
                 <li>
-                  <a href="../../../swift/equatable/index.html">
+                  <a href="../../../swift/equatable">
                     <code>Equatable</code>
                   </a>
                   <p class="conditional-constraints">
@@ -1383,7 +1383,7 @@ struct MarkdownRenderer_PageElementsTests {
                   </p>
                 </li>
                 <li>
-                  <a href="../../../swift/hashable/index.html">
+                  <a href="../../../swift/hashable">
                     <code>Hashable</code>
                   </a>
                   <p class="conditional-constraints">
@@ -1391,7 +1391,7 @@ struct MarkdownRenderer_PageElementsTests {
                   </p>
                 </li>
                 <li>
-                  <a href="../../../swift/sendable/index.html">
+                  <a href="../../../swift/sendable">
                     <code>Sendable</code>
                   </a>
                 </li>
@@ -1404,7 +1404,7 @@ struct MarkdownRenderer_PageElementsTests {
             <h3>Conforms To</h3>
             <ul>
               <li>
-                <a href="../../../swift/equatable/index.html">
+                <a href="../../../swift/equatable">
                   <code>Equatable</code>
                 </a>
                 <p>
@@ -1412,7 +1412,7 @@ struct MarkdownRenderer_PageElementsTests {
                 </p>
               </li>
               <li>
-                <a href="../../../swift/hashable/index.html">
+                <a href="../../../swift/hashable">
                   <code>Hashable</code>
                 </a>
                 <p>
@@ -1420,7 +1420,7 @@ struct MarkdownRenderer_PageElementsTests {
                 </p>
               </li>
               <li>
-                <a href="../../../swift/sendable/index.html">
+                <a href="../../../swift/sendable">
                   <code>Sendable</code>
                 </a>
               </li>
@@ -1511,7 +1511,7 @@ struct MarkdownRenderer_PageElementsTests {
         assetsToReturn: [String: LinkedAsset] = [:],
         fallbackLinkTextsToReturn: [String: String] = [:]
     ) -> MarkdownRenderer<some LinkProvider, some RenderableDirectiveParser> {
-        let path = "documentation/ModuleName/Something/ThisPage/index.html".lowercased()
+        let path = "documentation/ModuleName/Something/ThisPage".lowercased()
         
         var elementsByURL = [
             path: LinkedElement(

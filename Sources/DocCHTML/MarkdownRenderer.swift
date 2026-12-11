@@ -272,7 +272,7 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     /// ```
     /// into nodes representing this HTML structure
     /// ```
-    /// <a href="../somearticle/index.html">
+    /// <a href="../somearticle">
     ///   Some Article Title
     /// </a>
     /// ```
@@ -344,7 +344,7 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     /// ```
     /// into nodes representing this HTML structure
     /// ```
-    /// <a href="../somemethod(with:and:)/index.html">
+    /// <a href="../somemethod(with:and:)">
     ///   <code>some<wbr>Method(<wbr>with:<wbr>and:)</code>
     /// </a>
     /// ```
@@ -376,16 +376,26 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     
     package func path(to other: String) -> String {
         let fromComponents = pathComponents
-        let toComponents   = other.components(separatedBy: "/")
+        let toComponents: [String]
+        let fragment: Substring
+        if let fragmentIndex = other.utf8.firstIndex(of: .init(ascii: "#")) {
+            fragment = other[fragmentIndex...] // Include the # so that this substring can be appended to the result as one
+            toComponents = other[..<fragmentIndex].components(separatedBy: "/")
+        } else {
+            fragment = ""
+            toComponents = other.components(separatedBy: "/")
+        }
         
-        guard fromComponents != toComponents else { return "." }
+        guard fromComponents != toComponents else {
+            return fragment.isEmpty ? "." : String(fragment)
+        }
 
         let commonPrefixLength = Array(zip(fromComponents, toComponents).prefix { lhs, rhs in lhs == rhs }).count
 
-        let relativeComponents = repeatElement("..", count: fromComponents.count - commonPrefixLength - 1 /* the "index.html" component doesn't count in a web server */)
+        let relativeComponents = repeatElement("..", count: fromComponents.count - commonPrefixLength)
             + toComponents.dropFirst(commonPrefixLength)
        
-        return relativeComponents.joined(separator: "/")
+        return relativeComponents.joined(separator: "/") + fragment
     }
     
     /// Transforms a markdown image into a`<picture>` HTML element that wraps an `<img>` element and zero or more `<source>` elements.
