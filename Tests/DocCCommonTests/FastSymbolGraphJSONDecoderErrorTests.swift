@@ -26,7 +26,21 @@ struct FastSymbolGraphJSONDecoderErrorTests {
     func decodingIntWhenDataIsEmpty() throws {
         try expectMatchingErrors(decoding: Int.self, fromJSON: " ", expectedDebugDescription: "The given data was not valid JSON.")
     }
-    
+
+    @Test(arguments: [".", "e", "E"])
+    func decodingTruncatedInt(bytePastEnd: String) {
+        // Slice the data so that we can set the out-of-bounds byte.
+        // Pad it with a space so that ASan doesn't complain.
+        let data = Data(("{\"major\":1" + bytePastEnd + " ").utf8).prefix(10)
+        let error = #expect(throws: DecodingError.self) {
+            _ = try FastSymbolGraphJSONDecoder.decode(SymbolGraph.SemanticVersion.self, from: data)
+        }
+        guard let error, case .dataCorrupted = error else {
+            Issue.record("Expected 'dataCorrupted' error. Got '\(error?.kindDescription ?? "nil")'")
+            return
+        }
+    }
+
     @Test
     func decodingIntWhenNumberIsTooLarge() throws {
         // The decoder reads past the last digit to find the end of the number. Pad the JSON with a space so that ASan doesn't complain.
