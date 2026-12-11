@@ -1137,6 +1137,7 @@ struct HTMLRenderingTests {
             - <doc:Article>
             - <doc:#Root-page-section>
             - <doc:Article#Article-section>
+            - [custom text](doc:Article#Article-section)
             
             ## Root page section
             This section exist so that the root page can link to it
@@ -1185,6 +1186,11 @@ struct HTMLRenderingTests {
               <li>
                 <p>
                   <a href="../unit-test/article/index.html#Article-section">Article section</a>
+                </p>
+              </li>
+              <li>
+                <p>
+                  <a href="../unit-test/article/index.html#Article-section">custom text</a>
                 </p>
               </li>
             </ul>
