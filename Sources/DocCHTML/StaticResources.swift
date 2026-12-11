@@ -1363,6 +1363,50 @@ body > header {
   }
 }
 
+#quick-navigation {
+  box-sizing: border-box;
+  width: 768px;
+  max-width: calc(100% - 32px);
+  /* The dialog is centered and 160px from the top of the window, so that it doesn't move when the list of results grows. */
+  max-height: calc(100% - 176px);
+  margin: 160px auto 0;
+  padding: 0;
+  border: 1px solid var(--color-grid);
+  border-radius: 4px;
+  background: #f7f7f7;
+
+  /* The dialog has a focus ring while the reader types. */
+  &:has(input:focus) {
+    border-color: rgb(0, 0, 255);
+    box-shadow: 0 0 0 4px rgba(0, 125, 250, 0.6);
+  }
+
+  &::backdrop {
+    background: rgba(0, 0, 0, 0.7);
+  }
+
+  input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 54px;
+    padding: 0 15px;
+    border: none;
+    background: transparent;
+    font: inherit;
+    font-size: 21px;
+    line-height: 29px;
+
+    /* The dialog's focus ring replaces the field's. */
+    &:focus {
+      outline: none;
+    }
+
+    &::placeholder {
+      color: var(--color-figure-gray-secondary);
+    }
+  }
+}
+
 body > footer {
   width: 100%;
   height: 63px;
@@ -1642,6 +1686,29 @@ figcaption {
     package static let quickNavigationScript = File(filename: "quick-navigation.js", data: Data(#"""
 // Adds a dialog for searching the documentation pages.
 (() => {
+  const dialog = document.createElement("dialog");
+  dialog.id = "quick-navigation";
+  dialog.setAttribute("aria-label", "Quick Navigation");
+  dialog.innerHTML = `<input type="text" aria-label="Search" placeholder="Search" autocomplete="off" spellcheck="false">`;
+  document.body.append(dialog);
+  const input = dialog.querySelector("input");
+
+  // The Escape key closes the dialog. So does a click outside of it.
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) {
+      dialog.close();
+    }
+  });
+
+  // Command-Shift-O opens the dialog.
+  document.addEventListener("keydown", (event) => {
+    if (event.metaKey && event.shiftKey && event.key.toLowerCase() === "o" && !dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+      // The dialog keeps the previous search, so select it to let the reader replace it by typing.
+      input.select();
+    }
+  });
 })();
 """#.utf8))
     
