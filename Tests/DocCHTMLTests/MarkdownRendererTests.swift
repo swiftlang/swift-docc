@@ -151,6 +151,30 @@ struct MarkdownRendererTests {
     }
     
     @Test
+    func wordBreaksInlineCodeWithoutWhitespace() {
+        assert(
+            rendering: "`SomeClassName`",
+            matches: """
+            <p>
+              <code>
+                Some<wbr>Class<wbr>Name
+              </code>
+            </p>
+            """
+        )
+        
+        // Should not word break
+        assert(
+            rendering: "`command --flag --other-flag`",
+            matches: """
+            <p>
+              <code>command --flag --other-flag</code>
+            </p>
+            """
+        )
+    }
+    
+    @Test
     func tablesSupportFormattedText() {
         assert(
             rendering: """

@@ -190,7 +190,13 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     
     /// Transforms a markdown inline code into a`<code>` HTML element.
     func visitInlineCode(_ inlineCode: InlineCode, into output: inout [HTMLNode]) {
-        output.append(code(contents: [.text(inlineCode.code)]))
+        let text = inlineCode.code
+        let content: [HTMLNode] = if text.utf8.contains(.init(ascii: " ")) {
+            [.text(inlineCode.code)]
+        } else {
+            wordBreak(symbolName: text)
+        }
+        output.append(code(contents: content))
     }
     
     /// Transforms a markdown text into an HTML escaped text node.
