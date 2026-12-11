@@ -108,13 +108,28 @@ private struct ContextLinkProvider: LinkProvider {
             isBeta       = false
         }
         
+        // TODO: Decide where it makes sense to pass custom `@PageImage` assets that may display in `@Links` directives. (rdar://191209771)
+        let icon: LinkedElement.Icon?
+        if node.kind == .collection || node.kind == .module {
+            icon = .module
+        } else if let article = node.semantic as? Article {
+            if article.topics != nil || !article.automaticTaskGroups.isEmpty {
+                icon = .collection
+            } else {
+                icon = .article
+            }
+        } else {
+            icon = nil
+        }
+        
         return .init(
             path: Self.filePath(for: node.reference),
             names: node.makeNames(goal: goal),
             subheadings: subheadings,
             abstract: (node.semantic as? (any Abstracted))?.abstract,
             isDeprecated: isDeprecated,
-            isBeta: isBeta
+            isBeta: isBeta,
+            icon: icon
         )
     }
     
