@@ -1405,6 +1405,42 @@ body > header {
       color: var(--color-figure-gray-secondary);
     }
   }
+
+  ul {
+    max-height: 450px;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &:not(:empty) {
+      border-top: 1px solid var(--color-grid);
+    }
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    height: 60px;
+    padding: 0 15px;
+    font-size: 17px;
+    line-height: 25px;
+    color: inherit;
+    text-decoration: none;
+
+    &:is(:hover, :focus-visible) {
+      /* The same highlight as the navigator's items. */
+      background: rgba(0, 0, 255, 0.05);
+    }
+
+    /* The title is a single line that ends in an ellipsis when it's too long. */
+    > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
 }
 
 body > footer {
