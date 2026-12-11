@@ -65,10 +65,9 @@ package extension MarkdownRenderer {
                 fallthrough
             }
             // If the token refers to a symbol that the `linkProvider` is aware of, make that fragment a link to that symbol.
-            return a(attributes: [
-                .class(fragment.kind.htmlClassName),
-                .href(path(to: reference)),
-            ], contents: [consume text])
+            return a(.class(fragment.kind.htmlClassName), .href(path(to: reference))) {
+                text
+            }
         case .keyword, .number, .string, .internalParameter:
             // The declaration element is expected to scroll, so individual fragments don't need to contain explicit word breaks.
             return span(attributes: [.class(fragment.kind.htmlClassName)], contents: [consume text])

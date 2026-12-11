@@ -144,7 +144,7 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
             let id = urlReadableFragment(plainTextTitle())
             return heading(level: level, attributes: [.id(id)], contents: [
                 // Wrap the heading content in an anchor that references the heading element
-                a(attributes: [.href("#\(id)")], contents: content)
+                a(.href("#\(id)")) { content }
             ])
         }
     }
@@ -164,12 +164,12 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
             let id = urlReadableFragment(sectionName)
             
             return [section(attributes: [.id(id)], contents: [
-                h2(contents: [
-                    a(attributes: [.href("#\(id)")], contents: [.text(sectionName)])
-                ])
+                h2 {
+                    a(.href("#\(id)")) { sectionName }
+                }
             ] + content)]
         case .conciseness:
-            return [h2(contents: [.text(sectionName)])] + content
+            return [h2 { sectionName }] + content
         }
     }
     
@@ -299,10 +299,10 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
                 }
             }
             
-            output.append(a(attributes: [
-                // Use relative links for DocC elements and the full link otherwise.
-                .href(linkedElement.flatMap { path(to: $0.path) } ?? destination)
-            ], contents: customTitle))
+            // Use relative links for DocC elements and the full link otherwise.
+            output.append(a(.href(linkedElement.flatMap { path(to: $0.path) } ?? destination)) {
+                customTitle
+            })
             return
         }
         
@@ -329,10 +329,9 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
             output.append(.text(linkProvider.fallbackLinkText(linkString: String(path))))
         } else {
             // This could be a http link
-            output.append(a(
-                attributes: [.href(destination)],
-                contents:   [.text(destination)]
-            ))
+            output.append(a(.href(destination)) {
+                destination
+            })
         }
     }
     
@@ -1024,7 +1023,7 @@ func urlReadableFragment(_ fragment: some StringProtocol) -> String {
 extension MarkdownRenderer {
     /// Creates an `<a>` element with a relative link to the given element.
     func anchor(linkingTo element: LinkedElement, contents: [HTMLNode]) -> HTMLNode {
-        a(attributes: [.href(path(to: element.path))], contents: contents)
+        a(.href(path(to: element.path))) { contents }
     }
 }
 

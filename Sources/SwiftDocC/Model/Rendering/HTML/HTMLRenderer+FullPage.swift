@@ -29,33 +29,6 @@ package extension HTMLRenderer {
         // Use relative paths to shared assets like a style sheet or favicon.
         let pathPrefixToArchiveRoot = String(repeating: "../", count: reference.url.pathComponents.count - 1)
         
-        var headElements: [HTMLNode] = [
-            meta(.charSet),
-            meta(
-                .content("width=device-width,initial-scale=1,viewport-fit=cover"),
-                .name("viewport"),
-            ),
-            // FIXME: Add relative favicon links (rdar://177705447 (Include favicon images in the static HTML output))
-            link(
-                .href("\(pathPrefixToArchiveRoot)reference.css"),
-                .rel(.stylesheet),
-            ),
-            title(text: pageInfo.metadata.title),
-            // The navigator script adds a navigator sidebar to the page once the browser has parsed it.
-            script(attributes: [.src("\(pathPrefixToArchiveRoot)\(StaticResources.navigatorScript.filename)"), .defer], contents: []),
-        ]
-        if let description = pageInfo.metadata.plainDescription {
-            headElements.append(meta(
-                .content(description),
-                .name("description"),
-            ))
-        }
-        if !pageInfo.codeBlockLanguages.isEmpty {
-            headElements.append(
-                script(attributes: [.src("\(pathPrefixToArchiveRoot)\(StaticResources.highlightScript.filename)"), .type("module")], contents: []),
-            )
-        }
-        
         // The full page body consists of 5 elements, in order;
         var bodyElements: [HTMLNode] = []
         // 1. An optional custom header
@@ -63,51 +36,82 @@ package extension HTMLRenderer {
             bodyElements.append(customHeader)
         }
         
-        // 2. The default header
-        bodyElements.append(header(contents: [
-            h2(contents: [.text("Documentation")]),
-            
-            // FIXME: Support switching between language representations of the page (rdar://177705327)
-            // The rough idea is to use <select> & <option> elements (when there are multiple languages)
-            // and to add some very minimal JavaScript to modify the display of the "swift-only" and "occ-only" CSS classes based on that selection.
-            span(contents: [.text("Language: Swift")]),
-        ]))
-        
-        // 3. The unique documentation content for this page, in a container that the navigator sidebar displays next to
-        bodyElements.append(div(attributes: [.class("full-width-container")], contents: [
-            main(contents: pageInfo.content.map { [$0] } ?? []),
-        ]))
-        
-        // 4. The default footer
-        bodyElements.append(footer(contents: [
-            // FIXME: Interacting with this radio group doesn't change the page's color scheme (rdar://177705056)
-            fieldSet(attributes: [.role(.radioGroup)], contents: [
-                legend(contents: [.text("Select a color scheme preference")]),
+        return html(.lang("en-US")) {
+            head {
+                meta(.charSet)
+                meta(
+                    .content("width=device-width,initial-scale=1,viewport-fit=cover"),
+                    .name("viewport"),
+                )
+                // FIXME: Add relative favicon links (rdar://177705447 (Include favicon images in the static HTML output))
+                link(
+                    .href("\(pathPrefixToArchiveRoot)reference.css"),
+                    .rel(.stylesheet),
+                )
+                title(text: pageInfo.metadata.title)
+                // The navigator script adds a navigator sidebar to the page once the browser has parsed it.
+                script(attributes: [.src("\(pathPrefixToArchiveRoot)\(StaticResources.navigatorScript.filename)"), .defer], contents: [])
                 
-                label(contents: [
-                    input(          .name("color-scheme"), .type("radio"), .value("light")),
-                    .text("Light"),
-                ]),
-                label(contents: [
-                    input(          .name("color-scheme"), .type("radio"), .value("dark")),
-                    .text("Dark"),
-                ]),
-                label(contents: [
-                    input(.checked, .name("color-scheme"), .type("radio"), .value("auto")),
-                    .text("Auto"),
-                ]),
-            ])
-        ]))
-        
-        // 5. An optional custom footer
-        if let customFooter {
-            bodyElements.append(customFooter)
+                if let description = pageInfo.metadata.plainDescription {
+                    meta(
+                        .content(description),
+                        .name("description"),
+                    )
+                }
+                if !pageInfo.codeBlockLanguages.isEmpty {
+                    script(attributes: [.src("\(pathPrefixToArchiveRoot)\(StaticResources.highlightScript.filename)"), .type("module")], contents: [])
+                }
+            }
+            
+            // The full page body consists of 5 elements, in order;
+            body {
+                // 1. An optional custom header
+                if let customHeader {
+                    customHeader
+                }
+                
+                // 2. The default header
+                header {
+                    h2 { "Documentation" }
+                    
+                    // FIXME: Support switching between language representations of the page (rdar://177705327)
+                    // The rough idea is to use <select> & <option> elements (when there are multiple languages)
+                    // and to add some very minimal JavaScript to modify the display of the "swift-only" and "occ-only" CSS classes based on that selection.
+                    span(contents: [.text("Language: Swift")])
+                }
+                
+                // 3. The unique documentation content for this page, in a container that the navigator sidebar displays next to
+                div(attributes: [.class("full-width-container")], contents: [
+                    main(contents: pageInfo.content.map { [$0] } ?? []),
+                ])
+                
+                // 4. The default footer
+                footer {
+                    // FIXME: Interacting with this radio group doesn't change the page's color scheme (rdar://177705056)
+                    fieldSet(.role(.radioGroup)) {
+                        legend { "Select a color scheme preference" }
+                        
+                        label {
+                            input(          .name("color-scheme"), .type("radio"), .value("light"))
+                            "Light"
+                        }
+                        label {
+                            input(          .name("color-scheme"), .type("radio"), .value("dark"))
+                            "Dark"
+                        }
+                        label {
+                            input(.checked, .name("color-scheme"), .type("radio"), .value("auto"))
+                            "Auto"
+                        }
+                    }
+                }
+                
+                // 5. An optional custom footer
+                if let customFooter {
+                    customFooter
+                }
+            }
         }
-        
-        return html(attributes: [.lang("en-US")], contents: [
-            head(contents: consume headElements),
-            body(contents: consume bodyElements),
-        ])
     }
     
     /// Prepares the provided custom header and footer files to be included in the full-page structure.
