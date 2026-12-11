@@ -1692,11 +1692,17 @@ figcaption {
   const dialog = document.createElement("dialog");
   dialog.id = "quick-navigation";
   dialog.setAttribute("aria-label", "Quick Navigation");
-  dialog.innerHTML = `<input type="text" aria-label="Search" placeholder="Search" autocomplete="off" spellcheck="false">`;
+  dialog.innerHTML = `<input type="text" aria-label="Search" placeholder="Search" autocomplete="off" spellcheck="false"><ul></ul>`;
   document.body.append(dialog);
   const input = dialog.querySelector("input");
+  const results = dialog.querySelector("ul");
 
   // MARK: Pages
+
+  // Searching ignores case and whitespace.
+  function normalize(text) {
+    return text.toLowerCase().replace(/\s/g, "");
+  }
 
   // Returns a list of every page in the index, including the nested ones.
   function flatten(items, pages) {
@@ -1705,7 +1711,7 @@ figcaption {
       if (!item.path) {
         continue;
       }
-      pages.push({ title: item.title, path: item.path });
+      pages.push({ title: item.title, normalizedTitle: normalize(item.title), path: item.path });
       if (item.children) {
         flatten(item.children, pages);
       }
@@ -1723,6 +1729,45 @@ figcaption {
     const modules = languages.swift?.length ? languages.swift : Object.values(languages).find((modules) => modules.length) ?? [];
     return flatten(modules, []);
   }
+
+  // MARK: Search
+
+  const maxResultCount = 20;
+
+  // Returns the first pages, in the order of the index, whose title contains the text.
+  function search(pages, text) {
+    const matches = [];
+    const paths = new Set();
+    for (const page of pages) {
+      if (page.normalizedTitle.includes(text) && !paths.has(page.path)) {
+        // The index can list a page more than once, so "paths" tells which pages are in "matches" already.
+        paths.add(page.path);
+        matches.push(page);
+        if (matches.length === maxResultCount) {
+          break;
+        }
+      }
+    }
+    return matches;
+  }
+
+  function makeRow(page) {
+    const title = document.createElement("span");
+    title.textContent = page.title;
+    const link = document.createElement("a");
+    link.append(title);
+    const row = document.createElement("li");
+    row.append(link);
+    return row;
+  }
+
+  input.addEventListener("input", async () => {
+    const pages = await loading;
+    // Read the text after the pages have loaded, so that the results always match what the field shows.
+    const text = normalize(input.value);
+    const matches = text ? search(pages, text) : [];
+    results.replaceChildren(...matches.map(makeRow));
+  });
 
   // The Escape key closes the dialog. So does a click outside of it.
   dialog.addEventListener("click", (event) => {
