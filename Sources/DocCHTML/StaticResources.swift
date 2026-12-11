@@ -1688,6 +1688,7 @@ figcaption {
 (() => {
   const script = document.currentScript;
   const indexURL = new URL("index/index.json", script.src);
+  const pathToRoot = script.getAttribute("src").replace(/[^/]*$/, "");
 
   const dialog = document.createElement("dialog");
   dialog.id = "quick-navigation";
@@ -1702,6 +1703,13 @@ figcaption {
   // Searching ignores case and whitespace.
   function normalize(text) {
     return text.toLowerCase().replace(/\s/g, "");
+  }
+
+  // Returns the link to a page's file.
+  // Characters that a URL can't contain are encoded, except ":" and "(" that symbol names use. "#" and "?" are encoded too, because they end a path.
+  function hrefForPath(path) {
+    const components = path.split("/").filter(Boolean).map((component) => encodeURI(component).replace(/[#?]/g, encodeURIComponent));
+    return pathToRoot + components.join("/") + "/index.html";
   }
 
   // Returns a list of every page in the index, including the nested ones.
@@ -1755,6 +1763,7 @@ figcaption {
     const title = document.createElement("span");
     title.textContent = page.title;
     const link = document.createElement("a");
+    link.href = hrefForPath(page.path);
     link.append(title);
     const row = document.createElement("li");
     row.append(link);
