@@ -479,10 +479,6 @@ struct MarkdownRendererTests {
     
     @Test
     func renderingTabNavigatorDirective() {
-        func content(_ markdown: String) -> [any Markup] {
-            Array(Document(parsing: markdown).children)
-        }
-
         assert(
             rendering: """
             @TabNavigator {
@@ -500,9 +496,9 @@ struct MarkdownRendererTests {
             }
             """,
             directiveToReturn: .tabNavigator(tabs: [
-                (title: "First", content: content("Some _formatted_ content")),
-                (title: "Second", content: content("Some content\n\nSome more content")),
-                (title: "Third", content: content("Even more content")),
+                (title: "First",  content: parseMarkup(string: "Some _formatted_ content")),
+                (title: "Second", content: parseMarkup(string: "Some content\n\nSome more content")),
+                (title: "Third",  content: parseMarkup(string: "Even more content")),
             ]),
             matches: """
             <div class="tabnavigator" style="--count: 3">
@@ -520,6 +516,43 @@ struct MarkdownRendererTests {
               <details name="tabnavigator-1" style="--index: 3">
                 <summary>Third</summary>
                 <p>Even more content</p>
+              </details>
+            </div>
+            """
+        )
+    }
+    
+    @Test
+    func eachTabNavigatorDirectiveHasUniqueNameAttribute() {
+        assert(
+            rendering: """
+            @TabNavigator {
+                @Tab("First") {}
+            }
+            @TabNavigator {
+                @Tab("First") {}
+            }
+            @TabNavigator {
+                @Tab("First") {}
+            }
+            """,
+            directiveToReturn: .tabNavigator(tabs: [
+                (title: "First",  content: []),
+            ]),
+            matches: """
+            <div class="tabnavigator" style="--count: 1">
+              <details name="tabnavigator-1" style="--index: 1" open>
+                <summary>First</summary>
+              </details>
+            </div>
+            <div class="tabnavigator" style="--count: 1">
+              <details name="tabnavigator-4" style="--index: 1" open>
+                <summary>First</summary>
+              </details>
+            </div>
+            <div class="tabnavigator" style="--count: 1">
+              <details name="tabnavigator-7" style="--index: 1" open>
+                <summary>First</summary>
               </details>
             </div>
             """
@@ -1123,6 +1156,11 @@ struct MarkdownRendererTests {
             ]),
             abstract: nil // Not relevant for inline links
         )
+    }
+    
+    private func parseMarkup(string: String) -> [any Markup] {
+        let document = Document(parsing: string, options: [.parseBlockDirectives, .parseSymbolLinks])
+        return Array(document.children)
     }
 }
 
