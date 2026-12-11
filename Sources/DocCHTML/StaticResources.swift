@@ -315,10 +315,12 @@ a {
 
 picture > img {
     margin: auto;
-    width: 720px;
     max-width: 100%;
     display: block;
     margin-bottom: 1.6em;
+}
+section > picture > img {
+  width: 720px;
 }
 
 /* The "eyebrow" subheading */
@@ -1225,7 +1227,9 @@ body > header {
       padding: 0;
       list-style: none;
     }
-    
+    &>li, h3 {
+        margin: 0;
+    }
     /* Each row is a heading, a list item with a link, or for an item with children, the `<summary>` of a `<details>` element. */
     li > h3, li:has(> a), summary {
       position: relative;
@@ -1467,6 +1471,9 @@ figcaption {
     flex-wrap: wrap;
     gap: 1.5rem;
     margin-top: var(--spacing-stacked-margin-xlarge);
+  &>div>:first-child {
+    margin-top: 0;
+  }
 }
 
 .row > div {
