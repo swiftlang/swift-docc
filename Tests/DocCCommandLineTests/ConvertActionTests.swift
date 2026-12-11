@@ -2914,6 +2914,52 @@ class ConvertActionTests: XCTestCase {
         XCTAssertEqual(staticHTMLIndex, jsonIndex)
     }
     
+    func testStaticHTMLIncludesCustomHeadersAndFooters() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: [
+                makeSymbol(id: "some-struct-id", kind: .struct, pathComponents: ["SomeStruct"]),
+            ]))
+            
+            TextFile(name: "header.html", utf8Content: """
+            <header id="custom-header">
+              <p>Some custom header</p>
+            </header>
+            """)
+            
+            TextFile(name: "footer.html", utf8Content: """
+            <footer id="custom-footer">
+              <p>Some custom footer</p>
+            </footer>
+            """)
+        }
+        
+        let fileSystem = try TestFileSystem(folders: [catalog])
+        let action = try ConvertAction(
+            documentationBundleURL: catalog.absoluteURL,
+            outOfProcessResolver: nil,
+            analyze: false,
+            outputLocation: URL(fileURLWithPath: "/output"),
+            htmlTemplateDirectory: nil,
+            emitDigest: false,
+            currentPlatforms: nil,
+            outputFileManager: fileSystem,
+            temporaryDirectory: fileSystem.uniqueTemporaryDirectory(),
+            outputFormat: .experimentalHTML,
+            experimentalEnableCustomTemplates: true
+        )
+        _ = try await action.perform(logHandle: .none)
+        
+        let data = try fileSystem.contentsOfURL(URL(fileURLWithPath: "/output/documentation/modulename/index.html"))
+        XCTAssertEqual(String(decoding: data, as: UTF8.self),  """
+        <!DOCTYPE html>
+        <html lang=en-US><head><meta charset=utf-8><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name=viewport><link href=../../reference.css rel=stylesheet><title>ModuleName</title><script src=../../navigator.js defer></script><body><header id="custom-header">
+          <p>Some custom header</p>
+        </header><header><h2>Documentation</h2><span>Language: Swift</span></header><div class=full-width-container><main><article><section id=hero class=module><hgroup><p>Framework<h1>Module<wbr>Name</h1></hgroup></section><section id=Topics><h2><a href=#Topics>Topics</a></h2><h3 id=Structures><a href=#Structures>Structures</a></h3><ul><li><a href=somestruct/index.html><code><b>Some<wbr>Struct</b></code></a></ul></section></article></main></div><footer><fieldset role=radiogroup><legend>Select a color scheme preference</legend><label><input name=color-scheme type=radio value=light>Light</label><label><input name=color-scheme type=radio value=dark>Dark</label><label><input checked name=color-scheme type=radio value=auto>Auto</label></fieldset></footer><footer id="custom-footer">
+          <p>Some custom footer</p>
+        </footer>
+        """)
+    }
+    
     #endif
 }
 

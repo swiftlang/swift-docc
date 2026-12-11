@@ -1312,27 +1312,11 @@ public struct RenderNodeTranslator: SemanticVisitor {
         
         let moduleName = context.moduleName(forModuleReference: symbol.moduleReference)
 
-        if let crossImportOverlayModule = symbol.crossImportOverlayModule {
-            node.metadata.modulesVariants = VariantCollection(defaultValue: [RenderMetadata.Module(name: crossImportOverlayModule.declaringModule, relatedModules: crossImportOverlayModule.bystanderModules)])
+        let extendedModules = symbol.crossImportOverlayModule == nil ? symbol.extendedModuleVariants : .init()
 
-        } else if let moduleVariants = VariantCollection<[RenderMetadata.Module]?>(
-            from: symbol.extendedModuleVariants,
-            transform: { (_, value) in
-                let relatedModules: [String]?
-                // Don't add the module name of extensions made in the compiled module.
-                if (value != moduleName.displayName) && (value != moduleName.symbolName) {
-                    relatedModules = [value]
-                } else {
-                    relatedModules = nil
-                }
-                return [
-                    RenderMetadata.Module(name: moduleName.displayName, relatedModules: relatedModules)
-                ]
-            }
-        ) {
-            node.metadata.modulesVariants = moduleVariants
-        } else {
-            node.metadata.modulesVariants = VariantCollection(defaultValue: [RenderMetadata.Module(name: moduleName.displayName, relatedModules: nil)])
+        node.metadata.modulesVariants = VariantCollection<[RenderMetadata.Module]?>(from: extendedModules) { extended in
+            let modules = symbol.modules(moduleName: moduleName, extendedModule: extended?.1)
+            return [RenderMetadata.Module(name: modules.name, relatedModules: modules.relatedModules)]
         }
 
         node.metadata.extendedModuleVariants = VariantCollection<String?>(from: symbol.extendedModuleVariants)

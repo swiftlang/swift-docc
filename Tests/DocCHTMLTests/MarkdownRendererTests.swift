@@ -37,6 +37,48 @@ struct MarkdownRendererTests {
     }
     
     @Test
+    func levelOneHeadingsOffsetThemselvesAndAllLaterHeadings() {
+        assert(
+            rendering: """
+            ##  A
+            ### B
+            #   C
+            ##  D 
+            ### E
+            #   F
+            ##  G
+            ### H
+            """,
+            matches: """
+            <h2 id="A">
+              <a href="#A">A</a>
+            </h2>
+            <h3 id="B">
+              <a href="#B">B</a>
+            </h3>
+            <h2 id="C">
+              <a href="#C">C</a>
+            </h2>
+            <h3 id="D">
+              <a href="#D">D</a>
+            </h3>
+            <h4 id="E">
+              <a href="#E">E</a>
+            </h4>
+            <h2 id="F">
+              <a href="#F">F</a>
+            </h2>
+            <h3 id="G">
+              <a href="#G">G</a>
+            </h3>
+            <h4 id="H">
+              <a href="#H">H</a>
+            </h4>
+            """
+        )
+    }
+    
+    @Test
     func headingsLinkToThemselves() {
         assert(
             rendering: """
@@ -47,15 +89,15 @@ struct MarkdownRendererTests {
             ### Three
             """,
             matches: """
-            <h1 id="One">
+            <h2 id="One">
               <a href="#One">One</a>
-            </h1>
-            <h2 id="Two">
-              <a href="#Two">Two</a>
             </h2>
-            <h3 id="Three">
-              <a href="#Three">Three</a>
+            <h3 id="Two">
+              <a href="#Two">Two</a>
             </h3>
+            <h4 id="Three">
+              <a href="#Three">Three</a>
+            </h4>
             """
         )
         
@@ -68,12 +110,12 @@ struct MarkdownRendererTests {
             ---
             """,
             matches: """
-            <h1 id="One">
+            <h2 id="One">
               <a href="#One">One</a>
-            </h1>
-            <h2 id="Two">
-              <a href="#Two">Two</a>
             </h2>
+            <h3 id="Two">
+              <a href="#Two">Two</a>
+            </h3>
             """
         )
     }
@@ -89,21 +131,45 @@ struct MarkdownRendererTests {
             ### `Three`
             """,
             matches: """
-            <h1 id="One">
+            <h2 id="One">
               <a href="#One">
                 <em>One</em>
               </a>
-            </h1>
-            <h2 id="Two">
+            </h2>
+            <h3 id="Two">
               <a href="#Two">
                 <strong>Two</strong>
               </a>
-            </h2>
-            <h3 id="Three">
+            </h3>
+            <h4 id="Three">
               <a href="#Three">
                 <code>Three</code>
               </a>
-            </h3>
+            </h4>
+            """
+        )
+    }
+    
+    @Test
+    func wordBreaksInlineCodeWithoutWhitespace() {
+        assert(
+            rendering: "`SomeClassName`",
+            matches: """
+            <p>
+              <code>
+                Some<wbr>Class<wbr>Name
+              </code>
+            </p>
+            """
+        )
+        
+        // Should not word break
+        assert(
+            rendering: "`command --flag --other-flag`",
+            matches: """
+            <p>
+              <code>command --flag --other-flag</code>
+            </p>
             """
         )
     }
@@ -483,10 +549,10 @@ struct MarkdownRendererTests {
             @TabNavigator {
                 @Tab("First") {}
             }
-            @TabNavigator {            
+            @TabNavigator {
                 @Tab("First") {}
             }
-            @TabNavigator {  
+            @TabNavigator {
                 @Tab("First") {}
             }
             """,
@@ -531,9 +597,8 @@ struct MarkdownRendererTests {
             matches: """
             <figure>
               <picture>
-                <source media="(prefers-color-scheme: light)" srcset="../../../test_source@2x.png">
                 <source media="(prefers-color-scheme: dark)" srcset="../../../test_source~dark@2x.png">
-                <img alt="This is some alt text" decoding="async" loading="lazy">
+                <img alt="This is some alt text" decoding="async" loading="lazy" src="../../../test_source@2x.png">
               </picture>
               <figcaption>
                 This is the <strong>caption</strong>.
@@ -549,9 +614,8 @@ struct MarkdownRendererTests {
             directiveToReturn: RenderableDirective.image(source: "test_source", alt: "This is some alt text", caption: []),
             matches: """
             <picture>
-              <source media="(prefers-color-scheme: light)" srcset="../../../test_source@2x.png">
               <source media="(prefers-color-scheme: dark)" srcset="../../../test_source~dark@2x.png">
-              <img alt="This is some alt text" decoding="async" loading="lazy">
+              <img alt="This is some alt text" decoding="async" loading="lazy" src="../../../test_source@2x.png">
             </picture>
             """)
         
@@ -563,9 +627,8 @@ struct MarkdownRendererTests {
             directiveToReturn: .image(source: "test_source", alt: "This is some alt text", caption: [Paragraph([])]),
             matches: """
             <picture>
-              <source media="(prefers-color-scheme: light)" srcset="../../../test_source@2x.png">
               <source media="(prefers-color-scheme: dark)" srcset="../../../test_source~dark@2x.png">
-              <img alt="This is some alt text" decoding="async" loading="lazy">
+              <img alt="This is some alt text" decoding="async" loading="lazy" src="../../../test_source@2x.png">
             </picture>
             """)
     }
@@ -911,9 +974,8 @@ struct MarkdownRendererTests {
             ]),
             matches: """
             <picture>
-              <source media="(prefers-color-scheme: light)" srcset="../../../images/com.test.example/some-image.png">
               <source media="(prefers-color-scheme: dark)" srcset="../../../images/com.test.example/some-image~dark.png">
-              <img alt="Some alt text" decoding="async" loading="lazy">
+              <img alt="Some alt text" decoding="async" loading="lazy" src="../../../images/com.test.example/some-image.png">
             </picture>
             """
         )
@@ -933,9 +995,8 @@ struct MarkdownRendererTests {
             ]),
             matches: """
             <picture>
-              <source media="(prefers-color-scheme: light)" srcset="../../../images/com.test.example/some-image@2x.png 2x, ../../../images/com.test.example/some-image.png 1x">
               <source media="(prefers-color-scheme: dark)" srcset="../../../images/com.test.example/some-image~dark@2x.png 2x, ../../../images/com.test.example/some-image~dark.png 1x">
-              <img alt="Some alt text" decoding="async" loading="lazy">
+              <img alt="Some alt text" decoding="async" loading="lazy" srcset="../../../images/com.test.example/some-image@2x.png 2x, ../../../images/com.test.example/some-image.png 1x">
             </picture>
             """
         )
