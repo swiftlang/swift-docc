@@ -173,7 +173,7 @@ article > section:first-of-type:not(#hero) + section
 
 hr {
   max-width: 820px;
-  margin: 0 auto;
+  margin: 1.6em auto 8.5px;
   
   @media only screen and (max-width: 1250px) {
     max-width: 660px;
@@ -220,6 +220,15 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 400;
   margin-top: 1.6em;
 }
+/* Smaller margin for empty heading */
+h2+h2, h2+h3,
+h3+h3, h3+h4,
+h4+h4, h4+h5,
+h5+h5, h5+h6,
+h6 {
+  margin-top: 0.8em;
+}
+
 h4, h5, h6 {
   font-weight: 600;
 }
@@ -516,7 +525,7 @@ h1, h2, h3, h4, h5, h6 {
   background-size: var(--icon-size) var(--icon-size);
 }
 
-section >:first-child {
+section > :first-child {
   margin-top: 0;
 }
 
@@ -612,15 +621,18 @@ pre.markdown {
 pre, aside {
     margin-top: 2.1em;
 }
-pre+:not(:last-child), aside:not(:last-child) {
+pre+p, aside+p {
+    margin-top: 1.6em;
+}
+pre:not(:last-child), aside:not(:last-child) {
   margin-bottom: 1.6em;
 }
 
-p, li, dd {
+p, li, dd, hr {
   font-size: 17px;
   line-height: 25px;
 }
-p, li {  
+p, li {
   margin-top: 0.8em;
 }
 
