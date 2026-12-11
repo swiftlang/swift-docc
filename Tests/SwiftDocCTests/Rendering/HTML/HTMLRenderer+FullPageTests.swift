@@ -40,6 +40,8 @@ struct HTMLRenderFullPageTests {
           <head>
             <meta charset="utf-8">
             <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport">
+            <link href="../../../../favicon.ico" rel="icon">
+            <link href="../../../../favicon.svg" rel="mask-icon" color="#333333">
             <link href="../../../../reference.css" rel="stylesheet">
             <title>Some title</title>
             <script src="../../../../navigator.js" defer></script>
@@ -104,6 +106,8 @@ struct HTMLRenderFullPageTests {
           <head>
             <meta charset="utf-8">
             <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport">
+            <link href="../../../../favicon.ico" rel="icon">
+            <link href="../../../../favicon.svg" rel="mask-icon" color="#333333">
             <link href="../../../../reference.css" rel="stylesheet">
             <title>Some title</title>
             <script src="../../../../navigator.js" defer></script>
@@ -177,6 +181,8 @@ struct HTMLRenderFullPageTests {
               <head>
                 <meta charset="utf-8">
                 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport">
+                <link href="../../../../favicon.ico" rel="icon">
+                <link href="../../../../favicon.svg" rel="mask-icon" color="#333333">
                 <link href="../../../../reference.css" rel="stylesheet">
                 <title>Some title</title>
                 <script src="../../../../navigator.js" defer></script>

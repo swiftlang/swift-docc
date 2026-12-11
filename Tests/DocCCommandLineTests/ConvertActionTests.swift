@@ -2952,14 +2952,46 @@ class ConvertActionTests: XCTestCase {
         let data = try fileSystem.contentsOfURL(URL(fileURLWithPath: "/output/documentation/modulename/index.html"))
         XCTAssertEqual(String(decoding: data, as: UTF8.self),  """
         <!DOCTYPE html>
-        <html lang=en-US><head><meta charset=utf-8><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name=viewport><link href=../../reference.css rel=stylesheet><title>ModuleName</title><script src=../../navigator.js defer></script><body><header id="custom-header">
+        <html lang=en-US><head><meta charset=utf-8><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name=viewport><link href=../../favicon.ico rel=icon><link href=../../favicon.svg rel=mask-icon color=#333333><link href=../../reference.css rel=stylesheet><title>ModuleName</title><script src=../../navigator.js defer></script><body><header id="custom-header">
           <p>Some custom header</p>
         </header><header><h2>Documentation</h2><span>Language: Swift</span></header><div class=full-width-container><main><article><section id=hero class=module><hgroup><p>Framework<h1>Module<wbr>Name</h1></hgroup></section><section id=Topics><h2><a href=#Topics>Topics</a></h2><h3 id=Structures><a href=#Structures>Structures</a></h3><ul><li><a href=somestruct/index.html><code><b>Some<wbr>Struct</b></code></a></ul></section></article></main></div><footer><fieldset role=radiogroup><legend>Select a color scheme preference</legend><label><input name=color-scheme type=radio value=light>Light</label><label><input name=color-scheme type=radio value=dark>Dark</label><label><input checked name=color-scheme type=radio value=auto>Auto</label></fieldset></footer><footer id="custom-footer">
           <p>Some custom footer</p>
         </footer>
         """)
     }
-    
+
+    func testStaticHTMLOutputIncludesDefaultFaviconFiles() async throws {
+        
+        func convertToStaticHTML(_ catalog: Folder) async throws -> TestFileSystem {
+            let fileSystem = try TestFileSystem(folders: [catalog])
+            let action = try ConvertAction(
+                documentationBundleURL: catalog.absoluteURL,
+                outOfProcessResolver: nil,
+                analyze: false,
+                outputLocation: URL(fileURLWithPath: "/output"),
+                htmlTemplateDirectory: nil,
+                emitDigest: false,
+                currentPlatforms: nil,
+                outputFileManager: fileSystem,
+                temporaryDirectory: fileSystem.uniqueTemporaryDirectory(),
+                outputFormat: .experimentalHTML
+            )
+            _ = try await action.perform(logHandle: .none)
+            return fileSystem
+        }
+
+        let catalog = Folder(name: "unit-test.docc", content: [
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: [
+                makeSymbol(id: "some-struct-id", kind: .struct, pathComponents: ["SomeStruct"]),
+            ])),
+        ])
+
+        let fileSystem = try await convertToStaticHTML(catalog)
+
+        XCTAssertTrue(fileSystem.fileExists(atPath: "/output/favicon.ico"), "The default favicon.ico file wasn't written to the output.")
+        XCTAssertTrue(fileSystem.fileExists(atPath: "/output/favicon.svg"), "The default favicon.svg file wasn't written to the output.")
+    }
+
     #endif
 }
 
