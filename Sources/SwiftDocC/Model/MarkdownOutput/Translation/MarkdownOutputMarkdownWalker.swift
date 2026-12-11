@@ -239,7 +239,16 @@ extension MarkdownOutputMarkupWalker {
         var linkListAbstract: (any Markup)?
                 
         if isRenderingLinkList {
-            linkListAbstract = (doc.semantic as? Symbol)?.abstract
+            var abstract: [any InlineMarkup] = []
+            if let fromSymbol = symbol.abstract?.inlineChildren {
+                abstract.append(contentsOf: fromSymbol)
+            }
+            
+            if symbol.consolidatedAvailability.firstValue?.isDeprecated == true || symbol.deprecatedSummaryVariants[.swift] != nil {
+                abstract.append(Text(" (Deprecated)"))
+            }
+            
+            linkListAbstract = Paragraph(abstract)
             if let fragments = symbol.subHeadingVariants[.swift] ?? symbol.declaration.mainRenderFragments()?.declarationFragments {
                 linkTitle = fragments
                     .map { $0.spelling }
