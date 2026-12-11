@@ -339,7 +339,7 @@ public struct RenderNodeTranslator: SemanticVisitor {
         
     // Visits a container and expects the elements to be block level elements
     public mutating func visitMarkupContainer(_ markupContainer: MarkupContainer) -> (any RenderTree)? {
-        var contentCompiler = RenderContentCompiler(context: context, identifier: identifier)
+        var contentCompiler = makeContentCompiler()
         let content = markupContainer.elements.reduce(into: [], { result, item in result.append(contentsOf: contentCompiler.visit(item))}) as! [RenderBlockContent]
         collectedTopicReferences.append(contentsOf: contentCompiler.collectedTopicReferences)
         // Copy all the image references found in the markup container.
@@ -351,18 +351,29 @@ public struct RenderNodeTranslator: SemanticVisitor {
     
     // Visits a collection of inline markup elements.
     public mutating func visitMarkup(_ markup: [any Markup]) -> (any RenderTree)? {
-        var contentCompiler = RenderContentCompiler(context: context, identifier: identifier)
+        var contentCompiler = makeContentCompiler()
         let content = markup.reduce(into: [], { result, item in result.append(contentsOf: contentCompiler.visit(item))}) as! [RenderInlineContent]
         collectedTopicReferences.append(contentsOf: contentCompiler.collectedTopicReferences)
         // Copy all the image references.
         imageReferences.merge(contentCompiler.imageReferences) { (_, new) in new }
         videoReferences.merge(contentCompiler.videoReferences) { (_, new) in new }
+        linkReferences.merge(contentCompiler.linkReferences) { (_, new) in new }
         return content
     }
 
     // Visits a single inline markup element.
     public mutating func visitMarkup(_ markup: any Markup) -> (any RenderTree)? {
         return visitMarkup(Array(markup.children))
+    }
+    
+    /// Creates a content compiler that starts from the external links that the page has already collected.
+    ///
+    /// A content compiler gives a link to an external URL that it has already seen an overriding title, so that each link displays its own title.
+    /// Starting from the page's link references means that this also applies when the links are in separate markup containers or in the abstract.
+    private func makeContentCompiler() -> RenderContentCompiler {
+        var contentCompiler = RenderContentCompiler(context: context, identifier: identifier)
+        contentCompiler.linkReferences = linkReferences
+        return contentCompiler
     }
     
     private func firstTutorial(ofTechnology technology: ResolvedTopicReference) -> (reference: ResolvedTopicReference, kind: DocumentationNode.Kind)? {
