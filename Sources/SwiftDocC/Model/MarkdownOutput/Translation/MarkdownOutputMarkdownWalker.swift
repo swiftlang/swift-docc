@@ -243,12 +243,8 @@ extension MarkdownOutputMarkupWalker {
             if let fromSymbol = symbol.abstract?.inlineChildren {
                 abstract.append(contentsOf: fromSymbol)
             }
-            let inlineMessage = symbol.deprecatedSummaryVariants[.swift]?.content.first as? Paragraph
-            if let inlineMessage {
-                abstract.append(Text(" (Deprecated: "))
-                abstract.append(contentsOf: inlineMessage.inlineChildren)
-                abstract.append(Text(")"))
-            } else if symbol.consolidatedAvailability.firstValue?.isDeprecated == true {
+            
+            if symbol.consolidatedAvailability.firstValue?.isDeprecated == true || symbol.deprecatedSummaryVariants[.swift] != nil {
                 abstract.append(Text(" (Deprecated)"))
             }
             

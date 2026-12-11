@@ -484,9 +484,9 @@ struct MarkdownOutputTests {
         ])
         
         let (node, _) = try await markdownOutput(catalog: catalog, path: "Links")
-        #expect(node.markdown.contains("One. (Deprecated: Use something else instead)"))
+        #expect(node.markdown.contains("One. (Deprecated)"))
         #expect(node.markdown.contains("Two. (Deprecated)"))
-        #expect(node.markdown.contains("Three. (Deprecated: Use [`UndeprecatedSymbol`](/documentation/MarkdownOutput/UndeprecatedSymbol)"))
+        #expect(node.markdown.contains("Three. (Deprecated)"))
     }
     
     @Test
