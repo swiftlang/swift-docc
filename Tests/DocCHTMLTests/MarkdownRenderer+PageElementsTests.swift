@@ -85,10 +85,10 @@ struct MarkdownRenderer_PageElementsTests {
             <nav id="breadcrumbs">
               <ul>
                 <li>
-                  <a href="../../index.html">ModuleName</a>
+                  <a href="../..">ModuleName</a>
                 </li>
                 <li>
-                  <a href="../index.html">
+                  <a href="..">
                     <span class="swift-only">Something</span>
                     <span class="occ-only">TLASomething</span>
                   </a>
@@ -103,10 +103,10 @@ struct MarkdownRenderer_PageElementsTests {
             currentPageDeprecatedBreadcrumbs.assertMatches(prettyFormatted: true, expected: """
             <ul>
               <li>
-                <a href="../../index.html">ModuleName</a>
+                <a href="../..">ModuleName</a>
               </li>
               <li>
-                <a href="../index.html">Something</a>
+                <a href="..">Something</a>
               </li>
               <li class="deprecated-badge">
                 ThisPage
@@ -122,10 +122,10 @@ struct MarkdownRenderer_PageElementsTests {
             <nav id="breadcrumbs">
               <ul>
                 <li>
-                  <a href="../../index.html">ModuleName</a>
+                  <a href="../..">ModuleName</a>
                 </li>
                 <li>
-                  <a href="../index.html">
+                  <a href="..">
                     <span class="swift-only">Something</span>
                     <span class="occ-only">TLASomething</span>
                   </a>
@@ -140,10 +140,10 @@ struct MarkdownRenderer_PageElementsTests {
             currentPageBetaBreadcrumbs.assertMatches(prettyFormatted: true, expected: """
             <ul>
               <li>
-                <a href="../../index.html">ModuleName</a>
+                <a href="../..">ModuleName</a>
               </li>
               <li>
-                <a href="../index.html">Something</a>
+                <a href="..">Something</a>
               </li>
               <li class="beta-badge">
                 ThisPage
@@ -273,21 +273,21 @@ struct MarkdownRenderer_PageElementsTests {
     func renderingGroupedSectionWithDeprecatedAndBetaItems(goal: RenderGoal) {
         let elements = [
             LinkedElement(
-                path: "documentation/ModuleName/Deprecated/index.html".lowercased(),
+                path: "documentation/ModuleName/Deprecated".lowercased(),
                 names: .single(.symbol("Deprecated")),
                 subheadings: .single(.symbol([.init(text: "Deprecated", kind: .identifier)])),
                 abstract: nil,
                 isDeprecated: true
             ),
             LinkedElement(
-                path: "documentation/ModuleName/Beta/index.html".lowercased(),
+                path: "documentation/ModuleName/Beta".lowercased(),
                 names: .single(.symbol("Beta")),
                 subheadings: .single(.symbol([.init(text: "Beta", kind: .identifier)])),
                 abstract: nil,
                 isBeta: true
             ),
             LinkedElement(
-                path: "documentation/ModuleName/Both/index.html".lowercased(),
+                path: "documentation/ModuleName/Both".lowercased(),
                 names: .single(.symbol("Both")),
                 subheadings: .single(.symbol([.init(text: "Both", kind: .identifier)])),
                 abstract: Paragraph([Text("When a symbol is both deprecated and in beta the deprecation takes precedence")]),
@@ -296,7 +296,7 @@ struct MarkdownRenderer_PageElementsTests {
                 isBeta: true
             ),
             LinkedElement(
-                path: "documentation/ModuleName/Neither/index.html".lowercased(),
+                path: "documentation/ModuleName/Neither".lowercased(),
                 names: .single(.symbol("Neither")),
                 subheadings: .single(.symbol([.init(text: "Neither", kind: .identifier)])),
                 abstract: Paragraph([Text("This symbol is neither deprecated not in beta")])
@@ -307,10 +307,10 @@ struct MarkdownRenderer_PageElementsTests {
             var renderer = makeRenderer(goal: goal, elementsToReturn: elements)
             let group = renderer.groupedSection(named: "Section name", groups: [.swift: [
                 .init(title: "Group name", content: [Paragraph([Text("Some group content")])], references: [
-                    "documentation/modulename/deprecated/index.html",
-                    "documentation/modulename/beta/index.html",
-                    "documentation/modulename/both/index.html",
-                    "documentation/modulename/neither/index.html",
+                    "documentation/modulename/deprecated",
+                    "documentation/modulename/beta",
+                    "documentation/modulename/both",
+                    "documentation/modulename/neither",
                 ])
             ]])
             switch goal {
@@ -326,21 +326,21 @@ struct MarkdownRenderer_PageElementsTests {
                   <p>Some group content</p>
                   <ul>
                     <li class="deprecated-badge">
-                      <a href="../../deprecated/index.html">
+                      <a href="../../deprecated">
                         <code>
                           <b>Deprecated</b>
                         </code>
                       </a>
                     </li>
                     <li class="beta-badge">
-                      <a href="../../beta/index.html">
+                      <a href="../../beta">
                         <code>
                           <b>Beta</b>
                         </code>
                       </a>
                     </li>
                     <li class="deprecated-badge">
-                      <a href="../../both/index.html">
+                      <a href="../../both">
                         <code>
                           <b>Both</b>
                         </code>
@@ -348,7 +348,7 @@ struct MarkdownRenderer_PageElementsTests {
                       <p>When a symbol is both deprecated and in beta the deprecation takes precedence</p>
                     </li>
                     <li>
-                      <a href="../../neither/index.html">
+                      <a href="../../neither">
                         <code>
                           <b>Neither</b>
                         </code>
@@ -365,23 +365,23 @@ struct MarkdownRenderer_PageElementsTests {
                 <p>Some group content</p>
                 <ul>
                   <li class="deprecated-badge">
-                    <a href="../../deprecated/index.html">
+                    <a href="../../deprecated">
                       <code>Deprecated</code>
                     </a>
                   </li>
                   <li class="beta-badge">
-                    <a href="../../beta/index.html">
+                    <a href="../../beta">
                       <code>Beta</code>
                     </a>
                   </li>
                   <li class="deprecated-badge">
-                    <a href="../../both/index.html">
+                    <a href="../../both">
                       <code>Both</code>
                     </a>
                     <p>When a symbol is both deprecated and in beta the deprecation takes precedence</p>
                   </li>
                   <li>
-                    <a href="../../neither/index.html">
+                    <a href="../../neither">
                       <code>Neither</code>
                     </a>
                     <p>This symbol is neither deprecated not in beta</p>
