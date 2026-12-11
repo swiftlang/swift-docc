@@ -340,9 +340,11 @@ struct HTMLRenderingTests {
                 makeSymbol(id: "protocol-id",     kind: .protocol, pathComponents: ["SomeProtocol"]),
                 makeSymbol(id: "requirement-id",  kind: .method,   pathComponents: ["SomeProtocol", "doSomething()"]),
                 makeSymbol(id: "default-impl-id", kind: .method,   pathComponents: ["SomeProtocol", "doSomething()"], docComment: "Some documentation"),
+                makeSymbol(id: "other-default-impl-id", kind: .method, pathComponents: ["SomeProtocol", "doSomething()"], docComment: "Other documentation"),
             ], relationships: [
                 .init("requirement-id",  .requirementOf,           "protocol-id"),
                 .init("default-impl-id", .defaultImplementationOf, "requirement-id"),
+                .init("other-default-impl-id", .defaultImplementationOf, "requirement-id"),
             ]))
         }
         
@@ -370,6 +372,9 @@ struct HTMLRenderingTests {
                 do<wbr>Something()
               </h1>
             </hgroup>
+            <p class="requirement-label">
+              <strong>Required</strong> Default implementations provided.
+            </p>
           </section>
           <section id="Default-implementations">
             <h2>
@@ -380,6 +385,16 @@ struct HTMLRenderingTests {
             </h3>
             <ul>
               <li>
+                <a href="../dosomething()-23op1/index.html">
+                  <code>
+                    <b>
+                      do<wbr>Something()
+                    </b>
+                  </code>
+                </a>
+                <p>Other documentation</p>
+              </li>
+              <li>
                 <a href="../dosomething()-88gib/index.html">
                   <code>
                     <b>
@@ -388,6 +403,50 @@ struct HTMLRenderingTests {
                   </code>
                 </a>
                 <p>Some documentation</p>
+              </li>
+            </ul>
+          </section>
+        </article>
+        """)
+        
+        let protocolHtml = try prettyHTMLString(symbolID: "protocol-id", in: context)
+        #expect(protocolHtml == """
+        <article>
+          <section>
+            <nav id="breadcrumbs">
+              <ul>
+                <li>
+                  <a href="../index.html">ModuleName</a>
+                </li>
+                <li>SomeProtocol</li>
+              </ul>
+            </nav>
+            <hgroup>
+              <p>Protocol</p>
+              <h1>
+                Some<wbr>Protocol
+              </h1>
+            </hgroup>
+          </section>
+          <section id="Topics">
+            <h2>
+              <a href="#Topics">Topics</a>
+            </h2>
+            <h3 id="Instance-methods">
+              <a href="#Instance-methods">Instance methods</a>
+            </h3>
+            <ul>
+              <li>
+                <a href="dosomething()/index.html">
+                  <code>
+                    <b>
+                      do<wbr>Something()
+                    </b>
+                  </code>
+                </a>
+                <p class="requirement-label">
+                  <strong>Required</strong> Default implementations provided.
+                </p>
               </li>
             </ul>
           </section>

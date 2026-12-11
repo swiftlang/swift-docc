@@ -47,8 +47,20 @@ package struct LinkedElement {
     package var isDeprecated: Bool
     /// A Boolean value that indicates whether the linked element is in beta, for display as a "Beta" badge when the element is referenced in either a Topics section or See Also section.
     package var isBeta: Bool
+    /// The text that labels the linked element as a required protocol requirement—to be displayed in a Topics section—or an empty array if the linked element isn't a required protocol requirement.
+    ///
+    /// For example: "**Required** Default implementations provided."
+    package var requirementLabel: [any InlineMarkup]
 
-    package init(path: String, names: Names, subheadings: Subheadings, abstract: Paragraph?, isDeprecated: Bool = false, isBeta: Bool = false) {
+    package init(
+        path: String,
+        names: Names,
+        subheadings: Subheadings,
+        abstract: Paragraph?,
+        isDeprecated: Bool = false,
+        isBeta: Bool = false,
+        requirementLabel: [any InlineMarkup] = []
+    ) {
         assert(path.first != "/")
         self.path = path
         self.names = names
@@ -56,6 +68,7 @@ package struct LinkedElement {
         self.abstract = abstract
         self.isDeprecated = isDeprecated
         self.isBeta = isBeta
+        self.requirementLabel = requirementLabel
     }
     
     /// The single name or language-specific names to use when referring to a linked element in inline content.

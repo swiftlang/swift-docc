@@ -1451,6 +1451,18 @@ figcaption {
         flex-basis: 100%;
     }
 }
+
+/* The requirement label in the declaration section at the top of a symbol page */
+section:first-of-type > p.requirement-label {
+    font-size: 17px;
+    margin-top: 40px;
+}
+
+/* The requirement label on a topic reference in a topic section */
+.requirement-label {
+    font-size: 0.8em;
+    margin-top: 4px;
+}
 """.utf8))
     
     // MARK: Scripts
