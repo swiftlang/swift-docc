@@ -60,7 +60,7 @@
     ],
     "remoteSource" : {
       "fileName" : "HTMLRenderer.swift",
-      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/SwiftDocC\/Model\/Rendering\/HTML\/HTMLRenderer.swift#L177"
+      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/SwiftDocC\/Model\/Rendering\/HTML\/HTMLRenderer.swift#L194"
     },
     "role" : "symbol",
     "roleHeading" : "Instance Property",
