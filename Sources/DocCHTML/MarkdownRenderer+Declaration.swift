@@ -60,7 +60,7 @@ package extension MarkdownRenderer {
         case .text:
             return consume text
             
-        case .link(usr: let usr):
+        case .type(let usr), .attribute(let usr):
             guard let usr, let reference = linkProvider.pathForSymbolID(usr) else {
                 fallthrough
             }
@@ -68,7 +68,7 @@ package extension MarkdownRenderer {
             return a(.class(fragment.kind.htmlClassName), .href(path(to: reference))) {
                 text
             }
-        case .keyword, .attribute, .number, .string, .internalParameter:
+        case .keyword, .number, .string, .internalParameter:
             // The declaration element is expected to scroll, so individual fragments don't need to contain explicit word breaks.
             return span(attributes: [.class(fragment.kind.htmlClassName)], contents: [consume text])
         }
@@ -101,18 +101,19 @@ private enum DeclarationFormatter {
         /// The SymbolKit kinds `identifier`, `externalParameter`, `genericParameter`, and `text` don't have a custom syntax highlighting color.
         /// To avoid creating unnecessary `<span class="identifier"></span>` (and similar) elements that have no visual impact on the page, these SymbolKit fragment kinds are all mapped to `text`.
         enum Kind: Equatable {
-            case link(usr: String?)
+            case type(usr: String?)
+            case attribute(usr: String?)
             case text
-            case keyword, attribute, number, string, internalParameter
+            case keyword, number, string, internalParameter
             
             init(_ symbolFragment: MarkdownRenderer.DeclarationFragment) {
                 self = switch symbolFragment.kind {
                     case .keyword:           .keyword
-                    case .attribute:         .attribute
+                    case .attribute:         .attribute(usr: symbolFragment.preciseIdentifier)
                     case .numberLiteral:     .number
                     case .stringLiteral:     .string
                     case .internalParameter: .internalParameter
-                    case .typeIdentifier:    .link(usr: symbolFragment.preciseIdentifier)
+                    case .typeIdentifier:    .type(usr: symbolFragment.preciseIdentifier)
                     // Map any fragment that doesn't have a custom syntax highlighting color to "text".
                     default: .text
                 }
@@ -121,7 +122,7 @@ private enum DeclarationFormatter {
             /// The class name used to syntax highlight the text in the HTML declaration.
             var htmlClassName: String {
                 switch self {
-                    case .link:              "typeIdentifier"
+                    case .type:              "typeIdentifier"
                     case .text:              fatalError("The caller is responsible for checking that the kind isn't `text` before calling `htmlClassName`")
                     case .keyword:           "keyword"
                     case .attribute:         "attribute"
@@ -134,7 +135,7 @@ private enum DeclarationFormatter {
             /// Checks if two kinds are the same _without_ comparing the USR String for `link` kinds.
             static func == (lhs: Self, rhs: Self) -> Bool {
                 switch (lhs, rhs) {
-                    case (.link, .link),
+                    case (.type, .type),
                          (.text, .text),
                          (.keyword, .keyword),
                          (.attribute, .attribute),
@@ -144,9 +145,18 @@ private enum DeclarationFormatter {
                     default: false
                 }
             }
+            
+            var usr: String? {
+                switch self {
+                    case .type(let usr), .attribute(let usr):
+                        usr
+                    case .text, .keyword, .number, .string, .internalParameter:
+                        nil
+                }
+            }
         }
         /// The kind of this fragment.
-        let kind: Kind
+        var kind: Kind
         /// The text of this fragment.
         var text: Substring
     }
@@ -203,6 +213,24 @@ private enum DeclarationFormatter {
                 }
                 
                 if buffer[elementCount - 1].kind == kind {
+                    if let nextUSR = next.preciseIdentifier {
+                        switch buffer[elementCount - 1].kind {
+                        case .attribute(let usr?), .type(let usr?):
+                            if usr == nextUSR {
+                                // If both fragments have the same USR we can safely join there text.
+                                break
+                            } else {
+                                // If the successive fragments have different USRs we need to keep them separate
+                                append(Fragment(kind: kind, text: next.spelling[...]))
+                                continue
+                            }
+                        case .attribute(nil), .type(nil):
+                            // Replace the kind with the one that has the USR
+                            buffer[elementCount - 1].kind = kind
+                        default:
+                            break
+                        }
+                    }
                     // Join fragments that display the same.
                     buffer[elementCount - 1].text.append(contentsOf: next.spelling)
                 } else {
@@ -244,7 +272,7 @@ private enum DeclarationFormatter {
             
             // Attributes such as `nonisolated`, `@MainActor`, `@frozen`, `@peer(...)`, or `@freestanding(...)` are placed on their own line.
             // We have found the end of the list of attributes when we encounter the first keyword (for example `func`, `struct`, or `macro`.
-            if fragments[index].kind == .attribute,
+            if case .attribute = fragments[index].kind,
                let firstKeywordIndex = fragments.firstIndex(where: { $0.kind == .keyword })
             {
                 fragments[firstKeywordIndex - 1].text.replaceTrailingSpacesWithNewline()
