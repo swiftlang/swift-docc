@@ -1686,12 +1686,28 @@ figcaption {
     package static let quickNavigationScript = File(filename: "quick-navigation.js", data: Data(#"""
 // Adds a dialog for searching the documentation pages.
 (() => {
+  const script = document.currentScript;
+  const indexURL = new URL("index/index.json", script.src);
+
   const dialog = document.createElement("dialog");
   dialog.id = "quick-navigation";
   dialog.setAttribute("aria-label", "Quick Navigation");
   dialog.innerHTML = `<input type="text" aria-label="Search" placeholder="Search" autocomplete="off" spellcheck="false">`;
   document.body.append(dialog);
   const input = dialog.querySelector("input");
+
+  // MARK: Pages
+
+  // The pages load the first time the dialog opens.
+  let loading;
+  async function loadPages() {
+    const index = await fetch(indexURL).then((response) => response.ok ? response.json() : null).catch(() => null);
+    const languages = index?.interfaceLanguages ?? {};
+    // The index has the top-level pages (the modules) of each language, like "swift" and "occ".
+    // Like the navigator, use the Swift pages, or else the first language that has any.
+    const modules = languages.swift?.length ? languages.swift : Object.values(languages).find((modules) => modules.length) ?? [];
+    return modules;
+  }
 
   // The Escape key closes the dialog. So does a click outside of it.
   dialog.addEventListener("click", (event) => {
@@ -1704,6 +1720,7 @@ figcaption {
   document.addEventListener("keydown", (event) => {
     if (event.metaKey && event.shiftKey && event.key.toLowerCase() === "o" && !dialog.open) {
       event.preventDefault();
+      loading ??= loadPages();
       dialog.showModal();
       // The dialog keeps the previous search, so select it to let the reader replace it by typing.
       input.select();
