@@ -1186,7 +1186,31 @@ struct MarkdownOutputTests {
         #expect(node.markdown.contains(expectedReturn))
         #expect(node.markdown.contains(expectedDiscussion))
     }
-    
+
+    @Test
+    func doxygenNoteNotStartingWithParagraphHasLabelParagraph() async throws {
+        // When `@note` is alone on its line, the note's content starts with the list, not a paragraph.
+        let catalog = catalog(files: [
+            JSONFile(name: "MarkdownOutput.symbols.json", content: makeSymbolGraph(moduleName: "MarkdownOutput", symbols: [
+                makeSymbol(id: "doxygen-function-id", kind: .func, pathComponents: ["doxygenFunction()"], docComment: """
+                    Abstract.
+
+                    @note
+                    - First item.
+                    - Second item.
+                    """)
+            ]))
+        ])
+
+        let (node, _) = try await markdownOutput(catalog: catalog, path: "doxygenFunction()")
+        #expect(node.markdown.contains("""
+            > Note:
+            >
+            > - First item.
+            > - Second item.
+            """))
+    }
+
     // MARK: - Automatic curation
 
     // The render JSON equivalent of this test is `AutomaticCurationTests.testAutomaticTopicsGenerationForSameModuleTypes`,
