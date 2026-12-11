@@ -282,6 +282,10 @@ extension MarkdownOutputSemanticVisitor {
             markdownWalker.visit(BlockQuote(blocks))
         }
                 
+        // HTTP endpoint
+
+        visit(httpEndpointSection: symbol.httpEndpointSection)
+
         // Parameters
         
         if let parametersSection = symbol.parametersSection, parametersSection.parameters.isEmpty == false {
@@ -292,7 +296,18 @@ extension MarkdownOutputSemanticVisitor {
             }
         }
         
+        // REST and property list sections, in the same order as `RenderNodeTranslator.visitSymbol(_:)`
+
+        visit(httpParametersSection: symbol.httpParametersSection)
+        visit(httpBodySection: symbol.httpBodySection)
+        visit(httpResponsesSection: symbol.httpResponsesSection)
+        visitPropertyListDetails(of: symbol)
+        visit(possibleValuesSection: symbol.possibleValuesSection)
+        visit(dictionaryKeysSection: symbol.dictionaryKeysSection)
+        visit(attributes: symbol.attributesVariants.firstValue)
+
         markdownWalker.visit(section: symbol.returnsSection)
+        visitMentionedIn()
         
         markdownWalker.visit(section: symbol.discussion, addingHeading: symbol.kind.identifier.swiftSymbolCouldHaveChildren ? "Overview" : "Discussion")
         
@@ -352,7 +367,7 @@ extension MarkdownOutputSemanticVisitor {
                     
                     // Add the relationship to the markdown
                     markdownWalker.startNewParagraphIfRequired()
-                    let link = Link(destination: resolved.path, title: resolved.lastPathComponent, [InlineCode(resolved.lastPathComponent)])
+                    let link = Link(destination: resolved.markdownOutputLinkDestination, title: resolved.lastPathComponent, [InlineCode(resolved.lastPathComponent)])
                     markdownWalker.defaultVisit(link)
                     
                 case .failure:
@@ -364,9 +379,367 @@ extension MarkdownOutputSemanticVisitor {
                 }
             }
         }
-        // TODO: add support for missing sections rdar://166124742
         return MarkdownOutputNode(metadata: metadata, markdown: markdownWalker.markdown)
         
+    }
+}
+
+// MARK: REST and property list symbol sections
+
+private extension MarkdownOutputSemanticVisitor {
+
+    /// Adds the "URL" and "Sandbox URL" sections, matching ``HTTPEndpointSectionTranslator``.
+    mutating func visit(httpEndpointSection section: HTTPEndpointSection?) {
+        guard let endpoint = section?.endpoint else { return }
+
+        func endpointText(baseURL: URL) -> String {
+            "\(endpoint.method) \(baseURL.absoluteString.appendingTrailingSlash)\(endpoint.path.removingLeadingSlash)"
+        }
+
+        markdownWalker.visit(Heading(level: 2, Text("URL")))
+        markdownWalker.visit(CodeBlock(endpointText(baseURL: endpoint.baseURL)))
+
+        if let sandboxURL = endpoint.sandboxURL {
+            markdownWalker.visit(Heading(level: 2, Text("Sandbox URL")))
+            markdownWalker.visit(CodeBlock(endpointText(baseURL: sandboxURL)))
+        }
+    }
+
+    /// Adds a section for each source of HTTP parameters, matching ``HTTPParametersSectionTranslator``.
+    mutating func visit(httpParametersSection section: HTTPParametersSection?) {
+        guard let section else { return }
+
+        for source in [RESTParameterSource.path, .query, .cookie, .header] {
+            // Filter out parameters that aren't backed by a symbol or have a different source
+            let parameters = section.parameters.filter { $0.symbol != nil && $0.source == source.rawValue }
+            guard !parameters.isEmpty else { continue }
+
+            markdownWalker.visit(Heading(level: 2, Text("\(source.rawValue.capitalized) parameters")))
+            for parameter in parameters {
+                visitProperty(name: parameter.name, contents: parameter.contents, required: parameter.required, symbol: parameter.symbol)
+            }
+        }
+    }
+
+    /// Adds the "HTTP body" section, matching ``HTTPBodySectionTranslator``.
+    mutating func visit(httpBodySection section: HTTPBodySection?) {
+        guard let body = section?.body,
+              let bodySymbol = body.symbol,
+              let mediaType = body.mediaType
+        else { return }
+
+        markdownWalker.visit(Heading(level: 2, Text("HTTP body")))
+
+        var summary = typeMarkup(for: bodySymbol.declarationFragments)
+        if !summary.isEmpty {
+            summary.append(Text(" "))
+        }
+        summary.append(contentsOf: [Text("("), InlineCode(mediaType), Text(")")] as [any InlineMarkup])
+        markdownWalker.visit(Paragraph(summary))
+        markdownWalker.visit(container: MarkupContainer(body.contents))
+
+        // Filter out parameters that aren't backed by a symbol or don't have a "body" source
+        let parameters = body.parameters.filter { $0.symbol != nil && $0.source == "body" }
+        if !parameters.isEmpty {
+            markdownWalker.visit(Heading(level: 3, Text("Body parameters")))
+            for parameter in parameters {
+                visitProperty(name: parameter.name, contents: parameter.contents, required: parameter.required, symbol: parameter.symbol)
+            }
+        }
+    }
+
+    /// Adds the "Response codes" section, matching ``HTTPResponsesSectionTranslator``.
+    mutating func visit(httpResponsesSection section: HTTPResponsesSection?) {
+        // Filter out responses that aren't backed by a symbol
+        let responses = section?.responses.filter { $0.symbol != nil } ?? []
+        guard !responses.isEmpty else { return }
+
+        markdownWalker.visit(Heading(level: 2, Text(HTTPResponsesSection.title)))
+        for response in responses {
+            var summary: [any InlineMarkup] = [InlineCode(String(response.statusCode))]
+            if let reason = response.reason ?? HTTPResponsesSectionTranslator.reasonForStatusCode[response.statusCode] {
+                summary.append(Text(" \(reason)"))
+            }
+
+            let type = typeMarkup(for: response.symbol?.declarationFragments)
+            if !type.isEmpty || response.mediaType != nil {
+                summary.append(Text(":"))
+            }
+            if !type.isEmpty {
+                summary.append(Text(" "))
+                summary.append(contentsOf: type)
+            }
+            if let mediaType = response.mediaType {
+                summary.append(contentsOf: [Text(" ("), InlineCode(mediaType), Text(")")] as [any InlineMarkup])
+            }
+
+            markdownWalker.visit(Paragraph(summary))
+            markdownWalker.visit(container: MarkupContainer(response.contents))
+        }
+    }
+
+    /// Adds the "Details" section for property list keys, matching ``PlistDetailsSectionTranslator``.
+    mutating func visitPropertyListDetails(of symbol: Symbol) {
+        guard let details = symbol.mixinsVariants.allValues.mapFirst(where: { mixin in
+            mixin.variant[SymbolGraph.Symbol.PlistDetails.mixinKey] as? SymbolGraph.Symbol.PlistDetails
+        }) else { return }
+
+        var items: [ListItem] = [
+            ListItem(Paragraph(Text("Key: "), InlineCode(details.rawKey)))
+        ]
+        if let displayName = details.customTitle {
+            items.append(ListItem(Paragraph(Text("Name: \(displayName)"))))
+        }
+        if let baseType = details.baseType {
+            let type: [any InlineMarkup] = details.arrayMode == true
+                ? [Text("Type: array of "), InlineCode(baseType)]
+                : [Text("Type: "), InlineCode(baseType)]
+            items.append(ListItem(Paragraph(type)))
+        }
+
+        markdownWalker.visit(Heading(level: 2, Text("Details")))
+        markdownWalker.visit(UnorderedList(items))
+    }
+
+    /// Adds the "Mentioned in" section, matching ``MentionsSectionTranslator``.
+    ///
+    /// This lists the articles that mention the symbol, with the articles that mention it the most first.
+    /// Like the rendered page, each article is a link with its title, without its abstract.
+    mutating func visitMentionedIn() {
+        guard context.configuration.featureFlags.isMentionedInEnabled else { return }
+
+        let mentions = context.articleSymbolMentions.articlesMentioning(identifier)
+        guard !mentions.isEmpty else { return }
+
+        markdownWalker.visit(Heading(level: 2, Text("Mentioned in")))
+        for article in mentions {
+            // The walker resolves the link's title and destination when it visits it.
+            markdownWalker.visit(Paragraph(Link(destination: article.absoluteString)))
+        }
+    }
+
+    /// Adds the "Possible values" section, matching ``PossibleValuesSectionTranslator``.
+    mutating func visit(possibleValuesSection section: PropertyListPossibleValuesSection?) {
+        guard let section, !section.possibleValues.isEmpty else { return }
+
+        markdownWalker.visit(Heading(level: 2, Text(PropertyListPossibleValuesSection.title)))
+        for possibleValue in section.possibleValues {
+            markdownWalker.visit(Paragraph(InlineCode(possibleValue.value)))
+            markdownWalker.visit(container: MarkupContainer(possibleValue.contents))
+        }
+    }
+
+    /// Adds the "Properties" section, matching ``DictionaryKeysSectionTranslator``.
+    mutating func visit(dictionaryKeysSection section: DictionaryKeysSection?) {
+        // Filter out keys that aren't backed by a symbol
+        let keys = section?.dictionaryKeys.filter { $0.symbol != nil } ?? []
+        guard !keys.isEmpty else { return }
+
+        markdownWalker.visit(Heading(level: 2, Text(DictionaryKeysSection.title)))
+        for key in keys {
+            visitProperty(name: key.name, contents: key.contents, required: key.required, symbol: key.symbol)
+        }
+    }
+
+    /// Adds the "Attributes" section for the symbol's own value constraints, matching ``AttributesSectionTranslator``.
+    mutating func visit(attributes: [RenderAttribute.Kind: Any]?) {
+        guard let attributes else { return }
+
+        let items: [(title: String, value: [any InlineMarkup])] = attributes.compactMap { kind, value in
+            switch (kind, value) {
+            case (.minimum, let value as SymbolGraph.AnyNumber):
+                return ("Minimum", [InlineCode(String(value))])
+            case (.maximum, let value as SymbolGraph.AnyNumber):
+                return ("Maximum", [InlineCode(String(value))])
+            case (.minimumExclusive, let value as SymbolGraph.AnyNumber):
+                return ("Minimum (exclusive)", [InlineCode(String(value))])
+            case (.maximumExclusive, let value as SymbolGraph.AnyNumber):
+                return ("Maximum (exclusive)", [InlineCode(String(value))])
+            case (.minimumLength, let value as Int):
+                return ("Minimum length", [InlineCode(String(value))])
+            case (.maximumLength, let value as Int):
+                return ("Maximum length", [InlineCode(String(value))])
+            case (.default, let value as SymbolGraph.AnyScalar):
+                return ("Default value", [InlineCode(String(value))])
+            case (.allowedTypes, let types as [SymbolGraph.Symbol.TypeDetail]):
+                let typeList = types.compactMap { $0.fragments }.map { typeMarkup(for: $0) }.joined(separator: ", ")
+                return typeList.isEmpty ? nil : ("Possible types", typeList)
+            default:
+                return nil
+            }
+        }.sorted { $0.title < $1.title }
+        guard !items.isEmpty else { return }
+
+        markdownWalker.visit(Heading(level: 2, Text("Attributes")))
+        markdownWalker.visit(UnorderedList(items.map { title, value in
+            ListItem(Paragraph([Text("\(title): ")] + value))
+        }))
+    }
+
+    /// Adds a named property—a dictionary key or an HTTP parameter—with its type, description, and constraints.
+    ///
+    /// This includes the same information as ``RenderNodeTranslator/createRenderProperty(name:contents:required:symbol:)``.
+    /// The output is formatted like the "Parameters" section, the name and type followed by the description:
+    ///
+    /// ```
+    /// `name`: `type` (Required)
+    ///
+    /// Description of the property.
+    ///
+    /// - Default value: `value`
+    /// ```
+    mutating func visitProperty(name: String, contents: [any Markup], required: Bool, symbol: SymbolGraph.Symbol?) {
+        var summary: [any InlineMarkup] = [InlineCode(name)]
+        let type = typeMarkup(for: symbol?.declarationFragments)
+        if !type.isEmpty {
+            summary.append(Text(": "))
+            summary.append(contentsOf: type)
+        }
+
+        var flags: [String] = []
+        if required {
+            flags.append("Required")
+        }
+        if symbol?.isReadOnly == true {
+            flags.append("Read-only")
+        }
+        if symbol?.availability?.contains(where: { $0.isUnconditionallyDeprecated || $0.deprecatedVersion != nil }) == true {
+            flags.append("Deprecated")
+        }
+        if !flags.isEmpty {
+            summary.append(Text(" (\(flags.joined(separator: ", ")))"))
+        }
+        markdownWalker.visit(Paragraph(summary))
+        markdownWalker.visit(container: MarkupContainer(contents))
+
+        guard let symbol else { return }
+
+        // Constraints, in the same order as the render node's attributes
+        var constraints: [[any InlineMarkup]] = []
+        if let mediaType = symbol.httpMediaType {
+            constraints.append([Text("Content type: "), InlineCode(mediaType)])
+        }
+        if let value = symbol.defaultValue {
+            constraints.append([Text("Default value: "), InlineCode(String(value))])
+        }
+        if let value = symbol.minimum {
+            constraints.append([Text("Minimum: "), InlineCode(String(value))])
+        }
+        if let value = symbol.maximum {
+            constraints.append([Text("Maximum: "), InlineCode(String(value))])
+        }
+        if let value = symbol.minimumExclusive {
+            constraints.append([Text("Minimum (exclusive): "), InlineCode(String(value))])
+        }
+        if let value = symbol.maximumExclusive {
+            constraints.append([Text("Maximum (exclusive): "), InlineCode(String(value))])
+        }
+        if let value = symbol.minimumLength {
+            constraints.append([Text("Minimum length: "), InlineCode(String(value))])
+        }
+        if let value = symbol.maximumLength {
+            constraints.append([Text("Maximum length: "), InlineCode(String(value))])
+        }
+        if let values = symbol.allowedValues, !values.isEmpty {
+            constraints.append([Text("Possible values: ")] + values.map { [InlineCode(String($0))] }.joined(separator: ", "))
+        }
+        // If there is only one type declaration it's redundant with the type above, so it's skipped.
+        if let typeDeclarations = symbol.typeDetails?.compactMap(\.fragments), typeDeclarations.count > 1 {
+            constraints.append([Text("Possible types: ")] + typeDeclarations.map { typeMarkup(for: $0) }.joined(separator: ", "))
+        }
+        if let baseTypes = baseTypesMarkup(for: symbol) {
+            constraints.append(baseTypes)
+        }
+        // Unlike the render node, which only includes the first introduced version, this includes the version for each platform.
+        let introducedVersions: [[any InlineMarkup]] = (symbol.availability ?? []).compactMap { item in
+            guard let version = item.introducedVersion else { return nil }
+            let versionText = [item.domain?.rawValue, version.description].compactMap { $0 }.joined(separator: " ")
+            return [Text(versionText)]
+        }
+        if !introducedVersions.isEmpty {
+            constraints.append([Text("Introduced: ")] + introducedVersions.joined(separator: ", "))
+        }
+
+        if !constraints.isEmpty {
+            markdownWalker.visit(UnorderedList(constraints.map { ListItem(Paragraph($0)) }))
+        }
+    }
+
+    /// Creates markup for a property's base types, like the render node's type details, if they add information that the rest of the property doesn't show.
+    ///
+    /// The base types are usually the same as the type or the possible types, for example `string`, but they can add information.
+    /// For example, a property list key declared as `string` might have an `array of string` base type.
+    func baseTypesMarkup(for symbol: SymbolGraph.Symbol) -> [any InlineMarkup]? {
+        let typeDetails = symbol.typeDetails ?? []
+        let baseTypes = typeDetails.compactMap { detail -> String? in
+            guard let baseType = detail.baseType else { return nil }
+            return detail.arrayMode == true ? "array of \(baseType)" : baseType
+        }
+        guard !baseTypes.isEmpty else { return nil }
+
+        func spelling(_ fragments: [SymbolGraph.Symbol.DeclarationFragments.Fragment]?) -> String? {
+            fragments?.map(\.spelling).joined().trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        let shownTypes = Set(typeDetails.compactMap { spelling($0.fragments) } + [spelling(symbol.declarationFragments)].compactMap { $0 })
+        guard !baseTypes.allSatisfy(shownTypes.contains) else { return nil }
+
+        return [Text(baseTypes.count == 1 ? "Base type: " : "Base types: ")] + baseTypes.map { [InlineCode($0)] }.joined(separator: ", ")
+    }
+
+    /// Creates inline markup for a type declaration, as code voice.
+    ///
+    /// If the declaration refers to exactly one documented page, the type links to that page.
+    /// Markdown can't link part of a code span, so if the declaration refers to more than one page, each page is linked after the type instead.
+    func typeMarkup(for fragments: [SymbolGraph.Symbol.DeclarationFragments.Fragment]?) -> [any InlineMarkup] {
+        guard let fragments else { return [] }
+        let spelling = fragments.map(\.spelling).joined().trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !spelling.isEmpty else { return [] }
+
+        // The pages that the declaration refers to, in the order they appear, with the text that refers to them.
+        var linkedPages: [(reference: ResolvedTopicReference, spelling: String)] = []
+        for fragment in fragments {
+            guard let preciseIdentifier = fragment.preciseIdentifier,
+                  let reference = pageReference(symbolID: preciseIdentifier),
+                  !linkedPages.contains(where: { $0.reference == reference })
+            else { continue }
+            linkedPages.append((reference, fragment.spelling))
+        }
+
+        // Like the "Relationships" section and links in the content, links use the same destination as the rendered page, for both local and external pages.
+        switch linkedPages.count {
+        case 0:
+            return [InlineCode(spelling)]
+        case 1:
+            return [Link(destination: linkedPages[0].reference.markdownOutputLinkDestination, InlineCode(spelling))]
+        default:
+            let links = linkedPages.map { [Link(destination: $0.reference.markdownOutputLinkDestination, InlineCode($0.spelling))] as [any InlineMarkup] }
+            return [InlineCode(spelling), Text(" (")] + links.joined(separator: ", ") + [Text(")")]
+        }
+    }
+
+    /// Returns the reference to the local or external page for the given symbol, or `nil` if the symbol isn't known or doesn't have its own page.
+    func pageReference(symbolID: String) -> ResolvedTopicReference? {
+        if let reference = context.documentationCache.reference(symbolID: symbolID) {
+            return context.documentationCache[reference]?.kind.isPage == true ? reference : nil
+        }
+        if let reference = context.externalCache.reference(symbolID: symbolID) {
+            return context.externalCache[reference]?.kind.isPage == true ? reference : nil
+        }
+        return nil
+    }
+}
+
+private extension Sequence where Element == [any InlineMarkup] {
+    /// Returns the concatenated groups of inline markup, with the given separator as text between each non-empty group.
+    func joined(separator: String) -> [any InlineMarkup] {
+        var result: [any InlineMarkup] = []
+        for group in self where !group.isEmpty {
+            if !result.isEmpty {
+                result.append(Text(separator))
+            }
+            result.append(contentsOf: group)
+        }
+        return result
     }
 }
 

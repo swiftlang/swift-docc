@@ -12,7 +12,7 @@ import Foundation
 import Testing
 import DocCTestUtilities
 import SymbolKit
-@testable import SwiftDocC
+@_spi(ExternalLinks) @testable import SwiftDocC
 import DocCCommon
 
 struct MarkdownOutputTests {
@@ -1113,7 +1113,482 @@ struct MarkdownOutputTests {
         #expect(childlessNode.markdown.contains("## Topics") == false)
         #expect(childlessNode.markdown.contains("## See Also") == false)
     }
-    
+
+    // MARK: - REST and property list sections
+
+    private func markdownOutput(onDiskCatalogNamed catalogName: String, path: String, sourceLocation: SourceLocation = #_sourceLocation) async throws -> MarkdownOutputNode {
+        let context = try await loadFromDisk(catalogName: catalogName)
+        let node = try context.entity(with: ResolvedTopicReference(bundleID: context.inputs.id, path: path, sourceLanguage: .data))
+        var visitor = MarkdownOutputSemanticVisitor(context: context, node: node)
+        let output = visitor.createOutput()
+        return try #require(output, sourceLocation: sourceLocation)
+    }
+
+    /// Asserts that each of the given strings appears in the markdown, in the given order.
+    private func expectInOrder(_ markdown: String, _ expected: [String], sourceLocation: SourceLocation = #_sourceLocation) {
+        var searchStart = markdown.startIndex
+        for text in expected {
+            guard let range = markdown.range(of: text, range: searchStart..<markdown.endIndex) else {
+                Issue.record("Expected to find, after the previous match:\n\(text)\n\nin:\n\(markdown)", sourceLocation: sourceLocation)
+                return
+            }
+            searchStart = range.upperBound
+        }
+    }
+
+    // The render JSON equivalent of this test is `SemaToRenderNodeHTTPRequestTests.testRestGetRequestRenderNodeHasExpectedContent`.
+    @Test
+    func httpRequestSectionsAreIncluded() async throws {
+        let node = try await markdownOutput(onDiskCatalogNamed: "HTTPRequests", path: "/documentation/HTTPRequests/Get_Artist")
+
+        expectInOrder(node.markdown, [
+            """
+            ## URL
+
+            ```
+            GET http://test.example.com/v1/artists/{id}
+            ```
+            """,
+            """
+            ## Sandbox URL
+
+            ```
+            GET http://sandbox.example.com/v1/artists/{id}
+            ```
+            """,
+            """
+            ## Path parameters
+
+            `id`: `int` (Required)
+
+            ID docs.
+            """,
+            """
+            ## Query parameters
+
+            `limit`: `int`
+
+            Limit query parameter.
+
+            - Minimum: `5`
+            - Maximum: `50`
+            """,
+            """
+            ## HTTP body
+
+            [`Artist`](/documentation/HTTPRequests/Artist) (`application/json`)
+
+            Simple body.
+            """,
+            """
+            ## Response codes
+
+            `200` Is OK: [`Artist`](/documentation/HTTPRequests/Artist) (`application/json`)
+
+            Everything is good with json.
+
+            `204` No Content
+
+            Success without content.
+            """,
+            // The discussion is after all the REST sections, like in the rendered page.
+            "The endpoint discussion.",
+        ])
+
+        // Documented parameters and responses that aren't in the symbol graph are omitted, like in the render JSON.
+        #expect(node.markdown.contains("ignored") == false)
+        #expect(node.markdown.contains("887") == false)
+    }
+
+    @Test
+    func httpBodyParametersAreIncluded() async throws {
+        let node = try await markdownOutput(onDiskCatalogNamed: "HTTPRequests", path: "/documentation/HTTPRequests/Create_Artist")
+
+        expectInOrder(node.markdown, [
+            """
+            ## URL
+
+            ```
+            POST http://test.example.com/v1/artists
+            ```
+            """,
+            """
+            ## HTTP body
+
+            `form-data` (`multipart/form-data`)
+
+            Uploaded payload.
+
+            ### Body parameters
+
+            `artist`: [`Artist`](/documentation/HTTPRequests/Artist) (Required)
+
+            Full artist definition.
+
+            - Content type: `application/json`
+
+            `userName`: `string`
+
+            User creating the artist.
+            """,
+        ])
+        // This endpoint has no sandbox URL
+        #expect(node.markdown.contains("## Sandbox URL") == false)
+    }
+
+    // The render JSON equivalent of this test is `SemaToRenderNodeDictionaryDataTests.testDictionaryRenderNodeHasExpectedContent`.
+    @Test
+    func dictionaryKeysAreIncludedAsProperties() async throws {
+        let node = try await markdownOutput(onDiskCatalogNamed: "DictionaryData", path: "/documentation/DictionaryData/Artist")
+
+        expectInOrder(node.markdown, [
+            """
+            ## Properties
+
+            `age`: `int` (Deprecated)
+
+            Artist’s age.
+
+            - Minimum: `0`
+            - Maximum: `125`
+            - Introduced: test 1.0.0
+
+            `genre`: [`Genre`](/documentation/DictionaryData/Genre) (Read-only)
+
+            - Default value: `Classic Rock`
+            - Possible values: `Classic Rock`, `Folk`, `null`
+
+            `monthOfBirth`: `*`
+
+            - Possible types: `integer`, `string`
+
+            `name`: `string` (Required)
+
+            Abstract for artist name.
+            """,
+            "The artist discussion.",
+        ])
+
+        // Documented keys that aren't in the symbol graph are omitted, like in the render JSON.
+        #expect(node.markdown.contains("badKey") == false)
+    }
+
+    @Test
+    func possibleValuesAndAttributesAreIncluded() async throws {
+        let node = try await markdownOutput(onDiskCatalogNamed: "DictionaryData", path: "/documentation/DictionaryData/Genre")
+
+        expectInOrder(node.markdown, [
+            """
+            ## Possible values
+
+            `Classic Rock`
+
+            `Folk`
+
+            `null`
+            """,
+            """
+            ## Attributes
+
+            - Maximum length: `40`
+            - Possible types: `string`, `GENCODE`
+            """,
+        ])
+    }
+
+    @Test
+    func documentedPossibleValuesAndPropertyListDetailsAreIncluded() async throws {
+        let catalog = catalog(files: [
+            JSONFile(name: "MarkdownOutput.symbols.json", content: makeSymbolGraph(
+                moduleName: "MarkdownOutput",
+                symbols: [
+                    makeSymbol(
+                        id: "plist:sortorder",
+                        language: .init(id: "plist"),
+                        kind: .typealias,
+                        pathComponents: ["SortOrder"],
+                        docComment: """
+                        The order to sort items in.
+
+                        - PossibleValues:
+                          - ascending: Sort the items from smallest to largest.
+                          - descending: Sort the items from largest to smallest.
+                        """,
+                        otherMixins: [
+                            SymbolGraph.Symbol.PlistDetails(rawKey: "SortOrderKey", customTitle: "Sort Order", baseType: "string", arrayMode: true),
+                            SymbolGraph.Symbol.AllowedValues([.string("ascending"), .string("descending"), .string("random")]),
+                        ]
+                    ),
+                ]
+            )),
+        ])
+        let context = try await load(catalog: catalog)
+        let documentationNode = try #require(context.documentationCache["plist:sortorder"])
+        var visitor = MarkdownOutputSemanticVisitor(context: context, node: documentationNode)
+        let output = visitor.createOutput()
+        let node = try #require(output)
+
+        expectInOrder(node.markdown, [
+            """
+            ## Details
+
+            - Key: `SortOrderKey`
+            - Name: Sort Order
+            - Type: array of `string`
+            """,
+            """
+            ## Possible values
+
+            `ascending`
+
+            Sort the items from smallest to largest.
+
+            `descending`
+
+            Sort the items from largest to smallest.
+
+            `random`
+            """,
+        ])
+        // The possible values aren't repeated in the discussion.
+        #expect(node.markdown.contains("## Discussion") == false)
+    }
+
+    /// A resolver that only knows about one external symbol, which has its own page.
+    private struct SingleExternalSymbolResolver: GlobalExternalSymbolResolver {
+        let symbolID: String
+
+        func symbolReferenceAndEntity(withPreciseIdentifier preciseIdentifier: String) -> (ResolvedTopicReference, LinkResolver.ExternalEntity)? {
+            guard preciseIdentifier == symbolID else { return nil }
+            let reference = ResolvedTopicReference(bundleID: "com.external.testbundle", path: "/documentation/External/URL", sourceLanguage: .data)
+            let entity = LinkResolver.ExternalEntity(
+                kind: .class,
+                language: .data,
+                relativePresentationURL: URL(string: "/documentation/External/URL")!,
+                referenceIdentifier: .init(reference.absoluteString),
+                title: "URL",
+                availableLanguages: [.data],
+                variants: []
+            )
+            return (reference, entity)
+        }
+    }
+
+    /// A source for another documentation archive, where every link resolves to a page named after the link's last path component.
+    private struct OtherArchiveDocumentationSource: ExternalDocumentationSource {
+        static let bundleID: DocumentationContext.Inputs.Identifier = "com.external.testbundle"
+
+        func resolve(_ reference: TopicReference) -> TopicReferenceResolutionResult {
+            guard case .unresolved(let unresolved) = reference else {
+                fatalError("Only unresolved references are expected to be resolved")
+            }
+            return .success(ResolvedTopicReference(bundleID: Self.bundleID, path: unresolved.topicURL.components.path, fragment: unresolved.topicURL.components.fragment, sourceLanguage: .swift))
+        }
+
+        func entity(with reference: ResolvedTopicReference) -> LinkResolver.ExternalEntity {
+            let isSymbol = reference.lastPathComponent == "URL"
+            return LinkResolver.ExternalEntity(
+                kind: isSymbol ? .structure : .article,
+                language: .swift,
+                relativePresentationURL: URL(string: reference.path)!,
+                referenceIdentifier: .init(reference.absoluteString),
+                title: reference.lastPathComponent,
+                abstract: [.text("\(reference.lastPathComponent) abstract.")],
+                availableLanguages: [.swift],
+                variants: []
+            )
+        }
+    }
+
+    // Symbol links (``doc://…``) to other archives aren't included because DocC doesn't resolve them, for the rendered pages either.
+    @Test
+    func proseLinksToOtherArchivesUseTheirMarkdownPaths() async throws {
+        let catalog = catalog(files: [
+            JSONFile(name: "MarkdownOutput.symbols.json", content: makeSymbolGraph(moduleName: "MarkdownOutput", symbols: [
+                makeSymbol(id: "artist", kind: .class, pathComponents: ["Artist"], docComment: "An artist."),
+                makeSymbol(id: "album", kind: .class, pathComponents: ["Album"], docComment: """
+                    An album.
+
+                    Local symbol link: ``Artist``.
+
+                    External link to a symbol: <doc://com.external.testbundle/documentation/External/URL>.
+
+                    External link: <doc://com.external.testbundle/documentation/External/Caching>.
+
+                    External link with text: [caching details](doc://com.external.testbundle/documentation/External/Caching).
+
+                    External link to a section: <doc://com.external.testbundle/documentation/External/Caching#Expiry>.
+
+                    Web link: [Swift](https://www.swift.org/documentation/).
+
+                    Web autolink: <https://www.swift.org>.
+
+                    ## Topics
+
+                    ### Related
+
+                    - <doc://com.external.testbundle/documentation/External/URL>
+                    - <doc://com.external.testbundle/documentation/External/Caching>
+                    """),
+            ])),
+        ])
+        var configuration = DocumentationContext.Configuration()
+        configuration.externalDocumentationConfiguration.sources = [OtherArchiveDocumentationSource.bundleID: OtherArchiveDocumentationSource()]
+        let context = try await load(catalog: catalog, configuration: configuration)
+        let documentationNode = try #require(context.documentationCache["album"])
+        var visitor = MarkdownOutputSemanticVisitor(context: context, node: documentationNode)
+        let output = visitor.createOutput()
+        let node = try #require(output)
+        let manifest = try #require(visitor.manifest)
+
+        expectInOrder(node.markdown, [
+            "Local symbol link: [`Artist`](/documentation/MarkdownOutput/Artist).",
+            "External link to a symbol: [`URL`](/documentation/External/URL).",
+            "External link: [Caching](/documentation/External/Caching).",
+            "External link with text: [caching details](/documentation/External/Caching).",
+            "External link to a section: [Caching](/documentation/External/Caching#Expiry).",
+            // Web links aren't DocC links, so they're unchanged.
+            "Web link: [Swift](https://www.swift.org/documentation/).",
+            "Web autolink: <https://www.swift.org>.",
+            // Curated pages from other archives include their abstract.
+            """
+            ### Related
+
+            [`URL`](/documentation/External/URL)
+
+            URL abstract.
+
+            [Caching](/documentation/External/Caching)
+
+            Caching abstract.
+            """,
+        ])
+        #expect(node.markdown.contains("doc://") == false)
+
+        let curatedPaths = manifest.relationships.filter { $0.relationshipType == .belongsToTopic }.map(\.sourceIdentifier)
+        #expect(Set(curatedPaths).isSuperset(of: ["/documentation/External/URL", "/documentation/External/Caching"]))
+    }
+
+    @Test
+    func propertyTypesLinkToLocalAndExternalPages() async throws {
+
+        func key(_ name: String, declaration: [SymbolGraph.Symbol.DeclarationFragments.Fragment], otherMixins: [any Mixin] = [], availability: [SymbolGraph.Symbol.Availability.AvailabilityItem]? = nil) -> SymbolGraph.Symbol {
+            makeSymbol(id: "data:Artist@\(name)", language: .data, kind: .dictionaryKey, pathComponents: ["Artist", name], availability: availability, declaration: declaration, otherMixins: otherMixins)
+        }
+        let genre = SymbolGraph.Symbol.DeclarationFragments.Fragment(kind: .typeIdentifier, spelling: "Genre", preciseIdentifier: "data:Genre")
+        let externalURL = SymbolGraph.Symbol.DeclarationFragments.Fragment(kind: .typeIdentifier, spelling: "URL", preciseIdentifier: "external:URL")
+        let keys = [
+            key("genre", declaration: [genre]),
+            key("homepage", declaration: [externalURL]),
+            key("links", declaration: [.init(kind: .text, spelling: "[", preciseIdentifier: nil), genre, .init(kind: .text, spelling: ": ", preciseIdentifier: nil), externalURL, .init(kind: .text, spelling: "]", preciseIdentifier: nil)]),
+            key("tags", declaration: [.init(kind: .text, spelling: "string", preciseIdentifier: nil)], otherMixins: [
+                SymbolGraph.Symbol.TypeDetails([.init(fragments: [.init(kind: .text, spelling: "string", preciseIdentifier: nil)], baseType: "string", arrayMode: true)]),
+            ], availability: [
+                makeAvailabilityItem(domainName: "iOS", introduced: .init(major: 17, minor: 0, patch: 0)),
+                makeAvailabilityItem(domainName: "macOS", introduced: .init(major: 14, minor: 0, patch: 0)),
+            ]),
+        ]
+
+        let catalog = catalog(files: [
+            JSONFile(name: "MarkdownOutput.symbols.json", content: makeSymbolGraph(
+                moduleName: "MarkdownOutput",
+                symbols: [
+                    makeSymbol(id: "data:Artist", language: .data, kind: .dictionary, pathComponents: ["Artist"]),
+                    makeSymbol(id: "data:Genre", language: .data, kind: .dictionary, pathComponents: ["Genre"]),
+                ] + keys,
+                relationships: keys.map { .init(source: $0.identifier.precise, target: "data:Artist", kind: .memberOf, targetFallback: nil) }
+            )),
+        ])
+        var configuration = DocumentationContext.Configuration()
+        configuration.externalDocumentationConfiguration.globalSymbolResolver = SingleExternalSymbolResolver(symbolID: "external:URL")
+        let context = try await load(catalog: catalog, configuration: configuration)
+        let documentationNode = try #require(context.documentationCache["data:Artist"])
+        var visitor = MarkdownOutputSemanticVisitor(context: context, node: documentationNode)
+        let output = visitor.createOutput()
+        let node = try #require(output)
+
+        expectInOrder(node.markdown, [
+            """
+            ## Properties
+
+            `genre`: [`Genre`](/documentation/MarkdownOutput/Genre) (Required)
+            """,
+            // A type from another documentation archive links to that archive's page.
+            """
+            `homepage`: [`URL`](/documentation/External/URL) (Required)
+            """,
+            // A type that refers to more than one page lists the links after the type.
+            """
+            `links`: `[Genre: URL]` ([`Genre`](/documentation/MarkdownOutput/Genre), [`URL`](/documentation/External/URL)) (Required)
+            """,
+            // The base type adds that the value is an array, and each platform's introduced version is included.
+            """
+            `tags`: `string` (Required)
+
+            - Base type: `array of string`
+            - Introduced: iOS 17.0.0, macOS 14.0.0
+            """,
+        ])
+    }
+
+    // MARK: - Mentioned in
+
+    // The render JSON equivalent of this test is `MentionsRenderSectionTests.testMentionedInSectionFull`.
+    @Test(arguments: [true, false])
+    func mentionedInListsArticlesThatMentionTheSymbol(isMentionedInEnabled: Bool) async throws {
+        let catalog = catalog(files: [
+            JSONFile(name: "MarkdownOutput.symbols.json", content: makeSymbolGraph(moduleName: "MarkdownOutput", symbols: [
+                makeSymbol(id: "some-struct", kind: .struct, pathComponents: ["SomeStruct"], docComment: """
+                    A struct.
+
+                    The struct's discussion.
+                    """),
+            ])),
+            // Mentioning the symbol in the abstract counts for more than in the discussion, so this article is listed first.
+            TextFile(name: "GettingStarted.md", utf8Content: """
+                # Getting Started
+
+                Learn how to use ``SomeStruct``.
+                """),
+            TextFile(name: "AdvancedUsage.md", utf8Content: """
+                # Advanced Usage
+
+                Go further.
+
+                ## Overview
+
+                Combine ``SomeStruct`` with other types.
+                """),
+        ])
+        var configuration = DocumentationContext.Configuration()
+        configuration.featureFlags.isMentionedInEnabled = isMentionedInEnabled
+        let context = try await load(catalog: catalog, configuration: configuration)
+        let documentationNode = try #require(context.documentationCache["some-struct"])
+        var visitor = MarkdownOutputSemanticVisitor(context: context, node: documentationNode)
+        let output = visitor.createOutput()
+        let node = try #require(output)
+
+        if isMentionedInEnabled {
+            expectInOrder(node.markdown, [
+                """
+                ## Mentioned in
+
+                [Getting Started](/documentation/MarkdownOutput/GettingStarted)
+
+                [Advanced Usage](/documentation/MarkdownOutput/AdvancedUsage)
+                """,
+                // The section is before the discussion, like in the rendered page.
+                """
+                ## Overview
+
+                The struct’s discussion.
+                """,
+            ])
+        } else {
+            #expect(node.markdown.contains("Mentioned in") == false)
+        }
+    }
+
     // MARK: - Automatic curation
 
     // The render JSON equivalent of this test is `AutomaticCurationTests.testAutomaticTopicsGenerationForSameModuleTypes`,
