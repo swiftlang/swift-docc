@@ -47,8 +47,11 @@ package struct LinkedElement {
     package var isDeprecated: Bool
     /// A Boolean value that indicates whether the linked element is in beta, for display as a "Beta" badge when the element is referenced in either a Topics section or See Also section.
     package var isBeta: Bool
+    
+    /// The built-in icon to display in Topics sections, See Also sections, or in `@Links` directives; or`nil` if the page represents a symbol or doesn't display an icon.
+    package var icon: Icon?
 
-    package init(path: String, names: Names, subheadings: Subheadings, abstract: Paragraph?, isDeprecated: Bool = false, isBeta: Bool = false) {
+    package init(path: String, names: Names, subheadings: Subheadings, abstract: Paragraph?, isDeprecated: Bool = false, isBeta: Bool = false, icon: Icon? = nil) {
         assert(path.first != "/")
         self.path = path
         self.names = names
@@ -56,6 +59,7 @@ package struct LinkedElement {
         self.abstract = abstract
         self.isDeprecated = isDeprecated
         self.isBeta = isBeta
+        self.icon = icon
     }
     
     /// The single name or language-specific names to use when referring to a linked element in inline content.
@@ -105,6 +109,25 @@ package struct LinkedElement {
         package init(text: String, kind: Kind) {
             self.text = text
             self.kind = kind
+        }
+    }
+    
+    /// An identifier for a built-in icon.
+    package enum Icon {
+        /// The built-in icon for modules and root pages.
+        case module
+        /// The built-in icon for articles.
+        case article
+        /// The built-in icon for API collections.
+        case collection
+        
+        /// A class name that can be used to identify which built-in icon to display.
+        var className: String {
+            switch self {
+            case .module:     "module"
+            case .article:    "article"
+            case .collection: "api-collection"
+            }
         }
     }
 }

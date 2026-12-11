@@ -393,6 +393,104 @@ struct MarkdownRenderer_PageElementsTests {
     }
     
     @Test(arguments: RenderGoal.allCases)
+    func renderingGroupedSectionWithDifferentIconIdentifiers(goal: RenderGoal) {
+        let elements = [
+            LinkedElement(
+                path: "documentation/ModuleName/Article/index.html".lowercased(),
+                names: .single(.conceptual("Some article")),
+                subheadings: .single(.conceptual("Some article")),
+                abstract: nil,
+                icon: .article
+            ),
+            LinkedElement(
+                path: "documentation/ModuleName/Collection/index.html".lowercased(),
+                names: .single(.conceptual("Some API collection")),
+                subheadings: .single(.conceptual("Some API collection")),
+                abstract: nil,
+                icon: .collection
+            ),
+            LinkedElement(
+                path: "documentation/OtherModuleName/index.html".lowercased(),
+                names: .single(.conceptual("OtherModuleName")),
+                subheadings: .single(.conceptual("OtherModuleName")),
+                abstract: nil,
+                icon: .module
+            ),
+        ]
+        
+        do {
+            var renderer = makeRenderer(goal: goal, elementsToReturn: elements)
+            let group = renderer.groupedSection(named: "Section name", groups: [.swift: [
+                .init(title: "Group name", content: [Paragraph([Text("Some group content")])], references: [
+                    "documentation/modulename/article/index.html",
+                    "documentation/modulename/collection/index.html",
+                    "documentation/othermodulename/index.html",
+                ])
+            ]])
+            switch goal {
+            case .richness:
+                group.assertMatches(prettyFormatted: true, expected: """
+                <section id="Section-name">
+                  <h2>
+                    <a href="#Section-name">Section name</a>
+                  </h2>
+                  <h3 id="Group-name">
+                    <a href="#Group-name">Group name</a>
+                  </h3>
+                  <p>Some group content</p>
+                  <ul>
+                    <li>
+                      <a href="../../article/index.html">
+                        <p class="article">
+                          Some article
+                        </p>
+                      </a>
+                    </li>
+                    <li>
+                      <a href="../../collection/index.html">
+                        <p class="api-collection">
+                          Some API collection
+                        </p>
+                      </a>
+                    </li>
+                    <li>
+                      <a href="../../../othermodulename/index.html">
+                        <p class="module">
+                          OtherModuleName
+                        </p>
+                      </a>
+                    </li>
+                  </ul>
+                </section>
+                """)
+            case .conciseness:
+                group.assertMatches(prettyFormatted: true, expected: """
+                <h2>Section name</h2>
+                <h3>Group name</h3>
+                <p>Some group content</p>
+                <ul>
+                  <li>
+                    <a href="../../article/index.html">
+                      <p>Some article</p>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="../../collection/index.html">
+                      <p>Some API collection</p>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="../../../othermodulename/index.html">
+                      <p>OtherModuleName</p>
+                    </a>
+                  </li>
+                </ul>
+                """)
+            }
+        }
+    }
+    
+    @Test(arguments: RenderGoal.allCases)
     func renderingSingleLanguageParameters(goal: RenderGoal) {
         var renderer = makeRenderer(goal: goal)
         let parameters = renderer.parameters([
@@ -1178,7 +1276,8 @@ struct MarkdownRenderer_PageElementsTests {
                 path: "documentation/ModuleName/SomeArticle/index.html".lowercased(),
                 names: .single(.conceptual("Some Article")),
                 subheadings: .single(.conceptual("Some Article")),
-                abstract: parseMarkup(string: "Some **formatted** description of this _article_.").first as? Paragraph
+                abstract: parseMarkup(string: "Some **formatted** description of this _article_.").first as? Paragraph,
+                icon: .article
             ),
             LinkedElement(
                 path: "documentation/ModuleName/SomeClass/someMethod(with:and:)/index.html".lowercased(),
@@ -1248,7 +1347,7 @@ struct MarkdownRenderer_PageElementsTests {
                 </li>
                 <li>
                   <a href="../../somearticle/index.html">
-                    <p class="api-collection">
+                    <p class="article">
                       Some Article
                     </p>
                   </a>
