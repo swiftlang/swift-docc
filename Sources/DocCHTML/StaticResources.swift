@@ -1771,6 +1771,12 @@ figcaption {
     // The index has the top-level pages (the modules) of each language, like "swift" and "occ".
     // Like the navigator, use the Swift pages, or else the first language that has any.
     const modules = languages.swift?.length ? languages.swift : Object.values(languages).find((modules) => modules.length) ?? [];
+    // Name the module that the current page is in.
+    const modulePath = location.pathname.match(/\/documentation\/[^/]+/)?.[0].toLowerCase() ?? "";
+    const currentModule = modules.find(({ path }) => path?.toLowerCase().endsWith(modulePath)) ?? modules[0];
+    if (currentModule) {
+      input.placeholder = `Search for symbols in ${currentModule.title}`;
+    }
     return flatten(modules, []);
   }
 
