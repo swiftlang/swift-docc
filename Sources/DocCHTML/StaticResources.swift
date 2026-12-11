@@ -1159,6 +1159,10 @@ body > header {
       line-height: 23px;
     }
     
+    &[aria-current="page"] {
+      background: var(--color-fill-gray-quaternary);
+    }
+    
     &:hover {
       background: var(--color-navigator-item-hover);
     }
@@ -1210,6 +1214,12 @@ body > header {
       display: flex;
     }
     
+    /* The current page's row has a background, behind its title. */
+    :has(> a[aria-current="page"]) {
+      border-radius: 4px;
+      background: var(--color-fill-gray-quaternary);
+    }
+    
     summary {
       display: block;
       cursor: pointer;
@@ -1258,6 +1268,11 @@ body > header {
         
         &:is(:hover, :focus-visible):after {
           background: var(--color-navigator-item-hover);
+        }
+        
+        /* The current page and the items leading to it are bold. */
+        &[aria-current="page"], details:has([aria-current="page"]) > summary > & {
+          font-weight: 600;
         }
       }
       
@@ -1504,6 +1519,32 @@ figcaption {
   }
   const technologyPath = rootModule.path.toLowerCase();
   
+  // Returns the first item with the path and the items leading to it, searching the items before their children.
+  function findItemPath(items, path) {
+    const item = items.find((item) => item.path?.toLowerCase() === path);
+    if (item) {
+      return [item];
+    }
+    for (const item of items) {
+      const childPath = findItemPath(item.children ?? [], path);
+      if (childPath) {
+        return [item, ...childPath];
+      }
+    }
+    return null;
+  }
+  
+  // Follow the page's breadcrumbs, after the technology root, to the current page. The navigator can nest each one deeper than the previous one, for example under an article.
+  const breadcrumbs = [...document.querySelectorAll("#breadcrumbs a[href]")].map((link) => indexPathForLink(link.href));
+  const activePath = [];
+  for (const path of [...breadcrumbs.slice(1), currentPath]) {
+    const items = findItemPath(activePath.length ? activePath.at(-1).children ?? [] : rootModule.children, path);
+    if (!items) {
+      break;
+    }
+    activePath.push(...items);
+  }
+  
   // The style sheet displays a "Deprecated" or "Beta" badge after the title of the module or an item with that class.
   // If the item's parent or the module is beta, the item doesn't display its own "Beta" badge.
   const badgeClass = (item, isInBetaItem) => item.deprecated ? "deprecated-badge" : item.beta && !isInBetaItem ? "beta-badge" : null;
@@ -1518,6 +1559,10 @@ figcaption {
       title.href = hrefForPath(item.path);
     }
     title.textContent = item.title;
+    // The active item can be an ancestor of the current page, when the page isn't in the navigator.
+    if (item === activePath.at(-1) && item.path?.toLowerCase() === currentPath) {
+      title.setAttribute("aria-current", "page");
+    }
     
     const row = document.createElement("li");
     const badge = badgeClass(item, isInBetaItem);
@@ -1533,10 +1578,15 @@ figcaption {
     summary.append(title);
     const details = document.createElement("details");
     details.append(summary);
-    // The item starts closed, so its first "toggle" event comes after it opens.
-    details.addEventListener("toggle", () => {
-      details.append(makeList(item.children, depth + 1, isInBetaItem || item.beta));
-    }, { once: true });
+    const appendChildren = () => details.append(makeList(item.children, depth + 1, isInBetaItem || item.beta));
+    if (activePath.includes(item)) {
+      // The items leading to the active item, and the active item, start open with their children, so that the navigator can scroll to the active item.
+      appendChildren();
+      details.open = true;
+    } else {
+      // The item starts closed, so its first "toggle" event comes after it opens.
+      details.addEventListener("toggle", appendChildren, { once: true });
+    }
     row.append(details);
     return row;
   }
@@ -1557,8 +1607,24 @@ figcaption {
   if (moduleBadge) {
     technologyTitle.classList.add(moduleBadge);
   }
+  if (technologyPath === currentPath) {
+    technologyTitle.setAttribute("aria-current", "page");
+  }
   
   const list = makeList(rootModule.children, 0, rootModule.beta);
+  
+  // Scrolls the current page's item into view, unless it's already visible.
+  function scrollToActiveItem() {
+    const element = list.querySelector('[aria-current="page"]')?.closest("summary, li");
+    if (!element?.checkVisibility()) {
+      return;
+    }
+    const listBounds = list.getBoundingClientRect();
+    const elementBounds = element.getBoundingClientRect();
+    if (elementBounds.top < listBounds.top || elementBounds.bottom > listBounds.bottom) {
+      list.scrollTop += elementBounds.top - listBounds.top;
+    }
+  }
   
   // On narrow screens, the navigator has a title and a button that closes it.
   const head = document.createElement("header");
@@ -1587,6 +1653,9 @@ figcaption {
       ? !document.body.classList.contains("navigator-collapsed")
       : document.body.classList.contains("navigator-open");
     toggle.setAttribute("aria-expanded", isVisible);
+    if (isVisible) {
+      scrollToActiveItem();
+    }
   }
   
   document.body.classList.toggle("navigator-collapsed", withStorage(() => localStorage.getItem(collapsedStorageKey)) === "true");
