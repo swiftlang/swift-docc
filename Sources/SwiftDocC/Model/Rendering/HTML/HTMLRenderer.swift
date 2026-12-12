@@ -408,7 +408,7 @@ package struct HTMLRenderer {
         // Create protocol requirement label
         // TODO: Display language-specific protocol requirements
         if let requirementLabelContents = symbol.requirementLabel {
-            heroElements.append(small(contents: requirementLabelContents))
+            heroElements.append(p(contents: [small(contents: requirementLabelContents)]))
         }
 
         // Deprecation message

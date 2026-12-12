@@ -1550,9 +1550,11 @@ struct MarkdownRenderer_PageElementsTests {
                       <b>b()</b>
                     </code>
                   </a>
-                  <small>
-                    <strong>Required</strong>
-                  </small>
+                  <p>
+                    <small>
+                      <strong>Required</strong>
+                    </small>
+                  </p>
                 </li>
                 <li>
                   <a href="../../someprotocol/c()/index.html">
@@ -1560,9 +1562,11 @@ struct MarkdownRenderer_PageElementsTests {
                       <b>c()</b>
                     </code>
                   </a>
-                  <small>
-                    <strong>Required</strong> Default implementations provided.
-                  </small>
+                  <p>
+                    <small>
+                      <strong>Required</strong> Default implementations provided.
+                    </small>
+                  </p>
                 </li>
               </ul>
             </section>
@@ -1580,17 +1584,21 @@ struct MarkdownRenderer_PageElementsTests {
                 <a href="../../someprotocol/b()/index.html">
                   <code>b()</code>
                 </a>
-                <small>
-                  <strong>Required</strong>
-                </small>
+                <p>
+                  <small>
+                    <strong>Required</strong>
+                  </small>
+                </p>
               </li>
               <li>
                 <a href="../../someprotocol/c()/index.html">
                   <code>c()</code>
                 </a>
-                <small>
-                  <strong>Required</strong> Default implementations provided.
-                </small>
+                <p>
+                  <small>
+                    <strong>Required</strong> Default implementations provided.
+                  </small>
+                </p>
               </li>
             </ul>
             """)
