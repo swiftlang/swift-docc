@@ -785,7 +785,9 @@ class MergeActionTests: XCTestCase {
     }
     
     func testCombinesDigestFilesFromAllArchives() async throws {
-        func makeArchiveWithDigest(name: String, assetIdentifiers: [String]) -> Folder {
+        let encoder = RenderJSONEncoder.makeEncoder()
+        
+        func makeArchiveWithDigest(name: String, assetIdentifiers: [String]) throws -> Folder {
             let archive = Self.makeArchive(
                 name: name,
                 documentationPages: [name],
@@ -794,20 +796,39 @@ class MergeActionTests: XCTestCase {
                 videos: [],
                 downloads: []
             )
-            let images = assetIdentifiers.map { #"{"identifier":"\#($0)"}"# }.joined(separator: ",")
+            let reference = ResolvedTopicReference(bundleID: .init(rawValue: name), path: "/documentation/\(name)", sourceLanguage: .swift)
+            let indexingRecords = [
+                IndexingRecord(kind: .article, location: .topLevelPage(reference), title: name, summary: "", headings: [], rawIndexableTextContent: "")
+            ]
+            let linkableEntities = [
+                LinkDestinationSummary(
+                    kind: .article,
+                    language: .swift,
+                    relativePresentationURL: URL(string: "/documentation/\(name.lowercased())")!,
+                    referenceIdentifier: .init(reference.absoluteString),
+                    title: name,
+                    availableLanguages: [.swift],
+                    variants: []
+                )
+            ]
+            let assets = Digest.Assets(
+                images: assetIdentifiers.map { ImageReference(identifier: .init($0), imageAsset: DataAsset()) },
+                videos: [],
+                downloads: []
+            )
             return Folder(name: archive.name, content: archive.content + [
-                TextFile(name: "indexing-records.json", utf8Content: #"[{"title":"\#(name)"}]"#),
-                TextFile(name: "linkable-entities.json", utf8Content: #"[{"title":"\#(name)"}]"#),
-                TextFile(name: "assets.json", utf8Content: #"{"images":[\#(images)],"videos":[],"downloads":[]}"#),
+                DataFile(name: "indexing-records.json", data: try encoder.encode(indexingRecords)),
+                DataFile(name: "linkable-entities.json", data: try encoder.encode(linkableEntities)),
+                DataFile(name: "assets.json", data: try encoder.encode(assets)),
             ])
         }
         
         let fileSystem = try TestFileSystem(
             folders: [
                 Folder(name: "Output.doccarchive", content: []),
-                makeArchiveWithDigest(name: "First", assetIdentifiers: ["shared.png", "first.png"]),
-                makeArchiveWithDigest(name: "Second", assetIdentifiers: ["shared.png", "second.png"]),
-                makeArchiveWithDigest(name: "Third", assetIdentifiers: []),
+                try makeArchiveWithDigest(name: "First", assetIdentifiers: ["shared.png", "first.png"]),
+                try makeArchiveWithDigest(name: "Second", assetIdentifiers: ["shared.png", "second.png"]),
+                try makeArchiveWithDigest(name: "Third", assetIdentifiers: []),
             ]
         )
         
@@ -823,16 +844,19 @@ class MergeActionTests: XCTestCase {
         )
         _ = try await action.perform(logHandle: .none)
         
-        func titles(in fileName: String) throws -> [String] {
+        func decode<Digest: Decodable>(_ type: Digest.Type, from fileName: String) throws -> Digest {
             let data = try fileSystem.contents(of: URL(fileURLWithPath: "/Output.doccarchive/\(fileName)"))
-            return try JSONDecoder().decode([[String: String]].self, from: data).compactMap { $0["title"] }
+            return try JSONDecoder().decode(type, from: data)
         }
-        XCTAssertEqual(try titles(in: "indexing-records.json"), ["First", "Second", "Third"])
-        XCTAssertEqual(try titles(in: "linkable-entities.json"), ["First", "Second", "Third"])
         
-        let assetsData = try fileSystem.contents(of: URL(fileURLWithPath: "/Output.doccarchive/assets.json"))
-        let assets = try JSONDecoder().decode([String: [[String: String]]].self, from: assetsData)
-        XCTAssertEqual(assets["images"]?.compactMap { $0["identifier"] }, ["shared.png", "first.png", "second.png"], "Assets that are used by multiple archives are only listed once")
+        let indexingRecords = try decode([IndexingRecord].self, from: "indexing-records.json")
+        XCTAssertEqual(indexingRecords.map(\.title), ["First", "Second", "Third"])
+        
+        let linkableEntities = try decode([LinkDestinationSummary].self, from: "linkable-entities.json")
+        XCTAssertEqual(linkableEntities.map(\.title), ["First", "Second", "Third"])
+        
+        let assets = try decode(Digest.Assets.self, from: "assets.json")
+        XCTAssertEqual(assets.images.map(\.identifier.identifier), ["shared.png", "first.png", "second.png"], "Assets that are used by multiple archives are only listed once")
     }
     
     func testErrorWhenOutputDirectoryIsNotEmpty() async throws {
