@@ -171,7 +171,31 @@ extension Docc {
                 """)
             )
             var hostingBasePath: String?
-
+            
+            @Option(
+                help: ArgumentHelp("The absolute base URL for canonical links in generated documentation pages.", discussion: """
+                For example, pass 'https://example.com/my_name/my_project/' to point each page to its preferred published location. This option is independent of '--hosting-base-path'.
+                """),
+                transform: { try parseCanonicalLocation($0) }
+            )
+            var canonicalLocation: URL?
+            
+            private static func parseCanonicalLocation(_ value: String) throws -> URL {
+                guard let components = URLComponents(string: value), let url = components.url else {
+                    throw ValidationError("The value '\(value)' is not a valid URL for '--canonical-location'. Provide an absolute HTTP or HTTPS URL, for example 'https://example.com/canonical'.")
+                }
+                guard let scheme = components.scheme?.lowercased() else {
+                    throw ValidationError("A relative URL isn't valid for '--canonical-location'. Canonical links identify the preferred published location independently of where the documentation is viewed. Provide an absolute HTTP or HTTPS URL with a scheme and host, for example 'https://example.com/canonical'.")
+                }
+                guard scheme == "http" || scheme == "https" else {
+                    throw ValidationError("Canonical links identify web pages served over HTTP or HTTPS. Use an 'http' or 'https' URL for '--canonical-location'.")
+                }
+                guard let host = components.host, !host.isEmpty else {
+                    throw ValidationError("A URL without a host doesn't identify where the documentation is published. Include a host in '--canonical-location', for example 'https://example.com/canonical'.")
+                }
+                return url
+            }
+            
             /// A Boolean value that is true if the DocC archive produced by this conversion will support static hosting environments and will support minimal browsing without JavaScript enabled.
             ///
             /// This value defaults to true but can be explicitly disabled with the `--no-transform-for-static-hosting` flag.
@@ -197,7 +221,59 @@ extension Docc {
             )
             var omitContentFromStaticHostingOutput = false
             
-            func validate() throws {
+            mutating func validate() throws {
+                if let canonicalLocation {
+                    guard var components = URLComponents(url: canonicalLocation, resolvingAgainstBaseURL: false) else {
+                        throw ValidationError("Canonical location '\(canonicalLocation)' isn't a valid RFC 3986 URL. Provide an absolute HTTP or HTTPS URL, for example 'https://example.com/canonical'.")
+                    }
+                    if components.user != nil || components.password != nil {
+                        components.user = nil
+                        components.password = nil
+                        warnAboutDiagnostic(.init(
+                            severity: .warning,
+                            identifier: "IncludesUserInfo",
+                            groupIdentifier: "CanonicalLocationValidation",
+                            summary: "Username and password information in a canonical location is a security risk",
+                            explanation: "Clear text username and password information in the canonical location could compromise those credentials. DocC writes canonical links without these credentials."
+                        ))
+                    }
+                    if let query = components.percentEncodedQuery {
+                        components.query = nil
+                        warnAboutDiagnostic(.init(
+                            severity: .warning,
+                            identifier: "IncludesQuery",
+                            groupIdentifier: "CanonicalLocationValidation",
+                            summary: "Query '\(query)' provided for canonical location base",
+                            explanation: "DocC uses the provided canonical location as a base and appends each page's path to compute each page's absolute canonical location. DocC writes canonical links without this query."
+                        ))
+                    }
+                    if let fragment = components.fragment {
+                        components.fragment = nil
+                        warnAboutDiagnostic(.init(
+                            severity: .warning,
+                            identifier: "IncludesFragment",
+                            groupIdentifier: "CanonicalLocationValidation",
+                            summary: "Fragment '\(fragment)' provided for canonical location base",
+                            explanation: "DocC removes the fragment because the canonical location is a base URL for all pages, not a link to a section of one page."
+                        ))
+                    }
+                    guard let normalizedLocation = components.url else {
+                        // This shouldn't happen but if it happens, it aborts the build.
+                        preconditionFailure("Failed to reconstruct the '--canonical-location' URL from its normalized components.")
+                    }
+                    self.canonicalLocation = normalizedLocation
+                }
+                if let canonicalLocation, canonicalLocation.lastPathComponent.lowercased() == "documentation" {
+                    self.canonicalLocation = canonicalLocation.deletingLastPathComponent()
+                    warnAboutDiagnostic(.init(
+                        severity: .warning,
+                        identifier: "IncludesDocumentationPath",
+                        groupIdentifier: "CanonicalLocationValidation",
+                        summary: "Redundant '/documentation' suffix in canonical location",
+                        explanation: "Documentation pages have a '/documentation' prefix. DocC ignores this '/documentation' suffix to avoid writing canonical locations with '/documentation/documentation' paths."
+                    ))
+                }
+
                 if omitContentFromStaticHostingOutput, !transformForStaticHosting {
                     warnAboutDiagnostic(.init(
                         severity: .warning,
@@ -605,7 +681,20 @@ extension Docc {
             guard hostingOptions.transformForStaticHosting, inputsAndOutputs.outputFormat == .json else {
                 return
             }
+            
+            if hostingOptions.canonicalLocation != nil,
+               hostingOptions.omitContentFromStaticHostingOutput,
+               inputsAndOutputs.outputFormat == .json {
+                Convert.warnAboutDiagnostic(Diagnostic(
+                    severity: .warning,
+                    identifier: "IgnoredForStaticHostingWithoutContent",
+                    groupIdentifier: "CanonicalLocationValidation",
+                    summary: "Passing '--canonical-location' has no effect when combined with '--transform-for-static-hosting-without-content'."
+                ))
                 
+                hostingOptions.canonicalLocation = nil
+            }
+            
             if let templateURL = templateOption.templateURL {
                 let requiredFileName = if hostingOptions.hostingBasePath != nil {
                     HTMLTemplate.templateFileName.rawValue

@@ -109,17 +109,7 @@ package enum ConvertActionConverter {
                                 featureFlags: featureFlags
                             )
                             
-                            let pageInfo: HTMLRenderer.RenderedPageInfo
-                            if let symbol = entity.semantic as? Symbol {
-                                pageInfo = renderer.renderSymbol(symbol)
-                            } else if let article = entity.semantic as? Article {
-                                pageInfo = renderer.renderArticle(article)
-                            } else {
-                                pageInfo = .init(content: nil, metadata: .init(
-                                    title: entity.name.plainText,
-                                    plainDescription: (entity.semantic as? (any Abstracted))?.abstract?.plainText
-                                ), codeBlockLanguages: [])
-                            }
+                            let pageInfo = renderer.render(entity)
                             try htmlContentConsumer.consume(pageInfo: pageInfo, forPage: identifier)
                             
                             if isStaticHTMLOutput {

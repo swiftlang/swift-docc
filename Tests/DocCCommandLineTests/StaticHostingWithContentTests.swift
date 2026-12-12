@@ -15,6 +15,61 @@ import SwiftDocC
 import DocCTestUtilities
 
 struct StaticHostingWithContentTests {
+    enum PageOutput {
+        case archiveWithContent, archiveWithoutContent, standaloneHTML
+    }
+    
+    @Test(arguments: [PageOutput.archiveWithContent, .archiveWithoutContent, .standaloneHTML])
+    func includesCanonicalLinkInPageHead(_ pageOutput: PageOutput) async throws {
+        let template = """
+        <html>
+          <head><link rel="icon" href="{{BASE_PATH}}/favicon.ico" /></head>
+          <body><div id="app"></div></body>
+        </html>
+        """
+        let fileSystem = try TestFileSystem {
+            Folder(name: "Something.docc") {
+                TextFile(name: "RootArticle.md", utf8Content: "# The root article\n\nSome content.")
+            }
+            Folder(name: "template") {
+                TextFile(name: "index.html", utf8Content: template.replacingOccurrences(of: "{{BASE_PATH}}", with: ""))
+                TextFile(name: "index-template.html", utf8Content: template)
+            }
+            Folder(name: "output-dir") {}
+        }
+        let action = try ConvertAction(
+            documentationBundleURL: URL(fileURLWithPath: "/Something.docc"),
+            outOfProcessResolver: nil,
+            analyze: false,
+            outputLocation: URL(fileURLWithPath: "/output-dir"),
+            htmlTemplateDirectory: pageOutput == .standaloneHTML ? nil : URL(fileURLWithPath: "/template"),
+            emitDigest: false,
+            currentPlatforms: nil,
+            buildIndex: false,
+            inputFileManager: fileSystem,
+            outputFileManager: fileSystem,
+            temporaryDirectory: URL(fileURLWithPath: "/tmp"),
+            outputFormat: pageOutput == .standaloneHTML ? .experimentalHTML : .json,
+            transformForStaticHostingOptions: pageOutput == .archiveWithoutContent ? .withoutContent : .withContent,
+            hostingBasePath: "/hosting/base/path",
+            canonicalLocation: URL(string: "https://example.com/canonical/base/path")!
+        )
+        let result = try await action.perform(logHandle: .none)
+        #expect(!result.didEncounterError)
+        
+        let pageData = try fileSystem.contents(of: URL(fileURLWithPath: "/output-dir/documentation/rootarticle/index.html"))
+        let page = String(decoding: pageData, as: UTF8.self)
+        let headEnd = try #require(page.range(of: "</head>") ?? page.range(of: "<body"))
+        let hasCanonicalLink = page[..<headEnd.lowerBound].contains(#/<link rel="?canonical"? href="?https:\/\/example\.com\/canonical\/base\/path\/documentation\/rootarticle"?>/#)
+        #expect(hasCanonicalLink == (pageOutput != .archiveWithoutContent))
+        
+        if pageOutput != .standaloneHTML {
+            #expect(page.contains(#"href="/hosting/base/path/favicon.ico""#))
+            let rootData = try fileSystem.contents(of: URL(fileURLWithPath: "/output-dir/index.html"))
+            #expect(!String(decoding: rootData, as: UTF8.self).contains("canonical"))
+        }
+    }
+    
     @Test(arguments: [true, false])
     func includesBasePathInPerPageIndexHTMLFile(includeHTMLContent: Bool) async throws {
         let catalog = Folder(name: "Something.docc") {

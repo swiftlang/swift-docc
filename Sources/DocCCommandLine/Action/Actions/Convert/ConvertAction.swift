@@ -90,6 +90,7 @@ public struct ConvertAction: AsyncAction {
     ///   - transformForStaticHostingOptions: Options to configure how the convert action transforms the built documentation archive so that it supports a static hosting environment.
     ///   - allowArbitraryCatalogDirectories: `true` if the convert action should consider the root location as a documentation catalog if it doesn't discover another catalog, otherwise `false`.
     ///   - hostingBasePath: The base path where the built documentation archive will be hosted at.
+    ///   - canonicalLocation: The absolute base URL for canonical links in generated documentation pages.
     ///   - sourceRepository: The source repository where the documentation's sources are hosted.
     ///   - temporaryDirectory: The location where the convert action should write temporary files while converting the documentation.
     ///   - dependencies: A list of URLs to already built documentation archives that this documentation depends on.
@@ -122,6 +123,7 @@ public struct ConvertAction: AsyncAction {
         transformForStaticHostingOptions: TransformForStaticHostingOptions = .noTransform,
         allowArbitraryCatalogDirectories: Bool = false,
         hostingBasePath: String? = nil,
+        canonicalLocation: URL? = nil,
         sourceRepository: SourceRepository? = nil,
         dependencies: [URL] = []
     ) throws {
@@ -177,6 +179,7 @@ public struct ConvertAction: AsyncAction {
         configuration.featureFlags = featureFlags
         configuration.externalMetadata.diagnosticLevel = filterLevel
         configuration.externalMetadata.currentPlatforms = currentPlatforms
+        configuration.externalMetadata.canonicalLocation = canonicalLocation
 
         // Inject user-set flags.
         configuration.externalMetadata.inheritDocs = inheritDocs

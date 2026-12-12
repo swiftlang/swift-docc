@@ -145,6 +145,18 @@ the `DOCC_HOSTING_BASE_PATH` build setting when building documentation in Xcode.
 
 [plugin-docs]: https://swiftlang.github.io/swift-docc-plugin/documentation/swiftdoccplugin/generating-documentation-for-hosting-online/
 
+To identify the preferred published URL for each page, pass an absolute HTTP
+or HTTPS base URL to `--canonical-location`. DocC appends each page's path to
+that URL and adds a canonical link to the page's HTML. This doesn't change
+where the archive looks for its assets or how it's hosted.
+
+For example, if you deploy your site to `https://example.com/my_name/my_project/documentation` or `http://example.com/documentaion`, pass that location without the trailing "documentation" path component (`https://example.com/my_name/my_project/` and `http://example.com/` respectively)
+
+```shell
+docc convert MyNewPackage.docc \
+  --canonical-location https://example.com/my_name/my_project
+```
+
 #### Host a Documentation Archive Using Custom Routing
 
 A file server is the recommended solution to host your documentation. But, if 
