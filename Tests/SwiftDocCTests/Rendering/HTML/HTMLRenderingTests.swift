@@ -372,9 +372,9 @@ struct HTMLRenderingTests {
                 do<wbr>Something()
               </h1>
             </hgroup>
-            <p class="requirement-label">
+            <small>
               <strong>Required</strong> Default implementations provided.
-            </p>
+            </small>
           </section>
           <section id="Default-implementations">
             <h2>
@@ -444,9 +444,9 @@ struct HTMLRenderingTests {
                     </b>
                   </code>
                 </a>
-                <p class="requirement-label">
+                <small>
                   <strong>Required</strong> Default implementations provided.
-                </p>
+                </small>
               </li>
             </ul>
           </section>

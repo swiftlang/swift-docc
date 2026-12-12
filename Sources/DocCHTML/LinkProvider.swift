@@ -50,7 +50,7 @@ package struct LinkedElement {
     /// The text that labels the linked element as a required protocol requirement—to be displayed in a Topics section—or an empty array if the linked element isn't a required protocol requirement.
     ///
     /// For example: "**Required** Default implementations provided."
-    package var requirementLabel: [any InlineMarkup]
+    package var requirementLabel: [HTMLNode]?
 
     package init(
         path: String,
@@ -59,7 +59,7 @@ package struct LinkedElement {
         abstract: Paragraph?,
         isDeprecated: Bool = false,
         isBeta: Bool = false,
-        requirementLabel: [any InlineMarkup] = []
+        requirementLabel: [HTMLNode]? = nil
     ) {
         assert(path.first != "/")
         self.path = path

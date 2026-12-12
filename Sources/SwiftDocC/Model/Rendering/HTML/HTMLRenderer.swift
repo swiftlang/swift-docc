@@ -93,7 +93,7 @@ private struct ContextLinkProvider: LinkProvider {
         
         // Create the requirement label for the reference.
         // This matches the `required` and `defaultImplementationCount` values on the JSON render reference.
-        let requirementLabel = (node.semantic as? Symbol)?.requirementLabel ?? []
+        let requirementLabel = (node.semantic as? Symbol)?.requirementLabel
         return .init(
             path: Self.filePath(for: node.reference),
             names: node.makeNames(goal: goal),
@@ -407,8 +407,8 @@ package struct HTMLRenderer {
 
         // Create protocol requirement label
         // TODO: Display language-specific protocol requirements
-        if let label = renderer.makeRequirementLabel(symbol.requirementLabel) {
-            heroElements.append(label)
+        if let requirementLabelContents = symbol.requirementLabel {
+            heroElements.append(small(contents: requirementLabelContents))
         }
 
         // Deprecation message
@@ -642,16 +642,16 @@ private extension Symbol {
     /// The text that labels this symbol as a required protocol requirement, mentioning if it has default implementations.
     ///
     /// This is empty if the symbol isn't a required protocol requirement.
-    var requirementLabel: [any InlineMarkup] {
+    var requirementLabel: [HTMLNode]? {
         guard isRequired else {
-            return []
+            return nil
         }
-        var label: [any InlineMarkup] = [Strong(Text("Required"))]
+        var label: [HTMLNode] = [strong(contents: [.text("Required")])]
         switch defaultImplementations.implementations.count {
         case 1:
-            label.append(Text(" Default implementation provided."))
+            label.append(.text(" Default implementation provided."))
         case 2...:
-            label.append(Text(" Default implementations provided."))
+            label.append(.text(" Default implementations provided."))
         default:
             break
         }

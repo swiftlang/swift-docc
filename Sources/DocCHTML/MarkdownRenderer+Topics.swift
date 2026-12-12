@@ -121,8 +121,8 @@ package extension MarkdownRenderer {
         }
         
         // Label protocol requirements, mentioning if they have default implementations.
-        if let label = makeRequirementLabel(element.requirementLabel) {
-            content.append(label)
+        if let label = element.requirementLabel {
+            content.append(small(contents: label))
         }
         
         // The style sheet displays a status badge for the linked element. Deprecated takes precedence over beta.

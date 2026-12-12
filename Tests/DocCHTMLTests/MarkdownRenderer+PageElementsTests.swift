@@ -1504,7 +1504,7 @@ struct MarkdownRenderer_PageElementsTests {
     
     @Test(arguments: RenderGoal.allCases)
     func rendersRequirementLabelsInGroupedSections(goal: RenderGoal) {
-        func element(_ name: String, requirementLabel: [any InlineMarkup]) -> LinkedElement {
+        func element(_ name: String, requirementLabel: [HTMLNode]?) -> LinkedElement {
             LinkedElement(
                 path: "documentation/ModuleName/SomeProtocol/\(name)()/index.html".lowercased(),
                 names: .single(.symbol("\(name)()")),
@@ -1515,9 +1515,9 @@ struct MarkdownRenderer_PageElementsTests {
         }
 
         var renderer = makeRenderer(goal: goal, elementsToReturn: [
-            element("a", requirementLabel: []),
-            element("b", requirementLabel: [Strong(Text("Required"))]),
-            element("c", requirementLabel: [Strong(Text("Required")), Text(" Default implementations provided.")]),
+            element("a", requirementLabel: nil),
+            element("b", requirementLabel: [strong(contents: [.text("Required")])]),
+            element("c", requirementLabel: [strong(contents: [.text("Required")]), .text(" Default implementations provided.")]),
         ])
         let groupedSection = renderer.groupedSection(named: "Topics", groups: [
             .swift: [
@@ -1529,7 +1529,6 @@ struct MarkdownRenderer_PageElementsTests {
             ]
         ])
 
-        // Only the richness goal adds a class to the label's paragraph, so that it can be styled.
         switch goal {
         case .richness:
             groupedSection.assertMatches(prettyFormatted: true, expected: """
@@ -1551,9 +1550,9 @@ struct MarkdownRenderer_PageElementsTests {
                       <b>b()</b>
                     </code>
                   </a>
-                  <p class="requirement-label">
+                  <small>
                     <strong>Required</strong>
-                  </p>
+                  </small>
                 </li>
                 <li>
                   <a href="../../someprotocol/c()/index.html">
@@ -1561,9 +1560,9 @@ struct MarkdownRenderer_PageElementsTests {
                       <b>c()</b>
                     </code>
                   </a>
-                  <p class="requirement-label">
+                  <small>
                     <strong>Required</strong> Default implementations provided.
-                  </p>
+                  </small>
                 </li>
               </ul>
             </section>
@@ -1581,17 +1580,17 @@ struct MarkdownRenderer_PageElementsTests {
                 <a href="../../someprotocol/b()/index.html">
                   <code>b()</code>
                 </a>
-                <p>
+                <small>
                   <strong>Required</strong>
-                </p>
+                </small>
               </li>
               <li>
                 <a href="../../someprotocol/c()/index.html">
                   <code>c()</code>
                 </a>
-                <p>
+                <small>
                   <strong>Required</strong> Default implementations provided.
-                </p>
+                </small>
               </li>
             </ul>
             """)
