@@ -22,7 +22,6 @@ add_library(DocCHTML STATIC
   MarkdownRenderer+Discussion.swift
   MarkdownRenderer+Parameters.swift
   MarkdownRenderer+Relationships.swift
-  MarkdownRenderer+Requirement.swift
   MarkdownRenderer+Returns.swift
   MarkdownRenderer+Topics.swift
   MarkdownRenderer.swift
