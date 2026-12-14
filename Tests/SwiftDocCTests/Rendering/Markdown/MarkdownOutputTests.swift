@@ -467,6 +467,7 @@ struct MarkdownOutputTests {
                 - ``DeprecatedSymbol``
                 - ``DeprecatedSymbolNoMessage``
                 - ``DeprecatedSymbolWithDirective``
+                - ``UndeprecatedSymbol``
                 
                 """),
             JSONFile(name: "MarkdownOutput.symbols.json", content: makeSymbolGraph(moduleName: "MarkdownOutput", platform: macOSPlatform, symbols: [
@@ -479,7 +480,7 @@ struct MarkdownOutputTests {
                         Use ``UndeprecatedSymbol``
                     }
                     """#),
-                makeSymbol(id: "undeprecated-symbol-id", kind: .struct, pathComponents: ["UndeprecatedSymbol"])
+                makeSymbol(id: "undeprecated-symbol-id", kind: .struct, pathComponents: ["UndeprecatedSymbol"], docComment: "Four.")
             ]))
         ])
         
@@ -487,6 +488,8 @@ struct MarkdownOutputTests {
         #expect(node.markdown.contains("One. (Deprecated)"))
         #expect(node.markdown.contains("Two. (Deprecated)"))
         #expect(node.markdown.contains("Three. (Deprecated)"))
+        #expect(node.markdown.contains("Four. (Deprecated)") == false)
+        #expect(node.markdown.contains("Four."))
     }
     
     @Test
