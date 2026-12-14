@@ -696,6 +696,10 @@ dl {
         margin: 0;
         margin-inline-start: 2.294em; /* it's defined like this in DocC Render */
         line-height: 24px;
+        &> small {
+          display: inline-block;
+          margin-top: 4px;
+        }
       }
       
       /* Display icons for articles and API collections */
@@ -1450,18 +1454,6 @@ figcaption {
     @media only screen and (max-width: 735px) {
         flex-basis: 100%;
     }
-}
-
-/* The requirement label in the declaration section at the top of a symbol page */
-section:first-of-type > p.requirement-label {
-    font-size: 17px;
-    margin-top: 40px;
-}
-
-/* The requirement label on a topic reference in a topic section */
-.requirement-label {
-    font-size: 0.8em;
-    margin-top: 4px;
 }
 """.utf8))
     
