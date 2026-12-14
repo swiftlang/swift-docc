@@ -24,7 +24,9 @@ package extension HTMLRenderer {
         pageInfo: RenderedPageInfo,
         for reference: ResolvedTopicReference,
         customHeader: HTMLNode? = nil,
-        customFooter: HTMLNode? = nil
+        customFooter: HTMLNode? = nil,
+        templateHasFaviconICO: Bool,
+        templateHasFaviconSVG: Bool
     ) -> HTMLNode {
         // Use relative paths to shared assets like a style sheet or favicon.
         let pathPrefixToArchiveRoot = String(repeating: "../", count: reference.url.pathComponents.count - 1)
@@ -43,15 +45,19 @@ package extension HTMLRenderer {
                     .content("width=device-width,initial-scale=1,viewport-fit=cover"),
                     .name("viewport"),
                 )
-                link(
-                    .href("\(pathPrefixToArchiveRoot)\(StaticResources.faviconICO.filename)"),
-                    .rel(.icon),
-                )
-                link(
-                    .href("\(pathPrefixToArchiveRoot)\(StaticResources.faviconSVG.filename)"),
-                    .rel(.maskIcon),
-                    .maskIconColor("#333333"),
-                )
+                if templateHasFaviconICO {
+                    link(
+                        .href("\(pathPrefixToArchiveRoot)favicon.ico"),
+                        .rel(.icon),
+                    )
+                }
+                if templateHasFaviconSVG {
+                    link(
+                        .href("\(pathPrefixToArchiveRoot)favicon.svg"),
+                        .rel(.maskIcon),
+                        .maskIconColor("#333333"),
+                    )
+                }
                 link(
                     .href("\(pathPrefixToArchiveRoot)reference.css"),
                     .rel(.stylesheet),
