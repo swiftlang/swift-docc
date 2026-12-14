@@ -510,18 +510,12 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     /// into nodes representing this HTML structure
     /// ```
     /// <ul>
-    ///   <li>
-    ///     <p>First</p>
-    ///   </li>
+    ///   <li>First</li>
     ///   <li>
     ///     <p>Second</p>
     ///     <ul>
-    ///       <li>
-    ///         <p>A</p>
-    ///       </li>
-    ///       <li>
-    ///         <p>B</p>
-    ///       </li>
+    ///       <li>A</li>
+    ///       <li>B</li>
     ///     </ul>
     ///   </li>
     /// </ul>
@@ -531,18 +525,19 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     /// For example, the renderer transforms this markdown
     /// ```md
     /// - term First: The first term's definition.
-    /// - term Second: The second term's definition.
+    /// - term Second: The first paragraph of the second term's definition.
+    ///
+    ///   The second paragraph of the second term's definition.
     /// ```
     /// into nodes representing this HTML structure
     /// ```
     /// <dl>
     ///   <dt>First</dt>
-    ///   <dd>
-    ///     <p>The first term's definition.</p>
-    ///   </dd>
+    ///   <dd>The first term’s definition.</dd>
     ///   <dt>Second</dt>
     ///   <dd>
-    ///     <p>The second term's definition.</p>
+    ///     <p>The first paragraph of the second term’s definition.</p>
+    ///     <p>The second paragraph of the second term’s definition.</p>
     ///   </dd>
     /// </dl>
     /// ```
@@ -554,12 +549,17 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
             case .otherItems(let listItems):
                 output.append(ul(contents: _visitSequenceIntoNewAllocation(listItems)))
             case .termItems(let termListItems):
-                output.append(dl(contents: termListItems.flatMap { termListItem in
-                    [
-                        dt(contents: _visitSequenceIntoNewAllocation(termListItem.term)),
-                        dd(contents: _visitSequenceIntoNewAllocation(termListItem.definition)),
-                    ]
-                }))
+                var contents = [HTMLNode]()
+                contents.reserveCapacity(termListItems.count * 2)
+                for item in termListItems {
+                    contents.append(
+                        dt(contents: _visitSequenceIntoNewAllocation(item.term))
+                    )
+                    contents.append(
+                        dd(contents: _visitSequenceIntoNewAllocationAndFlatteningSingleParagraph(item.definition))
+                    )
+                }
+                output.append(dl(contents: contents))
             }
         }
     }
@@ -571,15 +571,16 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     /// ```md
     /// 1. One
     /// 2. Two
+    ///
+    ///    Three
     /// ```
     /// into nodes representing this HTML structure
     /// ```
     /// <ol>
-    ///   <li>
-    ///     <p>One</p>
-    ///   </li>
+    ///   <li>One</li>
     ///   <li>
     ///     <p>Two</p>
+    ///     <p>Three</p>
     ///   </li>
     /// </ol>
     /// ```
@@ -591,7 +592,7 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     ///
     /// See ``visitUnorderedList(_:into:)`` or ``visitOrderedList(_:into:)`` for examples.
     mutating func visitListItem(_ listItem: ListItem, into output: inout [HTMLNode]) {
-        output.append(li(contents: _visitSequenceIntoNewAllocation(listItem.children)))
+        output.append(li(contents: _visitChildrenIntoNewAllocationAndFlatteningSingleParagraph(listItem)))
     }
     
     // MARK: Tables
@@ -718,6 +719,34 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
         output.reserveCapacity(container.underestimatedCount)
         
         visitSequence(container, into: &output)
+        
+        return output
+    }
+    
+    mutating func _visitSequenceIntoNewAllocationAndFlatteningSingleParagraph(_ container: some Collection<any Markup>) -> [HTMLNode] {
+        var output: [HTMLNode] = []
+        
+        if container.count == 1, let paragraph = container.first as? Paragraph {
+            output.reserveCapacity(paragraph.childCount)
+            visitSequence(paragraph.children, into: &output)
+        } else {
+            output.reserveCapacity(container.count)
+            visitSequence(container, into: &output)
+        }
+        
+        return output
+    }
+    
+    private mutating func _visitChildrenIntoNewAllocationAndFlatteningSingleParagraph(_ container: some Markup) -> [HTMLNode] {
+        var output: [HTMLNode] = []
+        
+        if container.childCount == 1, let paragraph = container.child(at: 0) as? Paragraph {
+            output.reserveCapacity(paragraph.childCount)
+            visitSequence(paragraph.children, into: &output)
+        } else {
+            output.reserveCapacity(container.childCount)
+            visitSequence(container.children, into: &output)
+        }
         
         return output
     }
