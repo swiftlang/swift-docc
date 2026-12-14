@@ -114,6 +114,8 @@
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/StaticResources\/allFiles",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/StaticResources\/faviconICO",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/StaticResources\/faviconSVG",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/StaticResources\/highlightScript",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/StaticResources\/navigatorScript"
       ],
@@ -264,6 +266,114 @@
   "title" : "allFiles",
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/staticresources\/allfiles"
+},
+"doc://DocCHTML/documentation/DocCHTML/StaticResources/faviconICO": {
+  "abstract" : [
+    {
+      "text" : "The favicon that DocC pages link to, which a documentation catalog can replace with a custom “favicon.ico” file.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "static"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "let"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "faviconICO"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML15StaticResourcesO",
+      "text" : "StaticResources"
+    },
+    {
+      "kind" : "text",
+      "text" : "."
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML15StaticResourcesO4FileV",
+      "text" : "File"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/StaticResources\/faviconICO",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "faviconICO",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/staticresources\/faviconico"
+},
+"doc://DocCHTML/documentation/DocCHTML/StaticResources/faviconSVG": {
+  "abstract" : [
+    {
+      "text" : "The monochrome icon that DocC pages link to for use as, for example, a pinned tab icon.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "static"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "let"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "faviconSVG"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML15StaticResourcesO",
+      "text" : "StaticResources"
+    },
+    {
+      "kind" : "text",
+      "text" : "."
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML15StaticResourcesO4FileV",
+      "text" : "File"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/StaticResources\/faviconSVG",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "faviconSVG",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/staticresources\/faviconsvg"
 },
 "doc://DocCHTML/documentation/DocCHTML/StaticResources/highlightScript": {
   "abstract" : [

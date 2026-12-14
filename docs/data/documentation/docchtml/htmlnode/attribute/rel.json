@@ -58,7 +58,7 @@
     ],
     "remoteSource" : {
       "fileName" : "HTMLNode+Attributes.swift",
-      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/DocCHTML\/HTMLNode+Attributes.swift#L729"
+      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/DocCHTML\/HTMLNode+Attributes.swift#L732"
     },
     "role" : "symbol",
     "roleHeading" : "Enumeration",
@@ -132,6 +132,7 @@
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode\/Attribute\/Rel\/icon",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode\/Attribute\/Rel\/license",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode\/Attribute\/Rel\/manifest",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode\/Attribute\/Rel\/maskIcon",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode\/Attribute\/Rel\/me",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode\/Attribute\/Rel\/modulePreload",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode\/Attribute\/Rel\/next",
@@ -722,6 +723,42 @@
   "title" : "HTMLNode.Attribute.Rel.manifest",
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/htmlnode\/attribute\/rel\/manifest"
+},
+"doc://DocCHTML/documentation/DocCHTML/HTMLNode/Attribute/Rel/maskIcon": {
+  "abstract" : [
+    {
+      "text" : "A monochrome icon that the browser can use, for example, as a pinned tab icon in Safari (only allowed in ",
+      "type" : "text"
+    },
+    {
+      "code" : "<link>",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : " elements).",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "case"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "maskIcon"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode\/Attribute\/Rel\/maskIcon",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "HTMLNode.Attribute.Rel.maskIcon",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/htmlnode\/attribute\/rel\/maskicon"
 },
 "doc://DocCHTML/documentation/DocCHTML/HTMLNode/Attribute/Rel/me": {
   "abstract" : [

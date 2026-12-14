@@ -206,6 +206,7 @@
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode\/Attribute\/list(_:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode\/Attribute\/loading(_:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode\/Attribute\/low(_:)",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode\/Attribute\/maskIconColor(_:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode\/Attribute\/max(_:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode\/Attribute\/maxLength(_:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode\/Attribute\/media(_:)",
@@ -6834,6 +6835,68 @@
   "title" : "low(_:)",
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/htmlnode\/attribute\/low(_:)"
+},
+"doc://DocCHTML/documentation/DocCHTML/HTMLNode/Attribute/maskIconColor(_:)": {
+  "abstract" : [
+    {
+      "text" : "The color that Safari uses to fill the monochrome icon of a ",
+      "type" : "text"
+    },
+    {
+      "code" : "<link rel=\"mask-icon\">",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : " element, for example in pinned tabs.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "static"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "maskIconColor"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:SS",
+      "text" : "String"
+    },
+    {
+      "kind" : "text",
+      "text" : ") -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV9AttributeV",
+      "text" : "Attribute"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode\/Attribute\/maskIconColor(_:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "maskIconColor(_:)",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/htmlnode\/attribute\/maskiconcolor(_:)"
 },
 "doc://DocCHTML/documentation/DocCHTML/HTMLNode/Attribute/max(_:)": {
   "abstract" : [

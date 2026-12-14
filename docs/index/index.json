@@ -2850,6 +2850,11 @@
                         "type" : "method"
                       },
                       {
+                        "path" : "\/documentation\/docchtml\/htmlnode\/attribute\/maskiconcolor(_:)",
+                        "title" : "static func maskIconColor(String) -> Attribute",
+                        "type" : "method"
+                      },
+                      {
                         "path" : "\/documentation\/docchtml\/htmlnode\/attribute\/max(_:)",
                         "title" : "static func max(Int) -> Attribute",
                         "type" : "method"
@@ -3979,6 +3984,11 @@
                           {
                             "path" : "\/documentation\/docchtml\/htmlnode\/attribute\/rel\/manifest",
                             "title" : "case manifest",
+                            "type" : "case"
+                          },
+                          {
+                            "path" : "\/documentation\/docchtml\/htmlnode\/attribute\/rel\/maskicon",
+                            "title" : "case maskIcon",
                             "type" : "case"
                           },
                           {
@@ -5624,6 +5634,16 @@
                   {
                     "path" : "\/documentation\/docchtml\/staticresources\/allfiles",
                     "title" : "static let allFiles: [StaticResources.File]",
+                    "type" : "property"
+                  },
+                  {
+                    "path" : "\/documentation\/docchtml\/staticresources\/faviconico",
+                    "title" : "static let faviconICO: StaticResources.File",
+                    "type" : "property"
+                  },
+                  {
+                    "path" : "\/documentation\/docchtml\/staticresources\/faviconsvg",
+                    "title" : "static let faviconSVG: StaticResources.File",
                     "type" : "property"
                   },
                   {
