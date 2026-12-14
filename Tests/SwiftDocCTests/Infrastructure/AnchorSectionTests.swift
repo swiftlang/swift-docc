@@ -305,8 +305,11 @@ struct AnchorSectionTests {
     
     private static func firstUnorderedLinks(in renderNode: RenderNode, sourceLocation: Testing.SourceLocation = #_sourceLocation) throws -> [String] {
         try #require(
-            (renderNode.primaryContentSections.first as? ContentRenderSection)?.content.mapFirst(where: {
-                if case .unorderedList(let list) = $0 { list } else { nil }
+            renderNode.primaryContentSections.mapFirst(where: { section in
+                for case .unorderedList(let list) in (section as? ContentRenderSection)?.content ?? [] {
+                    return list
+                }
+                return nil
             }),
             "Didn't find an unordered list", sourceLocation: sourceLocation
         ).items.enumerated().compactMap { index, listItem in

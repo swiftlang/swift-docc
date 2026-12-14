@@ -416,9 +416,7 @@ struct MarkdownRenderer_PageElementsTests {
               <dl>
                 <dt>First</dt>
                 <dd>
-                  <p>
-                    Some <em>formatted</em> description with <code>code</code>
-                  </p>
+                  Some <em>formatted</em> description with <code>code</code>
                 </dd>
                 <dt>Second</dt>
                 <dd>
@@ -436,9 +434,7 @@ struct MarkdownRenderer_PageElementsTests {
             <dl>
               <dt>First</dt>
               <dd>
-                <p>
-                  Some <em>formatted</em> description with <code>code</code>
-                </p>
+                Some <em>formatted</em> description with <code>code</code>
               </dd>
               <dt>Second</dt>
               <dd>
@@ -474,20 +470,16 @@ struct MarkdownRenderer_PageElementsTests {
           </h2>
           <dl>
             <dt>FirstCommon</dt>
-            <dd>
-              <p>Available in both languages</p>
-            </dd>
+            <dd>Available in both languages</dd>
             <dt class="swift-only">SwiftOnly</dt>
             <dd class="swift-only">
-              <p>Only available in Swift</p>
+              Only available in Swift
             </dd>
             <dt>SecondCommon</dt>
-            <dd>
-              <p>Also available in both languages</p>
-            </dd>
+            <dd>Also available in both languages</dd>
             <dt class="occ-only">ObjectiveCOnly</dt>
             <dd class="occ-only">
-              <p>Only available in Objective-C</p>
+              Only available in Objective-C
             </dd>
           </dl>
         </section>
@@ -515,21 +507,15 @@ struct MarkdownRenderer_PageElementsTests {
           </h2>
           <dl class="swift-only">
             <dt>First</dt>
-            <dd>
-              <p>Some description</p>
-            </dd>
+            <dd>Some description</dd>
           </dl>
           <dl class="data-only">
             <dt>Third</dt>
-            <dd>
-              <p>Some description</p>
-            </dd>
+            <dd>Some description</dd>
           </dl>
           <dl class="occ-only">
             <dt>Second</dt>
-            <dd>
-              <p>Some description</p>
-            </dd>
+            <dd>Some description</dd>
           </dl>
         </section>
         """)

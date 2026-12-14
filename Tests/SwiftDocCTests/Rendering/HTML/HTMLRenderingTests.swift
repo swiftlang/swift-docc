@@ -99,6 +99,7 @@ struct HTMLRenderingTests {
                     Some<wbr>Struct
                   </h1>
                 </hgroup>
+                <pre id="declaration"><code><span class="keyword">struct</span> SomeStruct</code></pre>
               </section>
               <section id="Relationships">
                 <h2>
@@ -140,6 +141,7 @@ struct HTMLRenderingTests {
                     Some<wbr>Protocol
                   </h1>
                 </hgroup>
+                <pre id="declaration"><code><span class="keyword">protocol</span> SomeProtocol</code></pre>
               </section>
               <section id="Relationships">
                 <h2>
@@ -198,6 +200,7 @@ struct HTMLRenderingTests {
                     Sub<wbr>Class
                   </h1>
                 </hgroup>
+                <pre id="declaration"><code><span class="keyword">class</span> SubClass</code></pre>
               </section>
               <section id="Relationships">
                 <h2>
@@ -239,6 +242,7 @@ struct HTMLRenderingTests {
                     Base<wbr>Class
                   </h1>
                 </hgroup>
+                <pre id="declaration"><code><span class="keyword">class</span> BaseClass</code></pre>
               </section>
               <section id="Relationships">
                 <h2>
@@ -299,6 +303,7 @@ struct HTMLRenderingTests {
                 Sub<wbr>Class
               </h1>
             </hgroup>
+            <pre id="declaration"><code><span class="keyword">class</span> SubClass</code></pre>
           </section>
           <section id="Relationships">
             <h2>
@@ -370,6 +375,7 @@ struct HTMLRenderingTests {
                 do<wbr>Something()
               </h1>
             </hgroup>
+            <pre id="declaration"><code><span class="keyword">func</span> doSomething()</code></pre>
           </section>
           <section id="Default-implementations">
             <h2>
@@ -382,7 +388,7 @@ struct HTMLRenderingTests {
               <li>
                 <a href="../dosomething()-88gib">
                   <code>
-                    <b>
+                    func <b>
                       do<wbr>Something()
                     </b>
                   </code>
@@ -452,6 +458,7 @@ struct HTMLRenderingTests {
                 do<wbr>Something()
               </h1>
             </hgroup>
+            <pre id="declaration"><code><span class="keyword">func</span> doSomething()</code></pre>
             <p class="conditional-constraints">
               Available when <code>Element</code> conforms to <code>Equatable</code>.
             </p>
@@ -511,6 +518,7 @@ struct HTMLRenderingTests {
                 Some<wbr>Struct
               </h1>
             </hgroup>
+            <pre id="declaration"><code><span class="keyword">struct</span> SomeStruct</code></pre>
           </section>
           <section id="Topics">
             <h2>
@@ -581,7 +589,7 @@ struct HTMLRenderingTests {
               <li>
                 <a href="../dosomething()">
                   <code>
-                    <b>
+                    func <b>
                       do<wbr>Something()
                     </b>
                   </code>
@@ -644,7 +652,7 @@ struct HTMLRenderingTests {
               <li>
                 <a href="secondclass">
                   <code>
-                    <b>
+                    class <b>
                       Second<wbr>Class
                     </b>
                   </code>
@@ -671,7 +679,7 @@ struct HTMLRenderingTests {
               <li>
                 <a href="firstclass">
                   <code>
-                    <b>
+                    class <b>
                       First<wbr>Class
                     </b>
                   </code>
@@ -734,6 +742,7 @@ struct HTMLRenderingTests {
                   <p>Instance Property</p>
                   <h1>first</h1>
                 </hgroup>
+                <pre id="declaration"><code><span class="keyword">var</span> first</code></pre>
               </section>
               <section id="See-also">
                 <h2>
@@ -746,7 +755,7 @@ struct HTMLRenderingTests {
                   <li>
                     <a href="../second">
                       <code>
-                        <b>second</b>
+                        var <b>second</b>
                       </code>
                     </a>
                   </li>
@@ -798,7 +807,7 @@ struct HTMLRenderingTests {
                   <li>
                     <a href="../../modulename/something/third">
                       <code>
-                        <b>third</b>
+                        var <b>third</b>
                       </code>
                     </a>
                   </li>
@@ -810,14 +819,14 @@ struct HTMLRenderingTests {
                   <li>
                     <a href="../../modulename/something/first">
                       <code>
-                        <b>first</b>
+                        var <b>first</b>
                       </code>
                     </a>
                   </li>
                   <li>
                     <a href="../../modulename/something/second">
                       <code>
-                        <b>second</b>
+                        var <b>second</b>
                       </code>
                     </a>
                   </li>
@@ -870,8 +879,11 @@ struct HTMLRenderingTests {
               </h1>
             </hgroup>
             <p>
-              Inherited from <code>SomeProtocol.doSomething()</code>.
+              Inherited from <code>
+                Some<wbr>Protocol.do<wbr>Something()
+              </code>.
             </p>
+            <pre id="declaration"><code><span class="keyword">func</span> doSomething()</code></pre>
           </section>
         </article>
         """)
@@ -917,6 +929,7 @@ struct HTMLRenderingTests {
               </h1>
             </hgroup>
             <p>A doc comment with a first-level heading for content</p>
+            <pre id="declaration"><code><span class="keyword">class</span> SomeClass</code></pre>
           </section>
           <section id="One">
             <h2>
@@ -976,6 +989,7 @@ struct HTMLRenderingTests {
                 OtherModule
               </li>
             </ul>
+            <pre id="declaration"><code><span class="keyword">func</span> doSomething()</code></pre>
           </section>
         </article>
         """)
@@ -1091,6 +1105,7 @@ struct HTMLRenderingTests {
                 <span class="deprecated-badge">Deprecated</span>
               </li>
             </ul>
+            <pre id="declaration"><code><span class="keyword">class</span> Something</code></pre>
           </section>
           <section id="Topics">
             <h2>
@@ -1103,7 +1118,7 @@ struct HTMLRenderingTests {
               <li class="beta-badge">
                 <a href="somethingbeta">
                   <code>
-                    <b>
+                    var <b>
                       something<wbr>Beta
                     </b>
                   </code>
@@ -1112,7 +1127,7 @@ struct HTMLRenderingTests {
               <li class="deprecated-badge">
                 <a href="somethingdeprecated">
                   <code>
-                    <b>
+                    var <b>
                       something<wbr>Deprecated
                     </b>
                   </code>
@@ -1207,104 +1222,64 @@ struct HTMLRenderingTests {
             </h2>
             <ul>
               <li>
-                <p>
-                  <a href="../unit-test/article">Some article</a>
-                </p>
+                <a href="../unit-test/article">Some article</a>
               </li>
               <li>
-                <p>
-                  <a href="#Root-page-section">Root page section</a>
-                </p>
+                <a href="#Root-page-section">Root page section</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article#Article-section">Article section</a>
-                </p>
+                <a href="../unit-test/article#Article-section">Article section</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article#Article-section">custom text</a>
-                </p>
+                <a href="../unit-test/article#Article-section">custom text</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article#Comma-first-second">Comma: first, second</a>
-                </p>
+                <a href="../unit-test/article#Comma-first-second">Comma: first, second</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article#Comma-first-second">Comma: first, second</a>
-                </p>
+                <a href="../unit-test/article#Comma-first-second">Comma: first, second</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article#Apostrophe-firsts-second">Apostrophe: first’s second</a>
-                </p>
+                <a href="../unit-test/article#Apostrophe-firsts-second">Apostrophe: first’s second</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article#Apostrophe-firsts-second">Apostrophe: first’s second</a>
-                </p>
+                <a href="../unit-test/article#Apostrophe-firsts-second">Apostrophe: first’s second</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article#Prime-firsts-second">Prime: first′s second</a>
-                </p>
+                <a href="../unit-test/article#Prime-firsts-second">Prime: first′s second</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article#Prime-firsts-second">Prime: first′s second</a>
-                </p>
+                <a href="../unit-test/article#Prime-firsts-second">Prime: first′s second</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article#En-dash-first-second">En dash: first–second</a>
-                </p>
+                <a href="../unit-test/article#En-dash-first-second">En dash: first–second</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article#En-dash-first-second">En dash: first–second</a>
-                </p>
+                <a href="../unit-test/article#En-dash-first-second">En dash: first–second</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article#Double-hyphen-first-second">Double hyphen: first–second</a>
-                </p>
+                <a href="../unit-test/article#Double-hyphen-first-second">Double hyphen: first–second</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article#Double-hyphen-first-second">Double hyphen: first–second</a>
-                </p>
+                <a href="../unit-test/article#Double-hyphen-first-second">Double hyphen: first–second</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article#Em-dash-first-second">Em dash: first—second</a>
-                </p>
+                <a href="../unit-test/article#Em-dash-first-second">Em dash: first—second</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article#Em-dash-first-second">Em dash: first—second</a>
-                </p>
+                <a href="../unit-test/article#Em-dash-first-second">Em dash: first—second</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article#Triple-hyphen-first-second">Triple hyphen: first—second</a>
-                </p>
+                <a href="../unit-test/article#Triple-hyphen-first-second">Triple hyphen: first—second</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article#Triple-hyphen-first-second">Triple hyphen: first—second</a>
-                </p>
+                <a href="../unit-test/article#Triple-hyphen-first-second">Triple hyphen: first—second</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article#Emoji-%F0%9F%92%BB">Emoji: 💻</a>
-                </p>
+                <a href="../unit-test/article#Emoji-%F0%9F%92%BB">Emoji: 💻</a>
               </li>
               <li>
-                <p>
-                  <a href="../unit-test/article#Emoji-%F0%9F%92%BB">Emoji: 💻</a>
-                </p>
+                <a href="../unit-test/article#Emoji-%F0%9F%92%BB">Emoji: 💻</a>
               </li>
             </ul>
             <h2 id="Root-page-section">
