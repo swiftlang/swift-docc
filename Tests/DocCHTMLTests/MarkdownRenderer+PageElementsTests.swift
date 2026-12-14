@@ -1341,10 +1341,15 @@ struct MarkdownRenderer_PageElementsTests {
             options: options
         ))
 
+        let elementsByPath = Dictionary(uniqueKeysWithValues: elements.map { ($0.path, $0) })
         var renderer = makeRenderer(goal: goal, elementsToReturn: elements)
         let section = renderer.groupedListSection(named: "Relationships", groups: [
             .swift: [
-                .init(title: "Conforms To", references: [(equatablePath, singleConstraint), (hashablePath, multipleConstraints), (sendablePath, nil)])
+                .init(title: "Conforms To", elements: [
+                    (try #require(elementsByPath[equatablePath]), singleConstraint),
+                    (try #require(elementsByPath[hashablePath]), multipleConstraints),
+                    (try #require(elementsByPath[sendablePath]), nil),
+                ])
             ]
         ])
 
