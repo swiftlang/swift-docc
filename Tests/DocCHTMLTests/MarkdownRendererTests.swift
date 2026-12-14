@@ -37,6 +37,48 @@ struct MarkdownRendererTests {
     }
     
     @Test
+    func levelOneHeadingsOffsetThemselvesAndAllLaterHeadings() {
+        assert(
+            rendering: """
+            ##  A
+            ### B
+            #   C
+            ##  D 
+            ### E
+            #   F
+            ##  G
+            ### H
+            """,
+            matches: """
+            <h2 id="A">
+              <a href="#A">A</a>
+            </h2>
+            <h3 id="B">
+              <a href="#B">B</a>
+            </h3>
+            <h2 id="C">
+              <a href="#C">C</a>
+            </h2>
+            <h3 id="D">
+              <a href="#D">D</a>
+            </h3>
+            <h4 id="E">
+              <a href="#E">E</a>
+            </h4>
+            <h2 id="F">
+              <a href="#F">F</a>
+            </h2>
+            <h3 id="G">
+              <a href="#G">G</a>
+            </h3>
+            <h4 id="H">
+              <a href="#H">H</a>
+            </h4>
+            """
+        )
+    }
+    
+    @Test
     func headingsLinkToThemselves() {
         assert(
             rendering: """
@@ -47,15 +89,15 @@ struct MarkdownRendererTests {
             ### Three
             """,
             matches: """
-            <h1 id="One">
+            <h2 id="One">
               <a href="#One">One</a>
-            </h1>
-            <h2 id="Two">
-              <a href="#Two">Two</a>
             </h2>
-            <h3 id="Three">
-              <a href="#Three">Three</a>
+            <h3 id="Two">
+              <a href="#Two">Two</a>
             </h3>
+            <h4 id="Three">
+              <a href="#Three">Three</a>
+            </h4>
             """
         )
         
@@ -68,12 +110,12 @@ struct MarkdownRendererTests {
             ---
             """,
             matches: """
-            <h1 id="One">
+            <h2 id="One">
               <a href="#One">One</a>
-            </h1>
-            <h2 id="Two">
-              <a href="#Two">Two</a>
             </h2>
+            <h3 id="Two">
+              <a href="#Two">Two</a>
+            </h3>
             """
         )
     }
@@ -89,21 +131,45 @@ struct MarkdownRendererTests {
             ### `Three`
             """,
             matches: """
-            <h1 id="One">
+            <h2 id="One">
               <a href="#One">
                 <em>One</em>
               </a>
-            </h1>
-            <h2 id="Two">
+            </h2>
+            <h3 id="Two">
               <a href="#Two">
                 <strong>Two</strong>
               </a>
-            </h2>
-            <h3 id="Three">
+            </h3>
+            <h4 id="Three">
               <a href="#Three">
                 <code>Three</code>
               </a>
-            </h3>
+            </h4>
+            """
+        )
+    }
+    
+    @Test
+    func wordBreaksInlineCodeWithoutWhitespace() {
+        assert(
+            rendering: "`SomeClassName`",
+            matches: """
+            <p>
+              <code>
+                Some<wbr>Class<wbr>Name
+              </code>
+            </p>
+            """
+        )
+        
+        // Should not word break
+        assert(
+            rendering: "`command --flag --other-flag`",
+            matches: """
+            <p>
+              <code>command --flag --other-flag</code>
+            </p>
             """
         )
     }
@@ -261,32 +327,22 @@ struct MarkdownRendererTests {
             """,
             matches: """
             <ul>
-              <li>
-                <p>First</p>
-              </li>
+              <li>First</li>
               <li>
                 <p>Second</p>
                 <ul>
-                  <li>
-                    <p>A</p>
-                  </li>
-                  <li>
-                    <p>B</p>
-                  </li>
+                  <li>A</li>
+                  <li>B</li>
                 </ul>
               </li>
               <li>
                 <p>Third</p>
                 <ol>
-                  <li>
-                    <p>One</p>
-                  </li>
+                  <li>One</li>
                   <li>
                     <p>Two</p>
                     <ul>
-                      <li>
-                        <p>Inner</p>
-                      </li>
+                      <li>Inner</li>
                     </ul>
                   </li>
                 </ol>
@@ -308,9 +364,7 @@ struct MarkdownRendererTests {
             matches: """
             <dl>
               <dt>First term</dt>
-              <dd>
-                <p>Definition of the first term.</p>
-              </dd>
+              <dd>Definition of the first term.</dd>
               <dt>
                 <code>Second</code>
               </dt>
@@ -334,20 +388,14 @@ struct MarkdownRendererTests {
             matches: """
             <dl>
               <dt>Ice</dt>
-              <dd>
-                <p>Thrives below freezing.</p>
-              </dd>
+              <dd>Thrives below freezing.</dd>
             </dl>
             <ul>
-              <li>
-                <p>A normal bullet.</p>
-              </li>
+              <li>A normal bullet.</li>
             </ul>
             <dl>
               <dt>Fire</dt>
-              <dd>
-                <p>Thrives at boiling.</p>
-              </dd>
+              <dd>Thrives at boiling.</dd>
             </dl>
             """
         )
@@ -358,7 +406,7 @@ struct MarkdownRendererTests {
         assert(
             rendering: "1. term Ordered term: Ordered description.",
             prettyFormatted: false,
-            matches: "<ol><li><p>term Ordered term: Ordered description.</p></li></ol>"
+            matches: "<ol><li>term Ordered term: Ordered description.</li></ol>"
         )
     }
     
@@ -376,9 +424,7 @@ struct MarkdownRendererTests {
                 <p>Outer description.</p>
                 <dl>
                   <dt>Inner term</dt>
-                  <dd>
-                    <p>Inner description.</p>
-                  </dd>
+                  <dd>Inner description.</dd>
                 </dl>
               </dd>
             </dl>
