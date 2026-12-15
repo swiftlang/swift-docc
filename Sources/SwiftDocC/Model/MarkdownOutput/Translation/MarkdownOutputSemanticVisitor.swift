@@ -304,6 +304,7 @@ extension MarkdownOutputSemanticVisitor {
         visitPropertyListDetails(of: symbol)
         visit(possibleValuesSection: symbol.possibleValuesSection)
         visit(dictionaryKeysSection: symbol.dictionaryKeysSection)
+        visit(attributes: symbol.attributesVariants.firstValue)
 
         markdownWalker.visit(section: symbol.returnsSection)
         
@@ -520,6 +521,41 @@ private extension MarkdownOutputSemanticVisitor {
         for key in keys {
             visitProperty(name: key.name, contents: key.contents, required: key.required, symbol: key.symbol)
         }
+    }
+
+    /// Adds the "Attributes" section for the symbol's own value constraints, matching ``AttributesSectionTranslator``.
+    mutating func visit(attributes: [RenderAttribute.Kind: Any]?) {
+        guard let attributes else { return }
+
+        let items: [(title: String, value: [any InlineMarkup])] = attributes.compactMap { kind, value in
+            switch (kind, value) {
+            case (.minimum, let value as SymbolGraph.AnyNumber):
+                return ("Minimum", [InlineCode(String(value))])
+            case (.maximum, let value as SymbolGraph.AnyNumber):
+                return ("Maximum", [InlineCode(String(value))])
+            case (.minimumExclusive, let value as SymbolGraph.AnyNumber):
+                return ("Minimum (exclusive)", [InlineCode(String(value))])
+            case (.maximumExclusive, let value as SymbolGraph.AnyNumber):
+                return ("Maximum (exclusive)", [InlineCode(String(value))])
+            case (.minimumLength, let value as Int):
+                return ("Minimum length", [InlineCode(String(value))])
+            case (.maximumLength, let value as Int):
+                return ("Maximum length", [InlineCode(String(value))])
+            case (.default, let value as SymbolGraph.AnyScalar):
+                return ("Default value", [InlineCode(String(value))])
+            case (.allowedTypes, let types as [SymbolGraph.Symbol.TypeDetail]):
+                let typeList = types.compactMap { $0.fragments }.map { inlineMarkup(forDeclarationFragments: $0) }.joined(separator: ", ")
+                return typeList.isEmpty ? nil : ("Possible types", typeList)
+            default:
+                return nil
+            }
+        }.sorted { $0.title < $1.title }
+        guard !items.isEmpty else { return }
+
+        markdownWalker.visit(Heading(level: 2, Text("Attributes")))
+        markdownWalker.visit(UnorderedList(items.map { title, value in
+            ListItem(Paragraph([Text("\(title): ")] + value))
+        }))
     }
 
     /// Adds a named property—a dictionary key or an HTTP parameter—with its type, description, and constraints.

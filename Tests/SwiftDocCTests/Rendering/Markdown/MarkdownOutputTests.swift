@@ -1369,7 +1369,7 @@ struct MarkdownOutputTests {
     }
 
     @Test
-    func possibleValuesAreIncluded() async throws {
+    func possibleValuesAndAttributesAreIncluded() async throws {
         let node = try await markdownOutput(onDiskCatalogNamed: "DictionaryData", path: "/documentation/DictionaryData/Genre")
 
         expectInOrder(node.markdown, [
@@ -1381,6 +1381,12 @@ struct MarkdownOutputTests {
             `Folk`
 
             `null`
+            """,
+            """
+            ## Attributes
+
+            - Maximum length: `40`
+            - Possible types: `string`, `GENCODE`
             """,
         ])
     }
