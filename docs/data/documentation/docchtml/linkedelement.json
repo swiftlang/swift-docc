@@ -97,7 +97,7 @@
       "anchor" : "Initializers",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/init(path:names:subheadings:abstract:isDeprecated:isBeta:)"
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/init(path:names:subheadings:abstract:isDeprecated:isBeta:requirementLabel:)"
       ],
       "title" : "Initializers"
     },
@@ -110,6 +110,7 @@
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/isDeprecated",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/names-swift.property",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/path",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/requirementLabel",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/subheadings-swift.property"
       ],
       "title" : "Instance properties"
@@ -411,7 +412,7 @@
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/linkedelement\/abstract"
 },
-"doc://DocCHTML/documentation/DocCHTML/LinkedElement/init(path:names:subheadings:abstract:isDeprecated:isBeta:)": {
+"doc://DocCHTML/documentation/DocCHTML/LinkedElement/init(path:names:subheadings:abstract:isDeprecated:isBeta:requirementLabel:)": {
   "abstract" : [
 
   ],
@@ -524,15 +525,32 @@
     },
     {
       "kind" : "text",
-      "text" : ")"
+      "text" : ", "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "requirementLabel"
+    },
+    {
+      "kind" : "text",
+      "text" : ": ["
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    },
+    {
+      "kind" : "text",
+      "text" : "]?)"
     }
   ],
-  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/init(path:names:subheadings:abstract:isDeprecated:isBeta:)",
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/init(path:names:subheadings:abstract:isDeprecated:isBeta:requirementLabel:)",
   "kind" : "symbol",
   "role" : "symbol",
-  "title" : "init(path:names:subheadings:abstract:isDeprecated:isBeta:)",
+  "title" : "init(path:names:subheadings:abstract:isDeprecated:isBeta:requirementLabel:)",
   "type" : "topic",
-  "url" : "\/documentation\/docchtml\/linkedelement\/init(path:names:subheadings:abstract:isdeprecated:isbeta:)"
+  "url" : "\/documentation\/docchtml\/linkedelement\/init(path:names:subheadings:abstract:isdeprecated:isbeta:requirementlabel:)"
 },
 "doc://DocCHTML/documentation/DocCHTML/LinkedElement/isBeta": {
   "abstract" : [
@@ -681,6 +699,47 @@
   "title" : "path",
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/linkedelement\/path"
+},
+"doc://DocCHTML/documentation/DocCHTML/LinkedElement/requirementLabel": {
+  "abstract" : [
+    {
+      "text" : "The text that labels the linked element as a required protocol requirement—to be displayed in a Topics section—or an empty array if the linked element isn’t a required protocol requirement.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "var"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "requirementLabel"
+    },
+    {
+      "kind" : "text",
+      "text" : ": ["
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    },
+    {
+      "kind" : "text",
+      "text" : "]?"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/requirementLabel",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "requirementLabel",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/linkedelement\/requirementlabel"
 },
 "doc://DocCHTML/documentation/DocCHTML/LinkedElement/subheadings-swift.property": {
   "abstract" : [

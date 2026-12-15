@@ -9,11 +9,11 @@
   },
   "identifier" : {
     "interfaceLanguage" : "swift",
-    "url" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/init(path:names:subheadings:abstract:isDeprecated:isBeta:)"
+    "url" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/init(path:names:subheadings:abstract:isDeprecated:isBeta:requirementLabel:)"
   },
   "kind" : "symbol",
   "metadata" : {
-    "externalID" : "s:8DocCHTML13LinkedElementV4path5names11subheadings8abstract12isDeprecated0I4BetaACSS_AC5NamesOAC11SubheadingsO8Markdown9ParagraphVSgS2btcfc",
+    "externalID" : "s:8DocCHTML13LinkedElementV4path5names11subheadings8abstract12isDeprecated0I4Beta16requirementLabelACSS_AC5NamesOAC11SubheadingsO8Markdown9ParagraphVSgS2bSayAA8HTMLNodeVGSgtcfc",
     "fragments" : [
       {
         "kind" : "identifier",
@@ -123,7 +123,24 @@
       },
       {
         "kind" : "text",
-        "text" : ")"
+        "text" : ", "
+      },
+      {
+        "kind" : "externalParam",
+        "text" : "requirementLabel"
+      },
+      {
+        "kind" : "text",
+        "text" : ": ["
+      },
+      {
+        "kind" : "typeIdentifier",
+        "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+        "text" : "HTMLNode"
+      },
+      {
+        "kind" : "text",
+        "text" : "]?)"
       }
     ],
     "modules" : [
@@ -133,12 +150,12 @@
     ],
     "remoteSource" : {
       "fileName" : "LinkProvider.swift",
-      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/DocCHTML\/LinkProvider.swift#L51"
+      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/DocCHTML\/LinkProvider.swift#L55"
     },
     "role" : "symbol",
     "roleHeading" : "Initializer",
     "symbolKind" : "init",
-    "title" : "init(path:names:subheadings:abstract:isDeprecated:isBeta:)"
+    "title" : "init(path:names:subheadings:abstract:isDeprecated:isBeta:requirementLabel:)"
   },
   "primaryContentSections" : [
     {
@@ -261,7 +278,25 @@
             },
             {
               "kind" : "text",
-              "text" : " = false)"
+              "text" : " = false, "
+            },
+            {
+              "kind" : "externalParam",
+              "text" : "requirementLabel"
+            },
+            {
+              "kind" : "text",
+              "text" : ": ["
+            },
+            {
+              "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode",
+              "kind" : "typeIdentifier",
+              "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+              "text" : "HTMLNode"
+            },
+            {
+              "kind" : "text",
+              "text" : "]? = nil)"
             }
           ]
         }
@@ -280,7 +315,7 @@
   "variants" : [
     {
       "paths" : [
-        "\/documentation\/docchtml\/linkedelement\/init(path:names:subheadings:abstract:isdeprecated:isbeta:)"
+        "\/documentation\/docchtml\/linkedelement\/init(path:names:subheadings:abstract:isdeprecated:isbeta:requirementlabel:)"
       ],
       "traits" : [
         {
@@ -301,6 +336,37 @@
   "title" : "DocCHTML",
   "type" : "topic",
   "url" : "\/documentation\/docchtml"
+},
+"doc://DocCHTML/documentation/DocCHTML/HTMLNode": {
+  "abstract" : [
+
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "struct"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "HTMLNode"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "HTMLNode"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "HTMLNode",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/htmlnode"
 },
 "doc://DocCHTML/documentation/DocCHTML/LinkedElement": {
   "abstract" : [
@@ -409,7 +475,7 @@
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/linkedelement\/subheadings-swift.enum"
 },
-"doc://DocCHTML/documentation/DocCHTML/LinkedElement/init(path:names:subheadings:abstract:isDeprecated:isBeta:)": {
+"doc://DocCHTML/documentation/DocCHTML/LinkedElement/init(path:names:subheadings:abstract:isDeprecated:isBeta:requirementLabel:)": {
   "abstract" : [
 
   ],
@@ -522,15 +588,32 @@
     },
     {
       "kind" : "text",
-      "text" : ")"
+      "text" : ", "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "requirementLabel"
+    },
+    {
+      "kind" : "text",
+      "text" : ": ["
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    },
+    {
+      "kind" : "text",
+      "text" : "]?)"
     }
   ],
-  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/init(path:names:subheadings:abstract:isDeprecated:isBeta:)",
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/init(path:names:subheadings:abstract:isDeprecated:isBeta:requirementLabel:)",
   "kind" : "symbol",
   "role" : "symbol",
-  "title" : "init(path:names:subheadings:abstract:isDeprecated:isBeta:)",
+  "title" : "init(path:names:subheadings:abstract:isDeprecated:isBeta:requirementLabel:)",
   "type" : "topic",
-  "url" : "\/documentation\/docchtml\/linkedelement\/init(path:names:subheadings:abstract:isdeprecated:isbeta:)"
+  "url" : "\/documentation\/docchtml\/linkedelement\/init(path:names:subheadings:abstract:isdeprecated:isbeta:requirementlabel:)"
 }
 }
 }

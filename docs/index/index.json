@@ -4742,8 +4742,8 @@
                     "type" : "groupMarker"
                   },
                   {
-                    "path" : "\/documentation\/docchtml\/linkedelement\/init(path:names:subheadings:abstract:isdeprecated:isbeta:)",
-                    "title" : "init(path: String, names: Names, subheadings: Subheadings, abstract: Paragraph?, isDeprecated: Bool, isBeta: Bool)",
+                    "path" : "\/documentation\/docchtml\/linkedelement\/init(path:names:subheadings:abstract:isdeprecated:isbeta:requirementlabel:)",
+                    "title" : "init(path: String, names: Names, subheadings: Subheadings, abstract: Paragraph?, isDeprecated: Bool, isBeta: Bool, requirementLabel: [HTMLNode]?)",
                     "type" : "init"
                   },
                   {
@@ -4773,6 +4773,11 @@
                   {
                     "path" : "\/documentation\/docchtml\/linkedelement\/path",
                     "title" : "var path: String",
+                    "type" : "property"
+                  },
+                  {
+                    "path" : "\/documentation\/docchtml\/linkedelement\/requirementlabel",
+                    "title" : "var requirementLabel: [HTMLNode]?",
                     "type" : "property"
                   },
                   {
@@ -5386,6 +5391,11 @@
               {
                 "path" : "\/documentation\/docchtml\/span(attributes:contents:)",
                 "title" : "func span(attributes: [HTMLNode.Attribute], contents: [HTMLNode]) -> HTMLNode",
+                "type" : "func"
+              },
+              {
+                "path" : "\/documentation\/docchtml\/strong(attributes:contents:)",
+                "title" : "func strong(attributes: [HTMLNode.Attribute], contents: [HTMLNode]) -> HTMLNode",
                 "type" : "func"
               },
               {
