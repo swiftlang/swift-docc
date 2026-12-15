@@ -1542,7 +1542,7 @@ figcaption {
   // Returns the link to a page's file, without encoding characters that are common in symbol names, like ":" or "(".
   function hrefForPath(path) {
     const components = path.split("/").filter(Boolean).map((component) => encodeURI(component).replace(/[#?]/g, encodeURIComponent));
-    return pathToRoot + components.join("/");
+    return pathToRoot + components.join("/") + "/";
   }
   
   // Accessing storage throws when the browser or the reader disables it. Then the navigator's state only lasts for the page.

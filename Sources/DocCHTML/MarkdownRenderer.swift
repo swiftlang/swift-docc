@@ -398,7 +398,7 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
 
         let commonPrefixLength = Array(zip(fromComponents, toComponents).prefix { lhs, rhs in lhs == rhs }).count
 
-        let relativeComponents = repeatElement("..", count: fromComponents.count - commonPrefixLength)
+        let relativeComponents = repeatElement("..", count: fromComponents.count - commonPrefixLength - 1 /* The trailing slash */)
             + toComponents.dropFirst(commonPrefixLength)
        
         return relativeComponents.joined(separator: "/") + fragment

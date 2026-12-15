@@ -151,7 +151,7 @@ private struct ContextLinkProvider: LinkProvider {
     }
     
     static func filePath(for reference: ResolvedTopicReference) -> String {
-        NodeURLGenerator.fileSafeReferencePath(reference, lowercased: true)
+        NodeURLGenerator.fileSafeReferencePath(reference, lowercased: true).appendingTrailingSlash
     }
 }
 
