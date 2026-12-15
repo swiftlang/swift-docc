@@ -395,7 +395,7 @@ struct HTMLRenderingTests {
               <li>
                 <a href="../dosomething()-23op1/index.html">
                   <code>
-                    <b>
+                    func <b>
                       do<wbr>Something()
                     </b>
                   </code>
@@ -435,6 +435,7 @@ struct HTMLRenderingTests {
                 Some<wbr>Protocol
               </h1>
             </hgroup>
+            <pre id="declaration"><code><span class="keyword">protocol</span> SomeProtocol</code></pre>
           </section>
           <section id="Topics">
             <h2>
@@ -447,7 +448,7 @@ struct HTMLRenderingTests {
               <li>
                 <a href="dosomething()/index.html">
                   <code>
-                    <b>
+                    func <b>
                       do<wbr>Something()
                     </b>
                   </code>
