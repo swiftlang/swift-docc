@@ -296,13 +296,15 @@ package struct HTMLRenderer {
     }
     
     private func makeArticleBreadcrumbsEyebrowAndTitle(title: String, kind: DocumentationNode.Kind, hasTopics: Bool, isDeprecated: Bool) -> [HTMLNode] {
-        if kind == .collection {
+        let status = WrappedRenderer.Status(isDeprecated: isDeprecated, isBeta: false)
+        
+        return if kind == .collection {
             // Root pages don't display breadcrumbs. Additionally, root _articles_ don't display an "eyebrow"
             [
-                h1 {
+                h1() {
                     title
-                    if isDeprecated {
-                        small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])
+                    if let status {
+                        status.badge(goal: goal)
                     }
                 }
             ]
@@ -317,10 +319,11 @@ package struct HTMLRenderer {
                 // Eyebrow, title, and deprecated/beta status
                 hgroup {
                     p(contents: [.text(hasTopics ? "API collection" : "Article")])
-                    h1 {
+                    h1() {
                         title
-                        if isDeprecated {
-                            small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])
+                        if let status {
+                            status.badge(goal: goal
+                            )
                         }
                     }
                 }
@@ -560,14 +563,8 @@ package struct HTMLRenderer {
     }
     
     private func makeSymbolEyebrowAndTitle(_ symbol: Symbol, isDeprecated: Bool, isBeta: Bool) -> HTMLNode {
-        // Eyebrow and title, and status tag if applicable.
-        let statusTag: HTMLNode? = if isDeprecated {
-            small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])
-        } else if isBeta {
-            small(attributes: [.class("beta-tag")], contents: [.text("Beta")])
-        } else {
-            nil
-        }
+        let status = WrappedRenderer.Status(isDeprecated: isDeprecated, isBeta: isBeta)
+        
         return hgroup {
             p(contents: [.text(symbol.roleHeading)])
             
@@ -575,21 +572,27 @@ package struct HTMLRenderer {
             case .single(let title):
                 h1 {
                     renderer.wordBreak(symbolName: title)
-                    if let statusTag { statusTag }
+                    if let status {
+                        status.badge(goal: goal)
+                    }
                 }
                 
             case .languageSpecific(let languageSpecificTitles):
                 for (language, languageSpecificTitle) in languageSpecificTitles.sorted(by: { $0.key < $1.key }) {
                     h1(language.filterAttribute) {
                         renderer.wordBreak(symbolName: languageSpecificTitle)
-                        if let statusTag { statusTag }
+                        if let status {
+                            status.badge(goal: goal)
+                        }
                     }
                 }
             case .empty:
                 // This shouldn't happen but because of a shortcoming in the API design of `DocumentationDataVariants`, it can't be guaranteed.
                 h1 {
                     renderer.wordBreak(symbolName: symbol.title /* This is internally force unwrapped */)
-                    if let statusTag { statusTag }
+                    if let status {
+                        status.badge(goal: goal)
+                    }
                 }
             }
         }

@@ -14,26 +14,26 @@ package extension MarkdownRenderer {
     /// Creates an HTML element for the breadcrumbs that lead to the renderer's current page.
     func breadcrumbs(references: [String], currentPageNames: LinkedElement.Names, isDeprecated: Bool = false, isBeta: Bool = false) -> HTMLNode {
         // Breadcrumbs handle symbols differently than most elements in that everything uses a default style (no "code voice")
-        func nameElements(for names: LinkedElement.Names) -> [HTMLNode] {
+        func nameElements(for names: LinkedElement.Names, status: Status?) -> [HTMLNode] {
             switch names {
             case .single(.conceptual(let name)), .single(.symbol(let name)):
-                return [.text(name)]
+                return makeTextElement(text: name, statusSuffix: status, goal: goal)
                 
             case .languageSpecificSymbol(let namesByLanguageID):
                 let names = RenderHelpers.sortedLanguageSpecificValues(namesByLanguageID)
                 return switch goal {
                 case .richness:
                     if names.count == 1 {
-                        [.text(names.first!.value)]
+                         makeTextElement(text: names.first!.value, statusSuffix: status, goal: goal)
                     } else {
                         names.map { language, name in
                             // Wrap the name in a span so that it can be given a language specific "class" attribute.
-                            span(attributes: [language.filterAttribute], contents: [.text(name)])
+                            span(attributes: [language.filterAttribute], contents: makeTextElement(text: name, statusSuffix: status, goal: goal))
                         }
                     }
                 case .conciseness:
                     // If the goal is conciseness, only display the primary language's name
-                    names.first.map { _, name in [.text(name)] } ?? []
+                    names.first.map { _, name in makeTextElement(text: name, statusSuffix: status, goal: goal) } ?? []
                 }
             }
         }
@@ -42,21 +42,15 @@ package extension MarkdownRenderer {
         var items: [HTMLNode] = references.compactMap {
             linkProvider.element(for: $0).map { page in
                 li(contents: [
-                    anchor(linkingTo: page, contents: nameElements(for: page.names))
+                    anchor(linkingTo: page, contents: nameElements(for: page.names, status: nil))
                 ])
             }
         }
         
-        // Display an availability status badge after the page name.
-        var currentPageAttributes: [HTMLNode.Attribute] = []
-        if isDeprecated {
-            currentPageAttributes.append(.class("deprecated-badge"))
-        } else if isBeta {
-            currentPageAttributes.append(.class("beta-badge"))
-        }
+        let currentPageStatus = Status(isDeprecated: isDeprecated, isBeta: isBeta)
         // Add the name of the current page. It doesn't display as a link because it would refer to the current page.
         items.append(
-            li(attributes: currentPageAttributes, contents: nameElements(for: currentPageNames))
+            li(contents: nameElements(for: currentPageNames, status: currentPageStatus))
         )
         let list = ul(contents: items)
         
@@ -64,5 +58,12 @@ package extension MarkdownRenderer {
         case .conciseness: list // If the goal is conciseness, don't wrap the list in a `<nav>` HTML element with an "id".
         case .richness:    nav(attributes: [.id("breadcrumbs")], contents: [list])
         }
+    }
+    
+    private func makeTextElement(text: String, statusSuffix: Status?, goal: RenderGoal) -> [HTMLNode] {
+        guard let statusSuffix else {
+            return [.text(text)]
+        }
+        return [.text(text), statusSuffix.badge(goal: goal)]
     }
 }
