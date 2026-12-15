@@ -207,16 +207,20 @@ private enum DeclarationFormatter {
                     if let nextUSR = next.preciseIdentifier {
                         switch buffer[elementCount - 1].kind {
                         case .attribute(let usr?), .type(let usr?):
+                            // I don't know of any real-world example where two successive fragments would refer to different types.
+                            // However, it's easy enough to handle that it's worth doing in the unlikely event that a custom symbol graph would have such fragments.
                             if usr == nextUSR {
-                                // If both fragments have the same USR we can safely join their text.
+                                // If both fragments have the same USR we can safely join their text; they both refer to the same symbol.
                                 break
                             } else {
-                                // If the successive fragments have different USRs we need to keep them separate
+                                // If the successive fragments have different USRs we need to keep them separate to avoid losing the link to one of them.
                                 append(Fragment(kind: kind, text: next.spelling[...]))
                                 continue
                             }
                         case .attribute(nil), .type(nil):
-                            // Replace the kind with the one that has the USR
+                            // A fragment with a USR is following a fragment of the same kind, but with no USR.
+                            // One example where this happens is with a "@" attribute fragment followed by another attribute fragments that names and refers to a type.
+                            // In this case, we merge the two fragments into one and keep the `kind` information for the later fragment; which has the USR information.
                             buffer[elementCount - 1].kind = kind
                         default:
                             break
