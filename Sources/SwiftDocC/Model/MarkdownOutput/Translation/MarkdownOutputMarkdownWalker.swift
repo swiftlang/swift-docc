@@ -245,7 +245,7 @@ extension MarkdownOutputMarkupWalker {
             }
             
             if symbol.consolidatedAvailability.firstValue?.isDeprecated == true || symbol.deprecatedSummaryVariants[.swift] != nil {
-                abstract.append(Text(" (Deprecated)"))
+                abstract.append(Text("\(abstract.isEmpty ? "" : " ")(Deprecated)"))
             }
             
             linkListAbstract = Paragraph(abstract)

@@ -458,16 +458,17 @@ struct MarkdownOutputTests {
             TextFile(name: "Links.md", utf8Content: """
                 # Links
 
-                Checks that deprecation notices appear in link lists
+                Checks that deprecation notices appear after the abstract in curated lists. 
 
                 ## Topics
 
-                ### Links with abstracts
+                ### Curated Symbols
 
                 - ``DeprecatedSymbol``
                 - ``DeprecatedSymbolNoMessage``
                 - ``DeprecatedSymbolWithDirective``
                 - ``UndeprecatedSymbol``
+                - ``DeprecatedSymbolWithNoAbstract``
                 
                 """),
             JSONFile(name: "MarkdownOutput.symbols.json", content: makeSymbolGraph(moduleName: "MarkdownOutput", platform: macOSPlatform, symbols: [
@@ -480,7 +481,8 @@ struct MarkdownOutputTests {
                         Use ``UndeprecatedSymbol``
                     }
                     """#),
-                makeSymbol(id: "undeprecated-symbol-id", kind: .struct, pathComponents: ["UndeprecatedSymbol"], docComment: "Four.")
+                makeSymbol(id: "undeprecated-symbol-id", kind: .struct, pathComponents: ["UndeprecatedSymbol"], docComment: "Four."),
+                makeSymbol(id: "deprecated-no-abstract-symbol-id", kind: .struct, pathComponents: ["DeprecatedSymbolWithNoAbstract"], availability: [.init(domainName: "macOS", introduced: "11.0", deprecated: "15.0")])
             ]))
         ])
         
@@ -490,6 +492,7 @@ struct MarkdownOutputTests {
         #expect(node.markdown.contains("Three. (Deprecated)"))
         #expect(node.markdown.contains("Four. (Deprecated)") == false)
         #expect(node.markdown.contains("Four."))
+        #expect(node.markdown.contains("Abstract)\n\n(Deprecated)"))
     }
     
     @Test
