@@ -302,6 +302,7 @@ extension MarkdownOutputSemanticVisitor {
         visit(httpBodySection: symbol.httpBodySection)
         visit(httpResponsesSection: symbol.httpResponsesSection)
         visitPropertyListDetails(of: symbol)
+        visit(possibleValuesSection: symbol.possibleValuesSection)
 
         markdownWalker.visit(section: symbol.returnsSection)
         
@@ -495,6 +496,17 @@ private extension MarkdownOutputSemanticVisitor {
 
         markdownWalker.visit(Heading(level: 2, Text("Details")))
         markdownWalker.visit(UnorderedList(items))
+    }
+
+    /// Adds the "Possible values" section, matching ``PossibleValuesSectionTranslator``.
+    mutating func visit(possibleValuesSection section: PropertyListPossibleValuesSection?) {
+        guard let section, !section.possibleValues.isEmpty else { return }
+
+        markdownWalker.visit(Heading(level: 2, Text(PropertyListPossibleValuesSection.title)))
+        for possibleValue in section.possibleValues {
+            markdownWalker.visit(Paragraph(InlineCode(possibleValue.value)))
+            markdownWalker.visit(container: MarkupContainer(possibleValue.contents))
+        }
     }
 
     /// Adds a named property—a dictionary key or an HTTP parameter—with its type, description, and constraints.

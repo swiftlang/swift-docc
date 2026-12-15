@@ -1332,7 +1332,24 @@ struct MarkdownOutputTests {
     }
 
     @Test
-    func propertyListDetailsAreIncluded() async throws {
+    func possibleValuesAreIncluded() async throws {
+        let node = try await markdownOutput(onDiskCatalogNamed: "DictionaryData", path: "/documentation/DictionaryData/Genre")
+
+        expectInOrder(node.markdown, [
+            """
+            ## Possible values
+
+            `Classic Rock`
+
+            `Folk`
+
+            `null`
+            """,
+        ])
+    }
+
+    @Test
+    func documentedPossibleValuesAndPropertyListDetailsAreIncluded() async throws {
         let catalog = catalog(files: [
             JSONFile(name: "MarkdownOutput.symbols.json", content: makeSymbolGraph(
                 moduleName: "MarkdownOutput",
@@ -1342,9 +1359,16 @@ struct MarkdownOutputTests {
                         language: .init(id: "plist"),
                         kind: .typealias,
                         pathComponents: ["SortOrder"],
-                        docComment: "The order to sort items in.",
+                        docComment: """
+                        The order to sort items in.
+
+                        - PossibleValues:
+                          - ascending: Sort the items from smallest to largest.
+                          - descending: Sort the items from largest to smallest.
+                        """,
                         otherMixins: [
                             SymbolGraph.Symbol.PlistDetails(rawKey: "SortOrderKey", customTitle: "Sort Order", baseType: "string", arrayMode: true),
+                            SymbolGraph.Symbol.AllowedValues([.string("ascending"), .string("descending"), .string("random")]),
                         ]
                     ),
                 ]
@@ -1364,7 +1388,22 @@ struct MarkdownOutputTests {
             - Name: Sort Order
             - Type: array of `string`
             """,
+            """
+            ## Possible values
+
+            `ascending`
+
+            Sort the items from smallest to largest.
+
+            `descending`
+
+            Sort the items from largest to smallest.
+
+            `random`
+            """,
         ])
+        // The possible values aren't repeated in the discussion.
+        #expect(node.markdown.contains("## Discussion") == false)
     }
 
     // MARK: - Automatic curation
