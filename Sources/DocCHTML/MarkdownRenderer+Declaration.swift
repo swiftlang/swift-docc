@@ -145,15 +145,6 @@ private enum DeclarationFormatter {
                     default: false
                 }
             }
-            
-            var usr: String? {
-                switch self {
-                    case .type(let usr), .attribute(let usr):
-                        usr
-                    case .text, .keyword, .number, .string, .internalParameter:
-                        nil
-                }
-            }
         }
         /// The kind of this fragment.
         var kind: Kind
