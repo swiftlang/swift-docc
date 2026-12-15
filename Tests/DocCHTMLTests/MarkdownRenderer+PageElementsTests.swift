@@ -1409,16 +1409,20 @@ struct MarkdownRenderer_PageElementsTests {
                   <a href="../../../swift/equatable/index.html">
                     <code>Equatable</code>
                   </a>
-                  <p class="conditional-constraints">
-                    Conforms when <code>Element</code> conforms to <code>Equatable</code>.
+                  <p>
+                    <small>
+                      Conforms when <code>Element</code> conforms to <code>Equatable</code>.
+                    </small>
                   </p>
                 </li>
                 <li>
                   <a href="../../../swift/hashable/index.html">
                     <code>Hashable</code>
                   </a>
-                  <p class="conditional-constraints">
-                    Conforms when <code>Element</code> conforms to <code>Hashable</code> and <code>Key</code> is <code>Int</code>.
+                  <p>
+                    <small>
+                      Conforms when <code>Element</code> conforms to <code>Hashable</code> and <code>Key</code> is <code>Int</code>.
+                    </small>
                   </p>
                 </li>
                 <li>
@@ -1439,7 +1443,9 @@ struct MarkdownRenderer_PageElementsTests {
                   <code>Equatable</code>
                 </a>
                 <p>
-                  Conforms when <code>Element</code> conforms to <code>Equatable</code>.
+                  <small>
+                    Conforms when <code>Element</code> conforms to <code>Equatable</code>.
+                  </small>
                 </p>
               </li>
               <li>
@@ -1447,7 +1453,9 @@ struct MarkdownRenderer_PageElementsTests {
                   <code>Hashable</code>
                 </a>
                 <p>
-                  Conforms when <code>Element</code> conforms to <code>Hashable</code> and <code>Key</code> is <code>Int</code>.
+                  <small>
+                    Conforms when <code>Element</code> conforms to <code>Hashable</code> and <code>Key</code> is <code>Int</code>.
+                  </small>
                 </p>
               </li>
               <li>
@@ -1533,6 +1541,109 @@ struct MarkdownRenderer_PageElementsTests {
         }
     }
     
+    @Test(arguments: RenderGoal.allCases)
+    func rendersRequirementLabelsInGroupedSections(goal: RenderGoal) {
+        func element(_ name: String, requirementLabel: [HTMLNode]?) -> LinkedElement {
+            LinkedElement(
+                path: "documentation/ModuleName/SomeProtocol/\(name)()/index.html".lowercased(),
+                names: .single(.symbol("\(name)()")),
+                subheadings: .single(.symbol([.init(text: "\(name)()", kind: .identifier)])),
+                abstract: nil,
+                requirementLabel: requirementLabel
+            )
+        }
+
+        var renderer = makeRenderer(goal: goal, elementsToReturn: [
+            element("a", requirementLabel: nil),
+            element("b", requirementLabel: [strong(contents: [.text("Required")])]),
+            element("c", requirementLabel: [strong(contents: [.text("Required")]), .text(" Default implementations provided.")]),
+        ])
+        let groupedSection = renderer.groupedSection(named: "Topics", groups: [
+            .swift: [
+                .init(title: nil, content: [], references: [
+                    "documentation/ModuleName/SomeProtocol/a()/index.html".lowercased(),
+                    "documentation/ModuleName/SomeProtocol/b()/index.html".lowercased(),
+                    "documentation/ModuleName/SomeProtocol/c()/index.html".lowercased(),
+                ])
+            ]
+        ])
+
+        switch goal {
+        case .richness:
+            groupedSection.assertMatches(prettyFormatted: true, expected: """
+            <section id="Topics">
+              <h2>
+                <a href="#Topics">Topics</a>
+              </h2>
+              <ul>
+                <li>
+                  <a href="../../someprotocol/a()/index.html">
+                    <code>
+                      <b>a()</b>
+                    </code>
+                  </a>
+                </li>
+                <li>
+                  <a href="../../someprotocol/b()/index.html">
+                    <code>
+                      <b>b()</b>
+                    </code>
+                  </a>
+                  <p>
+                    <small>
+                      <strong>Required</strong>
+                    </small>
+                  </p>
+                </li>
+                <li>
+                  <a href="../../someprotocol/c()/index.html">
+                    <code>
+                      <b>c()</b>
+                    </code>
+                  </a>
+                  <p>
+                    <small>
+                      <strong>Required</strong> Default implementations provided.
+                    </small>
+                  </p>
+                </li>
+              </ul>
+            </section>
+            """)
+        case .conciseness:
+            groupedSection.assertMatches(prettyFormatted: true, expected: """
+            <h2>Topics</h2>
+            <ul>
+              <li>
+                <a href="../../someprotocol/a()/index.html">
+                  <code>a()</code>
+                </a>
+              </li>
+              <li>
+                <a href="../../someprotocol/b()/index.html">
+                  <code>b()</code>
+                </a>
+                <p>
+                  <small>
+                    <strong>Required</strong>
+                  </small>
+                </p>
+              </li>
+              <li>
+                <a href="../../someprotocol/c()/index.html">
+                  <code>c()</code>
+                </a>
+                <p>
+                  <small>
+                    <strong>Required</strong> Default implementations provided.
+                  </small>
+                </p>
+              </li>
+            </ul>
+            """)
+        }
+    }
+
     // MARK: -
     
     private func makeRenderer(

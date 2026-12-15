@@ -535,7 +535,7 @@ section > :first-child {
 }
 
 /* Abstract */
-section:first-of-type > p:not(.conditional-constraints) {
+section:first-of-type > p {
   font-size: 21px;
   line-height: 29px;
   
@@ -545,6 +545,11 @@ section:first-of-type > p:not(.conditional-constraints) {
     font-size: 19px;
     line-height: 27px;
   }
+}
+
+/* The protocol requirement sentences in the hero have slightly different margins than other elements */
+section:first-of-type > p.protocol-requirement {
+  margin-top: 40px;
 }
 
 #declaration, pre {
@@ -645,8 +650,8 @@ ul, ol {
   padding-left: 20px;
 }
 
-/* The "Available when…" and "Conforms when…" sentences that describe a conditional conformance's constraints */
-p.conditional-constraints > code {
+/* Inline code in the "Available when…" sentences */
+small > code {
   color: var(--color-secondary-label);
 }
 
@@ -729,6 +734,9 @@ dl {
         margin: 0;
         margin-inline-start: 2.294em; /* it's defined like this in DocC Render */
         line-height: 25px;
+        &:has(> small) {
+          margin-top: 4px;
+        }
       }
       
       /* Display icons for articles and API collections */
@@ -785,9 +793,8 @@ dl {
         color: var(--color-figure-blue);
       }
     }
-    &> p.conditional-constraints {
-        font-size: .82rem;
-        margin: 3px 0 10px 20px;
+    &> p:has(> small) {
+      margin: 3px 0 10px 20px;
     }
   }
   
