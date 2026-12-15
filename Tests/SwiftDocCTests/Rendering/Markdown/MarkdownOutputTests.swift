@@ -1273,14 +1273,14 @@ struct MarkdownOutputTests {
             """
             ## HTTP body
 
-            `Artist` (`application/json`)
+            [`Artist`](/documentation/HTTPRequests/Artist) (`application/json`)
 
             Simple body.
             """,
             """
             ## Response codes
 
-            `200` Is OK: `Artist` (`application/json`)
+            `200` Is OK: [`Artist`](/documentation/HTTPRequests/Artist) (`application/json`)
 
             Everything is good with json.
 
@@ -1318,7 +1318,7 @@ struct MarkdownOutputTests {
 
             ### Body parameters
 
-            `artist`: `Artist` (Required) — `application/json`
+            `artist`: [`Artist`](/documentation/HTTPRequests/Artist) (Required) — `application/json`
 
             Full artist definition.
 
@@ -1348,7 +1348,7 @@ struct MarkdownOutputTests {
             - Maximum: `125`
             - Introduced: 1.0.0
 
-            `genre`: `Genre` (Read-only)
+            `genre`: [`Genre`](/documentation/DictionaryData/Genre) (Read-only)
 
             - Default value: `Classic Rock`
             - Possible values: `Classic Rock`, `Folk`, `null`
@@ -1447,6 +1447,62 @@ struct MarkdownOutputTests {
         ])
         // The possible values aren't repeated in the discussion.
         #expect(node.markdown.contains("## Discussion") == false)
+    }
+
+    @Test
+    func propertyTypesLinkToTheirPages() async throws {
+
+        func key(_ name: String, declaration: [SymbolGraph.Symbol.DeclarationFragments.Fragment], otherMixins: [any Mixin] = [], availability: [SymbolGraph.Symbol.Availability.AvailabilityItem]? = nil) -> SymbolGraph.Symbol {
+            makeSymbol(id: "data:Artist@\(name)", language: .data, kind: .dictionaryKey, pathComponents: ["Artist", name], availability: availability, declaration: declaration, otherMixins: otherMixins)
+        }
+        let genre = SymbolGraph.Symbol.DeclarationFragments.Fragment(kind: .typeIdentifier, spelling: "Genre", preciseIdentifier: "data:Genre")
+        let label = SymbolGraph.Symbol.DeclarationFragments.Fragment(kind: .typeIdentifier, spelling: "Label", preciseIdentifier: "data:Label")
+        let keys = [
+            key("genre", declaration: [genre]),
+            key("labels", declaration: [.init(kind: .text, spelling: "[", preciseIdentifier: nil), genre, .init(kind: .text, spelling: ": ", preciseIdentifier: nil), label, .init(kind: .text, spelling: "]", preciseIdentifier: nil)]),
+            key("tags", declaration: [.init(kind: .text, spelling: "string", preciseIdentifier: nil)], otherMixins: [
+                SymbolGraph.Symbol.TypeDetails([.init(fragments: [.init(kind: .text, spelling: "string", preciseIdentifier: nil)], baseType: "string", arrayMode: true)]),
+            ], availability: [
+                makeAvailabilityItem(domainName: "iOS", introduced: .init(major: 17, minor: 0, patch: 0)),
+                makeAvailabilityItem(domainName: "macOS", introduced: .init(major: 14, minor: 0, patch: 0)),
+            ]),
+        ]
+
+        let catalog = catalog(files: [
+            JSONFile(name: "MarkdownOutput.symbols.json", content: makeSymbolGraph(
+                moduleName: "MarkdownOutput",
+                symbols: [
+                    makeSymbol(id: "data:Artist", language: .data, kind: .dictionary, pathComponents: ["Artist"]),
+                    makeSymbol(id: "data:Genre", language: .data, kind: .dictionary, pathComponents: ["Genre"]),
+                    makeSymbol(id: "data:Label", language: .data, kind: .dictionary, pathComponents: ["Label"]),
+                ] + keys,
+                relationships: keys.map { .init(source: $0.identifier.precise, target: "data:Artist", kind: .memberOf, targetFallback: nil) }
+            )),
+        ])
+        let context = try await load(catalog: catalog)
+        let documentationNode = try #require(context.documentationCache["data:Artist"])
+        var visitor = MarkdownOutputSemanticVisitor(context: context, node: documentationNode)
+        let output = visitor.createOutput()
+        let node = try #require(output)
+
+        expectInOrder(node.markdown, [
+            """
+            ## Properties
+
+            `genre`: [`Genre`](/documentation/MarkdownOutput/Genre) (Required)
+            """,
+            // A type that refers to more than one page lists the links after the type.
+            """
+            `labels`: `[Genre: Label]` ([`Genre`](/documentation/MarkdownOutput/Genre), [`Label`](/documentation/MarkdownOutput/Label)) (Required)
+            """,
+            // The base type adds that the value is an array. Like the render node, only the first introduced version is included.
+            """
+            `tags`: `string` (Required)
+
+            - Base type: `array of string`
+            - Introduced: 17.0.0
+            """,
+        ])
     }
 
     // MARK: - Automatic curation

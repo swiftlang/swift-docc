@@ -659,15 +659,46 @@ private extension MarkdownOutputSemanticVisitor {
         return [Text(baseTypes.count == 1 ? "Base type: " : "Base types: ")] + baseTypes.map { [InlineCode($0)] }.joined(separator: ", ")
     }
 
-    /// Creates code voice for the given declaration fragments.
+    /// Creates code voice for the given declaration fragments, with links to the pages of the symbols that the fragments refer to.
     ///
     /// The declaration fragments of a property, parameter, HTTP body, or response describe the type of its value, like `string` or `[Genre: URL]`.
     /// This is the same information as the declaration tokens in the render node's ``RenderProperty/type``.
+    ///
+    /// If the fragments refer to exactly one symbol that has its own page, the code voice links to that page.
+    /// Markdown can't link part of code voice, so if the fragments refer to more than one page, each page is linked after the code voice instead.
     func inlineMarkup(forDeclarationFragments fragments: [SymbolGraph.Symbol.DeclarationFragments.Fragment]?) -> [any InlineMarkup] {
         guard let fragments else { return [] }
         let spelling = fragments.map(\.spelling).joined().trimmingCharacters(in: .whitespacesAndNewlines)
         guard !spelling.isEmpty else { return [] }
-        return [InlineCode(spelling)]
+
+        // The pages of the symbols that the fragments refer to, in the order they appear, with each fragment's text.
+        var linkedPages: [(reference: ResolvedTopicReference, spelling: String)] = []
+        for fragment in fragments {
+            guard let preciseIdentifier = fragment.preciseIdentifier,
+                  let reference = pageReference(symbolID: preciseIdentifier),
+                  !linkedPages.contains(where: { $0.reference == reference })
+            else { continue }
+            linkedPages.append((reference, fragment.spelling))
+        }
+
+        // Like links in the content, each link uses the page's path, which is the same destination as a link to that page in the rendered documentation.
+        switch linkedPages.count {
+        case 0:
+            return [InlineCode(spelling)]
+        case 1:
+            return [Link(destination: linkedPages[0].reference.path, InlineCode(spelling))]
+        default:
+            let links = linkedPages.map { [Link(destination: $0.reference.path, InlineCode($0.spelling))] as [any InlineMarkup] }
+            return [InlineCode(spelling), Text(" (")] + links.joined(separator: ", ") + [Text(")")]
+        }
+    }
+
+    /// Returns the reference to the page for the given symbol, or `nil` if the symbol isn't in this documentation or doesn't have its own page.
+    func pageReference(symbolID: String) -> ResolvedTopicReference? {
+        guard let reference = context.documentationCache.reference(symbolID: symbolID),
+              context.documentationCache[reference]?.kind.isPage == true
+        else { return nil }
+        return reference
     }
 }
 
