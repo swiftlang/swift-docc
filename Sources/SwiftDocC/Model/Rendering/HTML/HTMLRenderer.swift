@@ -205,38 +205,13 @@ package struct HTMLRenderer {
     
     mutating func renderArticle(_ article: Article) -> RenderedPageInfo {
         let node = context.documentationCache[reference]!
-        let isDeprecated = article.availability.isDeprecated
         let hasTopics = article.topics != nil || !article.automaticTaskGroups.isEmpty
-        var heroElements = if node.kind == .collection {
-            // Root pages don't display breadcrumbs. Additionally, root _articles_ don't display an "eyebrow"
-            [
-                h1 {
-                    node.name.plainText
-                    if isDeprecated {
-                        small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])
-                    }
-                }
-            ]
-        } else {
-            [
-                // Breadcrumbs
-                renderer.breadcrumbs(
-                    references: (context.shortestFinitePath(to: reference) ?? [context.soleRootModuleReference!]).map { $0.absoluteString },
-                    currentPageNames: .single(.conceptual(node.name.plainText)),
-                    isDeprecated: isDeprecated
-                ),
-                // Eyebrow, title, and deprecated/beta status
-                hgroup {
-                    p(contents: [.text(hasTopics ? "API collection" : "Article")])
-                    h1 {
-                        node.name.plainText
-                        if isDeprecated {
-                            small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])
-                        }
-                    }
-                }
-            ]
-        }
+        var heroElements = makeArticleBreadcrumbsEyebrowAndTitle(
+            title: node.name.plainText,
+            kind: node.kind,
+            hasTopics: hasTopics,
+            isDeprecated: article.availability.isDeprecated
+        )
 
         // Abstract
         if let abstract = article.abstract {
@@ -319,6 +294,39 @@ package struct HTMLRenderer {
         )
     }
     
+    private func makeArticleBreadcrumbsEyebrowAndTitle(title: String, kind: DocumentationNode.Kind, hasTopics: Bool, isDeprecated: Bool) -> [HTMLNode] {
+        if kind == .collection {
+            // Root pages don't display breadcrumbs. Additionally, root _articles_ don't display an "eyebrow"
+            [
+                h1 {
+                    title
+                    if isDeprecated {
+                        small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])
+                    }
+                }
+            ]
+        } else {
+            [
+                // Breadcrumbs
+                renderer.breadcrumbs(
+                    references: (context.shortestFinitePath(to: reference) ?? [context.soleRootModuleReference!]).map { $0.absoluteString },
+                    currentPageNames: .single(.conceptual(title)),
+                    isDeprecated: isDeprecated
+                ),
+                // Eyebrow, title, and deprecated/beta status
+                hgroup {
+                    p(contents: [.text(hasTopics ? "API collection" : "Article")])
+                    h1 {
+                        title
+                        if isDeprecated {
+                            small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])
+                        }
+                    }
+                }
+            ]
+        }
+    }
+    
     mutating func renderSymbol(_ symbol: Symbol) -> RenderedPageInfo {
         let node = context.documentationCache[reference]!
         let isDeprecated = symbol.consolidatedAvailability.firstValue?.isDeprecated == true
@@ -335,40 +343,8 @@ package struct HTMLRenderer {
                 isBeta: isBeta
             ))
         }
-        
-        // Eyebrow and title, and status tag if applicable.
-        let statusTag: HTMLNode? = if isDeprecated {
-            small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])
-        } else if isBeta {
-            small(attributes: [.class("beta-tag")], contents: [.text("Beta")])
-        } else {
-            nil
-        }
-        heroElements.append(hgroup {
-            p(contents: [.text(symbol.roleHeading)])
-            
-            switch symbol.titleVariants.values(goal: goal) {
-                case .single(let title):
-                    h1 {
-                        renderer.wordBreak(symbolName: title)
-                        if let statusTag { statusTag }
-                    }
-                    
-                case .languageSpecific(let languageSpecificTitles):
-                    for (language, languageSpecificTitle) in languageSpecificTitles.sorted(by: { $0.key < $1.key }) {
-                        h1(language.filterAttribute) {
-                            renderer.wordBreak(symbolName: languageSpecificTitle)
-                            if let statusTag { statusTag }
-                        }
-                    }
-                case .empty:
-                    // This shouldn't happen but because of a shortcoming in the API design of `DocumentationDataVariants`, it can't be guaranteed.
-                    h1 {
-                        renderer.wordBreak(symbolName: symbol.title /* This is internally force unwrapped */)
-                        if let statusTag { statusTag }
-                    }
-            }
-        })
+        // Eyebrow and title
+        heroElements.append(makeSymbolEyebrowAndTitle(symbol, isDeprecated: isDeprecated, isBeta: isBeta))
         
         // Abstract
         let inheritDocs = context.configuration.externalMetadata.inheritDocs
@@ -580,6 +556,42 @@ package struct HTMLRenderer {
             ),
             codeBlockLanguages: renderer.encounteredCodeBlockLanguages
         )
+    }
+    
+    private func makeSymbolEyebrowAndTitle(_ symbol: Symbol, isDeprecated: Bool, isBeta: Bool) -> HTMLNode {
+        // Eyebrow and title, and status tag if applicable.
+        let statusTag: HTMLNode? = if isDeprecated {
+            small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])
+        } else if isBeta {
+            small(attributes: [.class("beta-tag")], contents: [.text("Beta")])
+        } else {
+            nil
+        }
+        return hgroup {
+            p(contents: [.text(symbol.roleHeading)])
+            
+            switch symbol.titleVariants.values(goal: goal) {
+            case .single(let title):
+                h1 {
+                    renderer.wordBreak(symbolName: title)
+                    if let statusTag { statusTag }
+                }
+                
+            case .languageSpecific(let languageSpecificTitles):
+                for (language, languageSpecificTitle) in languageSpecificTitles.sorted(by: { $0.key < $1.key }) {
+                    h1(language.filterAttribute) {
+                        renderer.wordBreak(symbolName: languageSpecificTitle)
+                        if let statusTag { statusTag }
+                    }
+                }
+            case .empty:
+                // This shouldn't happen but because of a shortcoming in the API design of `DocumentationDataVariants`, it can't be guaranteed.
+                h1 {
+                    renderer.wordBreak(symbolName: symbol.title /* This is internally force unwrapped */)
+                    if let statusTag { statusTag }
+                }
+            }
+        }
     }
     
     private mutating func makeDeprecationSummaryAside(for markup: [any Markup]) -> HTMLNode {
