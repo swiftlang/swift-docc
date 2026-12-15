@@ -1331,6 +1331,43 @@ struct MarkdownOutputTests {
         #expect(node.markdown.contains("## Sandbox URL") == false)
     }
 
+    // The render JSON equivalent of this test is `SemaToRenderNodeDictionaryDataTests.testDictionaryRenderNodeHasExpectedContent`.
+    @Test
+    func dictionaryKeysAreIncludedAsProperties() async throws {
+        let node = try await markdownOutput(onDiskCatalogNamed: "DictionaryData", path: "/documentation/DictionaryData/Artist")
+
+        expectInOrder(node.markdown, [
+            """
+            ## Properties
+
+            `age`: `int` (Deprecated)
+
+            Artist’s age.
+
+            - Minimum: `0`
+            - Maximum: `125`
+            - Introduced: 1.0.0
+
+            `genre`: `Genre` (Read-only)
+
+            - Default value: `Classic Rock`
+            - Possible values: `Classic Rock`, `Folk`, `null`
+
+            `monthOfBirth`: `*`
+
+            - Possible types: `integer`, `string`
+
+            `name`: `string` (Required)
+
+            Abstract for artist name.
+            """,
+            "The artist discussion.",
+        ])
+
+        // Documented keys that aren't in the symbol graph are omitted, like in the render JSON.
+        #expect(node.markdown.contains("badKey") == false)
+    }
+
     @Test
     func possibleValuesAreIncluded() async throws {
         let node = try await markdownOutput(onDiskCatalogNamed: "DictionaryData", path: "/documentation/DictionaryData/Genre")

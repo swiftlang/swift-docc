@@ -303,6 +303,7 @@ extension MarkdownOutputSemanticVisitor {
         visit(httpResponsesSection: symbol.httpResponsesSection)
         visitPropertyListDetails(of: symbol)
         visit(possibleValuesSection: symbol.possibleValuesSection)
+        visit(dictionaryKeysSection: symbol.dictionaryKeysSection)
 
         markdownWalker.visit(section: symbol.returnsSection)
         
@@ -506,6 +507,18 @@ private extension MarkdownOutputSemanticVisitor {
         for possibleValue in section.possibleValues {
             markdownWalker.visit(Paragraph(InlineCode(possibleValue.value)))
             markdownWalker.visit(container: MarkupContainer(possibleValue.contents))
+        }
+    }
+
+    /// Adds the "Properties" section, matching ``DictionaryKeysSectionTranslator``.
+    mutating func visit(dictionaryKeysSection section: DictionaryKeysSection?) {
+        // Filter out keys that aren't backed by a symbol
+        let keys = section?.dictionaryKeys.filter { $0.symbol != nil } ?? []
+        guard !keys.isEmpty else { return }
+
+        markdownWalker.visit(Heading(level: 2, Text(DictionaryKeysSection.title)))
+        for key in keys {
+            visitProperty(name: key.name, contents: key.contents, required: key.required, symbol: key.symbol)
         }
     }
 
