@@ -282,6 +282,10 @@ extension MarkdownOutputSemanticVisitor {
             markdownWalker.visit(BlockQuote(blocks))
         }
                 
+        // HTTP endpoint
+
+        visit(httpEndpointSection: symbol.httpEndpointSection)
+
         // Parameters
         
         if let parametersSection = symbol.parametersSection, parametersSection.parameters.isEmpty == false {
@@ -367,6 +371,28 @@ extension MarkdownOutputSemanticVisitor {
         // TODO: add support for missing sections rdar://166124742
         return MarkdownOutputNode(metadata: metadata, markdown: markdownWalker.markdown)
         
+    }
+}
+
+// MARK: REST and property list symbol sections
+
+private extension MarkdownOutputSemanticVisitor {
+
+    /// Adds the "URL" and "Sandbox URL" sections, matching ``HTTPEndpointSectionTranslator``.
+    mutating func visit(httpEndpointSection section: HTTPEndpointSection?) {
+        guard let endpoint = section?.endpoint else { return }
+
+        func endpointText(baseURL: URL) -> String {
+            "\(endpoint.method) \(baseURL.absoluteString.appendingTrailingSlash)\(endpoint.path.removingLeadingSlash)"
+        }
+
+        markdownWalker.visit(Heading(level: 2, Text("URL")))
+        markdownWalker.visit(CodeBlock(endpointText(baseURL: endpoint.baseURL)))
+
+        if let sandboxURL = endpoint.sandboxURL {
+            markdownWalker.visit(Heading(level: 2, Text("Sandbox URL")))
+            markdownWalker.visit(CodeBlock(endpointText(baseURL: sandboxURL)))
+        }
     }
 }
 

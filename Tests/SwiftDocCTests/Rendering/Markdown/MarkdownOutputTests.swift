@@ -1211,6 +1211,53 @@ struct MarkdownOutputTests {
             """))
     }
 
+    // MARK: - REST and property list sections
+
+    private func markdownOutput(onDiskCatalogNamed catalogName: String, path: String, sourceLocation: SourceLocation = #_sourceLocation) async throws -> MarkdownOutputNode {
+        let context = try await loadFromDisk(catalogName: catalogName)
+        let node = try context.entity(with: ResolvedTopicReference(bundleID: context.inputs.id, path: path, sourceLanguage: .data))
+        var visitor = MarkdownOutputSemanticVisitor(context: context, node: node)
+        let output = visitor.createOutput()
+        return try #require(output, sourceLocation: sourceLocation)
+    }
+
+    /// Asserts that each of the given strings appears in the markdown, in the given order.
+    private func expectInOrder(_ markdown: String, _ expected: [String], sourceLocation: SourceLocation = #_sourceLocation) {
+        var searchStart = markdown.startIndex
+        for text in expected {
+            guard let range = markdown.range(of: text, range: searchStart..<markdown.endIndex) else {
+                Issue.record("Expected to find, after the previous match:\n\(text)\n\nin:\n\(markdown)", sourceLocation: sourceLocation)
+                return
+            }
+            searchStart = range.upperBound
+        }
+    }
+
+    // The render JSON equivalent of this test is `SemaToRenderNodeHTTPRequestTests.testRestGetRequestRenderNodeHasExpectedContent`.
+    @Test
+    func httpRequestSectionsAreIncluded() async throws {
+        let node = try await markdownOutput(onDiskCatalogNamed: "HTTPRequests", path: "/documentation/HTTPRequests/Get_Artist")
+
+        expectInOrder(node.markdown, [
+            """
+            ## URL
+
+            ```
+            GET http://test.example.com/v1/artists/{id}
+            ```
+            """,
+            """
+            ## Sandbox URL
+
+            ```
+            GET http://sandbox.example.com/v1/artists/{id}
+            ```
+            """,
+            // The discussion is after all the REST sections, like in the rendered page.
+            "The endpoint discussion.",
+        ])
+    }
+
     // MARK: - Automatic curation
 
     // The render JSON equivalent of this test is `AutomaticCurationTests.testAutomaticTopicsGenerationForSameModuleTypes`,
