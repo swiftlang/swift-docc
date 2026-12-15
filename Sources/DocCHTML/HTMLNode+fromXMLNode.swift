@@ -43,6 +43,10 @@ package extension HTMLNode {
             return nil
         }
     }
+    
+    init(verbatimCustomHeaderOrFooter: String) {
+        self._storage = .verbatimCustomHeaderOrFooter(verbatimCustomHeaderOrFooter)
+    }
 }
 
 private extension HTMLNode.Attribute {

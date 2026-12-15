@@ -71,7 +71,7 @@ package extension MarkdownRenderer {
             )
             // description
             items.append(
-                dd(contents: _visitSequenceIntoNewAllocation(parameter.content))
+                dd(contents: _visitSequenceIntoNewAllocationAndFlatteningSingleParagraph(parameter.content))
             )
         }
         
@@ -122,7 +122,7 @@ package extension MarkdownRenderer {
                 // Name
                 dt(attributes: secondaryLanguageFilter, contents: [.text(parameter.name)]),
                 // Description
-                dd(attributes: secondaryLanguageFilter, contents: _visitSequenceIntoNewAllocation(parameter.content))
+                dd(attributes: secondaryLanguageFilter, contents: _visitSequenceIntoNewAllocationAndFlatteningSingleParagraph(parameter.content))
             ], at: index)
         }
         

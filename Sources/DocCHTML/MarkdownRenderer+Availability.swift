@@ -31,9 +31,18 @@ package extension MarkdownRenderer {
         }
     }
     
-    /// Creates an HTML element that describes the versions that a piece of API is available for the platforms described in the given availability information.
-    func availability(_ info: [AvailabilityInfo]) -> HTMLNode {
-        let items: [HTMLNode] = info.map {
+    /// Creates an HTML element that describes the versions that a piece of API is available for the platforms and modules described in the given availability information.
+    ///
+    /// - Parameters:
+    ///   - info: The availability information for each platform.
+    ///   - moduleNames: The names of the modules that the API belongs to or is related to.
+    func availability(_ info: [AvailabilityInfo], moduleNames: [String] = []) -> HTMLNode {
+        // Add the modules
+        var items: [HTMLNode] = moduleNames.map {
+            li(attributes: goal == .richness ? [.class("module")] : [], contents: [.text($0)])
+        }
+        // Add the availability
+        items += info.map {
             var text = $0.name
             
             let availablePhrase = $0.isUnconditionallyDeprecated ? "Unconditionally deprecated" : "Available"

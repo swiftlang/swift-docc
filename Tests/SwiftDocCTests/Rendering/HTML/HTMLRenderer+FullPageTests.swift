@@ -40,6 +40,8 @@ struct HTMLRenderFullPageTests {
           <head>
             <meta charset="utf-8">
             <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport">
+            <link href="../../../../favicon.ico" rel="icon">
+            <link href="../../../../favicon.svg" rel="mask-icon" color="#333333">
             <link href="../../../../reference.css" rel="stylesheet">
             <title>Some title</title>
             <script src="../../../../navigator.js" defer></script>
@@ -104,6 +106,8 @@ struct HTMLRenderFullPageTests {
           <head>
             <meta charset="utf-8">
             <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport">
+            <link href="../../../../favicon.ico" rel="icon">
+            <link href="../../../../favicon.svg" rel="mask-icon" color="#333333">
             <link href="../../../../reference.css" rel="stylesheet">
             <title>Some title</title>
             <script src="../../../../navigator.js" defer></script>
@@ -145,12 +149,12 @@ struct HTMLRenderFullPageTests {
     
     @Test
     func includesCustomHeaderAndFooterInFullPage() async throws {
-        let customHeader = header(contents: [
-            .text("A custom header")
-        ])
-        let customFooter = footer(contents: [
-            .text("A custom footer")
-        ])
+        let customHeader = header {
+            "A custom header"
+        }
+        let customFooter = footer {
+            "A custom footer"
+        }
         
         // Render the page a few times in parallel to verify that the custom header/footer nodes can be "reused".
         [1,2,3].concurrentPerform { _ in    
@@ -177,6 +181,8 @@ struct HTMLRenderFullPageTests {
               <head>
                 <meta charset="utf-8">
                 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport">
+                <link href="../../../../favicon.ico" rel="icon">
+                <link href="../../../../favicon.svg" rel="mask-icon" color="#333333">
                 <link href="../../../../reference.css" rel="stylesheet">
                 <title>Some title</title>
                 <script src="../../../../navigator.js" defer></script>

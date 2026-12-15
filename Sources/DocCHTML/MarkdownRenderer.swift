@@ -102,23 +102,35 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     /// Transforms a markdown heading into a`<h[1...6]>` HTML element whose content is wrapped in an `<a>` HTML element that references the heading itself.
     ///
     /// As part of transforming the heading, the renderer also transforms all of the its content recursively.
+    ///
+    /// Because DocC only expects a single first-level heading on each page---with the symbol's name or article's title---
+    /// the renderer identifies any first-level heading and offsets it and all subsequent heading levels by `1`.
     /// For example, the renderer transforms this markdown
     /// ```md
     /// # Some _Formatted_ text
     /// ```
     /// into nodes representing this HTML structure
     /// ```
-    /// <h1 id="some-formatted-text">
+    /// <h2 id="some-formatted-text">
     ///   <a href="#some-formatted-text">
     ///     Some <em>formatted</em>text
     ///   </a>
-    /// </h1>
+    /// </h2>
     /// ```
     ///
     /// - Note: When the renderer has a ``RenderGoal/conciseness`` goal, it doesn't wrap the heading's content in an anchor.
     mutating func visitHeading(_ heading: Heading, into output: inout [HTMLNode]) {
-        output.append(selfReferencingHeading(level: heading.level, content: _visitSequenceIntoNewAllocation(heading.children), plainTextTitle: heading.plainText))
+        if heading.level == 1 {
+            _headingOffset = 1
+        }
+        output.append(selfReferencingHeading(level: heading.level &+ _headingOffset, content: _visitSequenceIntoNewAllocation(heading.children), plainTextTitle: heading.plainText))
     }
+    
+    /// Any offset that should be applied to headings levels when mapping their Markdown levels to `<h[1...6]>` HTML elements.
+    ///
+    /// If DocC's core Markdown validation and rewriting was organized a bit differently then it'd be easy to perform this transformation in a central place that'd benefit all out formats.
+    /// Until then, it's very easy to fix up the heading levels in the HTML like this.
+    var _headingOffset = 0
     
     /// Returns a `<h[1...6]>` HTML element whose content is wrapped in an `<a>` HTML element that references the heading itself.
     ///
@@ -132,7 +144,7 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
             let id = urlReadableFragment(plainTextTitle())
             return heading(level: level, attributes: [.id(id)], contents: [
                 // Wrap the heading content in an anchor that references the heading element
-                a(attributes: [.href("#\(id)")], contents: content)
+                a(.href("#\(id)")) { content }
             ])
         }
     }
@@ -152,12 +164,12 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
             let id = urlReadableFragment(sectionName)
             
             return [section(attributes: [.id(id)], contents: [
-                h2(contents: [
-                    a(attributes: [.href("#\(id)")], contents: [.text(sectionName)])
-                ])
+                h2 {
+                    a(.href("#\(id)")) { sectionName }
+                }
             ] + content)]
         case .conciseness:
-            return [h2(contents: [.text(sectionName)])] + content
+            return [h2 { sectionName }] + content
         }
     }
     
@@ -178,7 +190,13 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     
     /// Transforms a markdown inline code into a`<code>` HTML element.
     func visitInlineCode(_ inlineCode: InlineCode, into output: inout [HTMLNode]) {
-        output.append(code(contents: [.text(inlineCode.code)]))
+        let text = inlineCode.code
+        let content: [HTMLNode] = if text.utf8.contains(.init(ascii: " ")) {
+            [.text(inlineCode.code)]
+        } else {
+            wordBreak(symbolName: text)
+        }
+        output.append(code(contents: content))
     }
     
     /// Transforms a markdown text into an HTML escaped text node.
@@ -287,10 +305,10 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
                 }
             }
             
-            output.append(a(attributes: [
-                // Use relative links for DocC elements and the full link otherwise.
-                .href(linkedElement.flatMap { path(to: $0.path) } ?? destination)
-            ], contents: customTitle))
+            // Use relative links for DocC elements and the full link otherwise.
+            output.append(a(.href(linkedElement.flatMap { path(to: $0.path) } ?? destination)) {
+                customTitle
+            })
             return
         }
         
@@ -317,10 +335,9 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
             output.append(.text(linkProvider.fallbackLinkText(linkString: String(path))))
         } else {
             // This could be a http link
-            output.append(a(
-                attributes: [.href(destination)],
-                contents:   [.text(destination)]
-            ))
+            output.append(a(.href(destination)) {
+                destination
+            })
         }
     }
     
@@ -387,9 +404,8 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     /// into nodes representing this HTML structure
     /// ```
     /// <picture>
-    ///   <source media="(prefers-color-scheme: light)" srcset="relative/path/to/some-image.png"/>
-    ///   <source media="(prefers-color-scheme: dark)" srcset="relative/path/some-image~dark.png"/>
-    ///   <img alt="Some alt text" decoding="async" loading="lazy"/>
+    ///   <source media="(prefers-color-scheme: dark)" srcset="relative/path/some-image~dark.png">
+    ///   <img alt="Some alt text" decoding="async" loading="lazy" src="relative/path/to/some-image.png">
     /// </picture>
     /// ```
     func visitImage(_ image: Image, into output: inout [HTMLNode]) {
@@ -432,22 +448,19 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
         }
         
         var content = [HTMLNode]()
-        if asset.files.count == 1 {
-            // When all image are either dark/light mode, add them directly on the "img" element
-            let scaleVariants = asset.files.first!.value
-            if scaleVariants.count == 1 {
-                // Prefer a "src" attribute over a "srcSet" attribute for the "img" element itself.
-                imgAttributes.append(.src(path(to: scaleVariants.first!.value)))
-            } else {
-                imgAttributes.append(contentsOf: srcAttributes(for: scaleVariants))
-            }
+        if asset.files.count > 1, let darkImages = asset.files[.dark] {
+            // The browser only falls back to the "img" element when no "source" element matches, so only the dark images need one.
+            var attributes = srcAttributes(for: darkImages)
+            attributes.insert(.media("(prefers-color-scheme: dark)"), at: 0)
+            content.append(source(attributes: attributes))
+        }
+        
+        let scaleVariants = asset.files[.light] ?? asset.files.first!.value
+        if scaleVariants.count == 1 {
+            // Prefer a "src" attribute over a "srcSet" attribute for the "img" element itself.
+            imgAttributes.append(.src(path(to: scaleVariants.first!.value)))
         } else {
-            // Define a "source" element for each dark/light style
-            for (style, images) in asset.files.sorted(by: { $0.key.rawValue > $1.key.rawValue }) { // Order light images before dark images
-                var attributes = srcAttributes(for: images)
-                attributes.insert(.media("(prefers-color-scheme: \(style.rawValue))"), at: 0)
-                content.append(source(attributes: attributes))
-            }
+            imgAttributes.append(contentsOf: srcAttributes(for: scaleVariants))
         }
         
         content.append(img(attributes: imgAttributes))
@@ -484,7 +497,7 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     
     // MARK: List
     
-    /// Transforms a markdown unordered list into a`<ul>` HTML element.
+    /// Transforms a markdown unordered list into `<ul>` or `<dl>` HTML elements.
     ///
     /// As part of transforming the unordered list, the renderer also transforms all of its list items and their content recursively.
     /// For example, the renderer transforms this markdown
@@ -497,24 +510,58 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     /// into nodes representing this HTML structure
     /// ```
     /// <ul>
-    ///   <li>
-    ///     <p>First</p>
-    ///   </li>
+    ///   <li>First</li>
     ///   <li>
     ///     <p>Second</p>
     ///     <ul>
-    ///       <li>
-    ///         <p>A</p>
-    ///       </li>
-    ///       <li>
-    ///         <p>B</p>
-    ///       </li>
+    ///       <li>A</li>
+    ///       <li>B</li>
     ///     </ul>
     ///   </li>
     /// </ul>
     /// ```
+    ///
+    /// If the list items define terms, the renderer transforms them into a `<dl>` HTML element instead.
+    /// For example, the renderer transforms this markdown
+    /// ```md
+    /// - term First: The first term's definition.
+    /// - term Second: The first paragraph of the second term's definition.
+    ///
+    ///   The second paragraph of the second term's definition.
+    /// ```
+    /// into nodes representing this HTML structure
+    /// ```
+    /// <dl>
+    ///   <dt>First</dt>
+    ///   <dd>The first term’s definition.</dd>
+    ///   <dt>Second</dt>
+    ///   <dd>
+    ///     <p>The first paragraph of the second term’s definition.</p>
+    ///     <p>The second paragraph of the second term’s definition.</p>
+    ///   </dd>
+    /// </dl>
+    /// ```
+    ///
+    /// A list that mixes term-list items and other items becomes consecutive sibling `<dl>` and `<ul>` HTML elements, one for each run of items of the same kind.
     mutating func visitUnorderedList(_ unorderedList: UnorderedList, into output: inout [HTMLNode]) {
-        output.append(ul(contents: _visitSequenceIntoNewAllocation(unorderedList.children)))
+        for run in unorderedList.termListRuns() {
+            switch run {
+            case .otherItems(let listItems):
+                output.append(ul(contents: _visitSequenceIntoNewAllocation(listItems)))
+            case .termItems(let termListItems):
+                var contents = [HTMLNode]()
+                contents.reserveCapacity(termListItems.count * 2)
+                for item in termListItems {
+                    contents.append(
+                        dt(contents: _visitSequenceIntoNewAllocation(item.term))
+                    )
+                    contents.append(
+                        dd(contents: _visitSequenceIntoNewAllocationAndFlatteningSingleParagraph(item.definition))
+                    )
+                }
+                output.append(dl(contents: contents))
+            }
+        }
     }
     
     /// Transforms a markdown ordered list into a`<ul>` HTML element.
@@ -524,15 +571,16 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     /// ```md
     /// 1. One
     /// 2. Two
+    ///
+    ///    Three
     /// ```
     /// into nodes representing this HTML structure
     /// ```
     /// <ol>
-    ///   <li>
-    ///     <p>One</p>
-    ///   </li>
+    ///   <li>One</li>
     ///   <li>
     ///     <p>Two</p>
+    ///     <p>Three</p>
     ///   </li>
     /// </ol>
     /// ```
@@ -544,7 +592,7 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     ///
     /// See ``visitUnorderedList(_:into:)`` or ``visitOrderedList(_:into:)`` for examples.
     mutating func visitListItem(_ listItem: ListItem, into output: inout [HTMLNode]) {
-        output.append(li(contents: _visitSequenceIntoNewAllocation(listItem.children)))
+        output.append(li(contents: _visitChildrenIntoNewAllocationAndFlatteningSingleParagraph(listItem)))
     }
     
     // MARK: Tables
@@ -671,6 +719,34 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
         output.reserveCapacity(container.underestimatedCount)
         
         visitSequence(container, into: &output)
+        
+        return output
+    }
+    
+    mutating func _visitSequenceIntoNewAllocationAndFlatteningSingleParagraph(_ container: some Collection<any Markup>) -> [HTMLNode] {
+        var output: [HTMLNode] = []
+        
+        if container.count == 1, let paragraph = container.first as? Paragraph {
+            output.reserveCapacity(paragraph.childCount)
+            visitSequence(paragraph.children, into: &output)
+        } else {
+            output.reserveCapacity(container.count)
+            visitSequence(container, into: &output)
+        }
+        
+        return output
+    }
+    
+    private mutating func _visitChildrenIntoNewAllocationAndFlatteningSingleParagraph(_ container: some Markup) -> [HTMLNode] {
+        var output: [HTMLNode] = []
+        
+        if container.childCount == 1, let paragraph = container.child(at: 0) as? Paragraph {
+            output.reserveCapacity(paragraph.childCount)
+            visitSequence(paragraph.children, into: &output)
+        } else {
+            output.reserveCapacity(container.childCount)
+            visitSequence(container.children, into: &output)
+        }
         
         return output
     }
@@ -982,7 +1058,7 @@ func urlReadableFragment(_ fragment: some StringProtocol) -> String {
 extension MarkdownRenderer {
     /// Creates an `<a>` element with a relative link to the given element.
     func anchor(linkingTo element: LinkedElement, contents: [HTMLNode]) -> HTMLNode {
-        a(attributes: [.href(path(to: element.path))], contents: contents)
+        a(.href(path(to: element.path))) { contents }
     }
 }
 

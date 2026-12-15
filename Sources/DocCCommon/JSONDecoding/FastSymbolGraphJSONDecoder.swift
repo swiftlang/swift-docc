@@ -550,7 +550,12 @@ package struct FastSymbolGraphJSONDecoder: ~Copyable {
     /// Creates a type-mismatch (or value-not-found) error for the given type and information derived from the decoder's current state.
     @inlinable
     package func makeTypeMismatchError(_ type: Any.Type) -> DecodingError {
-        guard !pointer.hasASCIIPrefix("null") else {
+        // Don't use out-of-bound bytes to determine a type mismatch
+        guard pointer < endOfData else {
+            return makeGenericDataCorruptedError()
+        }
+
+        guard pointer.distance(to: endOfData) < 4 || !pointer.hasASCIIPrefix("null") else {
             // DecodingError uses a different case for null values but it's easier for the caller to handle null values as a type mismatch.
             return .valueNotFound(type, .init(codingPath: path.makeCodingPath(), debugDescription: "Cannot get value of type \(type) -- found null value instead"))
         }
@@ -662,7 +667,8 @@ package struct FastSymbolGraphJSONDecoder: ~Copyable {
     
         let parsed = try _scanNumber()
         guard !parsed.isFloatingPoint, !parsed.hasExponent else {
-            throw .unexpectedCharacter
+            // The decimal point or exponent may have been read from past the data boundary
+            throw pointer.advanced(by: parsed.length) <= endOfData ? .unexpectedCharacter : .unexpectedEndOfFile
         }
         
         let numbersBuffer: UnsafeRawBufferPointer = if parsed.isNegative {
@@ -725,12 +731,7 @@ package struct FastSymbolGraphJSONDecoder: ~Copyable {
         
         // Verify that the scanned number isn't empty
         guard 0 < length else {
-            // Do a bounds check here to match the JSONDecoder error message when the data is all whitespace.
-            if endOfData <= pointer.advanced(by: length) {
-                throw .unexpectedEndOfFile
-            } else {
-                throw .unexpectedCharacter
-            }
+            throw .unexpectedCharacter
         }
         
         return (length, isFloatingPoint, hasExponent, isNegative)

@@ -8,10 +8,12 @@ See https://swift.org/LICENSE.txt for license information
 #]]
 
 add_library(DocCCommon STATIC
+  ConditionalConformance.swift
   FixedSizeBitSet.swift
   JSONDecoding/FastSymbolGraphJSONDecoder.swift
   JSONDecoding/SymbolGraph+FastJSONDecodable.swift
   JSONDecoding/UnsafeRawPointer+HasASCIIPrefix.swift
+  Language/EnglishLanguage.swift
   Mutex.swift
   SourceLanguage.swift
   TermListItem.swift

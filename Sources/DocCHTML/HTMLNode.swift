@@ -18,6 +18,12 @@ package struct HTMLNode: Sendable {
         // We intentionally don't model comments because we don't want them to appear in the output.
         case element(    _Tag, attributes: [Attribute], contents: [HTMLNode])
         case voidElement(_Tag, attributes: [Attribute])
+        
+        // This is an intermediate solution for embedding custom headers and footers without needing to parse them.
+        //
+        // Important: Do not use this type for anything other than custom headers and footers.
+        // When we have a proper HTML parser we should remove this type of storage and parse the header/footer instead.
+        case verbatimCustomHeaderOrFooter(String)
     }
     var _storage: _Storage
     
@@ -48,6 +54,7 @@ package struct HTMLNode: Sendable {
             case .element(    let tag, _, _),
                  .voidElement(let tag, _): tag
             case .text:                    nil
+            case .verbatimCustomHeaderOrFooter: nil // This is its own case so that it's easier to remove in the future.
         }
     }
     
@@ -55,6 +62,7 @@ package struct HTMLNode: Sendable {
         switch _storage {
             case .text:                  true
             case .element, .voidElement: false
+            case .verbatimCustomHeaderOrFooter: false // This is its own case so that it's easier to remove in the future.
         }
     }
     
@@ -66,6 +74,9 @@ package struct HTMLNode: Sendable {
             _storage = .element(tag, attributes: attributes + newAttributes, contents: contents)
         case .voidElement(let tag, let attributes):
             _storage = .voidElement(tag, attributes: attributes + newAttributes)
+        case .verbatimCustomHeaderOrFooter:
+            assertionFailure("The caller shouldn't be modifying the custom header or footer")
+            return
         }
     }
 }

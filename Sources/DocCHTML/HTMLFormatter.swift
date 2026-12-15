@@ -140,6 +140,11 @@ package struct HTMLFormatter {
             
         case .voidElement(let tag, let attributes):
             _format(voidElement: tag, attributes: attributes)
+            
+        case .verbatimCustomHeaderOrFooter(var verbatim):
+            verbatim.withUTF8 {
+                buffer.append(contentsOf: $0)
+            }
         }
     }
     
@@ -283,6 +288,7 @@ package struct HTMLFormatter {
                     case .element(    let tag, let attributes, _),
                          .voidElement(let tag, let attributes):
                         tag.isTextLevelSemantic && attributes.isEmpty
+                    case .verbatimCustomHeaderOrFooter: false // We can't know what the verbatim custom header or footer contains without having parsed it.
                 }
             }
             if shouldPresentContentsOnSeparateLine, shouldPresentInline(for: firstContents) {
@@ -324,6 +330,11 @@ package struct HTMLFormatter {
             
         case .voidElement(let voidTag, let attributes):
             _format(voidElement: voidTag, attributes: attributes)
+            
+        case .verbatimCustomHeaderOrFooter(var verbatim):
+            verbatim.withUTF8 {
+                buffer.append(contentsOf: $0)
+            }
         }
     }
     

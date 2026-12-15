@@ -77,6 +77,80 @@ struct MarkdownRenderer_PageElementsTests {
             </ul>
             """)
         }
+        
+        let currentPageDeprecatedBreadcrumbs = makeRenderer(goal: goal, elementsToReturn: elements).breadcrumbs(references: elements.map(\.path), currentPageNames: .single(.conceptual("ThisPage")), isDeprecated: true)
+        switch goal {
+        case .richness:
+            currentPageDeprecatedBreadcrumbs.assertMatches(prettyFormatted: true, expected: """
+            <nav id="breadcrumbs">
+              <ul>
+                <li>
+                  <a href="../../index.html">ModuleName</a>
+                </li>
+                <li>
+                  <a href="../index.html">
+                    <span class="swift-only">Something</span>
+                    <span class="occ-only">TLASomething</span>
+                  </a>
+                </li>
+                <li class="deprecated-badge">
+                  ThisPage
+                </li>
+              </ul>
+            </nav>
+            """)
+        case .conciseness:
+            currentPageDeprecatedBreadcrumbs.assertMatches(prettyFormatted: true, expected: """
+            <ul>
+              <li>
+                <a href="../../index.html">ModuleName</a>
+              </li>
+              <li>
+                <a href="../index.html">Something</a>
+              </li>
+              <li class="deprecated-badge">
+                ThisPage
+              </li>
+            </ul>
+            """)
+        }
+        
+        let currentPageBetaBreadcrumbs = makeRenderer(goal: goal, elementsToReturn: elements).breadcrumbs(references: elements.map(\.path), currentPageNames: .single(.conceptual("ThisPage")), isBeta: true)
+        switch goal {
+        case .richness:
+            currentPageBetaBreadcrumbs.assertMatches(prettyFormatted: true, expected: """
+            <nav id="breadcrumbs">
+              <ul>
+                <li>
+                  <a href="../../index.html">ModuleName</a>
+                </li>
+                <li>
+                  <a href="../index.html">
+                    <span class="swift-only">Something</span>
+                    <span class="occ-only">TLASomething</span>
+                  </a>
+                </li>
+                <li class="beta-badge">
+                  ThisPage
+                </li>
+              </ul>
+            </nav>
+            """)
+        case .conciseness:
+            currentPageBetaBreadcrumbs.assertMatches(prettyFormatted: true, expected: """
+            <ul>
+              <li>
+                <a href="../../index.html">ModuleName</a>
+              </li>
+              <li>
+                <a href="../index.html">Something</a>
+              </li>
+              <li class="beta-badge">
+                ThisPage
+              </li>
+            </ul>
+            """)
+        }
     }
     
     @Test(arguments: RenderGoal.allCases)
@@ -125,13 +199,46 @@ struct MarkdownRenderer_PageElementsTests {
             """)
         }
     }
-    
+
+    @Test(arguments: RenderGoal.allCases)
+    func renderingAvailabilityWithModules(goal: RenderGoal) {
+        // The modules are listed before the platforms, in the same list.
+        let availability = makeRenderer(goal: goal).availability([
+            .init(name: "First", introduced: "1.2", isUnconditionallyDeprecated: false, isBeta: false),
+        ], moduleNames: ["ModuleName", "OtherModule"])
+        switch goal {
+        case .richness:
+            availability.assertMatches(prettyFormatted: true, expected: """
+            <ul id="availability">
+              <li class="module">
+                ModuleName
+              </li>
+              <li class="module">
+                OtherModule
+              </li>
+              <li aria-label="First 1.2+, Available on First 1.2 and later" title="Available on First 1.2 and later">
+                First 1.2+
+              </li>
+            </ul>
+            """)
+        case .conciseness:
+            availability.assertMatches(prettyFormatted: true, expected: """
+            <ul id="availability">
+              <li>ModuleName</li>
+              <li>OtherModule</li>
+              <li>First 1.2+</li>
+            </ul>
+            """)
+        }
+    }
+
     @Test(arguments: RenderGoal.allCases)
     func renderingAvailabilityWithDeprecatedAndBetaPlatforms(goal: RenderGoal) {
         // Deprecated takes precedence over beta, both in the badge and in the concise text.
         let availability = makeRenderer(goal: goal).availability([
             .init(name: "First",  introduced: "1.2", deprecated: "3.4", isUnconditionallyDeprecated: false, isBeta: true),
             .init(name: "Second", introduced: "4.5",                    isUnconditionallyDeprecated: true,  isBeta: true),
+            .init(name: "Third",  introduced: "5.6",                    isUnconditionallyDeprecated: false, isBeta: true),
         ])
         switch goal {
         case .richness:
@@ -145,6 +252,10 @@ struct MarkdownRenderer_PageElementsTests {
                 Second 4.5+
                 <span class="deprecated-badge">Deprecated</span>
               </li>
+              <li aria-label="Third 5.6+, Available on Third 5.6 as beta" title="Available on Third 5.6 as beta">
+                Third 5.6+
+                <span class="beta-badge">Beta</span>
+              </li>
             </ul>
             """)
         case .conciseness:
@@ -152,11 +263,135 @@ struct MarkdownRenderer_PageElementsTests {
             <ul id="availability">
               <li>First 1.2–3.4 (Deprecated)</li>
               <li>Second 4.5+ (Deprecated)</li>
+              <li>Third 5.6+ (Beta)</li>
             </ul>
             """)
         }
     }
 
+    @Test(arguments: RenderGoal.allCases)
+    func renderingGroupedSectionWithDeprecatedAndBetaItems(goal: RenderGoal) {
+        let elements = [
+            LinkedElement(
+                path: "documentation/ModuleName/Deprecated/index.html".lowercased(),
+                names: .single(.symbol("Deprecated")),
+                subheadings: .single(.symbol([.init(text: "Deprecated", kind: .identifier)])),
+                abstract: nil,
+                isDeprecated: true
+            ),
+            LinkedElement(
+                path: "documentation/ModuleName/Beta/index.html".lowercased(),
+                names: .single(.symbol("Beta")),
+                subheadings: .single(.symbol([.init(text: "Beta", kind: .identifier)])),
+                abstract: nil,
+                isBeta: true
+            ),
+            LinkedElement(
+                path: "documentation/ModuleName/Both/index.html".lowercased(),
+                names: .single(.symbol("Both")),
+                subheadings: .single(.symbol([.init(text: "Both", kind: .identifier)])),
+                abstract: Paragraph([Text("When a symbol is both deprecated and in beta the deprecation takes precedence")]),
+                // Deprecated takes precedence over beta, both in the badge and in the concise text.
+                isDeprecated: true,
+                isBeta: true
+            ),
+            LinkedElement(
+                path: "documentation/ModuleName/Neither/index.html".lowercased(),
+                names: .single(.symbol("Neither")),
+                subheadings: .single(.symbol([.init(text: "Neither", kind: .identifier)])),
+                abstract: Paragraph([Text("This symbol is neither deprecated not in beta")])
+            ),
+        ]
+        
+        do {
+            var renderer = makeRenderer(goal: goal, elementsToReturn: elements)
+            let group = renderer.groupedSection(named: "Section name", groups: [.swift: [
+                .init(title: "Group name", content: [Paragraph([Text("Some group content")])], references: [
+                    "documentation/modulename/deprecated/index.html",
+                    "documentation/modulename/beta/index.html",
+                    "documentation/modulename/both/index.html",
+                    "documentation/modulename/neither/index.html",
+                ])
+            ]])
+            switch goal {
+            case .richness:
+                group.assertMatches(prettyFormatted: true, expected: """
+                <section id="Section-name">
+                  <h2>
+                    <a href="#Section-name">Section name</a>
+                  </h2>
+                  <h3 id="Group-name">
+                    <a href="#Group-name">Group name</a>
+                  </h3>
+                  <p>Some group content</p>
+                  <ul>
+                    <li class="deprecated-badge">
+                      <a href="../../deprecated/index.html">
+                        <code>
+                          <b>Deprecated</b>
+                        </code>
+                      </a>
+                    </li>
+                    <li class="beta-badge">
+                      <a href="../../beta/index.html">
+                        <code>
+                          <b>Beta</b>
+                        </code>
+                      </a>
+                    </li>
+                    <li class="deprecated-badge">
+                      <a href="../../both/index.html">
+                        <code>
+                          <b>Both</b>
+                        </code>
+                      </a>
+                      <p>When a symbol is both deprecated and in beta the deprecation takes precedence</p>
+                    </li>
+                    <li>
+                      <a href="../../neither/index.html">
+                        <code>
+                          <b>Neither</b>
+                        </code>
+                      </a>
+                      <p>This symbol is neither deprecated not in beta</p>
+                    </li>
+                  </ul>
+                </section>
+                """)
+            case .conciseness:
+                group.assertMatches(prettyFormatted: true, expected: """
+                <h2>Section name</h2>
+                <h3>Group name</h3>
+                <p>Some group content</p>
+                <ul>
+                  <li class="deprecated-badge">
+                    <a href="../../deprecated/index.html">
+                      <code>Deprecated</code>
+                    </a>
+                  </li>
+                  <li class="beta-badge">
+                    <a href="../../beta/index.html">
+                      <code>Beta</code>
+                    </a>
+                  </li>
+                  <li class="deprecated-badge">
+                    <a href="../../both/index.html">
+                      <code>Both</code>
+                    </a>
+                    <p>When a symbol is both deprecated and in beta the deprecation takes precedence</p>
+                  </li>
+                  <li>
+                    <a href="../../neither/index.html">
+                      <code>Neither</code>
+                    </a>
+                    <p>This symbol is neither deprecated not in beta</p>
+                  </li>
+                </ul>
+                """)
+            }
+        }
+    }
+    
     @Test(arguments: RenderGoal.allCases)
     func renderingSingleLanguageParameters(goal: RenderGoal) {
         var renderer = makeRenderer(goal: goal)
@@ -181,9 +416,7 @@ struct MarkdownRenderer_PageElementsTests {
               <dl>
                 <dt>First</dt>
                 <dd>
-                  <p>
-                    Some <em>formatted</em> description with <code>code</code>
-                  </p>
+                  Some <em>formatted</em> description with <code>code</code>
                 </dd>
                 <dt>Second</dt>
                 <dd>
@@ -201,9 +434,7 @@ struct MarkdownRenderer_PageElementsTests {
             <dl>
               <dt>First</dt>
               <dd>
-                <p>
-                  Some <em>formatted</em> description with <code>code</code>
-                </p>
+                Some <em>formatted</em> description with <code>code</code>
               </dd>
               <dt>Second</dt>
               <dd>
@@ -239,20 +470,16 @@ struct MarkdownRenderer_PageElementsTests {
           </h2>
           <dl>
             <dt>FirstCommon</dt>
-            <dd>
-              <p>Available in both languages</p>
-            </dd>
+            <dd>Available in both languages</dd>
             <dt class="swift-only">SwiftOnly</dt>
             <dd class="swift-only">
-              <p>Only available in Swift</p>
+              Only available in Swift
             </dd>
             <dt>SecondCommon</dt>
-            <dd>
-              <p>Also available in both languages</p>
-            </dd>
+            <dd>Also available in both languages</dd>
             <dt class="occ-only">ObjectiveCOnly</dt>
             <dd class="occ-only">
-              <p>Only available in Objective-C</p>
+              Only available in Objective-C
             </dd>
           </dl>
         </section>
@@ -280,21 +507,15 @@ struct MarkdownRenderer_PageElementsTests {
           </h2>
           <dl class="swift-only">
             <dt>First</dt>
-            <dd>
-              <p>Some description</p>
-            </dd>
+            <dd>Some description</dd>
           </dl>
           <dl class="data-only">
             <dt>Third</dt>
-            <dd>
-              <p>Some description</p>
-            </dd>
+            <dd>Some description</dd>
           </dl>
           <dl class="occ-only">
             <dt>Second</dt>
-            <dd>
-              <p>Some description</p>
-            </dd>
+            <dd>Some description</dd>
           </dl>
         </section>
         """)
@@ -680,6 +901,51 @@ struct MarkdownRenderer_PageElementsTests {
             second: (<span class="typeIdentifier">String</span>, <span class="typeIdentifier">Bool</span>) -> <span class="typeIdentifier">Int</span>,
             third: () -> (<span class="typeIdentifier">Double</span>, <span class="typeIdentifier">Bool</span>)
         ) -> <span class="typeIdentifier">String</span></code></pre>
+        """)
+    }
+        
+    @Test
+    func makesLinksForAttributesWithPreciseIDsInDeclarations() {
+        let symbolPaths = [
+            "s:12RegexBuilder0a9ComponentB0O":                   "documentation/RegexBuilder/RegexComponentBuilder/index.html".lowercased(),
+            "s:17_StringProcessing14RegexComponentP0C6OutputQa": "documentation/RegexBuilder/RegexComponent/RegexOutput/index.html".lowercased(),
+            "s:17_StringProcessing14RegexComponentP":            "documentation/RegexBuilder/RegexComponent/index.html".lowercased(),
+        ]
+        // init<R>(@RegexComponentBuilder _ component: () -> R) where Output == R.RegexOutput, R : RegexComponent
+        let initDeclaration = makeRenderer(goal: .richness, pathsToReturn: symbolPaths).declaration([
+            .swift:  [
+                .init(kind: .keyword,           spelling: "init",                  preciseIdentifier: nil),
+                .init(kind: .text,              spelling: "<",                     preciseIdentifier: nil),
+                .init(kind: .genericParameter,  spelling: "R",                     preciseIdentifier: nil),
+                .init(kind: .text,              spelling: ">(",                    preciseIdentifier: nil),
+                .init(kind: .attribute,         spelling: "@",                     preciseIdentifier: nil),
+                .init(kind: .attribute,         spelling: "RegexComponentBuilder", preciseIdentifier: "s:12RegexBuilder0a9ComponentB0O"),
+                .init(kind: .text,              spelling: " ",                     preciseIdentifier: nil),
+                .init(kind: .externalParameter, spelling: "_",                     preciseIdentifier: nil),
+                .init(kind: .text,              spelling: " ",                     preciseIdentifier: nil),
+                .init(kind: .internalParameter, spelling: "component",             preciseIdentifier: nil),
+                .init(kind: .text,              spelling: ": () -> ",              preciseIdentifier: nil),
+                .init(kind: .typeIdentifier,    spelling: "R",                     preciseIdentifier: nil),
+                .init(kind: .text,              spelling: ") ",                    preciseIdentifier: nil),
+                .init(kind: .keyword,           spelling: "where",                 preciseIdentifier: nil),
+                .init(kind: .text,              spelling: " ",                     preciseIdentifier: nil),
+                .init(kind: .typeIdentifier,    spelling: "Output",                preciseIdentifier: nil),
+                .init(kind: .text,              spelling: " == ",                  preciseIdentifier: nil),
+                .init(kind: .typeIdentifier,    spelling: "R",                     preciseIdentifier: nil),
+                .init(kind: .text,              spelling: ".",                     preciseIdentifier: nil),
+                .init(kind: .typeIdentifier,    spelling: "RegexOutput",           preciseIdentifier: "s:17_StringProcessing14RegexComponentP0C6OutputQa"),
+                .init(kind: .text,              spelling: ", ",                    preciseIdentifier: nil),
+                .init(kind: .typeIdentifier,    spelling: "R",                     preciseIdentifier: nil),
+                .init(kind: .text,              spelling: " : ",                   preciseIdentifier: nil),
+                .init(kind: .typeIdentifier,    spelling: "RegexComponent",        preciseIdentifier: "s:17_StringProcessing14RegexComponentP"),
+            ]
+        ])
+        
+        #expect(initDeclaration.plainTextForTesting == """
+        init<R>(@RegexComponentBuilder _ component: () -> R) where Output == R.RegexOutput, R : RegexComponent
+        """)
+        initDeclaration.assertMatches(prettyFormatted: true, expected: """
+        <pre id="declaration"><code><span class="keyword">init</span>&lt;R>(<a class="attribute" href="../../../regexbuilder/regexcomponentbuilder/index.html">@RegexComponentBuilder</a> _ <span class="internalParameter">component</span>: () -> <span class="typeIdentifier">R</span>) <span class="keyword">where</span> <span class="typeIdentifier">Output</span> == <span class="typeIdentifier">R</span>.<a class="typeIdentifier" href="../../../regexbuilder/regexcomponent/regexoutput/index.html">RegexOutput</a>, <span class="typeIdentifier">R</span> : <a class="typeIdentifier" href="../../../regexbuilder/regexcomponent/index.html">RegexComponent</a></code></pre>
         """)
     }
     
@@ -1085,6 +1351,124 @@ struct MarkdownRenderer_PageElementsTests {
     }
     
     @Test(arguments: RenderGoal.allCases)
+    func renderingRelationshipsWithConditionalConformance(goal: RenderGoal) throws {
+        let equatablePath = "documentation/Swift/Equatable/index.html".lowercased()
+        let hashablePath  = "documentation/Swift/Hashable/index.html".lowercased()
+        let sendablePath  = "documentation/Swift/Sendable/index.html".lowercased()
+
+        let elements = [equatablePath: "Equatable", hashablePath: "Hashable", sendablePath: "Sendable"].map { path, name in
+            LinkedElement(
+                path: path,
+                names: .single(.symbol(name)),
+                subheadings: .single(.symbol([
+                    .init(text: "protocol ", kind: .decorator),
+                    .init(text: name, kind: .identifier),
+                ])),
+                abstract: nil
+            )
+        }
+
+        let options = ConditionalConformance.ConstraintRenderOptions(isLeaf: false, parentName: nil, selfName: "Something")
+
+        // All constraints on the same type and relationship are folded into a single clause.
+        let singleConstraint = try #require(ConditionalConformance(
+            conformanceConstraints: [.init(kind: .conformance, leftTypeName: "Element", rightTypeName: "Equatable")],
+            availabilityConstraints: nil,
+            options: options
+        ))
+        // Constraints on different types are rendered as a list.
+        let multipleConstraints = try #require(ConditionalConformance(
+            conformanceConstraints: [
+                .init(kind: .conformance, leftTypeName: "Element", rightTypeName: "Hashable"),
+                .init(kind: .sameType,    leftTypeName: "Key",     rightTypeName: "Int"),
+            ],
+            availabilityConstraints: nil,
+            options: options
+        ))
+
+        var renderer = makeRenderer(goal: goal, elementsToReturn: elements)
+        let section = renderer.groupedListSection(named: "Relationships", groups: [
+            .swift: [
+                .init(title: "Conforms To", references: [(equatablePath, singleConstraint), (hashablePath, multipleConstraints), (sendablePath, nil)])
+            ]
+        ])
+
+        // The conditional constraints are rendered after the link (and are not part of it) for the symbols that have them.
+        switch goal {
+        case .richness:
+            section.assertMatches(prettyFormatted: true, expected: """
+            <section id="Relationships">
+              <h2>
+                <a href="#Relationships">Relationships</a>
+              </h2>
+              <h3 id="Conforms-To">
+                <a href="#Conforms-To">Conforms To</a>
+              </h3>
+              <ul>
+                <li>
+                  <a href="../../../swift/equatable/index.html">
+                    <code>Equatable</code>
+                  </a>
+                  <p>
+                    <small>
+                      Conforms when <code>Element</code> conforms to <code>Equatable</code>.
+                    </small>
+                  </p>
+                </li>
+                <li>
+                  <a href="../../../swift/hashable/index.html">
+                    <code>Hashable</code>
+                  </a>
+                  <p>
+                    <small>
+                      Conforms when <code>Element</code> conforms to <code>Hashable</code> and <code>Key</code> is <code>Int</code>.
+                    </small>
+                  </p>
+                </li>
+                <li>
+                  <a href="../../../swift/sendable/index.html">
+                    <code>Sendable</code>
+                  </a>
+                </li>
+              </ul>
+            </section>
+            """)
+        case .conciseness:
+            section.assertMatches(prettyFormatted: true, expected: """
+            <h2>Relationships</h2>
+            <h3>Conforms To</h3>
+            <ul>
+              <li>
+                <a href="../../../swift/equatable/index.html">
+                  <code>Equatable</code>
+                </a>
+                <p>
+                  <small>
+                    Conforms when <code>Element</code> conforms to <code>Equatable</code>.
+                  </small>
+                </p>
+              </li>
+              <li>
+                <a href="../../../swift/hashable/index.html">
+                  <code>Hashable</code>
+                </a>
+                <p>
+                  <small>
+                    Conforms when <code>Element</code> conforms to <code>Hashable</code> and <code>Key</code> is <code>Int</code>.
+                  </small>
+                </p>
+              </li>
+              <li>
+                <a href="../../../swift/sendable/index.html">
+                  <code>Sendable</code>
+                </a>
+              </li>
+            </ul>
+            """)
+        }
+    }
+
+    @Test(arguments: RenderGoal.allCases)
     func testEmptyDiscussionSection(goal: RenderGoal) {
         var renderer = makeRenderer(goal: goal)
         let discussion = renderer.discussion([], fallbackSectionName: "Fallback")
@@ -1157,6 +1541,109 @@ struct MarkdownRenderer_PageElementsTests {
         }
     }
     
+    @Test(arguments: RenderGoal.allCases)
+    func rendersRequirementLabelsInGroupedSections(goal: RenderGoal) {
+        func element(_ name: String, requirementLabel: [HTMLNode]?) -> LinkedElement {
+            LinkedElement(
+                path: "documentation/ModuleName/SomeProtocol/\(name)()/index.html".lowercased(),
+                names: .single(.symbol("\(name)()")),
+                subheadings: .single(.symbol([.init(text: "\(name)()", kind: .identifier)])),
+                abstract: nil,
+                requirementLabel: requirementLabel
+            )
+        }
+
+        var renderer = makeRenderer(goal: goal, elementsToReturn: [
+            element("a", requirementLabel: nil),
+            element("b", requirementLabel: [strong(contents: [.text("Required")])]),
+            element("c", requirementLabel: [strong(contents: [.text("Required")]), .text(" Default implementations provided.")]),
+        ])
+        let groupedSection = renderer.groupedSection(named: "Topics", groups: [
+            .swift: [
+                .init(title: nil, content: [], references: [
+                    "documentation/ModuleName/SomeProtocol/a()/index.html".lowercased(),
+                    "documentation/ModuleName/SomeProtocol/b()/index.html".lowercased(),
+                    "documentation/ModuleName/SomeProtocol/c()/index.html".lowercased(),
+                ])
+            ]
+        ])
+
+        switch goal {
+        case .richness:
+            groupedSection.assertMatches(prettyFormatted: true, expected: """
+            <section id="Topics">
+              <h2>
+                <a href="#Topics">Topics</a>
+              </h2>
+              <ul>
+                <li>
+                  <a href="../../someprotocol/a()/index.html">
+                    <code>
+                      <b>a()</b>
+                    </code>
+                  </a>
+                </li>
+                <li>
+                  <a href="../../someprotocol/b()/index.html">
+                    <code>
+                      <b>b()</b>
+                    </code>
+                  </a>
+                  <p>
+                    <small>
+                      <strong>Required</strong>
+                    </small>
+                  </p>
+                </li>
+                <li>
+                  <a href="../../someprotocol/c()/index.html">
+                    <code>
+                      <b>c()</b>
+                    </code>
+                  </a>
+                  <p>
+                    <small>
+                      <strong>Required</strong> Default implementations provided.
+                    </small>
+                  </p>
+                </li>
+              </ul>
+            </section>
+            """)
+        case .conciseness:
+            groupedSection.assertMatches(prettyFormatted: true, expected: """
+            <h2>Topics</h2>
+            <ul>
+              <li>
+                <a href="../../someprotocol/a()/index.html">
+                  <code>a()</code>
+                </a>
+              </li>
+              <li>
+                <a href="../../someprotocol/b()/index.html">
+                  <code>b()</code>
+                </a>
+                <p>
+                  <small>
+                    <strong>Required</strong>
+                  </small>
+                </p>
+              </li>
+              <li>
+                <a href="../../someprotocol/c()/index.html">
+                  <code>c()</code>
+                </a>
+                <p>
+                  <small>
+                    <strong>Required</strong> Default implementations provided.
+                  </small>
+                </p>
+              </li>
+            </ul>
+            """)
+        }
+    }
+
     // MARK: -
     
     private func makeRenderer(
@@ -1234,6 +1721,8 @@ private extension HTMLNode {
                 case .text(let text): result.append(text)
                 case .element:        result.append(child.plainTextForTesting)
                 case .voidElement:    continue
+                
+                case .verbatimCustomHeaderOrFooter(let text): result.append(text)
             }
         }
         return result
@@ -1243,6 +1732,8 @@ private extension HTMLNode {
         switch _storage {
             case .element(_, _, let contents): contents
             case .text, .voidElement:          []
+            
+            case .verbatimCustomHeaderOrFooter: []
         }
     }
     

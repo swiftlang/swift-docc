@@ -40,6 +40,9 @@ package enum StaticResources {
     
     package static let allFiles = [
         referenceStyleSheet,
+        // Favicons
+        faviconICO,
+        faviconSVG,
         // Scripts
         navigatorScript,
         highlightScript,
@@ -173,7 +176,7 @@ article > section:first-of-type:not(#hero) + section
 
 hr {
   max-width: 820px;
-  margin: 0 auto;
+  margin: 1.6em auto 8.5px;
   
   @media only screen and (max-width: 1250px) {
     max-width: 660px;
@@ -216,8 +219,17 @@ hr {
   height: 1px;
 }
 
-h1, h2, h3 {
+h1, h2, h3, h4, h5, h6 {
   font-weight: 400;
+  margin-top: 1.6em;
+}
+/* Smaller margin for empty heading */
+h2+h2, h2+h3,
+h3+h3, h3+h4,
+h4+h4, h4+h5,
+h5+h5, h5+h6,
+h6 {
+  margin-top: 0.8em;
 }
 
 h4, h5, h6 {
@@ -227,7 +239,6 @@ h4, h5, h6 {
 h1 {
   font-size: 40px;
   line-height: 44px;
-  margin-top: 1.6em;
   
   @media only screen and (max-width: 1250px) {
     font-size: 32px;
@@ -243,7 +254,6 @@ h1 {
 h2 {
   font-size: 32px;
   line-height: 36px;
-  margin-top: 1.6em;
   
   @media only screen and (max-width: 1250px) {
     font-size: 28px;
@@ -260,7 +270,6 @@ h3 {
   /* Note that this is different inside a Topics/SeeAlso section */
   font-size: 28px;
   line-height: 32px;
-  padding-top: 36px;
   
   @media only screen and (max-width: 1250px) {
     font-size: 24px;
@@ -308,7 +317,13 @@ a {
 }
 
 picture > img {
-  width: 100%;
+  margin: auto;
+  max-width: 100%;
+  display: block;
+}
+section > picture > img {
+  width: 720px;
+  margin-bottom: 1.6em;
 }
 
 /* The "eyebrow" subheading */
@@ -352,6 +367,7 @@ h1 > .beta-tag {
   &>li {
     font-size: 14px;
     line-height: 20px;
+    margin-top: 0;
     a {
       color: #000;
     }
@@ -378,17 +394,29 @@ h1 > .beta-tag {
   &>li {
     font-size: 14px;
     line-height: 20px;
+    margin-top: 0;
     height: 20px;
-    
+
+    /* Center the content of each item on the same line. */
+    display: flex;
+    align-items: center;
+
+    /* A module icon before the name of a module. */
+    &.module:before {
+      content: "";
+      width: 12px;
+      height: 12px;
+      margin-inline-end: 5px;
+
+      background: url(module.svg) no-repeat center / contain;
+    }
+
     &:not(:last-child):after {
       content: "";
-      display: inline-block;
       height: 14px;
       width: 1px;
-      position: relative;
-      top: 2px;
       margin-left: 10px;
-      
+
       background-color: black; /* TODO: dark mode */
     }
   }
@@ -398,14 +426,18 @@ h1 > .beta-tag {
 A "beta-badge" or "deprecated-badge" class has two forms:
 - On a <span> that contains the badge text (used by the availability list).
 - On an <li> where the badge is generated after the item's content (used by Topics, See Also and breadcrumbs).
+The navigator also has the badge's class on the module's title, and draws an item's badge on its row (see #navigator).
 A deprecated item also gets a strikethrough of the name. */
 span.deprecated-badge,
 span.beta-badge,
 li.deprecated-badge::after,
-li.beta-badge::after {
+li.beta-badge::after,
+#navigator .technology-title:is(.beta-badge, .deprecated-badge)::after,
+#navigator li:is(.beta-badge, .deprecated-badge) > details > summary::after {
   --badge-color: var(--color-badge-deprecated);
 
   display: inline-block;
+  margin-block: auto;
   margin-inline-start: 5px;
   padding: 2px 4px;
   border-radius: 1px;
@@ -498,7 +530,7 @@ h1, h2, h3, h4, h5, h6 {
   background-size: var(--icon-size) var(--icon-size);
 }
 
-section :first-child {
+section > :first-child {
   margin-top: 0;
 }
 
@@ -513,6 +545,11 @@ section:first-of-type > p {
     font-size: 19px;
     line-height: 27px;
   }
+}
+
+/* The protocol requirement sentences in the hero have slightly different margins than other elements */
+section:first-of-type > p.protocol-requirement {
+  margin-top: 40px;
 }
 
 #declaration, pre {
@@ -587,54 +624,81 @@ pre.markdown {
   .emphasis, .link { font-style: italic; }
 }
 
-#declaration > code >.typeIdentifier:not(:hover) {
+#declaration > code > a:not(:hover) {
   text-decoration: none;
 }
 
-pre {
+pre, aside {
   margin-top: 2.1em;
 }
+pre+p, aside+p {
+  margin-top: 1.6em;
+}
+pre:not(:last-child), aside:not(:last-child) {
+  margin-bottom: 1.6em;
+}
 
-p {
+p, li, dd, hr {
   font-size: 17px;
-  line-height: 24px;
-  
+  line-height: 25px;
+}
+p, li {
   margin-top: 0.8em;
+}
+
+ul, ol {
+  padding-left: 20px;
+}
+
+/* Inline code in the "Available when…" sentences */
+small > code {
+  color: var(--color-secondary-label);
 }
 
 /* Parameter and term definition lists */
 
 dl {
+  --term-spacing: var(--spacing-stacked-margin-large);
+  --definition-indent: 34px;
   margin-top: 0.85em;
   
-  dt {
-    font-weight: 600;
+  &> dt {
     font-size: 17px;
     line-height: 25px;
-    font-family: var(--font-mono);
-    padding-left: 17px;
-    padding-top: var(--spacing-param);
     
-    &:first-child {
-      padding-top: 0;
-    }
-    
-    @media only screen and (max-width: 735px) {
-      padding-left: 0;
+    &:not(:first-child) {
+      padding-top: var(--term-spacing);
     }
   }
   
-  dd {
-    padding-left: 34px;
-    
-    p {
-      margin: 0;
-      line-height: 23px;
-    }
-    
-    @media only screen and (max-width: 735px) {
-      padding-left: 0;
-    }
+  &> dd {
+    padding-left: var(--definition-indent);
+  }
+}
+
+#Parameters > dl {
+  --term-spacing: var(--spacing-param);
+  --term-indent: 17px;
+  /* Apply that smaller indentation for nested definition lists */
+  dl {
+    --definition-indent: 17px;
+  }
+  
+  @media only screen and (max-width: 735px) {
+    --term-indent: 0px;
+    --definition-indent: 0px;
+  }
+  
+  dt {
+    font-weight: 600;
+    font-family: var(--font-mono);
+  }
+  &> dt {
+    padding-left: var(--term-indent);
+  }
+  
+  &> dd p {
+    margin: 0;
   }
 }
 
@@ -657,7 +721,7 @@ dl {
         
         &> code {
           font-size: 17px;
-          line-height: 24px;
+          line-height: 25px;
           color: rgb(102, 102, 102);
           
           &>b {
@@ -669,7 +733,10 @@ dl {
       &> p {
         margin: 0;
         margin-inline-start: 2.294em; /* it's defined like this in DocC Render */
-        line-height: 24px;
+        line-height: 25px;
+        &:has(> small) {
+          margin-top: 4px;
+        }
       }
       
       /* Display icons for articles and API collections */
@@ -693,7 +760,7 @@ dl {
   &> h3 {
     font-size: 24px;
     line-height: 28px;
-    padding-top: 39px;
+    margin-top: 40px;
     
     @media only screen and (max-width: 1250px) {
       font-size: 21px;
@@ -725,6 +792,9 @@ dl {
         line-height: 25px;
         color: var(--color-figure-blue);
       }
+    }
+    &> p:has(> small) {
+      margin: 3px 0 10px 20px;
     }
   }
   
@@ -833,6 +903,12 @@ aside {
   &.deprecated {
     background-color: rgb(255, 250, 246);
     border-color: var(--color-badge-deprecated);
+  }
+
+  /* Other kinds, like note and tip, use the default colors. */
+  &.warning {
+    background-color: rgb(255, 240, 245);
+    border-color: rgb(255, 0, 0);
   }
 }
 
@@ -1123,11 +1199,39 @@ body > header {
       line-height: 23px;
     }
     
+    &[aria-current="page"] {
+      background: var(--color-fill-gray-quaternary);
+    }
+    
     &:hover {
       background: var(--color-navigator-item-hover);
     }
   }
   
+  /*
+   The module's title, or an item's list item, has a "beta-badge" or "deprecated-badge" class, like the page's other status badges.
+   The row draws the badge: the module's title, an item's list item, or for an item with children, its `<summary>`,
+   so that the badge stays next to the title instead of after the item's children.
+   */
+  li:is(.beta-badge, .deprecated-badge):has(> details)::after {
+    content: none;
+  }
+  
+  .technology-title.beta-badge::after,
+  li.beta-badge > details > summary::after {
+    --badge-color: var(--color-badge-beta);
+    
+    content: "Beta";
+  }
+  
+  .technology-title.deprecated-badge::after,
+  li.deprecated-badge > details > summary::after {
+    content: "Deprecated";
+  }
+  
+  li, h3 {
+    margin: 0;
+  }
   &> ul {
     flex: 1 1 auto;
     overflow-y: auto;
@@ -1140,12 +1244,22 @@ body > header {
       padding: 0;
       list-style: none;
     }
-    
-    /* Each row is a link or a heading, or for an item with children, the `<summary>` of a `<details>` element. */
-    li > :is(a, h3), summary {
+    /* Each row is a heading, a list item with a link, or for an item with children, the `<summary>` of a `<details>` element. */
+    li > h3, li:has(> a), summary {
       position: relative;
       padding: 5px var(--navigator-inset);
       padding-inline-start: calc(var(--navigator-inset) + var(--depth) * 15px);
+    }
+    
+    /* A row with a badge displays it after the title, which shortens with an ellipsis. */
+    li:is(.beta-badge, .deprecated-badge):has(> a), li:is(.beta-badge, .deprecated-badge) > details > summary {
+      display: flex;
+    }
+    
+    /* The current page's row has a background, behind its title. */
+    :has(> a[aria-current="page"]) {
+      border-radius: 4px;
+      background: var(--color-fill-gray-quaternary);
     }
     
     summary {
@@ -1196,6 +1310,11 @@ body > header {
         
         &:is(:hover, :focus-visible):after {
           background: var(--color-navigator-item-hover);
+        }
+        
+        /* The current page and the items leading to it are bold. */
+        &[aria-current="page"], details:has([aria-current="page"]) > summary > & {
+          font-weight: 600;
         }
       }
       
@@ -1302,7 +1421,7 @@ body > header {
 
 body > footer {
   width: 100%;
-  height: 63px;
+  height: 64px;
   
   display: flex;
   align-items: center;
@@ -1359,35 +1478,38 @@ body > footer {
   }
 }
 
-figure, picture {
-    display: block;
-    margin-top: var(--spacing-stacked-margin-xlarge);
+figure, section > picture {
+  display: block;
+  margin-top: var(--spacing-stacked-margin-xlarge);
 }
 
 figcaption {
-    text-align: center;
-    
-    p {
-      font-size: 0.82rem;
-    }
+  text-align: center;
+  
+  p {
+    font-size: 0.82rem;
+  }
 }
 
 .row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.5rem;
-    margin-top: var(--spacing-stacked-margin-xlarge);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-top: var(--spacing-stacked-margin-xlarge);
+  &>div>:first-child {
+    margin-top: 0;
+  }
 }
 
 .row > div {
-    /* column-size acts as a proportion; */
-    flex: var(--column-size, 1) 1 0;
-    text-align: var(--alignment, center);
-    min-width: 0; /* lets long columns shrink below their content's width and scroll */
-    
-    @media only screen and (max-width: 735px) {
-        flex-basis: 100%;
-    }
+  /* column-size acts as a proportion; */
+  flex: var(--column-size, 1) 1 0;
+  text-align: var(--alignment, center);
+  min-width: 0; /* lets long columns shrink below their content's width and scroll */
+  
+  @media only screen and (max-width: 735px) {
+    flex-basis: 100%;
+  }
 }
 """.utf8))
     
@@ -1442,9 +1564,42 @@ figcaption {
   }
   const technologyPath = rootModule.path.toLowerCase();
   
+  // Returns the first item with the path and the items leading to it, searching the items one level at a time.
+  function findItemPath(items, path) {
+    const remaining = [[[], items]];
+    for (let index = 0; index < remaining.length; index++) {
+      const [walk, items] = remaining[index];
+      for (const item of items) {
+        const newWalk = [...walk, item];
+        if (item.path?.toLowerCase() === path) {
+          return newWalk;
+        }
+        if (item.children?.length) {
+          remaining.push([newWalk, item.children]);
+        }
+      }
+    }
+    return null;
+  }
+  
+  // Follow the page's breadcrumbs, after the technology root, to the current page. The navigator can nest each one deeper than the previous one, for example under an article.
+  const breadcrumbs = [...document.querySelectorAll("#breadcrumbs a[href]")].map((link) => indexPathForLink(link.href));
+  const activePath = [];
+  for (const path of [...breadcrumbs.slice(1), currentPath]) {
+    const items = findItemPath(activePath.length ? activePath.at(-1).children ?? [] : rootModule.children, path);
+    if (!items) {
+      break;
+    }
+    activePath.push(...items);
+  }
+  
+  // The style sheet displays a "Deprecated" or "Beta" badge after the title of the module or an item with that class.
+  // If the item's parent or the module is beta, the item doesn't display its own "Beta" badge.
+  const badgeClass = (item, isInBetaItem) => item.deprecated ? "deprecated-badge" : item.beta && !isInBetaItem ? "beta-badge" : null;
+  
   // Each item is a list item with a link to its page, or with a heading for a group of pages.
   // An item with children holds a `<details>` element whose `<summary>` holds the link, and the script creates the item's children the first time it opens, so that large hierarchies stay fast.
-  function makeRow(item, depth) {
+  function makeRow(item, depth, isInBetaItem) {
     const isGroupMarker = item.type === "groupMarker";
     
     const title = document.createElement(isGroupMarker ? "h3" : "a");
@@ -1452,8 +1607,16 @@ figcaption {
       title.href = hrefForPath(item.path);
     }
     title.textContent = item.title;
+    // The active item can be an ancestor of the current page, when the page isn't in the navigator.
+    if (item === activePath.at(-1) && item.path?.toLowerCase() === currentPath) {
+      title.setAttribute("aria-current", "page");
+    }
     
     const row = document.createElement("li");
+    const badge = badgeClass(item, isInBetaItem);
+    if (badge) {
+      row.classList.add(badge);
+    }
     if (isGroupMarker || !item.children?.length) {
       row.append(title);
       return row;
@@ -1463,18 +1626,23 @@ figcaption {
     summary.append(title);
     const details = document.createElement("details");
     details.append(summary);
-    // The item starts closed, so its first "toggle" event comes after it opens.
-    details.addEventListener("toggle", () => {
-      details.append(makeList(item.children, depth + 1));
-    }, { once: true });
+    const appendChildren = () => details.append(makeList(item.children, depth + 1, isInBetaItem || item.beta));
+    if (activePath.includes(item)) {
+      // The items leading to the active item, and the active item, start open with their children, so that the navigator can scroll to the active item.
+      appendChildren();
+      details.open = true;
+    } else {
+      // The item starts closed, so its first "toggle" event comes after it opens.
+      details.addEventListener("toggle", appendChildren, { once: true });
+    }
     row.append(details);
     return row;
   }
   
-  function makeList(items, depth) {
+  function makeList(items, depth, isInBetaItem) {
     const list = document.createElement("ul");
     list.style.setProperty("--depth", depth);
-    list.append(...items.map((item) => makeRow(item, depth)));
+    list.append(...items.map((item) => makeRow(item, depth, isInBetaItem)));
     return list;
   }
   
@@ -1483,8 +1651,28 @@ figcaption {
   technologyTitle.href = hrefForPath(technologyPath);
   technologyTitle.innerHTML = `<h2></h2>`;
   technologyTitle.firstChild.textContent = rootModule.title;
+  const moduleBadge = badgeClass(rootModule, false);
+  if (moduleBadge) {
+    technologyTitle.classList.add(moduleBadge);
+  }
+  if (technologyPath === currentPath) {
+    technologyTitle.setAttribute("aria-current", "page");
+  }
   
-  const list = makeList(rootModule.children, 0);
+  const list = makeList(rootModule.children, 0, rootModule.beta);
+  
+  // Scrolls the current page's item into view, unless it's already visible.
+  function scrollToActiveItem() {
+    const element = list.querySelector('[aria-current="page"]')?.closest("summary, li");
+    if (!element?.checkVisibility()) {
+      return;
+    }
+    const listBounds = list.getBoundingClientRect();
+    const elementBounds = element.getBoundingClientRect();
+    if (elementBounds.top < listBounds.top || elementBounds.bottom > listBounds.bottom) {
+      list.scrollTop += elementBounds.top - listBounds.top;
+    }
+  }
   
   // On narrow screens, the navigator has a title and a button that closes it.
   const head = document.createElement("header");
@@ -1513,6 +1701,9 @@ figcaption {
       ? !document.body.classList.contains("navigator-collapsed")
       : document.body.classList.contains("navigator-open");
     toggle.setAttribute("aria-expanded", isVisible);
+    if (isVisible) {
+      scrollToActiveItem();
+    }
   }
   
   document.body.classList.toggle("navigator-collapsed", withStorage(() => localStorage.getItem(collapsedStorageKey)) === "true");

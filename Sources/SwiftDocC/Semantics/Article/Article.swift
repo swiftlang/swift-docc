@@ -257,7 +257,7 @@ public final class Article: Semantic, Abstracted, Redirected {
         
         var availability = baseAvailability
         if let directiveAvailability = optionalMetadata?.availability {
-            availability.addDirectiveAvailability(directiveAvailability, preservingBugOfFirstResettingAvailabilityTo: baseAvailability)
+            availability.addDirectiveAvailability(directiveAvailability)
         }
         availability.finalizePlatformFallbacks()
         
