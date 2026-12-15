@@ -903,6 +903,51 @@ struct MarkdownRenderer_PageElementsTests {
         ) -> <span class="typeIdentifier">String</span></code></pre>
         """)
     }
+        
+    @Test
+    func makesLinksForAttributesWithPreciseIDsInDeclarations() {
+        let symbolPaths = [
+            "s:12RegexBuilder0a9ComponentB0O":                   "documentation/RegexBuilder/RegexComponentBuilder/index.html".lowercased(),
+            "s:17_StringProcessing14RegexComponentP0C6OutputQa": "documentation/RegexBuilder/RegexComponent/RegexOutput/index.html".lowercased(),
+            "s:17_StringProcessing14RegexComponentP":            "documentation/RegexBuilder/RegexComponent/index.html".lowercased(),
+        ]
+        // init<R>(@RegexComponentBuilder _ component: () -> R) where Output == R.RegexOutput, R : RegexComponent
+        let initDeclaration = makeRenderer(goal: .richness, pathsToReturn: symbolPaths).declaration([
+            .swift:  [
+                .init(kind: .keyword,           spelling: "init",                  preciseIdentifier: nil),
+                .init(kind: .text,              spelling: "<",                     preciseIdentifier: nil),
+                .init(kind: .genericParameter,  spelling: "R",                     preciseIdentifier: nil),
+                .init(kind: .text,              spelling: ">(",                    preciseIdentifier: nil),
+                .init(kind: .attribute,         spelling: "@",                     preciseIdentifier: nil),
+                .init(kind: .attribute,         spelling: "RegexComponentBuilder", preciseIdentifier: "s:12RegexBuilder0a9ComponentB0O"),
+                .init(kind: .text,              spelling: " ",                     preciseIdentifier: nil),
+                .init(kind: .externalParameter, spelling: "_",                     preciseIdentifier: nil),
+                .init(kind: .text,              spelling: " ",                     preciseIdentifier: nil),
+                .init(kind: .internalParameter, spelling: "component",             preciseIdentifier: nil),
+                .init(kind: .text,              spelling: ": () -> ",              preciseIdentifier: nil),
+                .init(kind: .typeIdentifier,    spelling: "R",                     preciseIdentifier: nil),
+                .init(kind: .text,              spelling: ") ",                    preciseIdentifier: nil),
+                .init(kind: .keyword,           spelling: "where",                 preciseIdentifier: nil),
+                .init(kind: .text,              spelling: " ",                     preciseIdentifier: nil),
+                .init(kind: .typeIdentifier,    spelling: "Output",                preciseIdentifier: nil),
+                .init(kind: .text,              spelling: " == ",                  preciseIdentifier: nil),
+                .init(kind: .typeIdentifier,    spelling: "R",                     preciseIdentifier: nil),
+                .init(kind: .text,              spelling: ".",                     preciseIdentifier: nil),
+                .init(kind: .typeIdentifier,    spelling: "RegexOutput",           preciseIdentifier: "s:17_StringProcessing14RegexComponentP0C6OutputQa"),
+                .init(kind: .text,              spelling: ", ",                    preciseIdentifier: nil),
+                .init(kind: .typeIdentifier,    spelling: "R",                     preciseIdentifier: nil),
+                .init(kind: .text,              spelling: " : ",                   preciseIdentifier: nil),
+                .init(kind: .typeIdentifier,    spelling: "RegexComponent",        preciseIdentifier: "s:17_StringProcessing14RegexComponentP"),
+            ]
+        ])
+        
+        #expect(initDeclaration.plainTextForTesting == """
+        init<R>(@RegexComponentBuilder _ component: () -> R) where Output == R.RegexOutput, R : RegexComponent
+        """)
+        initDeclaration.assertMatches(prettyFormatted: true, expected: """
+        <pre id="declaration"><code><span class="keyword">init</span>&lt;R>(<a class="attribute" href="../../../regexbuilder/regexcomponentbuilder/index.html">@RegexComponentBuilder</a> _ <span class="internalParameter">component</span>: () -> <span class="typeIdentifier">R</span>) <span class="keyword">where</span> <span class="typeIdentifier">Output</span> == <span class="typeIdentifier">R</span>.<a class="typeIdentifier" href="../../../regexbuilder/regexcomponent/regexoutput/index.html">RegexOutput</a>, <span class="typeIdentifier">R</span> : <a class="typeIdentifier" href="../../../regexbuilder/regexcomponent/index.html">RegexComponent</a></code></pre>
+        """)
+    }
     
     @Test(arguments: RenderGoal.allCases)
     func prettyPrintsCDeclarations(goal: RenderGoal) {
