@@ -48,10 +48,24 @@ package struct LinkedElement {
     /// A Boolean value that indicates whether the linked element is in beta, for display as a "Beta" badge when the element is referenced in either a Topics section or See Also section.
     package var isBeta: Bool
     
+    /// The text that labels the linked element as a required protocol requirement—to be displayed in a Topics section—or an empty array if the linked element isn't a required protocol requirement.
+    ///
+    /// For example: "**Required** Default implementations provided."
+    package var requirementLabel: [HTMLNode]?
+
     /// The built-in icon to display in Topics sections, See Also sections, or in `@Links` directives; or`nil` if the page represents a symbol or doesn't display an icon.
     package var icon: Icon?
 
-    package init(path: String, names: Names, subheadings: Subheadings, abstract: Paragraph?, isDeprecated: Bool = false, isBeta: Bool = false, icon: Icon? = nil) {
+    package init(
+        path: String,
+        names: Names,
+        subheadings: Subheadings,
+        abstract: Paragraph?,
+        isDeprecated: Bool = false,
+        isBeta: Bool = false,
+        requirementLabel: [HTMLNode]? = nil,
+        icon: Icon? = nil
+    ) {
         assert(path.first != "/")
         self.path = path
         self.names = names
@@ -59,6 +73,7 @@ package struct LinkedElement {
         self.abstract = abstract
         self.isDeprecated = isDeprecated
         self.isBeta = isBeta
+        self.requirementLabel = requirementLabel
         self.icon = icon
     }
     

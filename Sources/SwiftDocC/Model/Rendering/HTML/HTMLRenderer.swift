@@ -109,6 +109,7 @@ private struct ContextLinkProvider: LinkProvider {
         }
         
         // TODO: Decide where it makes sense to pass custom `@PageImage` assets that may display in `@Links` directives. (rdar://191209771)
+        // This matches the `required` and `defaultImplementationCount` values on the JSON render reference.
         let icon: LinkedElement.Icon?
         if node.kind == .collection || node.kind == .module {
             icon = .module
@@ -129,6 +130,7 @@ private struct ContextLinkProvider: LinkProvider {
             abstract: (node.semantic as? (any Abstracted))?.abstract,
             isDeprecated: isDeprecated,
             isBeta: isBeta,
+            requirementLabel: (node.semantic as? Symbol)?.requirementLabel,
             icon: icon
         )
     }
@@ -429,8 +431,14 @@ package struct HTMLRenderer {
             for markup in conditionalConformance.conformanceText {
                 renderer.visit(markup, into: &sentence)
             }
-            let attributes: [HTMLNode.Attribute] = goal == .richness ? [.class("conditional-constraints")] : []
-            heroElements.append(p(attributes: attributes, contents: sentence))
+            heroElements.append(p(contents: [small(contents: sentence)]))
+        }
+
+        // Create protocol requirement label
+        // TODO: Display language-specific protocol requirements
+        if let requirementLabelContents = symbol.requirementLabel {
+            let attributes: [HTMLNode.Attribute] = goal == .richness ? [.class("protocol-requirement")] : []
+            heroElements.append(p(attributes: attributes, contents: [small(contents: requirementLabelContents)]))
         }
 
         // Deprecation message
@@ -661,6 +669,25 @@ private extension DocumentationNode {
 }
 
 private extension Symbol {
+    /// The text that labels this symbol as a required protocol requirement, mentioning if it has default implementations.
+    ///
+    /// This is empty if the symbol isn't a required protocol requirement.
+    var requirementLabel: [HTMLNode]? {
+        guard isRequired else {
+            return nil
+        }
+        var label: [HTMLNode] = [strong(contents: [.text("Required")])]
+        switch defaultImplementations.implementations.count {
+        case 1:
+            label.append(.text(" Default implementation provided."))
+        case 2...:
+            label.append(.text(" Default implementations provided."))
+        default:
+            break
+        }
+        return label
+    }
+
     func makeNames(goal: RenderGoal, fallbackTitle: String) -> LinkedElement.Names {
         switch proseTitleVariants.values(goal: goal) {
             case .single(let title):
