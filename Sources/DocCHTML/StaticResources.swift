@@ -425,8 +425,8 @@ h1 > .beta {
 
 /* Status badges for Topics, See Also, availability, and breadcrumbs.
 The navigator also has the badge's class on the module's title, and draws an item's badge on its row (see #navigator). */
-li > .deprecated,
-li > .beta {
+li strong.deprecated,
+li strong.beta {
   --badge-color: var(--color-badge-deprecated);
 
   display: inline-block;
