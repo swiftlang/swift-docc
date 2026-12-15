@@ -1270,12 +1270,53 @@ struct MarkdownOutputTests {
             - Minimum: `5`
             - Maximum: `50`
             """,
+            """
+            ## HTTP body
+
+            `Artist` (`application/json`)
+
+            Simple body.
+            """,
             // The discussion is after all the REST sections, like in the rendered page.
             "The endpoint discussion.",
         ])
 
         // Documented parameters that aren't in the symbol graph are omitted, like in the render JSON.
         #expect(node.markdown.contains("ignored") == false)
+    }
+
+    @Test
+    func httpBodyParametersAreIncluded() async throws {
+        let node = try await markdownOutput(onDiskCatalogNamed: "HTTPRequests", path: "/documentation/HTTPRequests/Create_Artist")
+
+        expectInOrder(node.markdown, [
+            """
+            ## URL
+
+            ```
+            POST http://test.example.com/v1/artists
+            ```
+            """,
+            """
+            ## HTTP body
+
+            `form-data` (`multipart/form-data`)
+
+            Uploaded payload.
+
+            ### Body parameters
+
+            `artist`: `Artist` (Required) — `application/json`
+
+            Full artist definition.
+
+            `userName`: `string`
+
+            User creating the artist.
+            """,
+        ])
+        // This endpoint has no sandbox URL
+        #expect(node.markdown.contains("## Sandbox URL") == false)
     }
 
     // MARK: - Automatic curation

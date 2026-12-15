@@ -299,6 +299,7 @@ extension MarkdownOutputSemanticVisitor {
         // REST and property list sections, in the same order as `RenderNodeTranslator.visitSymbol(_:)`
 
         visit(httpParametersSection: symbol.httpParametersSection)
+        visit(httpBodySection: symbol.httpBodySection)
 
         markdownWalker.visit(section: symbol.returnsSection)
         
@@ -410,6 +411,33 @@ private extension MarkdownOutputSemanticVisitor {
             guard !parameters.isEmpty else { continue }
 
             markdownWalker.visit(Heading(level: 2, Text("\(source.capitalized) parameters")))
+            for parameter in parameters {
+                visitProperty(name: parameter.name, contents: parameter.contents, required: parameter.required, symbol: parameter.symbol)
+            }
+        }
+    }
+
+    /// Adds the "HTTP body" section, matching ``HTTPBodySectionTranslator``.
+    mutating func visit(httpBodySection section: HTTPBodySection?) {
+        guard let body = section?.body,
+              let bodySymbol = body.symbol,
+              let mediaType = body.mediaType
+        else { return }
+
+        markdownWalker.visit(Heading(level: 2, Text("HTTP body")))
+
+        var summary = inlineMarkup(forDeclarationFragments: bodySymbol.declarationFragments)
+        if !summary.isEmpty {
+            summary.append(Text(" "))
+        }
+        summary.append(contentsOf: [Text("("), InlineCode(mediaType), Text(")")] as [any InlineMarkup])
+        markdownWalker.visit(Paragraph(summary))
+        markdownWalker.visit(container: MarkupContainer(body.contents))
+
+        // Filter out parameters that aren't backed by a symbol or don't have a "body" source
+        let parameters = body.parameters.filter { $0.symbol != nil && $0.source == "body" }
+        if !parameters.isEmpty {
+            markdownWalker.visit(Heading(level: 3, Text("Body parameters")))
             for parameter in parameters {
                 visitProperty(name: parameter.name, contents: parameter.contents, required: parameter.required, symbol: parameter.symbol)
             }
