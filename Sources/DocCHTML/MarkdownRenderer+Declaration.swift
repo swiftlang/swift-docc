@@ -132,7 +132,7 @@ private enum DeclarationFormatter {
                 }
             }
             
-            /// Checks if two kinds are the same _without_ comparing the USR String for `link` kinds.
+            /// Checks if two kinds are the same _without_ comparing the USR String for `type` and `attribute` kinds.
             static func == (lhs: Self, rhs: Self) -> Bool {
                 switch (lhs, rhs) {
                     case (.type, .type),
@@ -217,7 +217,7 @@ private enum DeclarationFormatter {
                         switch buffer[elementCount - 1].kind {
                         case .attribute(let usr?), .type(let usr?):
                             if usr == nextUSR {
-                                // If both fragments have the same USR we can safely join there text.
+                                // If both fragments have the same USR we can safely join their text.
                                 break
                             } else {
                                 // If the successive fragments have different USRs we need to keep them separate
