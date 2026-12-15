@@ -1378,16 +1378,20 @@ struct MarkdownRenderer_PageElementsTests {
                   <a href="../../../swift/equatable/index.html">
                     <code>Equatable</code>
                   </a>
-                  <p class="conditional-constraints">
-                    Conforms when <code>Element</code> conforms to <code>Equatable</code>.
+                  <p>
+                    <small>
+                      Conforms when <code>Element</code> conforms to <code>Equatable</code>.
+                    </small>
                   </p>
                 </li>
                 <li>
                   <a href="../../../swift/hashable/index.html">
                     <code>Hashable</code>
                   </a>
-                  <p class="conditional-constraints">
-                    Conforms when <code>Element</code> conforms to <code>Hashable</code> and <code>Key</code> is <code>Int</code>.
+                  <p>
+                    <small>
+                      Conforms when <code>Element</code> conforms to <code>Hashable</code> and <code>Key</code> is <code>Int</code>.
+                    </small>
                   </p>
                 </li>
                 <li>
@@ -1408,7 +1412,9 @@ struct MarkdownRenderer_PageElementsTests {
                   <code>Equatable</code>
                 </a>
                 <p>
-                  Conforms when <code>Element</code> conforms to <code>Equatable</code>.
+                  <small>
+                    Conforms when <code>Element</code> conforms to <code>Equatable</code>.
+                  </small>
                 </p>
               </li>
               <li>
@@ -1416,7 +1422,9 @@ struct MarkdownRenderer_PageElementsTests {
                   <code>Hashable</code>
                 </a>
                 <p>
-                  Conforms when <code>Element</code> conforms to <code>Hashable</code> and <code>Key</code> is <code>Int</code>.
+                  <small>
+                    Conforms when <code>Element</code> conforms to <code>Hashable</code> and <code>Key</code> is <code>Int</code>.
+                  </small>
                 </p>
               </li>
               <li>

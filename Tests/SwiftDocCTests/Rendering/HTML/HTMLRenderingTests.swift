@@ -372,9 +372,11 @@ struct HTMLRenderingTests {
                 do<wbr>Something()
               </h1>
             </hgroup>
-            <small>
-              <strong>Required</strong> Default implementations provided.
-            </small>
+            <p class="protocol-requirement">
+              <small>
+                <strong>Required</strong> Default implementations provided.
+              </small>
+            </p>
           </section>
           <section id="Default-implementations">
             <h2>
@@ -444,9 +446,11 @@ struct HTMLRenderingTests {
                     </b>
                   </code>
                 </a>
-                <small>
-                  <strong>Required</strong> Default implementations provided.
-                </small>
+                <p>
+                  <small>
+                    <strong>Required</strong> Default implementations provided.
+                  </small>
+                </p>
               </li>
             </ul>
           </section>
@@ -511,8 +515,10 @@ struct HTMLRenderingTests {
                 do<wbr>Something()
               </h1>
             </hgroup>
-            <p class="conditional-constraints">
-              Available when <code>Element</code> conforms to <code>Equatable</code>.
+            <p>
+              <small>
+                Available when <code>Element</code> conforms to <code>Equatable</code>.
+              </small>
             </p>
           </section>
         </article>

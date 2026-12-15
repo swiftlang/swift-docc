@@ -401,14 +401,14 @@ package struct HTMLRenderer {
             for markup in conditionalConformance.conformanceText {
                 renderer.visit(markup, into: &sentence)
             }
-            let attributes: [HTMLNode.Attribute] = goal == .richness ? [.class("conditional-constraints")] : []
-            heroElements.append(p(attributes: attributes, contents: sentence))
+            heroElements.append(p(contents: [small(contents: sentence)]))
         }
 
         // Create protocol requirement label
         // TODO: Display language-specific protocol requirements
         if let requirementLabelContents = symbol.requirementLabel {
-            heroElements.append(p(contents: [small(contents: requirementLabelContents)]))
+            let attributes: [HTMLNode.Attribute] = goal == .richness ? [.class("protocol-requirement")] : []
+            heroElements.append(p(attributes: attributes, contents: [small(contents: requirementLabelContents)]))
         }
 
         // Deprecation message
