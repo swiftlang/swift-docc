@@ -307,7 +307,14 @@ extension MarkdownOutputMarkupWalker {
         var linkListAbstract: (any Markup)?
         if let article = doc.semantic as? Article {
             if isRenderingLinkList {
-                linkListAbstract = article.abstract
+                var abstract: [any InlineMarkup] = []
+                if let fromArticle = article.abstract?.inlineChildren {
+                    abstract.append(contentsOf: fromArticle)
+                }
+                if article.availability.isDeprecated || article.deprecationSummary != nil {
+                    abstract.append(Text("\(abstract.isEmpty ? "" : " ")(Deprecated)"))
+                }
+                linkListAbstract = Paragraph(abstract)
                 relationships.insert(relationship(source: resolved, type: .belongsToTopic, subtype: nil))
             }
             linkTitle = anchorSection?.title ?? article.title?.plainText ?? resolved.lastPathComponent

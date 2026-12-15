@@ -453,7 +453,7 @@ struct MarkdownOutputTests {
     }
     
     @Test
-    func curatedSymbolIsMarkedAsDeprecatedInLink() async throws {
+    func curatedItemsAreMarkedAsDeprecatedInLists() async throws {
         let catalog = catalog(files: [
             TextFile(name: "Links.md", utf8Content: """
                 # Links
@@ -470,6 +470,10 @@ struct MarkdownOutputTests {
                 - ``UndeprecatedSymbol``
                 - ``DeprecatedSymbolWithNoAbstract``
                 
+                ### Curated Articles
+                
+                - <doc:DeprecatedArticle>
+                - <doc:UndeprecatedArticle>
                 """),
             JSONFile(name: "MarkdownOutput.symbols.json", content: makeSymbolGraph(moduleName: "MarkdownOutput", platform: macOSPlatform, symbols: [
                 makeSymbol(id: "deprecated-symbol-id", kind: .struct, pathComponents: ["DeprecatedSymbol"], docComment: "One.", availability: [.init(domainName: "macOS", introduced: "11.0", deprecated: "15.0", message: "Use something else instead")]),
@@ -483,7 +487,21 @@ struct MarkdownOutputTests {
                     """#),
                 makeSymbol(id: "undeprecated-symbol-id", kind: .struct, pathComponents: ["UndeprecatedSymbol"], docComment: "Four."),
                 makeSymbol(id: "deprecated-no-abstract-symbol-id", kind: .struct, pathComponents: ["DeprecatedSymbolWithNoAbstract"], availability: [.init(domainName: "macOS", introduced: "11.0", deprecated: "15.0")])
-            ]))
+            ])),
+            TextFile(name: "DeprecatedArticle.md", utf8Content: """
+                # Deprecated Article
+                
+                @Metadata {
+                    @Available(macOS, introduced: "11.0", deprecated: "15.0")
+                }
+                
+                Five.
+                """),
+            TextFile(name: "UndeprecatedArticle.md", utf8Content: """
+                # Undeprecated Article
+                                
+                Six.
+                """),
         ])
         
         let (node, _) = try await markdownOutput(catalog: catalog, path: "Links")
@@ -493,6 +511,9 @@ struct MarkdownOutputTests {
         #expect(node.markdown.contains("Four. (Deprecated)") == false)
         #expect(node.markdown.contains("Four."))
         #expect(node.markdown.contains("Abstract)\n\n(Deprecated)"))
+        #expect(node.markdown.contains("Five. (Deprecated)"))
+        #expect(node.markdown.contains("Six. (Deprecated)") == false)
+        #expect(node.markdown.contains("Six."))
     }
     
     @Test
