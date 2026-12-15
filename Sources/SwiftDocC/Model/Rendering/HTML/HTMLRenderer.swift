@@ -166,7 +166,8 @@ package struct HTMLRenderer {
     let goal: RenderGoal
     let featureFlags: FeatureFlags
     
-    private var renderer: MarkdownRenderer<ContextLinkProvider, ContextDirectiveParser>
+    private typealias WrappedRenderer = MarkdownRenderer<ContextLinkProvider, ContextDirectiveParser>
+    private var renderer: WrappedRenderer
     
     init(reference: ResolvedTopicReference, context: DocumentationContext, jsonRenderContext: RenderContext, goal: RenderGoal, featureFlags: FeatureFlags) {
         self.reference = reference
@@ -253,7 +254,7 @@ package struct HTMLRenderer {
         
         // Topics
         if hasTopics {
-            typealias TaskGroupInfo = MarkdownRenderer<ContextLinkProvider, ContextDirectiveParser>.TaskGroupInfo
+            typealias TaskGroupInfo = WrappedRenderer.TaskGroupInfo
             
             // TODO: Support language specific topic sections, indicated using @SupportedLanguage directives (rdar://166308418)
             var taskGroupInfo = [TaskGroupInfo]()
@@ -464,7 +465,7 @@ package struct HTMLRenderer {
         
         // Topics
         do {
-            typealias TaskGroupInfo = MarkdownRenderer<ContextLinkProvider, ContextDirectiveParser>.TaskGroupInfo
+            typealias TaskGroupInfo = WrappedRenderer.TaskGroupInfo
             
             // TODO: Support language specific topic sections, indicated using @SupportedLanguage directives (rdar://166308418)
             var taskGroupInfo = [TaskGroupInfo]()
@@ -607,7 +608,7 @@ package struct HTMLRenderer {
     }
     
     private mutating func makeSeeAlsoSection(authored authoredSeeAlso: SeeAlsoSection?, node: DocumentationNode) -> [HTMLNode]? {
-        var groups = [MarkdownRenderer<ContextLinkProvider, ContextDirectiveParser>.TaskGroupInfo]()
+        var groups = [WrappedRenderer.TaskGroupInfo]()
         
         if let authoredSeeAlso {
             groups.append(contentsOf: authoredSeeAlso.taskGroups.map { group in
