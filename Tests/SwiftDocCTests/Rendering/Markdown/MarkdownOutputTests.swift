@@ -1253,9 +1253,29 @@ struct MarkdownOutputTests {
             GET http://sandbox.example.com/v1/artists/{id}
             ```
             """,
+            """
+            ## Path parameters
+
+            `id`: `int` (Required)
+
+            ID docs.
+            """,
+            """
+            ## Query parameters
+
+            `limit`: `int`
+
+            Limit query parameter.
+
+            - Minimum: `5`
+            - Maximum: `50`
+            """,
             // The discussion is after all the REST sections, like in the rendered page.
             "The endpoint discussion.",
         ])
+
+        // Documented parameters that aren't in the symbol graph are omitted, like in the render JSON.
+        #expect(node.markdown.contains("ignored") == false)
     }
 
     // MARK: - Automatic curation

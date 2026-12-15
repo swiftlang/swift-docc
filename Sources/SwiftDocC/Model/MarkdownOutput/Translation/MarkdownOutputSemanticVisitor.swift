@@ -296,6 +296,10 @@ extension MarkdownOutputSemanticVisitor {
             }
         }
         
+        // REST and property list sections, in the same order as `RenderNodeTranslator.visitSymbol(_:)`
+
+        visit(httpParametersSection: symbol.httpParametersSection)
+
         markdownWalker.visit(section: symbol.returnsSection)
         
         markdownWalker.visit(section: symbol.discussion, addingHeading: symbol.kind.identifier.swiftSymbolCouldHaveChildren ? "Overview" : "Discussion")
@@ -393,6 +397,149 @@ private extension MarkdownOutputSemanticVisitor {
             markdownWalker.visit(Heading(level: 2, Text("Sandbox URL")))
             markdownWalker.visit(CodeBlock(endpointText(baseURL: sandboxURL)))
         }
+    }
+
+    /// Adds a section for each source of HTTP parameters, matching ``HTTPParametersSectionTranslator``.
+    mutating func visit(httpParametersSection section: HTTPParametersSection?) {
+        guard let section else { return }
+
+        // The same sources, in the same order, as the render node's parameter sections.
+        for source in ["path", "query", "cookie", "header"] {
+            // Filter out parameters that aren't backed by a symbol or have a different source
+            let parameters = section.parameters.filter { $0.symbol != nil && $0.source == source }
+            guard !parameters.isEmpty else { continue }
+
+            markdownWalker.visit(Heading(level: 2, Text("\(source.capitalized) parameters")))
+            for parameter in parameters {
+                visitProperty(name: parameter.name, contents: parameter.contents, required: parameter.required, symbol: parameter.symbol)
+            }
+        }
+    }
+
+    /// Adds a named property—a dictionary key or an HTTP parameter—with its type, description, and constraints.
+    ///
+    /// This includes the same information as ``RenderNodeTranslator/createRenderProperty(name:contents:required:symbol:)``.
+    /// The output is formatted like the "Parameters" section, the name and type followed by the description:
+    ///
+    /// ```
+    /// `name`: `type` (Required) — `content/type`
+    ///
+    /// Description of the property.
+    ///
+    /// - Default value: `value`
+    /// ```
+    ///
+    /// The content type, which typically only parts of a multipart HTTP body have, describes the format of the value rather than constraining it,
+    /// so, like the type, it's in the summary instead of the list of constraints.
+    mutating func visitProperty(name: String, contents: [any Markup], required: Bool, symbol: SymbolGraph.Symbol?) {
+        var summary: [any InlineMarkup] = [InlineCode(name)]
+        let type = inlineMarkup(forDeclarationFragments: symbol?.declarationFragments)
+        if !type.isEmpty {
+            summary.append(Text(": "))
+            summary.append(contentsOf: type)
+        }
+
+        var flags: [String] = []
+        if required {
+            flags.append("Required")
+        }
+        if symbol?.isReadOnly == true {
+            flags.append("Read-only")
+        }
+        if symbol?.isDeprecatedOnAnyPlatform == true {
+            flags.append("Deprecated")
+        }
+        if !flags.isEmpty {
+            summary.append(Text(" (\(flags.joined(separator: ", ")))"))
+        }
+        if let mediaType = symbol?.httpMediaType {
+            summary.append(contentsOf: [Text(" — "), InlineCode(mediaType)] as [any InlineMarkup])
+        }
+        markdownWalker.visit(Paragraph(summary))
+        markdownWalker.visit(container: MarkupContainer(contents))
+
+        guard let symbol else { return }
+
+        // The same constraints, in the same order, as the render node's attributes.
+        var constraints: [[any InlineMarkup]] = symbol.propertyValueConstraints.compactMap { constraint in
+            switch constraint {
+            case .defaultValue(let value):
+                return [Text("Default value: "), InlineCode(String(value))]
+            case .minimum(let value):
+                return [Text("Minimum: "), InlineCode(String(value))]
+            case .maximum(let value):
+                return [Text("Maximum: "), InlineCode(String(value))]
+            case .minimumExclusive(let value):
+                return [Text("Minimum (exclusive): "), InlineCode(String(value))]
+            case .maximumExclusive(let value):
+                return [Text("Maximum (exclusive): "), InlineCode(String(value))]
+            case .minimumLength(let value):
+                return [Text("Minimum length: "), InlineCode(String(value))]
+            case .maximumLength(let value):
+                return [Text("Maximum length: "), InlineCode(String(value))]
+            case .allowedValues(let values):
+                return values.isEmpty ? nil : [Text("Possible values: ")] + values.map { [InlineCode(String($0))] }.joined(separator: ", ")
+            case .allowedTypes(let types):
+                return [Text("Possible types: ")] + types.map { inlineMarkup(forDeclarationFragments: $0) }.joined(separator: ", ")
+            }
+        }
+        if let baseTypes = baseTypesMarkup(for: symbol) {
+            constraints.append(baseTypes)
+        }
+        // Like the render node, this only includes the first introduced version.
+        if let introducedVersion = symbol.firstIntroducedVersion {
+            constraints.append([Text("Introduced: \(introducedVersion)")])
+        }
+
+        if !constraints.isEmpty {
+            markdownWalker.visit(UnorderedList(constraints.map { ListItem(Paragraph($0)) }))
+        }
+    }
+
+    /// Creates markup for a property's base types, like the render node's type details, if they add information that the rest of the property doesn't show.
+    ///
+    /// The base types are usually the same as the type or the possible types, for example `string`, but they can add information.
+    /// For example, a property list key declared as `string` might have an `array of string` base type.
+    func baseTypesMarkup(for symbol: SymbolGraph.Symbol) -> [any InlineMarkup]? {
+        let typeDetails = symbol.typeDetails ?? []
+        let baseTypes = typeDetails.compactMap { detail -> String? in
+            guard let baseType = detail.baseType else { return nil }
+            return detail.arrayMode == true ? "array of \(baseType)" : baseType
+        }
+        guard !baseTypes.isEmpty else { return nil }
+
+        func spelling(_ fragments: [SymbolGraph.Symbol.DeclarationFragments.Fragment]?) -> String? {
+            fragments?.map(\.spelling).joined().trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        let shownTypes = Set(typeDetails.compactMap { spelling($0.fragments) } + [spelling(symbol.declarationFragments)].compactMap { $0 })
+        guard !baseTypes.allSatisfy(shownTypes.contains) else { return nil }
+
+        return [Text(baseTypes.count == 1 ? "Base type: " : "Base types: ")] + baseTypes.map { [InlineCode($0)] }.joined(separator: ", ")
+    }
+
+    /// Creates code voice for the given declaration fragments.
+    ///
+    /// The declaration fragments of a property, parameter, HTTP body, or response describe the type of its value, like `string` or `[Genre: URL]`.
+    /// This is the same information as the declaration tokens in the render node's ``RenderProperty/type``.
+    func inlineMarkup(forDeclarationFragments fragments: [SymbolGraph.Symbol.DeclarationFragments.Fragment]?) -> [any InlineMarkup] {
+        guard let fragments else { return [] }
+        let spelling = fragments.map(\.spelling).joined().trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !spelling.isEmpty else { return [] }
+        return [InlineCode(spelling)]
+    }
+}
+
+private extension Sequence where Element == [any InlineMarkup] {
+    /// Returns the concatenated groups of inline markup, with the given separator as text between each non-empty group.
+    func joined(separator: String) -> [any InlineMarkup] {
+        var result: [any InlineMarkup] = []
+        for group in self where !group.isEmpty {
+            if !result.isEmpty {
+                result.append(Text(separator))
+            }
+            result.append(contentsOf: group)
+        }
+        return result
     }
 }
 
