@@ -765,7 +765,7 @@ package func span(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -
 ///   - attributes: The list of attributes for the new element.
 ///   - contents: The inner contents for the new element.
 /// - Returns: A new `<strong>` element.
-func strong(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
+package func strong(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
     ._element(.strong, attributes: attributes, contents: contents)
 }
 
