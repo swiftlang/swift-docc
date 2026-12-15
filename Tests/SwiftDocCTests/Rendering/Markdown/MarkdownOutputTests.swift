@@ -1505,6 +1505,64 @@ struct MarkdownOutputTests {
         ])
     }
 
+    // MARK: - Mentioned in
+
+    // The render JSON equivalent of this test is `MentionsRenderSectionTests.testMentionedInSectionFull`.
+    @Test(arguments: [true, false])
+    func mentionedInListsArticlesThatMentionTheSymbol(isMentionedInEnabled: Bool) async throws {
+        let catalog = catalog(files: [
+            JSONFile(name: "MarkdownOutput.symbols.json", content: makeSymbolGraph(moduleName: "MarkdownOutput", symbols: [
+                makeSymbol(id: "some-struct", kind: .struct, pathComponents: ["SomeStruct"], docComment: """
+                    A struct.
+
+                    The struct's discussion.
+                    """),
+            ])),
+            // Mentioning the symbol in the abstract counts for more than in the discussion, so this article is listed first.
+            TextFile(name: "GettingStarted.md", utf8Content: """
+                # Getting Started
+
+                Learn how to use ``SomeStruct``.
+                """),
+            TextFile(name: "AdvancedUsage.md", utf8Content: """
+                # Advanced Usage
+
+                Go further.
+
+                ## Overview
+
+                Combine ``SomeStruct`` with other types.
+                """),
+        ])
+        var configuration = DocumentationContext.Configuration()
+        configuration.featureFlags.isMentionedInEnabled = isMentionedInEnabled
+        let context = try await load(catalog: catalog, configuration: configuration)
+        let documentationNode = try #require(context.documentationCache["some-struct"])
+        var visitor = MarkdownOutputSemanticVisitor(context: context, node: documentationNode)
+        let output = visitor.createOutput()
+        let node = try #require(output)
+
+        if isMentionedInEnabled {
+            expectInOrder(node.markdown, [
+                """
+                ## Mentioned in
+
+                [Getting Started](/documentation/MarkdownOutput/GettingStarted)
+
+                [Advanced Usage](/documentation/MarkdownOutput/AdvancedUsage)
+                """,
+                // The section is before the discussion, like in the rendered page.
+                """
+                ## Overview
+
+                The struct’s discussion.
+                """,
+            ])
+        } else {
+            #expect(node.markdown.contains("Mentioned in") == false)
+        }
+    }
+
     // MARK: - Automatic curation
 
     // The render JSON equivalent of this test is `AutomaticCurationTests.testAutomaticTopicsGenerationForSameModuleTypes`,

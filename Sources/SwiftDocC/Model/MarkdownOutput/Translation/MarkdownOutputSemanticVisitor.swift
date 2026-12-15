@@ -307,6 +307,7 @@ extension MarkdownOutputSemanticVisitor {
         visit(attributes: symbol.attributesVariants.firstValue)
 
         markdownWalker.visit(section: symbol.returnsSection)
+        visitMentionedIn()
         
         markdownWalker.visit(section: symbol.discussion, addingHeading: symbol.kind.identifier.swiftSymbolCouldHaveChildren ? "Overview" : "Discussion")
         
@@ -378,7 +379,6 @@ extension MarkdownOutputSemanticVisitor {
                 }
             }
         }
-        // TODO: add support for missing sections rdar://166124742
         return MarkdownOutputNode(metadata: metadata, markdown: markdownWalker.markdown)
         
     }
@@ -498,6 +498,23 @@ private extension MarkdownOutputSemanticVisitor {
 
         markdownWalker.visit(Heading(level: 2, Text("Details")))
         markdownWalker.visit(UnorderedList(items))
+    }
+
+    /// Adds the "Mentioned in" section, matching ``MentionsSectionTranslator``.
+    ///
+    /// This lists the articles that mention the symbol, with the articles that mention it the most first.
+    /// Like the rendered page, each article is a link with its title, without its abstract.
+    mutating func visitMentionedIn() {
+        guard context.configuration.featureFlags.isMentionedInEnabled else { return }
+
+        let mentions = context.articleSymbolMentions.articlesMentioning(identifier)
+        guard !mentions.isEmpty else { return }
+
+        markdownWalker.visit(Heading(level: 2, Text("Mentioned in")))
+        for article in mentions {
+            // The walker resolves the link's title and destination when it visits it.
+            markdownWalker.visit(Paragraph(Link(destination: article.absoluteString)))
+        }
     }
 
     /// Adds the "Possible values" section, matching ``PossibleValuesSectionTranslator``.
