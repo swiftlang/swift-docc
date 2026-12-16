@@ -1069,10 +1069,13 @@ struct HTMLRenderingTests {
             #"Abstract with resolved link to <doc:Article>."#,
             #"Abstract with unresolved link to <doc://example.com/path/to/NotFound>."#,
             #"Abstract with resolved link to [Custom title](doc://unit-test/documentation/ModuleName/Symbol1)."#,
+            #"Abstract with resolved link to [](doc://unit-test/documentation/ModuleName/Symbol1 "Custom tooltip")."#,
             #"Abstract with web link to [link text](http://example.com)."#,
             #"Abstract with web link to <http://example.com>."#,
             #"Abstract with inline image: ![Some alt text](some-image.png)."#,
-            #"Abstract with inline image: ![](some-image.png "Some image title")."#,
+            #"Abstract with inline image: ![](some-image.png "Some image tooltip")."#,
+            "Abstract with\nsoft line break.",
+            "Abstract with\\\nhard line break.",
         ]
         
         let catalog = Folder(name: "unit-test.docc") {
@@ -1093,7 +1096,7 @@ struct HTMLRenderingTests {
         ], "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
         
         // Only iterate over certain symbol references to avoid including the module page's reference.
-        let metaDescriptions = try (1...9).map {
+        let metaDescriptions = try (1...12).map {
             let reference = try #require(context.documentationCache.reference(symbolID: "symbol-\($0)-id"))
             let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
             var renderer = makeHTMLRenderer(for: reference, in: context)
@@ -1101,15 +1104,18 @@ struct HTMLRenderingTests {
             return pageInfo.metadata.plainDescription
         }
         
-        #expect(metaDescriptions.dropFirst(0).first == "Abstract with emphasized, code, and important text.")
-        #expect(metaDescriptions.dropFirst(1).first == "Abstract with resolved symbol link to Symbol4.")
-        #expect(metaDescriptions.dropFirst(2).first == "Abstract with resolved link to Some article title.")
-        #expect(metaDescriptions.dropFirst(3).first == "Abstract with unresolved link to NotFound.")
-        #expect(metaDescriptions.dropFirst(4).first == "Abstract with resolved link to Custom title.")
-        #expect(metaDescriptions.dropFirst(5).first == "Abstract with web link to link text.")
-        #expect(metaDescriptions.dropFirst(6).first == "Abstract with web link to http://example.com.")
-        #expect(metaDescriptions.dropFirst(7).first == "Abstract with inline image: Some alt text.")
-        #expect(metaDescriptions.dropFirst(8).first == "Abstract with inline image: Some image title.")
+        #expect(metaDescriptions.dropFirst( 0).first == "Abstract with emphasized, code, and important text.")
+        #expect(metaDescriptions.dropFirst( 1).first == "Abstract with resolved symbol link to Symbol4.")
+        #expect(metaDescriptions.dropFirst( 2).first == "Abstract with resolved link to Some article title.")
+        #expect(metaDescriptions.dropFirst( 3).first == "Abstract with unresolved link to NotFound.")
+        #expect(metaDescriptions.dropFirst( 4).first == "Abstract with resolved link to Custom title.")
+        #expect(metaDescriptions.dropFirst( 5).first == "Abstract with resolved link to Custom tooltip.")
+        #expect(metaDescriptions.dropFirst( 6).first == "Abstract with web link to link text.")
+        #expect(metaDescriptions.dropFirst( 7).first == "Abstract with web link to http://example.com.")
+        #expect(metaDescriptions.dropFirst( 8).first == "Abstract with inline image: Some alt text.")
+        #expect(metaDescriptions.dropFirst( 9).first == "Abstract with inline image: Some image tooltip.")
+        #expect(metaDescriptions.dropFirst(10).first == "Abstract with soft line break.")
+        #expect(metaDescriptions.dropFirst(11).first == "Abstract with hard line break.")
     }
     
     @Test

@@ -665,6 +665,10 @@ package struct HTMLRenderer {
                             output.append(symbolTitleOrFallback(destination))
                         }
                     }
+                case is SoftBreak:
+                    output.append(" ")
+                case is LineBreak:
+                    output.append(" ")
                 case let symbolLink as SymbolLink:
                     if let destination = symbolLink.destination {
                         output.append(symbolTitleOrFallback(destination))
