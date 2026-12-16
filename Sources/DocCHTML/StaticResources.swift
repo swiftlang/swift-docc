@@ -342,14 +342,11 @@ section:first-of-type > hgroup > p {
   }
 }
 
-h1 > .deprecated,
-h1 > .beta {
+h1 > :is(.deprecated, .beta) {
   font-weight: 400;
   font-size: 24px;
   line-height: 28px;
   padding-inline-start: 10px;
-}
-h1 > .deprecated {
   color: var(--color-badge-deprecated);
 }
 h1 > .beta {
@@ -756,16 +753,15 @@ dl {
     margin-top: 15px;
   }
   /* Strike through the name (the code link) of a deprecated item. */
-  li:has(>.deprecated) > a {
+  li:has(>.deprecated) > a, li:has(>.deprecated) > a:hover {
     text-decoration: line-through;
     text-decoration-color: var(--color-figure-blue);
   }
-  li>.deprecated {
-      margin-left: 17px;
+  li>:is(.deprecated, .beta) {
+      margin-left: 1em;
   }
   /* Item with a summary: badge on its own line, aligned with the summary */
-  li > p + .deprecated,
-  li > p + .beta {
+  li > p + :is(.deprecated, .beta) {
     display: block;
     width: fit-content;
     margin-inline-start: 2.294rem; /* it's defined like this in DocC Render */
