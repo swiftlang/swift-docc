@@ -1321,7 +1321,7 @@ struct HTMLRenderingTests {
     }
     
     @Test
-    func apiCollectionsAndArticlesHaveDifferentIconIdentifiers() async throws {
+    func apiCollectionsAndArticlesAndModulesHaveDifferentIconIdentifiers() async throws {
         let catalog = Folder(name: "unit-test.docc") {
             JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: []))
             
@@ -1333,6 +1333,9 @@ struct HTMLRenderingTests {
             ## Topics
             - <doc:Article>
             - <doc:Collection>
+            
+            ## See Also
+            - ``ModuleName``
             """)
             
             TextFile(name: "Article.md", utf8Content: """
@@ -1387,6 +1390,24 @@ struct HTMLRenderingTests {
                   </p>
                 </a>
                 <p>This is an API collection because it curates the other article</p>
+              </li>
+            </ul>
+          </section>
+          <section id="See-also">
+            <h2>
+              <a href="#See-also">See also</a>
+            </h2>
+            <h3 id="Related-documentation">
+              <a href="#Related-documentation">Related documentation</a>
+            </h3>
+            <ul>
+              <li>
+                <a href=".">
+                  <p class="module">
+                    ModuleName
+                  </p>
+                </a>
+                <p>Curate both other pages to verify their icon identifiers</p>
               </li>
             </ul>
           </section>
