@@ -262,11 +262,21 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
         output.append(.text(html.rawHTML))
     }
     
-    package func wordBreak(symbolName: String) -> [HTMLNode] {
-        switch goal {
-        case .richness:     RenderHelpers.wordBreak(symbolName: symbolName)
-        case .conciseness: [.text(symbolName)]
+    /// Inserts `<wbr>` elements into a symbol name so that it can wrap better on the rendered page; optionally adding a status badge at the end.
+    package func wordBreak(symbolName: String, status: Status? = nil) -> [HTMLNode] {
+        guard goal == .richness else {
+            return makeTextElement(text: symbolName, statusSuffix: status)
         }
+        
+        var elements = RenderHelpers.wordBreak(symbolName: symbolName)
+        guard let status else {
+            return elements
+        }
+        if case .text(let text) = elements.last?._storage {
+            elements[elements.count - 1] = .text(text + " ")
+        }
+        elements.append(status.badge(goal: goal))
+        return elements
     }
     
     /// Transforms an already resolved markdown link into a`<a>` HTML element.

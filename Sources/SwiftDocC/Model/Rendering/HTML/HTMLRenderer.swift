@@ -314,10 +314,7 @@ package struct HTMLRenderer {
             // Root pages don't display breadcrumbs. Additionally, root _articles_ don't display an "eyebrow"
             [
                 h1() {
-                    title
-                    if let status {
-                        status.badge(goal: goal)
-                    }
+                    renderer.makeTextElement(text: title, statusSuffix: status)
                 }
             ]
         } else {
@@ -332,11 +329,7 @@ package struct HTMLRenderer {
                 hgroup {
                     p(contents: [.text(hasTopics ? "API collection" : "Article")])
                     h1() {
-                        title
-                        if let status {
-                            status.badge(goal: goal
-                            )
-                        }
+                        renderer.makeTextElement(text: title, statusSuffix: status)
                     }
                 }
             ]
@@ -583,28 +576,19 @@ package struct HTMLRenderer {
             switch symbol.titleVariants.values(goal: goal) {
             case .single(let title):
                 h1 {
-                    renderer.wordBreak(symbolName: title)
-                    if let status {
-                        status.badge(goal: goal)
-                    }
+                    renderer.wordBreak(symbolName: title, status: status)
                 }
                 
             case .languageSpecific(let languageSpecificTitles):
                 for (language, languageSpecificTitle) in languageSpecificTitles.sorted(by: { $0.key < $1.key }) {
                     h1(language.filterAttribute) {
-                        renderer.wordBreak(symbolName: languageSpecificTitle)
-                        if let status {
-                            status.badge(goal: goal)
-                        }
+                        renderer.wordBreak(symbolName: languageSpecificTitle, status: status)
                     }
                 }
             case .empty:
                 // This shouldn't happen but because of a shortcoming in the API design of `DocumentationDataVariants`, it can't be guaranteed.
                 h1 {
-                    renderer.wordBreak(symbolName: symbol.title /* This is internally force unwrapped */)
-                    if let status {
-                        status.badge(goal: goal)
-                    }
+                    renderer.wordBreak(symbolName: symbol.title /* This is internally force unwrapped */, status: status)
                 }
             }
         }

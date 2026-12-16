@@ -65,13 +65,10 @@ package extension MarkdownRenderer {
                 .title(description),
             ]
             
-            var contents = [HTMLNode.text(text)]
-            if let status = Status(isDeprecated: $0.isUnconditionallyDeprecated || $0.deprecated != nil, isBeta: $0.isBeta) {
-                contents.append(status.badge(goal: goal))
-            }
+            let status = Status(isDeprecated: $0.isUnconditionallyDeprecated || $0.deprecated != nil, isBeta: $0.isBeta)
             return li(
                 attributes: goal == .richness ? attributes : [],
-                contents: contents
+                contents: makeTextElement(text: text, statusSuffix: status)
             )
         }
         

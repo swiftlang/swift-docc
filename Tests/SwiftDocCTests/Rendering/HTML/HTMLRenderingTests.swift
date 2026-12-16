@@ -1152,7 +1152,7 @@ struct HTMLRenderingTests {
                   <a href="../">ModuleName</a>
                 </li>
                 <li>
-                  Something
+                  Something 
                   <strong class="deprecated">
                     Deprecated
                   </strong>
@@ -1162,7 +1162,7 @@ struct HTMLRenderingTests {
             <hgroup>
               <p>Class</p>
               <h1>
-                Something
+                Something 
                 <strong class="deprecated">
                   Deprecated
                 </strong>
@@ -1170,13 +1170,13 @@ struct HTMLRenderingTests {
             </hgroup>
             <ul id="availability">
               <li aria-label="macOS, Unconditionally deprecated on macOS" title="Unconditionally deprecated on macOS">
-                macOS
+                macOS 
                 <strong class="deprecated">
                   Deprecated
                 </strong>
               </li>
               <li aria-label="tvOS 1.2.3–3.4.5, Introduced in tvOS 1.2.3 and deprecated in tvOS 3.4.5" title="Introduced in tvOS 1.2.3 and deprecated in tvOS 3.4.5">
-                tvOS 1.2.3–3.4.5
+                tvOS 1.2.3–3.4.5 
                 <strong class="deprecated">
                   Deprecated
                 </strong>

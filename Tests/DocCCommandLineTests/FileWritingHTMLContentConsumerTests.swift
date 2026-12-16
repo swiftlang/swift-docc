@@ -348,13 +348,13 @@ struct FileWritingHTMLContentConsumerTests {
                 <a href="../">SomeClass</a>
               </li>
               <li>
-                someMethod(with:and:)<strong>Deprecated</strong>
+                someMethod(with:and:) <strong>Deprecated</strong>
               </li>
             </ul>
             <hgroup>
               <p>Instance Method</p>
               <h1>
-                someMethod(with:and:)<strong>Deprecated</strong>
+                someMethod(with:and:) <strong>Deprecated</strong>
               </h1>
             </hgroup>
             <p>Some in-source description of this method.</p>

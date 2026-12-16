@@ -17,23 +17,23 @@ package extension MarkdownRenderer {
         func nameElements(for names: LinkedElement.Names, status: Status?) -> [HTMLNode] {
             switch names {
             case .single(.conceptual(let name)), .single(.symbol(let name)):
-                return makeTextElement(text: name, statusSuffix: status, goal: goal)
+                return makeTextElement(text: name, statusSuffix: status)
                 
             case .languageSpecificSymbol(let namesByLanguageID):
                 let names = RenderHelpers.sortedLanguageSpecificValues(namesByLanguageID)
                 return switch goal {
                 case .richness:
                     if names.count == 1 {
-                         makeTextElement(text: names.first!.value, statusSuffix: status, goal: goal)
+                         makeTextElement(text: names.first!.value, statusSuffix: status)
                     } else {
                         names.map { language, name in
                             // Wrap the name in a span so that it can be given a language specific "class" attribute.
-                            span(attributes: [language.filterAttribute], contents: makeTextElement(text: name, statusSuffix: status, goal: goal))
+                            span(attributes: [language.filterAttribute], contents: makeTextElement(text: name, statusSuffix: status))
                         }
                     }
                 case .conciseness:
                     // If the goal is conciseness, only display the primary language's name
-                    names.first.map { _, name in makeTextElement(text: name, statusSuffix: status, goal: goal) } ?? []
+                    names.first.map { _, name in makeTextElement(text: name, statusSuffix: status) } ?? []
                 }
             }
         }
@@ -60,10 +60,11 @@ package extension MarkdownRenderer {
         }
     }
     
-    private func makeTextElement(text: String, statusSuffix: Status?, goal: RenderGoal) -> [HTMLNode] {
+    /// Creates a `.text` HTML node followed by an optional status badge.
+    func makeTextElement(text: String, statusSuffix: Status?) -> [HTMLNode] {
         guard let statusSuffix else {
             return [.text(text)]
         }
-        return [.text(text), statusSuffix.badge(goal: goal)]
+        return [.text(text + " "), statusSuffix.badge(goal: goal)]
     }
 }

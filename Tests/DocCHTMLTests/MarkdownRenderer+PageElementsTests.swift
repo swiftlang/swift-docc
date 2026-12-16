@@ -94,7 +94,7 @@ struct MarkdownRenderer_PageElementsTests {
                   </a>
                 </li>
                 <li>
-                  ThisPage
+                  ThisPage 
                   <strong class="deprecated">
                     Deprecated
                   </strong>
@@ -112,7 +112,7 @@ struct MarkdownRenderer_PageElementsTests {
                 <a href="../">Something</a>
               </li>
               <li>
-                ThisPage<strong>Deprecated</strong>
+                ThisPage <strong>Deprecated</strong>
               </li>
             </ul>
             """)
@@ -134,7 +134,7 @@ struct MarkdownRenderer_PageElementsTests {
                   </a>
                 </li>
                 <li>
-                  ThisPage
+                  ThisPage 
                   <strong class="beta">
                     Beta
                   </strong>
@@ -152,7 +152,7 @@ struct MarkdownRenderer_PageElementsTests {
                 <a href="../">Something</a>
               </li>
               <li>
-                ThisPage<strong>Beta</strong>
+                ThisPage <strong>Beta</strong>
               </li>
             </ul>
             """)
@@ -173,7 +173,7 @@ struct MarkdownRenderer_PageElementsTests {
             availability.assertMatches(prettyFormatted: true, expected: """
             <ul id="availability">
               <li aria-label="First 1.2–3.4, Introduced in First 1.2 and deprecated in First 3.4" title="Introduced in First 1.2 and deprecated in First 3.4">
-                First 1.2–3.4
+                First 1.2–3.4 
                 <strong class="deprecated">
                   Deprecated
                 </strong>
@@ -182,19 +182,19 @@ struct MarkdownRenderer_PageElementsTests {
                 Second 1.2.3+
               </li>
               <li aria-label="Third 4.5+, Available on Third 4.5 as beta" title="Available on Third 4.5 as beta">
-                Third 4.5+
+                Third 4.5+ 
                 <strong class="beta">
                   Beta
                 </strong>
               </li>
               <li aria-label="Fourth 5.6+, Unconditionally deprecated on Fourth 5.6 and later" title="Unconditionally deprecated on Fourth 5.6 and later">
-                Fourth 5.6+
+                Fourth 5.6+ 
                 <strong class="deprecated">
                   Deprecated
                 </strong>
               </li>
               <li aria-label="Fifth, Unconditionally deprecated on Fifth" title="Unconditionally deprecated on Fifth">
-                Fifth
+                Fifth 
                 <strong class="deprecated">
                   Deprecated
                 </strong>
@@ -205,17 +205,17 @@ struct MarkdownRenderer_PageElementsTests {
             availability.assertMatches(prettyFormatted: true, expected: """
             <ul id="availability">
               <li>
-                First 1.2–3.4<strong>Deprecated</strong>
+                First 1.2–3.4 <strong>Deprecated</strong>
               </li>
               <li>Second 1.2.3+</li>
               <li>
-                Third 4.5+<strong>Beta</strong>
+                Third 4.5+ <strong>Beta</strong>
               </li>
               <li>
-                Fourth 5.6+<strong>Deprecated</strong>
+                Fourth 5.6+ <strong>Deprecated</strong>
               </li>
               <li>
-                Fifth<strong>Deprecated</strong>
+                Fifth <strong>Deprecated</strong>
               </li>
             </ul>
             """)
@@ -267,19 +267,19 @@ struct MarkdownRenderer_PageElementsTests {
             availability.assertMatches(prettyFormatted: true, expected: """
             <ul id="availability">
               <li aria-label="First 1.2–3.4, Introduced in First 1.2 and deprecated in First 3.4" title="Introduced in First 1.2 and deprecated in First 3.4">
-                First 1.2–3.4
+                First 1.2–3.4 
                 <strong class="deprecated">
                   Deprecated
                 </strong>
               </li>
               <li aria-label="Second 4.5+, Unconditionally deprecated on Second 4.5 as beta" title="Unconditionally deprecated on Second 4.5 as beta">
-                Second 4.5+
+                Second 4.5+ 
                 <strong class="deprecated">
                   Deprecated
                 </strong>
               </li>
               <li aria-label="Third 5.6+, Available on Third 5.6 as beta" title="Available on Third 5.6 as beta">
-                Third 5.6+
+                Third 5.6+ 
                 <strong class="beta">
                   Beta
                 </strong>
@@ -290,13 +290,13 @@ struct MarkdownRenderer_PageElementsTests {
             availability.assertMatches(prettyFormatted: true, expected: """
             <ul id="availability">
               <li>
-                First 1.2–3.4<strong>Deprecated</strong>
+                First 1.2–3.4 <strong>Deprecated</strong>
               </li>
               <li>
-                Second 4.5+<strong>Deprecated</strong>
+                Second 4.5+ <strong>Deprecated</strong>
               </li>
               <li>
-                Third 5.6+<strong>Beta</strong>
+                Third 5.6+ <strong>Beta</strong>
               </li>
             </ul>
             """)
