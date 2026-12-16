@@ -1731,16 +1731,20 @@ figcaption {
 """.utf8))
     
     package static let highlightScript = File(filename: "highlight.mjs", data: Data(#"""
-    import hljs from 'https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.12.0/build/es/highlight.min.js';
-    hljs.configure({
-      languageDetectRe: /\b([\w-]+)\b/i, // no language name prefix
-      classPrefix: '',
-      cssSelector: 'main pre[class]:not(#declaration) > code'
-    });
+import hljs from 'https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.12.0/build/es/highlight.min.js';
+hljs.configure({
+  languageDetectRe: /\b([\w-]+)\b/i, // no language name prefix
+  classPrefix: '',
+  cssSelector: 'main pre[class]:not(#declaration) > code'
+});
+if (document.readyState !== 'loading') {
+    hljs.highlightAll();
+} else {
     document.addEventListener('DOMContentLoaded', () => {
         hljs.highlightAll();
     });
-    """#.utf8))
+}
+"""#.utf8))
     
     // MARK: Icons
 
