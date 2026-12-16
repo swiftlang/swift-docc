@@ -1283,13 +1283,20 @@ body > header {
         transform: rotate(90deg);
       }
       
-      &:is(:hover, :focus-visible) > a:after {
+      &:hover > a:after {
         background: var(--color-navigator-item-hover);
       }
     }
     
+    /* The focused title's row displays the focus ring. */
+    :has(> :is(a, h3):focus-visible) {
+      outline: 4px solid rgba(0, 125, 250, 0.6);
+      outline-offset: -4px;
+    }
+    
     li {
       a, h3 {
+        outline: none;
         display: block;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -1597,9 +1604,39 @@ figcaption {
   // If the item's parent or the module is beta, the item doesn't display its own "Beta" badge.
   const badgeClass = (item, isInBetaItem) => item.deprecated ? "deprecated-badge" : item.beta && !isInBetaItem ? "beta-badge" : null;
   
+  // The functions that create the children of each item's `<details>` element, until the children exist.
+  const childListMakers = new WeakMap();
+  
+  // Creates the item's children, unless it already has them.
+  function makeChildren(details) {
+    const makeChildList = childListMakers.get(details);
+    if (makeChildList) {
+      childListMakers.delete(details);
+      details.append(makeChildList());
+    }
+  }
+  
+  // Opens or closes an item, which creates the item's children the first time it opens.
+  function setOpen(details, shouldOpen) {
+    if (shouldOpen) {
+      makeChildren(details);
+    }
+    details.open = shouldOpen;
+  }
+  
+  // Opens or closes an item and all the items inside it.
+  function setFullTreeOpen(details, shouldOpen) {
+    setOpen(details, shouldOpen);
+    for (const child of details.querySelectorAll(":scope > ul > li > details")) {
+      setFullTreeOpen(child, shouldOpen);
+    }
+  }
+  
+  let labelCount = 0;
+  
   // Each item is a list item with a link to its page, or with a heading for a group of pages.
   // An item with children holds a `<details>` element whose `<summary>` holds the link, and the script creates the item's children the first time it opens, so that large hierarchies stay fast.
-  function makeRow(item, depth, isInBetaItem) {
+  function makeRow(item, depth, isInBetaItem, description) {
     const isGroupMarker = item.type === "groupMarker";
     
     const title = document.createElement(isGroupMarker ? "h3" : "a");
@@ -1607,6 +1644,14 @@ figcaption {
       title.href = hrefForPath(item.path);
     }
     title.textContent = item.title;
+    // The reader moves the focus between the titles with the arrow keys, and the Tab key only stops at one of them.
+    title.tabIndex = -1;
+    // Each title describes its position among its siblings to screen readers.
+    const label = document.createElement("span");
+    label.hidden = true;
+    label.id = `navigator-label-${labelCount++}`;
+    label.textContent = description;
+    title.setAttribute("aria-describedby", `${label.id} navigator-usage`);
     // The active item can be an ancestor of the current page, when the page isn't in the navigator.
     if (item === activePath.at(-1) && item.path?.toLowerCase() === currentPath) {
       title.setAttribute("aria-current", "page");
@@ -1617,32 +1662,40 @@ figcaption {
     if (badge) {
       row.classList.add(badge);
     }
+    row.append(label);
     if (isGroupMarker || !item.children?.length) {
       row.append(title);
       return row;
     }
     
+    label.textContent += ` containing ${item.children.length === 1 ? "one symbol" : `${item.children.length} symbols`}`;
     const summary = document.createElement("summary");
+    // The summary's title has the focus instead of the summary.
+    summary.tabIndex = -1;
     summary.append(title);
     const details = document.createElement("details");
     details.append(summary);
-    const appendChildren = () => details.append(makeList(item.children, depth + 1, isInBetaItem || item.beta));
+    childListMakers.set(details, () => makeList(item.children, depth + 1, isInBetaItem || item.beta, item.title));
+    details.addEventListener("toggle", () => {
+      if (details.open) {
+        makeChildren(details);
+      } else if (details.querySelector(':scope > ul [tabindex="0"]')) {
+        // If the title that the reader can focus with the Tab key is inside the item, the item's own title takes its place.
+        moveTabStop(title);
+      }
+    });
     if (activePath.includes(item)) {
       // The items leading to the active item, and the active item, start open with their children, so that the navigator can scroll to the active item.
-      appendChildren();
-      details.open = true;
-    } else {
-      // The item starts closed, so its first "toggle" event comes after it opens.
-      details.addEventListener("toggle", appendChildren, { once: true });
+      setOpen(details, true);
     }
     row.append(details);
     return row;
   }
   
-  function makeList(items, depth, isInBetaItem) {
+  function makeList(items, depth, isInBetaItem, parentTitle) {
     const list = document.createElement("ul");
     list.style.setProperty("--depth", depth);
-    list.append(...items.map((item) => makeRow(item, depth, isInBetaItem)));
+    list.append(...items.map((item, position) => makeRow(item, depth, isInBetaItem, `${position + 1} of ${items.length} symbols inside ${parentTitle}`)));
     return list;
   }
   
@@ -1659,7 +1712,7 @@ figcaption {
     technologyTitle.setAttribute("aria-current", "page");
   }
   
-  const list = makeList(rootModule.children, 0, rootModule.beta);
+  const list = makeList(rootModule.children, 0, rootModule.beta, rootModule.title);
   
   // Scrolls the current page's item into view, unless it's already visible.
   function scrollToActiveItem() {
@@ -1684,6 +1737,7 @@ figcaption {
   navigator.id = "navigator";
   navigator.setAttribute("aria-label", "Documentation Navigator");
   navigator.append(head, technologyTitle, list);
+  navigator.insertAdjacentHTML("beforeend", `<span hidden id="navigator-usage">To navigate the symbols, press Up Arrow, Down Arrow, Left Arrow or Right Arrow</span>`);
   const container = document.querySelector("body > .full-width-container");
   const main = container.querySelector(":scope > main");
   main.before(navigator);
@@ -1691,6 +1745,94 @@ figcaption {
   const headerTitle = container.previousElementSibling.querySelector("h2");
   headerTitle.insertAdjacentHTML("beforebegin", `<button type="button" id="navigator-toggle" aria-controls="navigator" aria-label="Documentation Navigator"></button>`);
   const toggle = headerTitle.previousElementSibling;
+  
+  // Makes the title the only title that the reader can focus with the Tab key.
+  function moveTabStop(title) {
+    list.querySelector('[tabindex="0"]')?.setAttribute("tabindex", "-1");
+    title.tabIndex = 0;
+  }
+  
+  // The title that has the focus is the one that the reader can focus with the Tab key.
+  // When an item's summary gets the focus, for example when the reader clicks its chevron, its title gets the focus instead.
+  list.addEventListener("focusin", (event) => {
+    if (event.target.localName === "summary") {
+      event.target.firstElementChild.focus({ preventScroll: true });
+      return;
+    }
+    moveTabStop(event.target);
+    event.target.parentElement.scrollIntoView({ block: "nearest" });
+  });
+  
+  list.addEventListener("keydown", (event) => {
+    const title = event.target;
+    // Shortcuts like Command-Left, which goes back in the browser's history, keep working.
+    if (!event.key.startsWith("Arrow") || event.metaKey || event.ctrlKey || event.shiftKey) {
+      return;
+    }
+    event.preventDefault();
+    // The `<details>` element of the title's item, if the item has children.
+    const details = title.closest("summary")?.parentElement;
+    switch (event.key) {
+      case "ArrowUp":
+      case "ArrowDown": {
+        // The titles of the items inside open items, in the order that the navigator displays them.
+        const titles = [...list.querySelectorAll("a, h3")].filter((element) => element.checkVisibility());
+        const isDown = event.key === "ArrowDown";
+        // Option-Up and Option-Down move the focus to the first and last item.
+        titles[event.altKey ? (isDown ? titles.length - 1 : 0) : titles.indexOf(title) + (isDown ? 1 : -1)]?.focus({ preventScroll: true });
+        break;
+      }
+      case "ArrowLeft":
+        // Close the item or, if it's already closed, move the focus to the item that contains it.
+        if (details?.open) {
+          setOpen(details, false);
+        } else {
+          title.closest("ul").closest("details")?.querySelector("a").focus({ preventScroll: true });
+        }
+        break;
+      case "ArrowRight":
+        // Option-Right opens or closes the item and all the items inside it.
+        if (details && event.altKey) {
+          setFullTreeOpen(details, !details.open);
+        } else if (details) {
+          setOpen(details, true);
+        }
+        break;
+    }
+  });
+  
+  // Option-clicking an item opens or closes it and all the items inside it.
+  list.addEventListener("click", (event) => {
+    const details = event.target.closest("summary")?.parentElement;
+    if (event.altKey) {
+      event.preventDefault();
+      if (details) {
+        setFullTreeOpen(details, !details.open);
+      }
+    } else if (event.metaKey && event.target.localName === "summary") {
+      // Command-clicking an item's chevron opens or closes it and its siblings.
+      event.preventDefault();
+      const shouldOpen = !details.open;
+      for (const sibling of details.closest("ul").querySelectorAll(":scope > li > details")) {
+        setOpen(sibling, shouldOpen);
+      }
+    }
+  });
+  
+  // Option-clicking the module's title opens or closes all items.
+  let areAllItemsOpen = false;
+  technologyTitle.addEventListener("click", (event) => {
+    if (event.altKey) {
+      event.preventDefault();
+      areAllItemsOpen = !areAllItemsOpen;
+      for (const details of list.querySelectorAll(":scope > li > details")) {
+        setFullTreeOpen(details, areAllItemsOpen);
+      }
+    }
+  });
+  
+  // The current page's item is the one that the reader can focus with the Tab key.
+  moveTabStop(list.querySelector('[aria-current="page"]') ?? list.querySelector("a, h3"));
   
   // On wide screens the navigator is visible unless the reader hides it. On narrow screens it's hidden unless the reader opens it.
   const wideScreen = matchMedia("(min-width: 1024px)");
