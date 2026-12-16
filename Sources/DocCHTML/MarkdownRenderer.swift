@@ -278,7 +278,7 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     /// ```
     /// into nodes representing this HTML structure
     /// ```
-    /// <a href="../somearticle">
+    /// <a href="../somearticle/">
     ///   Some Article Title
     /// </a>
     /// ```
@@ -350,7 +350,7 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     /// ```
     /// into nodes representing this HTML structure
     /// ```
-    /// <a href="../somemethod(with:and:)">
+    /// <a href="../somemethod(with:and:)/">
     ///   <code>some<wbr>Method(<wbr>with:<wbr>and:)</code>
     /// </a>
     /// ```
