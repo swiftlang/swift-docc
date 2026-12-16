@@ -416,9 +416,7 @@ struct MarkdownRenderer_PageElementsTests {
               <dl>
                 <dt>First</dt>
                 <dd>
-                  <p>
-                    Some <em>formatted</em> description with <code>code</code>
-                  </p>
+                  Some <em>formatted</em> description with <code>code</code>
                 </dd>
                 <dt>Second</dt>
                 <dd>
@@ -436,9 +434,7 @@ struct MarkdownRenderer_PageElementsTests {
             <dl>
               <dt>First</dt>
               <dd>
-                <p>
-                  Some <em>formatted</em> description with <code>code</code>
-                </p>
+                Some <em>formatted</em> description with <code>code</code>
               </dd>
               <dt>Second</dt>
               <dd>
@@ -474,20 +470,16 @@ struct MarkdownRenderer_PageElementsTests {
           </h2>
           <dl>
             <dt>FirstCommon</dt>
-            <dd>
-              <p>Available in both languages</p>
-            </dd>
+            <dd>Available in both languages</dd>
             <dt class="swift-only">SwiftOnly</dt>
             <dd class="swift-only">
-              <p>Only available in Swift</p>
+              Only available in Swift
             </dd>
             <dt>SecondCommon</dt>
-            <dd>
-              <p>Also available in both languages</p>
-            </dd>
+            <dd>Also available in both languages</dd>
             <dt class="occ-only">ObjectiveCOnly</dt>
             <dd class="occ-only">
-              <p>Only available in Objective-C</p>
+              Only available in Objective-C
             </dd>
           </dl>
         </section>
@@ -515,21 +507,15 @@ struct MarkdownRenderer_PageElementsTests {
           </h2>
           <dl class="swift-only">
             <dt>First</dt>
-            <dd>
-              <p>Some description</p>
-            </dd>
+            <dd>Some description</dd>
           </dl>
           <dl class="data-only">
             <dt>Third</dt>
-            <dd>
-              <p>Some description</p>
-            </dd>
+            <dd>Some description</dd>
           </dl>
           <dl class="occ-only">
             <dt>Second</dt>
-            <dd>
-              <p>Some description</p>
-            </dd>
+            <dd>Some description</dd>
           </dl>
         </section>
         """)
@@ -915,6 +901,51 @@ struct MarkdownRenderer_PageElementsTests {
             second: (<span class="typeIdentifier">String</span>, <span class="typeIdentifier">Bool</span>) -> <span class="typeIdentifier">Int</span>,
             third: () -> (<span class="typeIdentifier">Double</span>, <span class="typeIdentifier">Bool</span>)
         ) -> <span class="typeIdentifier">String</span></code></pre>
+        """)
+    }
+        
+    @Test
+    func makesLinksForAttributesWithPreciseIDsInDeclarations() {
+        let symbolPaths = [
+            "s:12RegexBuilder0a9ComponentB0O":                   "documentation/RegexBuilder/RegexComponentBuilder/index.html".lowercased(),
+            "s:17_StringProcessing14RegexComponentP0C6OutputQa": "documentation/RegexBuilder/RegexComponent/RegexOutput/index.html".lowercased(),
+            "s:17_StringProcessing14RegexComponentP":            "documentation/RegexBuilder/RegexComponent/index.html".lowercased(),
+        ]
+        // init<R>(@RegexComponentBuilder _ component: () -> R) where Output == R.RegexOutput, R : RegexComponent
+        let initDeclaration = makeRenderer(goal: .richness, pathsToReturn: symbolPaths).declaration([
+            .swift:  [
+                .init(kind: .keyword,           spelling: "init",                  preciseIdentifier: nil),
+                .init(kind: .text,              spelling: "<",                     preciseIdentifier: nil),
+                .init(kind: .genericParameter,  spelling: "R",                     preciseIdentifier: nil),
+                .init(kind: .text,              spelling: ">(",                    preciseIdentifier: nil),
+                .init(kind: .attribute,         spelling: "@",                     preciseIdentifier: nil),
+                .init(kind: .attribute,         spelling: "RegexComponentBuilder", preciseIdentifier: "s:12RegexBuilder0a9ComponentB0O"),
+                .init(kind: .text,              spelling: " ",                     preciseIdentifier: nil),
+                .init(kind: .externalParameter, spelling: "_",                     preciseIdentifier: nil),
+                .init(kind: .text,              spelling: " ",                     preciseIdentifier: nil),
+                .init(kind: .internalParameter, spelling: "component",             preciseIdentifier: nil),
+                .init(kind: .text,              spelling: ": () -> ",              preciseIdentifier: nil),
+                .init(kind: .typeIdentifier,    spelling: "R",                     preciseIdentifier: nil),
+                .init(kind: .text,              spelling: ") ",                    preciseIdentifier: nil),
+                .init(kind: .keyword,           spelling: "where",                 preciseIdentifier: nil),
+                .init(kind: .text,              spelling: " ",                     preciseIdentifier: nil),
+                .init(kind: .typeIdentifier,    spelling: "Output",                preciseIdentifier: nil),
+                .init(kind: .text,              spelling: " == ",                  preciseIdentifier: nil),
+                .init(kind: .typeIdentifier,    spelling: "R",                     preciseIdentifier: nil),
+                .init(kind: .text,              spelling: ".",                     preciseIdentifier: nil),
+                .init(kind: .typeIdentifier,    spelling: "RegexOutput",           preciseIdentifier: "s:17_StringProcessing14RegexComponentP0C6OutputQa"),
+                .init(kind: .text,              spelling: ", ",                    preciseIdentifier: nil),
+                .init(kind: .typeIdentifier,    spelling: "R",                     preciseIdentifier: nil),
+                .init(kind: .text,              spelling: " : ",                   preciseIdentifier: nil),
+                .init(kind: .typeIdentifier,    spelling: "RegexComponent",        preciseIdentifier: "s:17_StringProcessing14RegexComponentP"),
+            ]
+        ])
+        
+        #expect(initDeclaration.plainTextForTesting == """
+        init<R>(@RegexComponentBuilder _ component: () -> R) where Output == R.RegexOutput, R : RegexComponent
+        """)
+        initDeclaration.assertMatches(prettyFormatted: true, expected: """
+        <pre id="declaration"><code><span class="keyword">init</span>&lt;R>(<a class="attribute" href="../../../regexbuilder/regexcomponentbuilder/index.html">@RegexComponentBuilder</a> _ <span class="internalParameter">component</span>: () -> <span class="typeIdentifier">R</span>) <span class="keyword">where</span> <span class="typeIdentifier">Output</span> == <span class="typeIdentifier">R</span>.<a class="typeIdentifier" href="../../../regexbuilder/regexcomponent/regexoutput/index.html">RegexOutput</a>, <span class="typeIdentifier">R</span> : <a class="typeIdentifier" href="../../../regexbuilder/regexcomponent/index.html">RegexComponent</a></code></pre>
         """)
     }
     
@@ -1378,16 +1409,20 @@ struct MarkdownRenderer_PageElementsTests {
                   <a href="../../../swift/equatable/index.html">
                     <code>Equatable</code>
                   </a>
-                  <p class="conditional-constraints">
-                    Conforms when <code>Element</code> conforms to <code>Equatable</code>.
+                  <p>
+                    <small>
+                      Conforms when <code>Element</code> conforms to <code>Equatable</code>.
+                    </small>
                   </p>
                 </li>
                 <li>
                   <a href="../../../swift/hashable/index.html">
                     <code>Hashable</code>
                   </a>
-                  <p class="conditional-constraints">
-                    Conforms when <code>Element</code> conforms to <code>Hashable</code> and <code>Key</code> is <code>Int</code>.
+                  <p>
+                    <small>
+                      Conforms when <code>Element</code> conforms to <code>Hashable</code> and <code>Key</code> is <code>Int</code>.
+                    </small>
                   </p>
                 </li>
                 <li>
@@ -1408,7 +1443,9 @@ struct MarkdownRenderer_PageElementsTests {
                   <code>Equatable</code>
                 </a>
                 <p>
-                  Conforms when <code>Element</code> conforms to <code>Equatable</code>.
+                  <small>
+                    Conforms when <code>Element</code> conforms to <code>Equatable</code>.
+                  </small>
                 </p>
               </li>
               <li>
@@ -1416,7 +1453,9 @@ struct MarkdownRenderer_PageElementsTests {
                   <code>Hashable</code>
                 </a>
                 <p>
-                  Conforms when <code>Element</code> conforms to <code>Hashable</code> and <code>Key</code> is <code>Int</code>.
+                  <small>
+                    Conforms when <code>Element</code> conforms to <code>Hashable</code> and <code>Key</code> is <code>Int</code>.
+                  </small>
                 </p>
               </li>
               <li>
@@ -1502,6 +1541,109 @@ struct MarkdownRenderer_PageElementsTests {
         }
     }
     
+    @Test(arguments: RenderGoal.allCases)
+    func rendersRequirementLabelsInGroupedSections(goal: RenderGoal) {
+        func element(_ name: String, requirementLabel: [HTMLNode]?) -> LinkedElement {
+            LinkedElement(
+                path: "documentation/ModuleName/SomeProtocol/\(name)()/index.html".lowercased(),
+                names: .single(.symbol("\(name)()")),
+                subheadings: .single(.symbol([.init(text: "\(name)()", kind: .identifier)])),
+                abstract: nil,
+                requirementLabel: requirementLabel
+            )
+        }
+
+        var renderer = makeRenderer(goal: goal, elementsToReturn: [
+            element("a", requirementLabel: nil),
+            element("b", requirementLabel: [strong(contents: [.text("Required")])]),
+            element("c", requirementLabel: [strong(contents: [.text("Required")]), .text(" Default implementations provided.")]),
+        ])
+        let groupedSection = renderer.groupedSection(named: "Topics", groups: [
+            .swift: [
+                .init(title: nil, content: [], references: [
+                    "documentation/ModuleName/SomeProtocol/a()/index.html".lowercased(),
+                    "documentation/ModuleName/SomeProtocol/b()/index.html".lowercased(),
+                    "documentation/ModuleName/SomeProtocol/c()/index.html".lowercased(),
+                ])
+            ]
+        ])
+
+        switch goal {
+        case .richness:
+            groupedSection.assertMatches(prettyFormatted: true, expected: """
+            <section id="Topics">
+              <h2>
+                <a href="#Topics">Topics</a>
+              </h2>
+              <ul>
+                <li>
+                  <a href="../../someprotocol/a()/index.html">
+                    <code>
+                      <b>a()</b>
+                    </code>
+                  </a>
+                </li>
+                <li>
+                  <a href="../../someprotocol/b()/index.html">
+                    <code>
+                      <b>b()</b>
+                    </code>
+                  </a>
+                  <p>
+                    <small>
+                      <strong>Required</strong>
+                    </small>
+                  </p>
+                </li>
+                <li>
+                  <a href="../../someprotocol/c()/index.html">
+                    <code>
+                      <b>c()</b>
+                    </code>
+                  </a>
+                  <p>
+                    <small>
+                      <strong>Required</strong> Default implementations provided.
+                    </small>
+                  </p>
+                </li>
+              </ul>
+            </section>
+            """)
+        case .conciseness:
+            groupedSection.assertMatches(prettyFormatted: true, expected: """
+            <h2>Topics</h2>
+            <ul>
+              <li>
+                <a href="../../someprotocol/a()/index.html">
+                  <code>a()</code>
+                </a>
+              </li>
+              <li>
+                <a href="../../someprotocol/b()/index.html">
+                  <code>b()</code>
+                </a>
+                <p>
+                  <small>
+                    <strong>Required</strong>
+                  </small>
+                </p>
+              </li>
+              <li>
+                <a href="../../someprotocol/c()/index.html">
+                  <code>c()</code>
+                </a>
+                <p>
+                  <small>
+                    <strong>Required</strong> Default implementations provided.
+                  </small>
+                </p>
+              </li>
+            </ul>
+            """)
+        }
+    }
+
     // MARK: -
     
     private func makeRenderer(

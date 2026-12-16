@@ -99,6 +99,7 @@ struct HTMLRenderingTests {
                     Some<wbr>Struct
                   </h1>
                 </hgroup>
+                <pre id="declaration"><code><span class="keyword">struct</span> SomeStruct</code></pre>
               </section>
               <section id="Relationships">
                 <h2>
@@ -140,6 +141,7 @@ struct HTMLRenderingTests {
                     Some<wbr>Protocol
                   </h1>
                 </hgroup>
+                <pre id="declaration"><code><span class="keyword">protocol</span> SomeProtocol</code></pre>
               </section>
               <section id="Relationships">
                 <h2>
@@ -198,6 +200,7 @@ struct HTMLRenderingTests {
                     Sub<wbr>Class
                   </h1>
                 </hgroup>
+                <pre id="declaration"><code><span class="keyword">class</span> SubClass</code></pre>
               </section>
               <section id="Relationships">
                 <h2>
@@ -239,6 +242,7 @@ struct HTMLRenderingTests {
                     Base<wbr>Class
                   </h1>
                 </hgroup>
+                <pre id="declaration"><code><span class="keyword">class</span> BaseClass</code></pre>
               </section>
               <section id="Relationships">
                 <h2>
@@ -299,6 +303,7 @@ struct HTMLRenderingTests {
                 Sub<wbr>Class
               </h1>
             </hgroup>
+            <pre id="declaration"><code><span class="keyword">class</span> SubClass</code></pre>
           </section>
           <section id="Relationships">
             <h2>
@@ -340,9 +345,11 @@ struct HTMLRenderingTests {
                 makeSymbol(id: "protocol-id",     kind: .protocol, pathComponents: ["SomeProtocol"]),
                 makeSymbol(id: "requirement-id",  kind: .method,   pathComponents: ["SomeProtocol", "doSomething()"]),
                 makeSymbol(id: "default-impl-id", kind: .method,   pathComponents: ["SomeProtocol", "doSomething()"], docComment: "Some documentation"),
+                makeSymbol(id: "other-default-impl-id", kind: .method, pathComponents: ["SomeProtocol", "doSomething()"], docComment: "Other documentation"),
             ], relationships: [
                 .init("requirement-id",  .requirementOf,           "protocol-id"),
                 .init("default-impl-id", .defaultImplementationOf, "requirement-id"),
+                .init("other-default-impl-id", .defaultImplementationOf, "requirement-id"),
             ]))
         }
         
@@ -370,6 +377,12 @@ struct HTMLRenderingTests {
                 do<wbr>Something()
               </h1>
             </hgroup>
+            <pre id="declaration"><code><span class="keyword">func</span> doSomething()</code></pre>
+            <p class="protocol-requirement">
+              <small>
+                <strong>Required</strong> Default implementations provided.
+              </small>
+            </p>
           </section>
           <section id="Default-implementations">
             <h2>
@@ -380,14 +393,71 @@ struct HTMLRenderingTests {
             </h3>
             <ul>
               <li>
+                <a href="../dosomething()-23op1/index.html">
+                  <code>
+                    func <b>
+                      do<wbr>Something()
+                    </b>
+                  </code>
+                </a>
+                <p>Other documentation</p>
+              </li>
+              <li>
                 <a href="../dosomething()-88gib/index.html">
                   <code>
-                    <b>
+                    func <b>
                       do<wbr>Something()
                     </b>
                   </code>
                 </a>
                 <p>Some documentation</p>
+              </li>
+            </ul>
+          </section>
+        </article>
+        """)
+        
+        let protocolHtml = try prettyHTMLString(symbolID: "protocol-id", in: context)
+        #expect(protocolHtml == """
+        <article>
+          <section>
+            <nav id="breadcrumbs">
+              <ul>
+                <li>
+                  <a href="../index.html">ModuleName</a>
+                </li>
+                <li>SomeProtocol</li>
+              </ul>
+            </nav>
+            <hgroup>
+              <p>Protocol</p>
+              <h1>
+                Some<wbr>Protocol
+              </h1>
+            </hgroup>
+            <pre id="declaration"><code><span class="keyword">protocol</span> SomeProtocol</code></pre>
+          </section>
+          <section id="Topics">
+            <h2>
+              <a href="#Topics">Topics</a>
+            </h2>
+            <h3 id="Instance-methods">
+              <a href="#Instance-methods">Instance methods</a>
+            </h3>
+            <ul>
+              <li>
+                <a href="dosomething()/index.html">
+                  <code>
+                    func <b>
+                      do<wbr>Something()
+                    </b>
+                  </code>
+                </a>
+                <p>
+                  <small>
+                    <strong>Required</strong> Default implementations provided.
+                  </small>
+                </p>
               </li>
             </ul>
           </section>
@@ -452,8 +522,11 @@ struct HTMLRenderingTests {
                 do<wbr>Something()
               </h1>
             </hgroup>
-            <p class="conditional-constraints">
-              Available when <code>Element</code> conforms to <code>Equatable</code>.
+            <pre id="declaration"><code><span class="keyword">func</span> doSomething()</code></pre>
+            <p>
+              <small>
+                Available when <code>Element</code> conforms to <code>Equatable</code>.
+              </small>
             </p>
           </section>
         </article>
@@ -492,8 +565,8 @@ struct HTMLRenderingTests {
         
         let context = try await load(catalog: catalog)
         #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
-        
         let symbolHTML = try prettyHTMLString(symbolID: "struct-id", in: context)
+        
         #expect(symbolHTML == """
         <article>
           <section>
@@ -511,6 +584,7 @@ struct HTMLRenderingTests {
                 Some<wbr>Struct
               </h1>
             </hgroup>
+            <pre id="declaration"><code><span class="keyword">struct</span> SomeStruct</code></pre>
           </section>
           <section id="Topics">
             <h2>
@@ -581,7 +655,7 @@ struct HTMLRenderingTests {
               <li>
                 <a href="../dosomething()/index.html">
                   <code>
-                    <b>
+                    func <b>
                       do<wbr>Something()
                     </b>
                   </code>
@@ -644,7 +718,7 @@ struct HTMLRenderingTests {
               <li>
                 <a href="secondclass/index.html">
                   <code>
-                    <b>
+                    class <b>
                       Second<wbr>Class
                     </b>
                   </code>
@@ -671,7 +745,7 @@ struct HTMLRenderingTests {
               <li>
                 <a href="firstclass/index.html">
                   <code>
-                    <b>
+                    class <b>
                       First<wbr>Class
                     </b>
                   </code>
@@ -734,6 +808,7 @@ struct HTMLRenderingTests {
                   <p>Instance Property</p>
                   <h1>first</h1>
                 </hgroup>
+                <pre id="declaration"><code><span class="keyword">var</span> first</code></pre>
               </section>
               <section id="See-also">
                 <h2>
@@ -746,7 +821,7 @@ struct HTMLRenderingTests {
                   <li>
                     <a href="../second/index.html">
                       <code>
-                        <b>second</b>
+                        var <b>second</b>
                       </code>
                     </a>
                   </li>
@@ -798,7 +873,7 @@ struct HTMLRenderingTests {
                   <li>
                     <a href="../../modulename/something/third/index.html">
                       <code>
-                        <b>third</b>
+                        var <b>third</b>
                       </code>
                     </a>
                   </li>
@@ -810,14 +885,14 @@ struct HTMLRenderingTests {
                   <li>
                     <a href="../../modulename/something/first/index.html">
                       <code>
-                        <b>first</b>
+                        var <b>first</b>
                       </code>
                     </a>
                   </li>
                   <li>
                     <a href="../../modulename/something/second/index.html">
                       <code>
-                        <b>second</b>
+                        var <b>second</b>
                       </code>
                     </a>
                   </li>
@@ -870,8 +945,11 @@ struct HTMLRenderingTests {
               </h1>
             </hgroup>
             <p>
-              Inherited from <code>SomeProtocol.doSomething()</code>.
+              Inherited from <code>
+                Some<wbr>Protocol.do<wbr>Something()
+              </code>.
             </p>
+            <pre id="declaration"><code><span class="keyword">func</span> doSomething()</code></pre>
           </section>
         </article>
         """)
@@ -917,6 +995,7 @@ struct HTMLRenderingTests {
               </h1>
             </hgroup>
             <p>A doc comment with a first-level heading for content</p>
+            <pre id="declaration"><code><span class="keyword">class</span> SomeClass</code></pre>
           </section>
           <section id="One">
             <h2>
@@ -976,6 +1055,7 @@ struct HTMLRenderingTests {
                 OtherModule
               </li>
             </ul>
+            <pre id="declaration"><code><span class="keyword">func</span> doSomething()</code></pre>
           </section>
         </article>
         """)
@@ -1091,6 +1171,7 @@ struct HTMLRenderingTests {
                 <span class="deprecated-badge">Deprecated</span>
               </li>
             </ul>
+            <pre id="declaration"><code><span class="keyword">class</span> Something</code></pre>
           </section>
           <section id="Topics">
             <h2>
@@ -1103,7 +1184,7 @@ struct HTMLRenderingTests {
               <li class="beta-badge">
                 <a href="somethingbeta/index.html">
                   <code>
-                    <b>
+                    var <b>
                       something<wbr>Beta
                     </b>
                   </code>
@@ -1112,10 +1193,179 @@ struct HTMLRenderingTests {
               <li class="deprecated-badge">
                 <a href="somethingdeprecated/index.html">
                   <code>
-                    <b>
+                    var <b>
                       something<wbr>Deprecated
                     </b>
                   </code>
+                </a>
+              </li>
+            </ul>
+          </section>
+        </article>
+        """)
+    }
+
+    @Test
+    func linksToSectionHeadings() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: []))
+            
+            TextFile(name: "ModuleName.md", utf8Content: """
+            # ``ModuleName``
+
+            A root page with links to sections on the same and other pages:
+            
+            - <doc:Article>
+            - <doc:#Root-page-section>
+            - <doc:Article#Article-section>
+            - [custom text](doc:Article#Article-section)
+            
+            - <doc:Article#Comma:-first,-second>
+            - <doc:Article#Comma:-first-second>
+            
+            - <doc:Article#Apostrophe:-first's-second>
+            - <doc:Article#Apostrophe:-firsts-second>
+            
+            - <doc:Article#Prime:-first′s-second>
+            - <doc:Article#Prime:-firsts-second>
+            
+            - <doc:Article#En-dash:-first–second>
+            - <doc:Article#En-dash:-first-second>
+            
+            - <doc:Article#Double-hyphen:-first--second>
+            - <doc:Article#Double-hyphen:-first-second>
+            
+            - <doc:Article#Em-dash:-first-second>
+            - <doc:Article#Em-dash:-first---second>
+            
+            - <doc:Article#Triple-hyphen:-first---second>
+            - <doc:Article#Triple-hyphen:-first-second>
+            
+            - <doc:Article#Emoji:-💻>
+            - <doc:Article#Emoji:-%F0%9F%92%BB>
+            
+            ## Root page section
+            This section exist so that the root page can link to it
+            """)
+            
+            TextFile(name: "Article.md", utf8Content: """
+            # Some article
+
+            ## Article section
+            All these header can be linked to
+            
+            ### Comma: first, second
+            ### Apostrophe: first's second
+            ### Prime: first′s second
+            ### En dash: first–second
+            ### Double hyphen: first--second
+            ### Em dash: first—second
+            ### Triple hyphen: first---second
+            ### Emoji: 💻
+            """)
+        }
+
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
+
+        let reference = try #require(context.soleRootModuleReference)
+        // Note: it's a bug that the article is classified as an "api-collection" in the topics section. That will be fixed separately.
+        let html = try prettyHTMLString(reference: reference, in: context)
+        #expect(html == """
+        <article>
+          <section id="hero" class="module">
+            <hgroup>
+              <p>Framework</p>
+              <h1>
+                Module<wbr>Name
+              </h1>
+            </hgroup>
+            <p>A root page with links to sections on the same and other pages:</p>
+          </section>
+          <section id="Overview">
+            <h2>
+              <a href="#Overview">Overview</a>
+            </h2>
+            <ul>
+              <li>
+                <a href="../unit-test/article/index.html">Some article</a>
+              </li>
+              <li>
+                <a href="index.html#Root-page-section">Root page section</a>
+              </li>
+              <li>
+                <a href="../unit-test/article/index.html#Article-section">Article section</a>
+              </li>
+              <li>
+                <a href="../unit-test/article/index.html#Article-section">custom text</a>
+              </li>
+              <li>
+                <a href="../unit-test/article/index.html#Comma-first-second">Comma: first, second</a>
+              </li>
+              <li>
+                <a href="../unit-test/article/index.html#Comma-first-second">Comma: first, second</a>
+              </li>
+              <li>
+                <a href="../unit-test/article/index.html#Apostrophe-firsts-second">Apostrophe: first’s second</a>
+              </li>
+              <li>
+                <a href="../unit-test/article/index.html#Apostrophe-firsts-second">Apostrophe: first’s second</a>
+              </li>
+              <li>
+                <a href="../unit-test/article/index.html#Prime-firsts-second">Prime: first′s second</a>
+              </li>
+              <li>
+                <a href="../unit-test/article/index.html#Prime-firsts-second">Prime: first′s second</a>
+              </li>
+              <li>
+                <a href="../unit-test/article/index.html#En-dash-first-second">En dash: first–second</a>
+              </li>
+              <li>
+                <a href="../unit-test/article/index.html#En-dash-first-second">En dash: first–second</a>
+              </li>
+              <li>
+                <a href="../unit-test/article/index.html#Double-hyphen-first-second">Double hyphen: first–second</a>
+              </li>
+              <li>
+                <a href="../unit-test/article/index.html#Double-hyphen-first-second">Double hyphen: first–second</a>
+              </li>
+              <li>
+                <a href="../unit-test/article/index.html#Em-dash-first-second">Em dash: first—second</a>
+              </li>
+              <li>
+                <a href="../unit-test/article/index.html#Em-dash-first-second">Em dash: first—second</a>
+              </li>
+              <li>
+                <a href="../unit-test/article/index.html#Triple-hyphen-first-second">Triple hyphen: first—second</a>
+              </li>
+              <li>
+                <a href="../unit-test/article/index.html#Triple-hyphen-first-second">Triple hyphen: first—second</a>
+              </li>
+              <li>
+                <a href="../unit-test/article/index.html#Emoji-%F0%9F%92%BB">Emoji: 💻</a>
+              </li>
+              <li>
+                <a href="../unit-test/article/index.html#Emoji-%F0%9F%92%BB">Emoji: 💻</a>
+              </li>
+            </ul>
+            <h2 id="Root-page-section">
+              <a href="#Root-page-section">Root page section</a>
+            </h2>
+            <p>This section exist so that the root page can link to it</p>
+          </section>
+          <section id="Topics">
+            <h2>
+              <a href="#Topics">Topics</a>
+            </h2>
+            <h3 id="Articles">
+              <a href="#Articles">Articles</a>
+            </h3>
+            <ul>
+              <li>
+                <a href="../unit-test/article/index.html">
+                  <p class="api-collection">
+                    Some article
+                  </p>
                 </a>
               </li>
             </ul>

@@ -43,7 +43,15 @@ package extension HTMLRenderer {
                     .content("width=device-width,initial-scale=1,viewport-fit=cover"),
                     .name("viewport"),
                 )
-                // FIXME: Add relative favicon links (rdar://177705447 (Include favicon images in the static HTML output))
+                link(
+                    .href("\(pathPrefixToArchiveRoot)\(StaticResources.faviconICO.filename)"),
+                    .rel(.icon),
+                )
+                link(
+                    .href("\(pathPrefixToArchiveRoot)\(StaticResources.faviconSVG.filename)"),
+                    .rel(.maskIcon),
+                    .maskIconColor("#333333"),
+                )
                 link(
                     .href("\(pathPrefixToArchiveRoot)reference.css"),
                     .rel(.stylesheet),

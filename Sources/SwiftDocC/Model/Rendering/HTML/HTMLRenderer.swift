@@ -21,15 +21,32 @@ private struct ContextLinkProvider: LinkProvider {
     let goal: RenderGoal
     
     func element(for reference: String) -> LinkedElement? {
-        guard let url = URL(string: reference),
-              url.scheme == "doc",
-              let rawBundleID = url.host,
-              // TODO: Support returning information about external pages (rdar://165912415)
-              let node = context.documentationCache[ResolvedTopicReference(bundleID: .init(rawValue: rawBundleID), path: url.path, fragment: url.fragment, sourceLanguage: .swift /* The reference's language doesn't matter */)]
-        else {
+        guard let url = URL(string: reference), url.scheme == "doc", let rawBundleID = url.host else {
             return nil
         }
-        
+        let reference = ResolvedTopicReference(
+            bundleID: .init(rawValue: rawBundleID),
+            path: url.path,
+            fragment: url.fragment(percentEncoded: false), // The reference initializer re-encodes the fragment, so we need to decode it first
+            sourceLanguage: .swift // The reference's language doesn't matter
+        )
+        if let node = context.documentationCache[reference] {
+            return makeLocalPageElement(for: node)
+        } else if let anchor = context.nodeAnchorSections[reference] {
+            return .init(
+                path: "\(Self.filePath(for: reference))#\(url.fragment() ?? "")",
+                names: .single(.conceptual(anchor.title)),
+                subheadings: .single(.conceptual(anchor.title)),
+                abstract: nil,
+                isDeprecated: false,
+                isBeta: false
+            )
+        }
+        // TODO: Support returning information about external pages (rdar://165912415)
+        return nil
+    }
+    
+    private func makeLocalPageElement(for node: DocumentationNode) -> LinkedElement {
         // A helper function that transforms SymbolKit fragments into renderable identifier/decorator fragments
         func convert(_ fragments: [SymbolGraph.Symbol.DeclarationFragments.Fragment]) -> [LinkedElement.SymbolNameFragment] {
             func convert(_ fragment: SymbolGraph.Symbol.DeclarationFragments.Fragment) -> LinkedElement.SymbolNameFragment.Kind {
@@ -91,13 +108,17 @@ private struct ContextLinkProvider: LinkProvider {
             isBeta       = false
         }
         
+        // Create the requirement label for the reference.
+        // This matches the `required` and `defaultImplementationCount` values on the JSON render reference.
+        let requirementLabel = (node.semantic as? Symbol)?.requirementLabel
         return .init(
             path: Self.filePath(for: node.reference),
             names: node.makeNames(goal: goal),
             subheadings: subheadings,
             abstract: (node.semantic as? (any Abstracted))?.abstract,
             isDeprecated: isDeprecated,
-            isBeta: isBeta
+            isBeta: isBeta,
+            requirementLabel: requirementLabel
         )
     }
     
@@ -399,8 +420,14 @@ package struct HTMLRenderer {
             for markup in conditionalConformance.conformanceText {
                 renderer.visit(markup, into: &sentence)
             }
-            let attributes: [HTMLNode.Attribute] = goal == .richness ? [.class("conditional-constraints")] : []
-            heroElements.append(p(attributes: attributes, contents: sentence))
+            heroElements.append(p(contents: [small(contents: sentence)]))
+        }
+
+        // Create protocol requirement label
+        // TODO: Display language-specific protocol requirements
+        if let requirementLabelContents = symbol.requirementLabel {
+            let attributes: [HTMLNode.Attribute] = goal == .richness ? [.class("protocol-requirement")] : []
+            heroElements.append(p(attributes: attributes, contents: [small(contents: requirementLabelContents)]))
         }
 
         // Deprecation message
@@ -631,6 +658,25 @@ private extension DocumentationNode {
 }
 
 private extension Symbol {
+    /// The text that labels this symbol as a required protocol requirement, mentioning if it has default implementations.
+    ///
+    /// This is empty if the symbol isn't a required protocol requirement.
+    var requirementLabel: [HTMLNode]? {
+        guard isRequired else {
+            return nil
+        }
+        var label: [HTMLNode] = [strong(contents: [.text("Required")])]
+        switch defaultImplementations.implementations.count {
+        case 1:
+            label.append(.text(" Default implementation provided."))
+        case 2...:
+            label.append(.text(" Default implementations provided."))
+        default:
+            break
+        }
+        return label
+    }
+
     func makeNames(goal: RenderGoal, fallbackTitle: String) -> LinkedElement.Names {
         switch proseTitleVariants.values(goal: goal) {
             case .single(let title):
