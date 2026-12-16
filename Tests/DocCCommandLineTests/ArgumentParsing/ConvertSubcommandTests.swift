@@ -496,7 +496,9 @@ class ConvertSubcommandFlagParsingTests {
         // affected by other tests' changing it.
         originalTemplatePath = ProcessInfo.processInfo.environment[TemplateOption.environmentVariableKey]
         let testTemplate = try #require(Bundle.module.url(forResource: "Test Template", withExtension: nil, subdirectory: "Test Resources"))
-        try "".write(to: testTemplate.appendingPathComponent("index-template.html"), atomically: true, encoding: .utf8)
+        // Make a copy of the template to avoid validation warning.
+        let indexHTML = try Data(contentsOf: testTemplate.appendingPathComponent("index.html"))
+        try indexHTML.write(to: testTemplate.appendingPathComponent("index-template.html"), options: .atomic)
         SetEnvironmentVariable(TemplateOption.environmentVariableKey, testTemplate.path)
     }
     
