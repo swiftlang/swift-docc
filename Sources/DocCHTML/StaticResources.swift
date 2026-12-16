@@ -718,8 +718,8 @@ dl {
         }
       }
       
-      /* Display icons for articles and API collections */
-      .api-collection, .article {
+      /* Display icons for articles, API collections, and root pages */
+      .api-collection, .article, .module {
         margin-top: 0px; /* avoid the top padding of other paragraphs */
         
         &:before {
@@ -733,6 +733,9 @@ dl {
       }
       .article:before {
         content: url(article.svg)
+      }
+      .module:before {
+        content: url(module.svg)
       }
     }
   }

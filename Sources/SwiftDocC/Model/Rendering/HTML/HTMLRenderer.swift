@@ -77,8 +77,8 @@ private struct ContextLinkProvider: LinkProvider {
             return result
         }
         
-        let subheadings: LinkedElement.Subheadings = if let symbol = node.semantic as? Symbol {
-            switch symbol.subHeadingVariants.values(goal: goal) {
+        let subheadings: LinkedElement.Subheadings = if let symbol = node.semantic as? Symbol, node.kind != .module {
+            switch symbol.subHeadingVariantsWithDeclarationAndTitleFallback.values(goal: goal) {
                 case .single(let subHeading):
                     .single(.symbol(convert(subHeading)))
                 case .languageSpecific(let subHeadings):
@@ -108,9 +108,21 @@ private struct ContextLinkProvider: LinkProvider {
             isBeta       = false
         }
         
-        // Create the requirement label for the reference.
+        // TODO: Decide where it makes sense to pass custom `@PageImage` assets that may display in `@Links` directives. (rdar://191209771)
         // This matches the `required` and `defaultImplementationCount` values on the JSON render reference.
-        let requirementLabel = (node.semantic as? Symbol)?.requirementLabel
+        let icon: LinkedElement.Icon?
+        if node.kind == .collection || node.kind == .module {
+            icon = .module
+        } else if let article = node.semantic as? Article {
+            if article.topics != nil || !article.automaticTaskGroups.isEmpty {
+                icon = .collection
+            } else {
+                icon = .article
+            }
+        } else {
+            icon = nil
+        }
+        
         return .init(
             path: Self.filePath(for: node.reference),
             names: node.makeNames(goal: goal),
@@ -118,7 +130,8 @@ private struct ContextLinkProvider: LinkProvider {
             abstract: (node.semantic as? (any Abstracted))?.abstract,
             isDeprecated: isDeprecated,
             isBeta: isBeta,
-            requirementLabel: requirementLabel
+            requirementLabel: (node.semantic as? Symbol)?.requirementLabel,
+            icon: icon
         )
     }
     
