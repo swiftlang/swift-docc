@@ -652,9 +652,8 @@ package struct HTMLRenderer {
                 case let text as Text:
                     output.append(text.string)
                 case let link as Link:
-                    if let title = link.title {
-                        output.append(title)
-                    } else if link.hasChildren && !link.isAutolink {
+                    // Don't consider the links tooltip text (`link.title`)
+                    if link.hasChildren && !link.isAutolink {
                         for inner in link.inlineChildren {
                             removeFormatting(from: inner)
                         }

@@ -1109,7 +1109,7 @@ struct HTMLRenderingTests {
         #expect(metaDescriptions.dropFirst( 2).first == "Abstract with resolved link to Some article title.")
         #expect(metaDescriptions.dropFirst( 3).first == "Abstract with unresolved link to NotFound.")
         #expect(metaDescriptions.dropFirst( 4).first == "Abstract with resolved link to Custom title.")
-        #expect(metaDescriptions.dropFirst( 5).first == "Abstract with resolved link to Custom tooltip.")
+        #expect(metaDescriptions.dropFirst( 5).first == "Abstract with resolved link to Symbol1.")
         #expect(metaDescriptions.dropFirst( 6).first == "Abstract with web link to link text.")
         #expect(metaDescriptions.dropFirst( 7).first == "Abstract with web link to http://example.com.")
         #expect(metaDescriptions.dropFirst( 8).first == "Abstract with inline image: Some alt text.")
