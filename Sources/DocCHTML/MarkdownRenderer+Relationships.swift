@@ -99,8 +99,7 @@ package extension MarkdownRenderer {
         if let constraints {
             var sentence: [HTMLNode] = [.text("\(constraints.conformancePrefix) ")]
             constraints.conformanceText.forEach { visit($0, into: &sentence) }
-            let attributes: [HTMLNode.Attribute] = goal == .richness ? [.class("conditional-constraints")] : []
-            listItemContents.append(p(attributes: attributes, contents: sentence))
+            listItemContents.append(p(contents: [small(contents: sentence)]))
         }
         return li(contents: listItemContents)
     }
