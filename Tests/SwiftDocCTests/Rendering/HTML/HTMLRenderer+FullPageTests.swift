@@ -113,7 +113,7 @@ struct HTMLRenderFullPageTests {
             <link href="../../../../reference.css" rel="stylesheet">
             <title>Some title</title>
             <script src="../../../../navigator.js" defer></script>
-            <script src="../../../../highlight.mjs" type="module"></script>
+            <script src="../../../../highlight.mjs" type="module" async></script>
           </head>
           <body>
             <header>
