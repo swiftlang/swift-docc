@@ -103,7 +103,7 @@
       "anchor" : "Type-methods",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/HTMLRenderer\/makeFullPage(pageInfo:for:customHeader:customFooter:)",
+        "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/HTMLRenderer\/makeFullPage(pageInfo:for:customHeader:customFooter:hasFaviconICO:hasFaviconSVG:)",
         "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/HTMLRenderer\/prepareForFullPage(customHeader:customFooter:fileManager:)"
       ],
       "title" : "Type methods"
@@ -205,7 +205,7 @@
   "type" : "topic",
   "url" : "\/documentation\/swiftdocc\/htmlrenderer\/renderedpageinfo"
 },
-"doc://SwiftDocC/documentation/SwiftDocC/HTMLRenderer/makeFullPage(pageInfo:for:customHeader:customFooter:)": {
+"doc://SwiftDocC/documentation/SwiftDocC/HTMLRenderer/makeFullPage(pageInfo:for:customHeader:customFooter:hasFaviconICO:hasFaviconSVG:)": {
   "abstract" : [
     {
       "text" : "Wraps the unique rendered documentation content and its metadata into a full-page document.",
@@ -303,7 +303,41 @@
     },
     {
       "kind" : "text",
-      "text" : "?) -> "
+      "text" : "?, "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "hasFaviconICO"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:Sb",
+      "text" : "Bool"
+    },
+    {
+      "kind" : "text",
+      "text" : ", "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "hasFaviconSVG"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:Sb",
+      "text" : "Bool"
+    },
+    {
+      "kind" : "text",
+      "text" : ") -> "
     },
     {
       "kind" : "typeIdentifier",
@@ -311,12 +345,12 @@
       "text" : "HTMLNode"
     }
   ],
-  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/HTMLRenderer\/makeFullPage(pageInfo:for:customHeader:customFooter:)",
+  "identifier" : "doc:\/\/SwiftDocC\/documentation\/SwiftDocC\/HTMLRenderer\/makeFullPage(pageInfo:for:customHeader:customFooter:hasFaviconICO:hasFaviconSVG:)",
   "kind" : "symbol",
   "role" : "symbol",
-  "title" : "makeFullPage(pageInfo:for:customHeader:customFooter:)",
+  "title" : "makeFullPage(pageInfo:for:customHeader:customFooter:hasFaviconICO:hasFaviconSVG:)",
   "type" : "topic",
-  "url" : "\/documentation\/swiftdocc\/htmlrenderer\/makefullpage(pageinfo:for:customheader:customfooter:)"
+  "url" : "\/documentation\/swiftdocc\/htmlrenderer\/makefullpage(pageinfo:for:customheader:customfooter:hasfaviconico:hasfaviconsvg:)"
 },
 "doc://SwiftDocC/documentation/SwiftDocC/HTMLRenderer/prepareForFullPage(customHeader:customFooter:fileManager:)": {
   "abstract" : [

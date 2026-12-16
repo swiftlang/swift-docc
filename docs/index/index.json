@@ -5647,16 +5647,6 @@
                     "type" : "property"
                   },
                   {
-                    "path" : "\/documentation\/docchtml\/staticresources\/faviconico",
-                    "title" : "static let faviconICO: StaticResources.File",
-                    "type" : "property"
-                  },
-                  {
-                    "path" : "\/documentation\/docchtml\/staticresources\/faviconsvg",
-                    "title" : "static let faviconSVG: StaticResources.File",
-                    "type" : "property"
-                  },
-                  {
                     "path" : "\/documentation\/docchtml\/staticresources\/highlightscript",
                     "title" : "static let highlightScript: StaticResources.File",
                     "type" : "property"
@@ -31680,8 +31670,8 @@
                     "type" : "groupMarker"
                   },
                   {
-                    "path" : "\/documentation\/swiftdocc\/htmlrenderer\/makefullpage(pageinfo:for:customheader:customfooter:)",
-                    "title" : "static func makeFullPage(pageInfo: RenderedPageInfo, for: ResolvedTopicReference, customHeader: HTMLNode?, customFooter: HTMLNode?) -> HTMLNode",
+                    "path" : "\/documentation\/swiftdocc\/htmlrenderer\/makefullpage(pageinfo:for:customheader:customfooter:hasfaviconico:hasfaviconsvg:)",
+                    "title" : "static func makeFullPage(pageInfo: RenderedPageInfo, for: ResolvedTopicReference, customHeader: HTMLNode?, customFooter: HTMLNode?, hasFaviconICO: Bool, hasFaviconSVG: Bool) -> HTMLNode",
                     "type" : "method"
                   },
                   {
