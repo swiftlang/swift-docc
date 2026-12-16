@@ -474,7 +474,11 @@ package struct HTMLRenderer {
         if featureFlags.isMentionedInEnabled {
             articleElements.append(contentsOf:
                 renderer.groupedListSection(named: "Mentioned in", groups: [
-                    .swift: [.init(title: nil, references: context.articleSymbolMentions.articlesMentioning(reference).map({ ($0.absoluteString, nil) }))]
+                    .swift: [
+                        .init(title: nil, elements: context.articleSymbolMentions.articlesMentioning(reference).compactMap {
+                            renderer.linkProvider.element(for: $0.absoluteString).map { ($0, nil) }
+                        })
+                    ]
                 ])
             )
         }
@@ -526,25 +530,8 @@ package struct HTMLRenderer {
         }
         
         // Relationships
-        if let relationships = symbol.relationshipsVariants
-            .values(goal: goal, by: { $0.groups.elementsEqual($1.groups, by: { $0 == $1 }) })
-            .valuesByLanguage()
-        {
-            articleElements.append(contentsOf:
-                renderer.groupedListSection(named: "Relationships", groups: relationships.mapValues { section in
-                    section.groups.sorted(by: \.sectionOrder).map { group in
-                        var references = [(String, ConditionalConformance?)]()
-                        
-                        for topic in group.destinations {
-                            guard case .resolved(.success(let reference)) = topic else { continue }
-                            let conditionalConformance = ConditionalConformance(for: reference, collectedConstraints: section.constraints, context: context)
-                            references.append((reference.absoluteString, conditionalConformance))
-                        }
-                        
-                        return .init(title: group.sectionTitle, references: references)
-                    }
-                })
-            )
+        if let relationshipsSection = makeRelationshipsSection(for: symbol) {
+            articleElements.append(contentsOf: relationshipsSection)
         }
         
         // Default Implementations
@@ -619,6 +606,58 @@ package struct HTMLRenderer {
         }
         return renderer.groupedSection(named: "See also", groups: [.swift: groups])
     }
+    
+    private mutating func makeRelationshipsSection(for symbol: Symbol) -> [HTMLNode]? {
+        typealias ListInfo = MarkdownRenderer<ContextLinkProvider, ContextDirectiveParser>.ListInfo
+        
+        func makeLists(for section: RelationshipsSection, in language: SourceLanguage) -> [ListInfo] {
+            func sortName(of element: LinkedElement) -> String {
+                switch element.names {
+                case .single(.conceptual(let name)), .single(.symbol(let name)):
+                    name
+                case .languageSpecificSymbol(let names):
+                    names[language] ?? ""
+                }
+            }
+            
+            return section.groups.sorted(by: \.sectionOrder).map { group in
+                var elements: [ListInfo.Element] = group.destinations.compactMap { topic in
+                    guard case .resolved(.success(let reference)) = topic,
+                          let element = renderer.linkProvider.element(for: reference.absoluteString)
+                    else { return nil }
+                    let conditionalConformance = ConditionalConformance(for: reference, collectedConstraints: section.constraints, context: context)
+                    return (element, conditionalConformance)
+                }
+                elements.sort {
+                    (sortName(of: $0.element), $0.element.path) < (sortName(of: $1.element), $1.element.path)
+                }
+                return ListInfo(title: group.sectionTitle, elements: elements)
+            }
+        }
+        
+        func areSame(_ lists: [ListInfo], _ otherLists: [ListInfo]) -> Bool {
+            lists.elementsEqual(otherLists) { list, otherList in
+                list.title == otherList.title
+                    && list.elements.elementsEqual(otherList.elements) { $0.element.path == $1.element.path }
+            }
+        }
+        
+        // Compare the languages' lists after sorting them,
+        // because the same relationships can sort differently in each language.
+        guard let sectionsByLanguage = symbol.relationshipsVariants
+            .values(goal: goal, by: { _, _ in false })
+            .valuesByLanguage()
+        else {
+            return nil
+        }
+        let listsByLanguage = Dictionary(uniqueKeysWithValues: sectionsByLanguage.map { language, section in
+            (language, makeLists(for: section, in: language))
+        })
+        if let lists = listsByLanguage.first?.value, listsByLanguage.values.allSatisfy({ areSame($0, lists) }) {
+            return renderer.groupedListSection(named: "Relationships", groups: [.swift: lists])
+        }
+        return renderer.groupedListSection(named: "Relationships", groups: listsByLanguage)
+    }
 }
 
 // MARK: Helpers
@@ -685,12 +724,6 @@ private extension Symbol {
                 // This shouldn't happen but because of a shortcoming in the API design of `DocumentationDataVariants`, it can't be guaranteed.
                 .single(.symbol(fallbackTitle))
         }
-    }
-}
-
-private extension RelationshipsGroup {
-    static func == (lhs: RelationshipsGroup, rhs: RelationshipsGroup) -> Bool {
-        lhs.kind == rhs.kind && lhs.destinations == rhs.destinations // Everything else is derived from the `kind`
     }
 }
 

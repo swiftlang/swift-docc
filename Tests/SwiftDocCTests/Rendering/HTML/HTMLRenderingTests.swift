@@ -10,6 +10,7 @@
 
 import Testing
 import Foundation
+import DocCCommon
 import DocCHTML
 @testable import SwiftDocC
 import DocCTestUtilities
@@ -329,6 +330,177 @@ struct HTMLRenderingTests {
                 <a href="../someprotocol/index.html">
                   <code>
                     Some<wbr>Protocol
+                  </code>
+                </a>
+              </li>
+            </ul>
+          </section>
+        </article>
+        """)
+    }
+    
+    @Test
+    func ordersEachLanguagesRelationshipsByTheirNameInThatLanguage() async throws {
+        let html = try await prettyHTMLStringForClassConformingToProtocols(
+            objectiveCNames: ["TLAThird", "TLASecond", "TLAFirst"]
+        )
+        #expect(html == """
+        <article>
+          <section>
+            <nav id="breadcrumbs">
+              <ul>
+                <li>
+                  <a href="../index.html">ModuleName</a>
+                </li>
+                <li>SomeClass</li>
+              </ul>
+            </nav>
+            <hgroup>
+              <p>Class</p>
+              <h1>
+                Some<wbr>Class
+              </h1>
+            </hgroup>
+            <pre id="declaration"><code class="swift-only"><span class="keyword">class</span> SomeClass</code><code class="occ-only"><span class="keyword">@interface</span> SomeClass</code></pre>
+          </section>
+          <section id="Relationships">
+            <h2>
+              <a href="#Relationships">Relationships</a>
+            </h2>
+            <h3 id="Conforms-to" class="swift-only">
+              <a href="#Conforms-to">Conforms to</a>
+            </h3>
+            <ul class="swift-only">
+              <li>
+                <a href="../first/index.html">
+                  <code class="swift-only">
+                    First
+                  </code>
+                  <code class="occ-only">
+                    TLAThird
+                  </code>
+                </a>
+              </li>
+              <li>
+                <a href="../second/index.html">
+                  <code class="swift-only">
+                    Second
+                  </code>
+                  <code class="occ-only">
+                    TLASecond
+                  </code>
+                </a>
+              </li>
+              <li>
+                <a href="../third/index.html">
+                  <code class="swift-only">
+                    Third
+                  </code>
+                  <code class="occ-only">
+                    TLAFirst
+                  </code>
+                </a>
+              </li>
+            </ul>
+            <h3 id="Conforms-to" class="occ-only">
+              <a href="#Conforms-to">Conforms to</a>
+            </h3>
+            <ul class="occ-only">
+              <li>
+                <a href="../third/index.html">
+                  <code class="swift-only">
+                    Third
+                  </code>
+                  <code class="occ-only">
+                    TLAFirst
+                  </code>
+                </a>
+              </li>
+              <li>
+                <a href="../second/index.html">
+                  <code class="swift-only">
+                    Second
+                  </code>
+                  <code class="occ-only">
+                    TLASecond
+                  </code>
+                </a>
+              </li>
+              <li>
+                <a href="../first/index.html">
+                  <code class="swift-only">
+                    First
+                  </code>
+                  <code class="occ-only">
+                    TLAThird
+                  </code>
+                </a>
+              </li>
+            </ul>
+          </section>
+        </article>
+        """)
+    }
+    
+    @Test
+    func listsRelationshipsOnceWhenEachLanguageOrdersThemTheSame() async throws {
+        let html = try await prettyHTMLStringForClassConformingToProtocols(
+            objectiveCNames: ["TLAFirst", "TLASecond", "TLAThird"]
+        )
+        #expect(html == """
+        <article>
+          <section>
+            <nav id="breadcrumbs">
+              <ul>
+                <li>
+                  <a href="../index.html">ModuleName</a>
+                </li>
+                <li>SomeClass</li>
+              </ul>
+            </nav>
+            <hgroup>
+              <p>Class</p>
+              <h1>
+                Some<wbr>Class
+              </h1>
+            </hgroup>
+            <pre id="declaration"><code class="swift-only"><span class="keyword">class</span> SomeClass</code><code class="occ-only"><span class="keyword">@interface</span> SomeClass</code></pre>
+          </section>
+          <section id="Relationships">
+            <h2>
+              <a href="#Relationships">Relationships</a>
+            </h2>
+            <h3 id="Conforms-to">
+              <a href="#Conforms-to">Conforms to</a>
+            </h3>
+            <ul>
+              <li>
+                <a href="../first/index.html">
+                  <code class="swift-only">
+                    First
+                  </code>
+                  <code class="occ-only">
+                    TLAFirst
+                  </code>
+                </a>
+              </li>
+              <li>
+                <a href="../second/index.html">
+                  <code class="swift-only">
+                    Second
+                  </code>
+                  <code class="occ-only">
+                    TLASecond
+                  </code>
+                </a>
+              </li>
+              <li>
+                <a href="../third/index.html">
+                  <code class="swift-only">
+                    Third
+                  </code>
+                  <code class="occ-only">
+                    TLAThird
                   </code>
                 </a>
               </li>
@@ -1323,6 +1495,42 @@ struct HTMLRenderingTests {
     
     private func makeHTMLRenderer(for reference: ResolvedTopicReference, in context: DocumentationContext) -> HTMLRenderer {
         HTMLRenderer(reference: reference, context: context, jsonRenderContext: .init(documentationContext: context), goal: .richness, featureFlags: context.configuration.featureFlags)
+    }
+    
+    /// Renders a class that conforms to the protocols `First`, `Second`, and `Third`,
+    /// which have the given names in Objective-C.
+    private func prettyHTMLStringForClassConformingToProtocols(objectiveCNames: [String]) async throws -> String {
+        let swiftNames = ["First", "Second", "Third"]
+        
+        func makeGraph(language: SourceLanguage, protocolNames: [String]) -> SymbolGraph {
+            var symbols = swiftNames.map { name in
+                makeSymbol(id: "\(name)-id", language: language, kind: .protocol, pathComponents: [name])
+            }
+            for index in symbols.indices {
+                symbols[index].names.title = protocolNames[index]
+            }
+            symbols.append(makeSymbol(id: "class-id", language: language, kind: .class, pathComponents: ["SomeClass"]))
+            
+            return makeSymbolGraph(moduleName: "ModuleName", symbols: symbols, relationships: swiftNames.map { name in
+                SymbolGraph.Relationship("class-id", .conformsTo, "\(name)-id")
+            })
+        }
+        
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(
+                name: "ModuleName-swift.symbols.json",
+                content: makeGraph(language: .swift, protocolNames: swiftNames)
+            )
+            JSONFile(
+                name: "ModuleName-objc.symbols.json",
+                content: makeGraph(language: .objectiveC, protocolNames: objectiveCNames)
+            )
+        }
+        
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
+        
+        return try prettyHTMLString(symbolID: "class-id", in: context)
     }
     
     private func prettyHTMLString(symbolID: String, in context: DocumentationContext, sourceLocation: Testing.SourceLocation = #_sourceLocation) throws -> String {
