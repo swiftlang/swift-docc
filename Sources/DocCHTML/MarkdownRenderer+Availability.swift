@@ -46,66 +46,56 @@ package extension MarkdownRenderer {
             var text = $0.name
             
             let availablePhrase = $0.isUnconditionallyDeprecated ? "Unconditionally deprecated" : "Available"
-            var description: String
+            let description: String
             if let introduced = $0.introduced {
                 if let deprecated  = $0.deprecated {
                     text += " \(introduced)–\(deprecated)"
                     description = "Introduced in \($0.name) \(introduced) and deprecated in \($0.name) \(deprecated)"
                 } else {
                     text += " \(introduced)+"
-                    description = "\(availablePhrase) on \($0.name) \(introduced)"
-                    if $0.isBeta {
-                        description += " as beta"
-                    } else {
-                        description += " and later"
-                    }
+                    let descriptionSuffix = $0.isBeta ? "as beta" : "and later"
+                    description = "\(availablePhrase) on \($0.name) \(introduced) \(descriptionSuffix)"
                 }
             } else {
                 description = "\(availablePhrase) on \($0.name)"
             }
             
-            let status: Badge? = if $0.isUnconditionallyDeprecated || $0.deprecated != nil {
-                .deprecated
-            } else if $0.isBeta {
-                .beta
-            } else {
-                nil
-            }
             let attributes: [HTMLNode.Attribute] = [
                 .init(name: "aria-label", value: "\(text), \(description)"),
                 .title(description),
             ]
             
-            let contents: [HTMLNode]
-            
-            // The rich output emits the available status as an styled inline element
-            // The concise output emits the available status as part of the text without style
-            if goal == .richness {
-                contents = [.text(text)] + (status.map { [badge($0)] } ?? [])
-            } else {
-                contents = [.text(text + (status.map { " (\($0.rawValue))" } ?? ""))]
-            }
-
+            let status = Status(isDeprecated: $0.isUnconditionallyDeprecated || $0.deprecated != nil, isBeta: $0.isBeta)
             return li(
                 attributes: goal == .richness ? attributes : [],
-                contents: contents
+                contents: makeTextElement(text: text, statusSuffix: status)
             )
         }
         
         return ul(attributes: [.id("availability")], contents: items)
     }
 
-    /// An availability state that the renderer can display as a badge.
-    enum Badge: String {
-        case beta = "Beta"
-        case deprecated = "Deprecated"
-    }
-
-    /// Creates a small inline element that the style sheet displays as a status badge.
-    func badge(_ badge: Badge) -> HTMLNode {
-        switch badge {
-            case .beta:       span(attributes: [.class("beta-badge")],       contents: [.text(Badge.beta.rawValue)])
-            case .deprecated: span(attributes: [.class("deprecated-badge")], contents: [.text(Badge.deprecated.rawValue)])
+    /// The beta or deprecated state that can apply to the current page or to a linked page.
+    enum Status {
+        case deprecated
+        case beta
+        
+        package init?(isDeprecated: @autoclosure () -> Bool, isBeta: @autoclosure () -> Bool) {
+            if isDeprecated() {
+                self = .deprecated
+            } else if isBeta() {
+                self = .beta
+            } else {
+                return nil
+            }
+        }
+        
+        /// A "class" HTML attributes that CSS queries can use to style elements that in one way or another indicate either a "deprecated" status or a "beta" status.
+        package func badge(goal: RenderGoal) -> HTMLNode {
+            switch self {
+                case .deprecated: strong(attributes: goal == .richness ? [.class("deprecated")] : [], contents: [.text("Deprecated")])
+                case .beta:       strong(attributes: goal == .richness ? [.class("beta")]       : [], contents: [.text("Beta")])
+            }
         }
     }
 }

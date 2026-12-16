@@ -294,11 +294,12 @@ struct FileWritingHTMLContentConsumerTests {
           <h2>Topics</h2>
           <h3>Instance methods</h3>
           <ul>
-            <li class="deprecated-badge">
+            <li>
               <a href="somemethod(with:and:)/">
                 <code>func someMethod(with first: Int, and second: String) -> Bool</code>
               </a>
               <p>Some in-source description of this method.</p>
+              <strong>Deprecated</strong>
             </li>
           </ul>
           <h2>Relationships</h2>
@@ -346,17 +347,14 @@ struct FileWritingHTMLContentConsumerTests {
               <li>
                 <a href="../">SomeClass</a>
               </li>
-              <li class="deprecated-badge">
-                someMethod(with:and:)
+              <li>
+                someMethod(with:and:) <strong>Deprecated</strong>
               </li>
             </ul>
             <hgroup>
               <p>Instance Method</p>
               <h1>
-                someMethod(with:and:)
-                <small class="deprecated-tag">
-                  Deprecated
-                </small>
+                someMethod(with:and:) <strong>Deprecated</strong>
               </h1>
             </hgroup>
             <p>Some in-source description of this method.</p>

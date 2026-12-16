@@ -342,16 +342,14 @@ section:first-of-type > hgroup > p {
   }
 }
 
-h1 > .deprecated-tag,
-h1 > .beta-tag {
+h1 > :is(.deprecated, .beta) {
+  font-weight: 400;
   font-size: 24px;
   line-height: 28px;
   padding-inline-start: 10px;
-}
-h1 > .deprecated-tag {
   color: var(--color-badge-deprecated);
 }
-h1 > .beta-tag {
+h1 > .beta {
   color: var(--color-badge-beta);
 }
 
@@ -419,19 +417,11 @@ h1 > .beta-tag {
   }
 }
 
-/* Status badges.
-A "beta-badge" or "deprecated-badge" class has two forms:
-- On a <span> that contains the badge text (used by the availability list).
-- On an <li> where the badge is generated after the item's content (used by Topics, See Also and breadcrumbs).
-The navigator also has the badge's class on the module's title, and draws an item's badge on its row (see #navigator).
-A deprecated item also gets a strikethrough of the name. */
-span.deprecated-badge,
-span.beta-badge,
-li.deprecated-badge::after,
-li.beta-badge::after,
-#navigator .technology-title:is(.beta-badge, .deprecated-badge)::after,
-#navigator li:is(.beta-badge, .deprecated-badge) > details > summary::after {
-  --badge-color: var(--color-badge-deprecated);
+/* Status badges for Topics, See Also, availability, and breadcrumbs.
+The navigator also has the badge's class on the module's title, and draws an item's badge on its row (see #navigator). */
+li strong:is(.deprecated, .beta),
+#navigator > a > .beta {
+  --badge-color: var(--color-badge-beta);
 
   display: inline-block;
   margin-block: auto;
@@ -440,26 +430,15 @@ li.beta-badge::after,
   border-radius: 1px;
 
   font-size: 12px;
+  font-weight: 400;
   line-height: 16px;
   white-space: nowrap;
   vertical-align: 1px;   /* center the badge on the 14px text of breadcrumbs and availability items */
   color: rgb(255, 255, 255);
   background-color: var(--badge-color);
 }
-span.beta-badge,
-li.beta-badge::after {
-  --badge-color: var(--color-badge-beta);
-}
-li.beta-badge::after {
-  content: "Beta";
-}
-li.deprecated-badge::after {
-  content: "Deprecated";
-}
-/* Strike through the name (the code link) of a deprecated item. */
-.deprecated-badge > a > code {
-  text-decoration: line-through;
-  text-decoration-color: var(--color-figure-blue);
+li strong.deprecated {
+  --badge-color: var(--color-badge-deprecated);
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -773,9 +752,16 @@ dl {
   &> p {
     margin-top: 15px;
   }
+  /* Strike through the name (the code link) of a deprecated item. */
+  li:has(>.deprecated) > a, li:has(>.deprecated) > a:hover {
+    text-decoration: line-through;
+    text-decoration-color: var(--color-figure-blue);
+  }
+  li>:is(.deprecated, .beta) {
+      margin-left: 1rem;
+  }
   /* Item with a summary: badge on its own line, aligned with the summary */
-  li.deprecated-badge:has(> p)::after,
-  li.beta-badge:has(> p)::after {
+  li > p + :is(.deprecated, .beta) {
     display: block;
     width: fit-content;
     margin-inline-start: 2.294rem; /* it's defined like this in DocC Render */
@@ -1208,27 +1194,6 @@ body > header {
     }
   }
   
-  /*
-   The module's title, or an item's list item, has a "beta-badge" or "deprecated-badge" class, like the page's other status badges.
-   The row draws the badge: the module's title, an item's list item, or for an item with children, its `<summary>`,
-   so that the badge stays next to the title instead of after the item's children.
-   */
-  li:is(.beta-badge, .deprecated-badge):has(> details)::after {
-    content: none;
-  }
-  
-  .technology-title.beta-badge::after,
-  li.beta-badge > details > summary::after {
-    --badge-color: var(--color-badge-beta);
-    
-    content: "Beta";
-  }
-  
-  .technology-title.deprecated-badge::after,
-  li.deprecated-badge > details > summary::after {
-    content: "Deprecated";
-  }
-  
   li, h3 {
     margin: 0;
   }
@@ -1252,7 +1217,8 @@ body > header {
     }
     
     /* A row with a badge displays it after the title, which shortens with an ellipsis. */
-    li:is(.beta-badge, .deprecated-badge):has(> a), li:is(.beta-badge, .deprecated-badge) > details > summary {
+    li:has(.beta, .deprecated):has(>a),
+    li:has(.beta, .deprecated) > details > summary {
       display: flex;
     }
     
@@ -1593,9 +1559,16 @@ figcaption {
     activePath.push(...items);
   }
   
-  // The style sheet displays a "Deprecated" or "Beta" badge after the title of the module or an item with that class.
-  // If the item's parent or the module is beta, the item doesn't display its own "Beta" badge.
-  const badgeClass = (item, isInBetaItem) => item.deprecated ? "deprecated-badge" : item.beta && !isInBetaItem ? "beta-badge" : null;
+  function makeBadge(item, isInBetaItem) {
+    const text = item.deprecated ? "Deprecated" : item.beta && !isInBetaItem ? "Beta" : null;
+    if (!text) {
+      return null;
+    }
+    const strong = document.createElement("strong");
+    strong.textContent = text;
+    strong.className = text.toLowerCase();
+    return strong;
+  }
   
   // Each item is a list item with a link to its page, or with a heading for a group of pages.
   // An item with children holds a `<details>` element whose `<summary>` holds the link, and the script creates the item's children the first time it opens, so that large hierarchies stay fast.
@@ -1613,17 +1586,21 @@ figcaption {
     }
     
     const row = document.createElement("li");
-    const badge = badgeClass(item, isInBetaItem);
-    if (badge) {
-      row.classList.add(badge);
-    }
+    const badge = makeBadge(item, isInBetaItem);
+      
     if (isGroupMarker || !item.children?.length) {
       row.append(title);
+      if (badge) {
+        row.append(badge);
+      }
       return row;
     }
     
     const summary = document.createElement("summary");
     summary.append(title);
+    if (badge) {
+      summary.append(badge);
+    }
     const details = document.createElement("details");
     details.append(summary);
     const appendChildren = () => details.append(makeList(item.children, depth + 1, isInBetaItem || item.beta));
@@ -1651,9 +1628,8 @@ figcaption {
   technologyTitle.href = hrefForPath(technologyPath);
   technologyTitle.innerHTML = `<h2></h2>`;
   technologyTitle.firstChild.textContent = rootModule.title;
-  const moduleBadge = badgeClass(rootModule, false);
-  if (moduleBadge) {
-    technologyTitle.classList.add(moduleBadge);
+  if (rootModule.beta) {
+    technologyTitle.append(makeBadge({ beta: true }, false));
   }
   if (technologyPath === currentPath) {
     technologyTitle.setAttribute("aria-current", "page");

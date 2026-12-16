@@ -1151,28 +1151,35 @@ struct HTMLRenderingTests {
                 <li>
                   <a href="../">ModuleName</a>
                 </li>
-                <li class="deprecated-badge">
-                  Something
+                <li>
+                  Something 
+                  <strong class="deprecated">
+                    Deprecated
+                  </strong>
                 </li>
               </ul>
             </nav>
             <hgroup>
               <p>Class</p>
               <h1>
-                Something
-                <small class="deprecated-tag">
+                Something 
+                <strong class="deprecated">
                   Deprecated
-                </small>
+                </strong>
               </h1>
             </hgroup>
             <ul id="availability">
               <li aria-label="macOS, Unconditionally deprecated on macOS" title="Unconditionally deprecated on macOS">
-                macOS
-                <span class="deprecated-badge">Deprecated</span>
+                macOS 
+                <strong class="deprecated">
+                  Deprecated
+                </strong>
               </li>
               <li aria-label="tvOS 1.2.3–3.4.5, Introduced in tvOS 1.2.3 and deprecated in tvOS 3.4.5" title="Introduced in tvOS 1.2.3 and deprecated in tvOS 3.4.5">
-                tvOS 1.2.3–3.4.5
-                <span class="deprecated-badge">Deprecated</span>
+                tvOS 1.2.3–3.4.5 
+                <strong class="deprecated">
+                  Deprecated
+                </strong>
               </li>
             </ul>
             <pre id="declaration"><code><span class="keyword">class</span> Something</code></pre>
@@ -1185,7 +1192,7 @@ struct HTMLRenderingTests {
               <a href="#Instance-properties">Instance properties</a>
             </h3>
             <ul>
-              <li class="beta-badge">
+              <li>
                 <a href="somethingbeta/">
                   <code>
                     var <b>
@@ -1193,8 +1200,11 @@ struct HTMLRenderingTests {
                     </b>
                   </code>
                 </a>
+                <strong class="beta">
+                  Beta
+                </strong>
               </li>
-              <li class="deprecated-badge">
+              <li>
                 <a href="somethingdeprecated/">
                   <code>
                     var <b>
@@ -1202,6 +1212,9 @@ struct HTMLRenderingTests {
                     </b>
                   </code>
                 </a>
+                <strong class="deprecated">
+                  Deprecated
+                </strong>
               </li>
             </ul>
           </section>

@@ -93,8 +93,11 @@ struct MarkdownRenderer_PageElementsTests {
                     <span class="occ-only">TLASomething</span>
                   </a>
                 </li>
-                <li class="deprecated-badge">
-                  ThisPage
+                <li>
+                  ThisPage 
+                  <strong class="deprecated">
+                    Deprecated
+                  </strong>
                 </li>
               </ul>
             </nav>
@@ -108,8 +111,8 @@ struct MarkdownRenderer_PageElementsTests {
               <li>
                 <a href="../">Something</a>
               </li>
-              <li class="deprecated-badge">
-                ThisPage
+              <li>
+                ThisPage <strong>Deprecated</strong>
               </li>
             </ul>
             """)
@@ -130,8 +133,11 @@ struct MarkdownRenderer_PageElementsTests {
                     <span class="occ-only">TLASomething</span>
                   </a>
                 </li>
-                <li class="beta-badge">
-                  ThisPage
+                <li>
+                  ThisPage 
+                  <strong class="beta">
+                    Beta
+                  </strong>
                 </li>
               </ul>
             </nav>
@@ -145,8 +151,8 @@ struct MarkdownRenderer_PageElementsTests {
               <li>
                 <a href="../">Something</a>
               </li>
-              <li class="beta-badge">
-                ThisPage
+              <li>
+                ThisPage <strong>Beta</strong>
               </li>
             </ul>
             """)
@@ -167,34 +173,50 @@ struct MarkdownRenderer_PageElementsTests {
             availability.assertMatches(prettyFormatted: true, expected: """
             <ul id="availability">
               <li aria-label="First 1.2–3.4, Introduced in First 1.2 and deprecated in First 3.4" title="Introduced in First 1.2 and deprecated in First 3.4">
-                First 1.2–3.4
-                <span class="deprecated-badge">Deprecated</span>
+                First 1.2–3.4 
+                <strong class="deprecated">
+                  Deprecated
+                </strong>
               </li>
               <li aria-label="Second 1.2.3+, Available on Second 1.2.3 and later" title="Available on Second 1.2.3 and later">
                 Second 1.2.3+
               </li>
               <li aria-label="Third 4.5+, Available on Third 4.5 as beta" title="Available on Third 4.5 as beta">
-                Third 4.5+
-                <span class="beta-badge">Beta</span>
+                Third 4.5+ 
+                <strong class="beta">
+                  Beta
+                </strong>
               </li>
               <li aria-label="Fourth 5.6+, Unconditionally deprecated on Fourth 5.6 and later" title="Unconditionally deprecated on Fourth 5.6 and later">
-                Fourth 5.6+
-                <span class="deprecated-badge">Deprecated</span>
+                Fourth 5.6+ 
+                <strong class="deprecated">
+                  Deprecated
+                </strong>
               </li>
               <li aria-label="Fifth, Unconditionally deprecated on Fifth" title="Unconditionally deprecated on Fifth">
-                Fifth
-                <span class="deprecated-badge">Deprecated</span>
+                Fifth 
+                <strong class="deprecated">
+                  Deprecated
+                </strong>
               </li>
             </ul>
             """)
         case .conciseness:
             availability.assertMatches(prettyFormatted: true, expected: """
             <ul id="availability">
-              <li>First 1.2–3.4 (Deprecated)</li>
+              <li>
+                First 1.2–3.4 <strong>Deprecated</strong>
+              </li>
               <li>Second 1.2.3+</li>
-              <li>Third 4.5+ (Beta)</li>
-              <li>Fourth 5.6+ (Deprecated)</li>
-              <li>Fifth (Deprecated)</li>
+              <li>
+                Third 4.5+ <strong>Beta</strong>
+              </li>
+              <li>
+                Fourth 5.6+ <strong>Deprecated</strong>
+              </li>
+              <li>
+                Fifth <strong>Deprecated</strong>
+              </li>
             </ul>
             """)
         }
@@ -245,25 +267,37 @@ struct MarkdownRenderer_PageElementsTests {
             availability.assertMatches(prettyFormatted: true, expected: """
             <ul id="availability">
               <li aria-label="First 1.2–3.4, Introduced in First 1.2 and deprecated in First 3.4" title="Introduced in First 1.2 and deprecated in First 3.4">
-                First 1.2–3.4
-                <span class="deprecated-badge">Deprecated</span>
+                First 1.2–3.4 
+                <strong class="deprecated">
+                  Deprecated
+                </strong>
               </li>
               <li aria-label="Second 4.5+, Unconditionally deprecated on Second 4.5 as beta" title="Unconditionally deprecated on Second 4.5 as beta">
-                Second 4.5+
-                <span class="deprecated-badge">Deprecated</span>
+                Second 4.5+ 
+                <strong class="deprecated">
+                  Deprecated
+                </strong>
               </li>
               <li aria-label="Third 5.6+, Available on Third 5.6 as beta" title="Available on Third 5.6 as beta">
-                Third 5.6+
-                <span class="beta-badge">Beta</span>
+                Third 5.6+ 
+                <strong class="beta">
+                  Beta
+                </strong>
               </li>
             </ul>
             """)
         case .conciseness:
             availability.assertMatches(prettyFormatted: true, expected: """
             <ul id="availability">
-              <li>First 1.2–3.4 (Deprecated)</li>
-              <li>Second 4.5+ (Deprecated)</li>
-              <li>Third 5.6+ (Beta)</li>
+              <li>
+                First 1.2–3.4 <strong>Deprecated</strong>
+              </li>
+              <li>
+                Second 4.5+ <strong>Deprecated</strong>
+              </li>
+              <li>
+                Third 5.6+ <strong>Beta</strong>
+              </li>
             </ul>
             """)
         }
@@ -325,27 +359,36 @@ struct MarkdownRenderer_PageElementsTests {
                   </h3>
                   <p>Some group content</p>
                   <ul>
-                    <li class="deprecated-badge">
+                    <li>
                       <a href="../../deprecated/">
                         <code>
                           <b>Deprecated</b>
                         </code>
                       </a>
+                      <strong class="deprecated">
+                        Deprecated
+                      </strong>
                     </li>
-                    <li class="beta-badge">
+                    <li>
                       <a href="../../beta/">
                         <code>
                           <b>Beta</b>
                         </code>
                       </a>
+                      <strong class="beta">
+                        Beta
+                      </strong>
                     </li>
-                    <li class="deprecated-badge">
+                    <li>
                       <a href="../../both/">
                         <code>
                           <b>Both</b>
                         </code>
                       </a>
                       <p>When a symbol is both deprecated and in beta the deprecation takes precedence</p>
+                      <strong class="deprecated">
+                        Deprecated
+                      </strong>
                     </li>
                     <li>
                       <a href="../../neither/">
@@ -364,21 +407,24 @@ struct MarkdownRenderer_PageElementsTests {
                 <h3>Group name</h3>
                 <p>Some group content</p>
                 <ul>
-                  <li class="deprecated-badge">
+                  <li>
                     <a href="../../deprecated/">
                       <code>Deprecated</code>
                     </a>
+                    <strong>Deprecated</strong>
                   </li>
-                  <li class="beta-badge">
+                  <li>
                     <a href="../../beta/">
                       <code>Beta</code>
                     </a>
+                    <strong>Beta</strong>
                   </li>
-                  <li class="deprecated-badge">
+                  <li>
                     <a href="../../both/">
                       <code>Both</code>
                     </a>
                     <p>When a symbol is both deprecated and in beta the deprecation takes precedence</p>
+                    <strong>Deprecated</strong>
                   </li>
                   <li>
                     <a href="../../neither/">
