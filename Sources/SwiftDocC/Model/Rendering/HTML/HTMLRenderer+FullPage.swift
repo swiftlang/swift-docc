@@ -67,7 +67,7 @@ package extension HTMLRenderer {
                     )
                 }
                 if !pageInfo.codeBlockLanguages.isEmpty {
-                    script(attributes: [.src("\(pathPrefixToArchiveRoot)\(StaticResources.highlightScript.filename)"), .type("module")], contents: [])
+                    script(attributes: [.src("\(pathPrefixToArchiveRoot)\(StaticResources.highlightScript.filename)"), .type("module"), .async], contents: [])
                 }
             }
             
