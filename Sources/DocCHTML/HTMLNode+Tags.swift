@@ -832,6 +832,22 @@ func `var`(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLN
 /// The `<wbr>` element represents a line break opportunity.
 package let wbr = HTMLNode._voidElement(.wbr)
 
+// MARK: Edits
+
+/// Creates a new `<del>` element with the given attributes and contents.
+///
+/// The `<del>` element semantically represents a removal from the document
+func del(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
+    ._element(.del, attributes: attributes, contents: contents)
+}
+
+/// Creates a new `<ins>` element with the given attributes and contents.
+///
+/// The `<ins>` element semantically represents an addition to the document
+func ins(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]) -> HTMLNode {
+    ._element(.ins, attributes: attributes, contents: contents)
+}
+
 // MARK: - Embedded
 
 /// Creates a new `<area>` element with the given attributes and contents.
@@ -1319,7 +1335,7 @@ func selectedContent(attributes: [HTMLNode.Attribute] = [], contents: [HTMLNode]
 ///   - attributes: The list of attributes for the new element.
 ///   - text: The textual contents for the new element.
 /// - Returns: A new `<textarea>` element.
-func textarea(attributes: [HTMLNode.Attribute] = [], text: String) -> HTMLNode {
+func textArea(attributes: [HTMLNode.Attribute] = [], text: String) -> HTMLNode {
     ._element(.textarea, attributes: attributes, contents: [.text(text)])
 }
 
