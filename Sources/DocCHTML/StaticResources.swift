@@ -1628,9 +1628,8 @@ figcaption {
   technologyTitle.href = hrefForPath(technologyPath);
   technologyTitle.innerHTML = `<h2></h2>`;
   technologyTitle.firstChild.textContent = rootModule.title;
-  const moduleBadge = makeBadge(rootModule, false);
-  if (moduleBadge) {
-    technologyTitle.append(moduleBadge);
+  if (rootModule.beta) {
+    technologyTitle.append(makeBadge({ beta: true }, false));
   }
   if (technologyPath === currentPath) {
     technologyTitle.setAttribute("aria-current", "page");
