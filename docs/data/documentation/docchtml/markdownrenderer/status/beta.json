@@ -1,59 +1,32 @@
 {
-  "abstract" : [
-    {
-      "text" : "Inherited from ",
-      "type" : "text"
-    },
-    {
-      "code" : "RawRepresentable.init(rawValue:)",
-      "type" : "codeVoice"
-    },
-    {
-      "text" : ".",
-      "type" : "text"
-    }
-  ],
   "hierarchy" : {
     "paths" : [
       [
         "doc:\/\/DocCHTML\/documentation\/DocCHTML",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer",
-        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Badge"
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Status"
       ]
     ]
   },
   "identifier" : {
     "interfaceLanguage" : "swift",
-    "url" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Badge\/init(rawValue:)"
+    "url" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Status\/beta"
   },
   "kind" : "symbol",
   "metadata" : {
-    "externalID" : "s:8DocCHTML16MarkdownRendererV5BadgeO8rawValueAEyxq__GSgSS_tcfc",
+    "externalID" : "s:8DocCHTML16MarkdownRendererV6StatusO4betayAEyxq__GAGmAA12LinkProviderRzAA25RenderableDirectiveParserR_r0_lF",
     "fragments" : [
       {
+        "kind" : "keyword",
+        "text" : "case"
+      },
+      {
+        "kind" : "text",
+        "text" : " "
+      },
+      {
         "kind" : "identifier",
-        "text" : "init"
-      },
-      {
-        "kind" : "text",
-        "text" : "?("
-      },
-      {
-        "kind" : "externalParam",
-        "text" : "rawValue"
-      },
-      {
-        "kind" : "text",
-        "text" : ": "
-      },
-      {
-        "kind" : "typeIdentifier",
-        "preciseIdentifier" : "s:SS",
-        "text" : "String"
-      },
-      {
-        "kind" : "text",
-        "text" : ")"
+        "text" : "beta"
       }
     ],
     "modules" : [
@@ -61,10 +34,14 @@
         "name" : "DocCHTML"
       }
     ],
+    "remoteSource" : {
+      "fileName" : "MarkdownRenderer+Availability.swift",
+      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/DocCHTML\/MarkdownRenderer+Availability.swift#L81"
+    },
     "role" : "symbol",
-    "roleHeading" : "Initializer",
-    "symbolKind" : "init",
-    "title" : "init(rawValue:)"
+    "roleHeading" : "Case",
+    "symbolKind" : "case",
+    "title" : "MarkdownRenderer.Status.beta"
   },
   "primaryContentSections" : [
     {
@@ -79,28 +56,15 @@
           "tokens" : [
             {
               "kind" : "keyword",
-              "text" : "init"
+              "text" : "case"
             },
             {
               "kind" : "text",
-              "text" : "?("
+              "text" : " "
             },
             {
-              "kind" : "externalParam",
-              "text" : "rawValue"
-            },
-            {
-              "kind" : "text",
-              "text" : ": "
-            },
-            {
-              "kind" : "typeIdentifier",
-              "preciseIdentifier" : "s:SS",
-              "text" : "String"
-            },
-            {
-              "kind" : "text",
-              "text" : ")"
+              "kind" : "identifier",
+              "text" : "beta"
             }
           ]
         }
@@ -119,7 +83,7 @@
   "variants" : [
     {
       "paths" : [
-        "\/documentation\/docchtml\/markdownrenderer\/badge\/init(rawvalue:)"
+        "\/documentation\/docchtml\/markdownrenderer\/status\/beta"
       ],
       "traits" : [
         {
@@ -175,10 +139,10 @@
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/markdownrenderer"
 },
-"doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/Badge": {
+"doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/Status": {
   "abstract" : [
     {
-      "text" : "An availability state that the renderer can display as a badge.",
+      "text" : "The beta or deprecated state that can apply to the current page or to a linked page.",
       "type" : "text"
     }
   ],
@@ -241,59 +205,46 @@
     },
     {
       "kind" : "identifier",
-      "text" : "Badge"
+      "text" : "Status"
     }
   ],
-  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Badge",
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Status",
   "kind" : "symbol",
   "navigatorTitle" : [
     {
       "kind" : "identifier",
-      "text" : "Badge"
+      "text" : "Status"
     }
   ],
   "role" : "symbol",
-  "title" : "MarkdownRenderer.Badge",
+  "title" : "MarkdownRenderer.Status",
   "type" : "topic",
-  "url" : "\/documentation\/docchtml\/markdownrenderer\/badge"
+  "url" : "\/documentation\/docchtml\/markdownrenderer\/status"
 },
-"doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/Badge/init(rawValue:)": {
+"doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/Status/beta": {
   "abstract" : [
 
   ],
   "fragments" : [
     {
+      "kind" : "keyword",
+      "text" : "case"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
       "kind" : "identifier",
-      "text" : "init"
-    },
-    {
-      "kind" : "text",
-      "text" : "?("
-    },
-    {
-      "kind" : "externalParam",
-      "text" : "rawValue"
-    },
-    {
-      "kind" : "text",
-      "text" : ": "
-    },
-    {
-      "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:SS",
-      "text" : "String"
-    },
-    {
-      "kind" : "text",
-      "text" : ")"
+      "text" : "beta"
     }
   ],
-  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Badge\/init(rawValue:)",
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Status\/beta",
   "kind" : "symbol",
   "role" : "symbol",
-  "title" : "init(rawValue:)",
+  "title" : "MarkdownRenderer.Status.beta",
   "type" : "topic",
-  "url" : "\/documentation\/docchtml\/markdownrenderer\/badge\/init(rawvalue:)"
+  "url" : "\/documentation\/docchtml\/markdownrenderer\/status\/beta"
 }
 }
 }

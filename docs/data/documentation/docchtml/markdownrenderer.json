@@ -203,17 +203,17 @@
       "generated" : true,
       "identifiers" : [
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/availability(_:moduleNames:)",
-        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/badge(_:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/breadcrumbs(references:currentPageNames:isDeprecated:isBeta:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/declaration(_:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/discussion(_:fallbackSectionName:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/groupedListSection(named:groups:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/groupedSection(named:groups:)",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/makeTextElement(text:statusSuffix:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/parameters(_:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/path(to:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/returns(_:)",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/visit(_:into:)",
-        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/wordBreak(symbolName:)"
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/wordBreak(symbolName:status:)"
       ],
       "title" : "Instance methods"
     },
@@ -229,7 +229,7 @@
       "anchor" : "Enumerations",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Badge"
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Status"
       ],
       "title" : "Enumerations"
     }
@@ -408,88 +408,6 @@
   "title" : "MarkdownRenderer.AvailabilityInfo",
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/markdownrenderer\/availabilityinfo"
-},
-"doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/Badge": {
-  "abstract" : [
-    {
-      "text" : "An availability state that the renderer can display as a badge.",
-      "type" : "text"
-    }
-  ],
-  "conformance" : {
-    "availabilityPrefix" : [
-      {
-        "text" : "Available when",
-        "type" : "text"
-      }
-    ],
-    "conformancePrefix" : [
-      {
-        "text" : "Conforms when",
-        "type" : "text"
-      }
-    ],
-    "constraints" : [
-      {
-        "code" : "Provider",
-        "type" : "codeVoice"
-      },
-      {
-        "text" : " conforms to ",
-        "type" : "text"
-      },
-      {
-        "code" : "LinkProvider",
-        "type" : "codeVoice"
-      },
-      {
-        "text" : " and ",
-        "type" : "text"
-      },
-      {
-        "code" : "Parser",
-        "type" : "codeVoice"
-      },
-      {
-        "text" : " conforms to ",
-        "type" : "text"
-      },
-      {
-        "code" : "RenderableDirectiveParser",
-        "type" : "codeVoice"
-      },
-      {
-        "text" : ".",
-        "type" : "text"
-      }
-    ]
-  },
-  "fragments" : [
-    {
-      "kind" : "keyword",
-      "text" : "enum"
-    },
-    {
-      "kind" : "text",
-      "text" : " "
-    },
-    {
-      "kind" : "identifier",
-      "text" : "Badge"
-    }
-  ],
-  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Badge",
-  "kind" : "symbol",
-  "navigatorTitle" : [
-    {
-      "kind" : "identifier",
-      "text" : "Badge"
-    }
-  ],
-  "role" : "symbol",
-  "title" : "MarkdownRenderer.Badge",
-  "type" : "topic",
-  "url" : "\/documentation\/docchtml\/markdownrenderer\/badge"
 },
 "doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/DeclarationFragment": {
   "abstract" : [
@@ -734,6 +652,88 @@
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/markdownrenderer\/parameterinfo"
 },
+"doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/Status": {
+  "abstract" : [
+    {
+      "text" : "The beta or deprecated state that can apply to the current page or to a linked page.",
+      "type" : "text"
+    }
+  ],
+  "conformance" : {
+    "availabilityPrefix" : [
+      {
+        "text" : "Available when",
+        "type" : "text"
+      }
+    ],
+    "conformancePrefix" : [
+      {
+        "text" : "Conforms when",
+        "type" : "text"
+      }
+    ],
+    "constraints" : [
+      {
+        "code" : "Provider",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : " conforms to ",
+        "type" : "text"
+      },
+      {
+        "code" : "LinkProvider",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : " and ",
+        "type" : "text"
+      },
+      {
+        "code" : "Parser",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : " conforms to ",
+        "type" : "text"
+      },
+      {
+        "code" : "RenderableDirectiveParser",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ".",
+        "type" : "text"
+      }
+    ]
+  },
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "enum"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "Status"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Status",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "Status"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownRenderer.Status",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/markdownrenderer\/status"
+},
 "doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/TaskGroupInfo": {
   "abstract" : [
     {
@@ -926,100 +926,6 @@
   "title" : "availability(_:moduleNames:)",
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/markdownrenderer\/availability(_:modulenames:)"
-},
-"doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/badge(_:)": {
-  "abstract" : [
-    {
-      "text" : "Creates a small inline element that the style sheet displays as a status badge.",
-      "type" : "text"
-    }
-  ],
-  "conformance" : {
-    "availabilityPrefix" : [
-      {
-        "text" : "Available when",
-        "type" : "text"
-      }
-    ],
-    "conformancePrefix" : [
-      {
-        "text" : "Conforms when",
-        "type" : "text"
-      }
-    ],
-    "constraints" : [
-      {
-        "code" : "Provider",
-        "type" : "codeVoice"
-      },
-      {
-        "text" : " conforms to ",
-        "type" : "text"
-      },
-      {
-        "code" : "LinkProvider",
-        "type" : "codeVoice"
-      },
-      {
-        "text" : " and ",
-        "type" : "text"
-      },
-      {
-        "code" : "Parser",
-        "type" : "codeVoice"
-      },
-      {
-        "text" : " conforms to ",
-        "type" : "text"
-      },
-      {
-        "code" : "RenderableDirectiveParser",
-        "type" : "codeVoice"
-      },
-      {
-        "text" : ".",
-        "type" : "text"
-      }
-    ]
-  },
-  "fragments" : [
-    {
-      "kind" : "keyword",
-      "text" : "func"
-    },
-    {
-      "kind" : "text",
-      "text" : " "
-    },
-    {
-      "kind" : "identifier",
-      "text" : "badge"
-    },
-    {
-      "kind" : "text",
-      "text" : "("
-    },
-    {
-      "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:8DocCHTML16MarkdownRendererV5BadgeO",
-      "text" : "Badge"
-    },
-    {
-      "kind" : "text",
-      "text" : ") -> "
-    },
-    {
-      "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
-      "text" : "HTMLNode"
-    }
-  ],
-  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/badge(_:)",
-  "kind" : "symbol",
-  "role" : "symbol",
-  "title" : "badge(_:)",
-  "type" : "topic",
-  "url" : "\/documentation\/docchtml\/markdownrenderer\/badge(_:)"
 },
 "doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/breadcrumbs(references:currentPageNames:isDeprecated:isBeta:)": {
   "abstract" : [
@@ -1837,6 +1743,137 @@
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/markdownrenderer\/init(path:goal:linkprovider:renderabledirectiveparser:defaultcodelistinglanguage:)"
 },
+"doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/makeTextElement(text:statusSuffix:)": {
+  "abstract" : [
+    {
+      "text" : "Creates a ",
+      "type" : "text"
+    },
+    {
+      "code" : ".text",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : " HTML node followed by an optional status badge.",
+      "type" : "text"
+    }
+  ],
+  "conformance" : {
+    "availabilityPrefix" : [
+      {
+        "text" : "Available when",
+        "type" : "text"
+      }
+    ],
+    "conformancePrefix" : [
+      {
+        "text" : "Conforms when",
+        "type" : "text"
+      }
+    ],
+    "constraints" : [
+      {
+        "code" : "Provider",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : " conforms to ",
+        "type" : "text"
+      },
+      {
+        "code" : "LinkProvider",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : " and ",
+        "type" : "text"
+      },
+      {
+        "code" : "Parser",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : " conforms to ",
+        "type" : "text"
+      },
+      {
+        "code" : "RenderableDirectiveParser",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ".",
+        "type" : "text"
+      }
+    ]
+  },
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "makeTextElement"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "text"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:SS",
+      "text" : "String"
+    },
+    {
+      "kind" : "text",
+      "text" : ", "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "statusSuffix"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML16MarkdownRendererV6StatusO",
+      "text" : "Status"
+    },
+    {
+      "kind" : "text",
+      "text" : "?) -> ["
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    },
+    {
+      "kind" : "text",
+      "text" : "]"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/makeTextElement(text:statusSuffix:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "makeTextElement(text:statusSuffix:)",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/markdownrenderer\/maketextelement(text:statussuffix:)"
+},
 "doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/parameters(_:)": {
   "abstract" : [
     {
@@ -2181,9 +2218,20 @@
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/markdownrenderer\/visit(_:into:)"
 },
-"doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/wordBreak(symbolName:)": {
+"doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/wordBreak(symbolName:status:)": {
   "abstract" : [
-
+    {
+      "text" : "Inserts ",
+      "type" : "text"
+    },
+    {
+      "code" : "<wbr>",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : " elements into a symbol name so that it can wrap better on the rendered page; optionally adding a status badge at the end.",
+      "type" : "text"
+    }
   ],
   "fragments" : [
     {
@@ -2217,7 +2265,24 @@
     },
     {
       "kind" : "text",
-      "text" : ") -> ["
+      "text" : ", "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "status"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML16MarkdownRendererV6StatusO",
+      "text" : "Status"
+    },
+    {
+      "kind" : "text",
+      "text" : "?) -> ["
     },
     {
       "kind" : "typeIdentifier",
@@ -2229,12 +2294,12 @@
       "text" : "]"
     }
   ],
-  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/wordBreak(symbolName:)",
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/wordBreak(symbolName:status:)",
   "kind" : "symbol",
   "role" : "symbol",
-  "title" : "wordBreak(symbolName:)",
+  "title" : "wordBreak(symbolName:status:)",
   "type" : "topic",
-  "url" : "\/documentation\/docchtml\/markdownrenderer\/wordbreak(symbolname:)"
+  "url" : "\/documentation\/docchtml\/markdownrenderer\/wordbreak(symbolname:status:)"
 },
 "doc://DocCHTML/documentation/DocCHTML/RenderableDirectiveParser": {
   "abstract" : [

@@ -5083,11 +5083,6 @@
                     "type" : "method"
                   },
                   {
-                    "path" : "\/documentation\/docchtml\/markdownrenderer\/badge(_:)",
-                    "title" : "func badge(Badge) -> HTMLNode",
-                    "type" : "method"
-                  },
-                  {
                     "path" : "\/documentation\/docchtml\/markdownrenderer\/breadcrumbs(references:currentpagenames:isdeprecated:isbeta:)",
                     "title" : "func breadcrumbs(references: [String], currentPageNames: LinkedElement.Names, isDeprecated: Bool, isBeta: Bool) -> HTMLNode",
                     "type" : "method"
@@ -5113,6 +5108,11 @@
                     "type" : "method"
                   },
                   {
+                    "path" : "\/documentation\/docchtml\/markdownrenderer\/maketextelement(text:statussuffix:)",
+                    "title" : "func makeTextElement(text: String, statusSuffix: Status?) -> [HTMLNode]",
+                    "type" : "method"
+                  },
+                  {
                     "path" : "\/documentation\/docchtml\/markdownrenderer\/parameters(_:)",
                     "title" : "func parameters([SourceLanguage : [ParameterInfo]]) -> [HTMLNode]",
                     "type" : "method"
@@ -5133,8 +5133,8 @@
                     "type" : "method"
                   },
                   {
-                    "path" : "\/documentation\/docchtml\/markdownrenderer\/wordbreak(symbolname:)",
-                    "title" : "func wordBreak(symbolName: String) -> [HTMLNode]",
+                    "path" : "\/documentation\/docchtml\/markdownrenderer\/wordbreak(symbolname:status:)",
+                    "title" : "func wordBreak(symbolName: String, status: Status?) -> [HTMLNode]",
                     "type" : "method"
                   },
                   {
@@ -5157,12 +5157,12 @@
                         "type" : "groupMarker"
                       },
                       {
-                        "path" : "\/documentation\/docchtml\/markdownrenderer\/badge\/beta",
+                        "path" : "\/documentation\/docchtml\/markdownrenderer\/status\/beta",
                         "title" : "case beta",
                         "type" : "case"
                       },
                       {
-                        "path" : "\/documentation\/docchtml\/markdownrenderer\/badge\/deprecated",
+                        "path" : "\/documentation\/docchtml\/markdownrenderer\/status\/deprecated",
                         "title" : "case deprecated",
                         "type" : "case"
                       },
@@ -5171,13 +5171,22 @@
                         "type" : "groupMarker"
                       },
                       {
-                        "path" : "\/documentation\/docchtml\/markdownrenderer\/badge\/init(rawvalue:)",
-                        "title" : "init?(rawValue: String)",
+                        "path" : "\/documentation\/docchtml\/markdownrenderer\/status\/init(isdeprecated:isbeta:)",
+                        "title" : "init?(isDeprecated: @autoclosure () -> Bool, isBeta: @autoclosure () -> Bool)",
                         "type" : "init"
+                      },
+                      {
+                        "title" : "Instance methods",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/docchtml\/markdownrenderer\/status\/badge(goal:)",
+                        "title" : "func badge(goal: RenderGoal) -> HTMLNode",
+                        "type" : "method"
                       }
                     ],
-                    "path" : "\/documentation\/docchtml\/markdownrenderer\/badge",
-                    "title" : "MarkdownRenderer.Badge",
+                    "path" : "\/documentation\/docchtml\/markdownrenderer\/status",
+                    "title" : "MarkdownRenderer.Status",
                     "type" : "enum"
                   }
                 ],

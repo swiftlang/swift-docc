@@ -1,7 +1,15 @@
 {
   "abstract" : [
     {
-      "text" : "Creates a small inline element that the style sheet displays as a status badge.",
+      "text" : "Creates a ",
+      "type" : "text"
+    },
+    {
+      "code" : ".text",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : " HTML node followed by an optional status badge.",
       "type" : "text"
     }
   ],
@@ -15,7 +23,7 @@
   },
   "identifier" : {
     "interfaceLanguage" : "swift",
-    "url" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/badge(_:)"
+    "url" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/makeTextElement(text:statusSuffix:)"
   },
   "kind" : "symbol",
   "metadata" : {
@@ -68,7 +76,7 @@
       ]
     },
     "extendedModule" : "DocCHTML",
-    "externalID" : "s:8DocCHTML16MarkdownRendererV5badgeyAA8HTMLNodeVAC5BadgeOyxq__GF",
+    "externalID" : "s:8DocCHTML16MarkdownRendererV15makeTextElement4text12statusSuffixSayAA8HTMLNodeVGSS_AC6StatusOyxq__GSgtF",
     "fragments" : [
       {
         "kind" : "keyword",
@@ -80,25 +88,54 @@
       },
       {
         "kind" : "identifier",
-        "text" : "badge"
+        "text" : "makeTextElement"
       },
       {
         "kind" : "text",
         "text" : "("
       },
       {
-        "kind" : "typeIdentifier",
-        "preciseIdentifier" : "s:8DocCHTML16MarkdownRendererV5BadgeO",
-        "text" : "Badge"
+        "kind" : "externalParam",
+        "text" : "text"
       },
       {
         "kind" : "text",
-        "text" : ") -> "
+        "text" : ": "
+      },
+      {
+        "kind" : "typeIdentifier",
+        "preciseIdentifier" : "s:SS",
+        "text" : "String"
+      },
+      {
+        "kind" : "text",
+        "text" : ", "
+      },
+      {
+        "kind" : "externalParam",
+        "text" : "statusSuffix"
+      },
+      {
+        "kind" : "text",
+        "text" : ": "
+      },
+      {
+        "kind" : "typeIdentifier",
+        "preciseIdentifier" : "s:8DocCHTML16MarkdownRendererV6StatusO",
+        "text" : "Status"
+      },
+      {
+        "kind" : "text",
+        "text" : "?) -> ["
       },
       {
         "kind" : "typeIdentifier",
         "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
         "text" : "HTMLNode"
+      },
+      {
+        "kind" : "text",
+        "text" : "]"
       }
     ],
     "modules" : [
@@ -107,13 +144,13 @@
       }
     ],
     "remoteSource" : {
-      "fileName" : "MarkdownRenderer+Availability.swift",
-      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/DocCHTML\/MarkdownRenderer+Availability.swift#L105"
+      "fileName" : "MarkdownRenderer+Breadcrumbs.swift",
+      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/DocCHTML\/MarkdownRenderer+Breadcrumbs.swift#L64"
     },
     "role" : "symbol",
     "roleHeading" : "Instance Method",
     "symbolKind" : "method",
-    "title" : "badge(_:)"
+    "title" : "makeTextElement(text:statusSuffix:)"
   },
   "primaryContentSections" : [
     {
@@ -136,7 +173,7 @@
             },
             {
               "kind" : "identifier",
-              "text" : "badge"
+              "text" : "makeTextElement"
             },
             {
               "kind" : "text",
@@ -144,35 +181,48 @@
             },
             {
               "kind" : "externalParam",
-              "text" : "_"
-            },
-            {
-              "kind" : "text",
-              "text" : " "
-            },
-            {
-              "kind" : "internalParam",
-              "text" : "badge"
+              "text" : "text"
             },
             {
               "kind" : "text",
               "text" : ": "
             },
             {
-              "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Badge",
               "kind" : "typeIdentifier",
-              "preciseIdentifier" : "s:8DocCHTML16MarkdownRendererV5BadgeO",
-              "text" : "Badge"
+              "preciseIdentifier" : "s:SS",
+              "text" : "String"
             },
             {
               "kind" : "text",
-              "text" : ") -> "
+              "text" : ", "
+            },
+            {
+              "kind" : "externalParam",
+              "text" : "statusSuffix"
+            },
+            {
+              "kind" : "text",
+              "text" : ": "
+            },
+            {
+              "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Status",
+              "kind" : "typeIdentifier",
+              "preciseIdentifier" : "s:8DocCHTML16MarkdownRendererV6StatusO",
+              "text" : "Status"
+            },
+            {
+              "kind" : "text",
+              "text" : "?) -> ["
             },
             {
               "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode",
               "kind" : "typeIdentifier",
               "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
               "text" : "HTMLNode"
+            },
+            {
+              "kind" : "text",
+              "text" : "]"
             }
           ]
         }
@@ -191,7 +241,7 @@
   "variants" : [
     {
       "paths" : [
-        "\/documentation\/docchtml\/markdownrenderer\/badge(_:)"
+        "\/documentation\/docchtml\/markdownrenderer\/maketextelement(text:statussuffix:)"
       ],
       "traits" : [
         {
@@ -278,10 +328,10 @@
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/markdownrenderer"
 },
-"doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/Badge": {
+"doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/Status": {
   "abstract" : [
     {
-      "text" : "An availability state that the renderer can display as a badge.",
+      "text" : "The beta or deprecated state that can apply to the current page or to a linked page.",
       "type" : "text"
     }
   ],
@@ -344,26 +394,34 @@
     },
     {
       "kind" : "identifier",
-      "text" : "Badge"
+      "text" : "Status"
     }
   ],
-  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Badge",
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Status",
   "kind" : "symbol",
   "navigatorTitle" : [
     {
       "kind" : "identifier",
-      "text" : "Badge"
+      "text" : "Status"
     }
   ],
   "role" : "symbol",
-  "title" : "MarkdownRenderer.Badge",
+  "title" : "MarkdownRenderer.Status",
   "type" : "topic",
-  "url" : "\/documentation\/docchtml\/markdownrenderer\/badge"
+  "url" : "\/documentation\/docchtml\/markdownrenderer\/status"
 },
-"doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/badge(_:)": {
+"doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/makeTextElement(text:statusSuffix:)": {
   "abstract" : [
     {
-      "text" : "Creates a small inline element that the style sheet displays as a status badge.",
+      "text" : "Creates a ",
+      "type" : "text"
+    },
+    {
+      "code" : ".text",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : " HTML node followed by an optional status badge.",
       "type" : "text"
     }
   ],
@@ -426,33 +484,62 @@
     },
     {
       "kind" : "identifier",
-      "text" : "badge"
+      "text" : "makeTextElement"
     },
     {
       "kind" : "text",
       "text" : "("
     },
     {
-      "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:8DocCHTML16MarkdownRendererV5BadgeO",
-      "text" : "Badge"
+      "kind" : "externalParam",
+      "text" : "text"
     },
     {
       "kind" : "text",
-      "text" : ") -> "
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:SS",
+      "text" : "String"
+    },
+    {
+      "kind" : "text",
+      "text" : ", "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "statusSuffix"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML16MarkdownRendererV6StatusO",
+      "text" : "Status"
+    },
+    {
+      "kind" : "text",
+      "text" : "?) -> ["
     },
     {
       "kind" : "typeIdentifier",
       "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
       "text" : "HTMLNode"
+    },
+    {
+      "kind" : "text",
+      "text" : "]"
     }
   ],
-  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/badge(_:)",
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/makeTextElement(text:statusSuffix:)",
   "kind" : "symbol",
   "role" : "symbol",
-  "title" : "badge(_:)",
+  "title" : "makeTextElement(text:statusSuffix:)",
   "type" : "topic",
-  "url" : "\/documentation\/docchtml\/markdownrenderer\/badge(_:)"
+  "url" : "\/documentation\/docchtml\/markdownrenderer\/maketextelement(text:statussuffix:)"
 }
 }
 }

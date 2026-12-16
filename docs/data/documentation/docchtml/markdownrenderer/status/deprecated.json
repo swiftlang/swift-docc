@@ -4,17 +4,17 @@
       [
         "doc:\/\/DocCHTML\/documentation\/DocCHTML",
         "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer",
-        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Badge"
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Status"
       ]
     ]
   },
   "identifier" : {
     "interfaceLanguage" : "swift",
-    "url" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Badge\/deprecated"
+    "url" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Status\/deprecated"
   },
   "kind" : "symbol",
   "metadata" : {
-    "externalID" : "s:8DocCHTML16MarkdownRendererV5BadgeO10deprecatedyAEyxq__GAGmAA12LinkProviderRzAA25RenderableDirectiveParserR_r0_lF",
+    "externalID" : "s:8DocCHTML16MarkdownRendererV6StatusO10deprecatedyAEyxq__GAGmAA12LinkProviderRzAA25RenderableDirectiveParserR_r0_lF",
     "fragments" : [
       {
         "kind" : "keyword",
@@ -36,12 +36,12 @@
     ],
     "remoteSource" : {
       "fileName" : "MarkdownRenderer+Availability.swift",
-      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/DocCHTML\/MarkdownRenderer+Availability.swift#L101"
+      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/DocCHTML\/MarkdownRenderer+Availability.swift#L80"
     },
     "role" : "symbol",
     "roleHeading" : "Case",
     "symbolKind" : "case",
-    "title" : "MarkdownRenderer.Badge.deprecated"
+    "title" : "MarkdownRenderer.Status.deprecated"
   },
   "primaryContentSections" : [
     {
@@ -83,7 +83,7 @@
   "variants" : [
     {
       "paths" : [
-        "\/documentation\/docchtml\/markdownrenderer\/badge\/deprecated"
+        "\/documentation\/docchtml\/markdownrenderer\/status\/deprecated"
       ],
       "traits" : [
         {
@@ -139,10 +139,10 @@
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/markdownrenderer"
 },
-"doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/Badge": {
+"doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/Status": {
   "abstract" : [
     {
-      "text" : "An availability state that the renderer can display as a badge.",
+      "text" : "The beta or deprecated state that can apply to the current page or to a linked page.",
       "type" : "text"
     }
   ],
@@ -205,23 +205,23 @@
     },
     {
       "kind" : "identifier",
-      "text" : "Badge"
+      "text" : "Status"
     }
   ],
-  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Badge",
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Status",
   "kind" : "symbol",
   "navigatorTitle" : [
     {
       "kind" : "identifier",
-      "text" : "Badge"
+      "text" : "Status"
     }
   ],
   "role" : "symbol",
-  "title" : "MarkdownRenderer.Badge",
+  "title" : "MarkdownRenderer.Status",
   "type" : "topic",
-  "url" : "\/documentation\/docchtml\/markdownrenderer\/badge"
+  "url" : "\/documentation\/docchtml\/markdownrenderer\/status"
 },
-"doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/Badge/deprecated": {
+"doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/Status/deprecated": {
   "abstract" : [
 
   ],
@@ -239,12 +239,12 @@
       "text" : "deprecated"
     }
   ],
-  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Badge\/deprecated",
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Status\/deprecated",
   "kind" : "symbol",
   "role" : "symbol",
-  "title" : "MarkdownRenderer.Badge.deprecated",
+  "title" : "MarkdownRenderer.Status.deprecated",
   "type" : "topic",
-  "url" : "\/documentation\/docchtml\/markdownrenderer\/badge\/deprecated"
+  "url" : "\/documentation\/docchtml\/markdownrenderer\/status\/deprecated"
 }
 }
 }

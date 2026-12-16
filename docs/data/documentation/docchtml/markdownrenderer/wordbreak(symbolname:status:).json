@@ -1,4 +1,18 @@
 {
+  "abstract" : [
+    {
+      "text" : "Inserts ",
+      "type" : "text"
+    },
+    {
+      "code" : "<wbr>",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : " elements into a symbol name so that it can wrap better on the rendered page; optionally adding a status badge at the end.",
+      "type" : "text"
+    }
+  ],
   "hierarchy" : {
     "paths" : [
       [
@@ -9,11 +23,11 @@
   },
   "identifier" : {
     "interfaceLanguage" : "swift",
-    "url" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/wordBreak(symbolName:)"
+    "url" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/wordBreak(symbolName:status:)"
   },
   "kind" : "symbol",
   "metadata" : {
-    "externalID" : "s:8DocCHTML16MarkdownRendererV9wordBreak10symbolNameSayAA8HTMLNodeVGSS_tF",
+    "externalID" : "s:8DocCHTML16MarkdownRendererV9wordBreak10symbolName6statusSayAA8HTMLNodeVGSS_AC6StatusOyxq__GSgtF",
     "fragments" : [
       {
         "kind" : "keyword",
@@ -46,7 +60,24 @@
       },
       {
         "kind" : "text",
-        "text" : ") -> ["
+        "text" : ", "
+      },
+      {
+        "kind" : "externalParam",
+        "text" : "status"
+      },
+      {
+        "kind" : "text",
+        "text" : ": "
+      },
+      {
+        "kind" : "typeIdentifier",
+        "preciseIdentifier" : "s:8DocCHTML16MarkdownRendererV6StatusO",
+        "text" : "Status"
+      },
+      {
+        "kind" : "text",
+        "text" : "?) -> ["
       },
       {
         "kind" : "typeIdentifier",
@@ -65,12 +96,12 @@
     ],
     "remoteSource" : {
       "fileName" : "MarkdownRenderer.swift",
-      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/DocCHTML\/MarkdownRenderer.swift#L265"
+      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/DocCHTML\/MarkdownRenderer.swift#L266"
     },
     "role" : "symbol",
     "roleHeading" : "Instance Method",
     "symbolKind" : "method",
-    "title" : "wordBreak(symbolName:)"
+    "title" : "wordBreak(symbolName:status:)"
   },
   "primaryContentSections" : [
     {
@@ -114,7 +145,25 @@
             },
             {
               "kind" : "text",
-              "text" : ") -> ["
+              "text" : ", "
+            },
+            {
+              "kind" : "externalParam",
+              "text" : "status"
+            },
+            {
+              "kind" : "text",
+              "text" : ": "
+            },
+            {
+              "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Status",
+              "kind" : "typeIdentifier",
+              "preciseIdentifier" : "s:8DocCHTML16MarkdownRendererV6StatusO",
+              "text" : "Status"
+            },
+            {
+              "kind" : "text",
+              "text" : "? = nil) -> ["
             },
             {
               "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/HTMLNode",
@@ -143,7 +192,7 @@
   "variants" : [
     {
       "paths" : [
-        "\/documentation\/docchtml\/markdownrenderer\/wordbreak(symbolname:)"
+        "\/documentation\/docchtml\/markdownrenderer\/wordbreak(symbolname:status:)"
       ],
       "traits" : [
         {
@@ -230,9 +279,102 @@
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/markdownrenderer"
 },
-"doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/wordBreak(symbolName:)": {
+"doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/Status": {
   "abstract" : [
-
+    {
+      "text" : "The beta or deprecated state that can apply to the current page or to a linked page.",
+      "type" : "text"
+    }
+  ],
+  "conformance" : {
+    "availabilityPrefix" : [
+      {
+        "text" : "Available when",
+        "type" : "text"
+      }
+    ],
+    "conformancePrefix" : [
+      {
+        "text" : "Conforms when",
+        "type" : "text"
+      }
+    ],
+    "constraints" : [
+      {
+        "code" : "Provider",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : " conforms to ",
+        "type" : "text"
+      },
+      {
+        "code" : "LinkProvider",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : " and ",
+        "type" : "text"
+      },
+      {
+        "code" : "Parser",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : " conforms to ",
+        "type" : "text"
+      },
+      {
+        "code" : "RenderableDirectiveParser",
+        "type" : "codeVoice"
+      },
+      {
+        "text" : ".",
+        "type" : "text"
+      }
+    ]
+  },
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "enum"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "Status"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Status",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "Status"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "MarkdownRenderer.Status",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/markdownrenderer\/status"
+},
+"doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/wordBreak(symbolName:status:)": {
+  "abstract" : [
+    {
+      "text" : "Inserts ",
+      "type" : "text"
+    },
+    {
+      "code" : "<wbr>",
+      "type" : "codeVoice"
+    },
+    {
+      "text" : " elements into a symbol name so that it can wrap better on the rendered page; optionally adding a status badge at the end.",
+      "type" : "text"
+    }
   ],
   "fragments" : [
     {
@@ -266,7 +408,24 @@
     },
     {
       "kind" : "text",
-      "text" : ") -> ["
+      "text" : ", "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "status"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML16MarkdownRendererV6StatusO",
+      "text" : "Status"
+    },
+    {
+      "kind" : "text",
+      "text" : "?) -> ["
     },
     {
       "kind" : "typeIdentifier",
@@ -278,12 +437,12 @@
       "text" : "]"
     }
   ],
-  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/wordBreak(symbolName:)",
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/wordBreak(symbolName:status:)",
   "kind" : "symbol",
   "role" : "symbol",
-  "title" : "wordBreak(symbolName:)",
+  "title" : "wordBreak(symbolName:status:)",
   "type" : "topic",
-  "url" : "\/documentation\/docchtml\/markdownrenderer\/wordbreak(symbolname:)"
+  "url" : "\/documentation\/docchtml\/markdownrenderer\/wordbreak(symbolname:status:)"
 }
 }
 }

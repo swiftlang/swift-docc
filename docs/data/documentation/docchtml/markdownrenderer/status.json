@@ -1,7 +1,7 @@
 {
   "abstract" : [
     {
-      "text" : "An availability state that the renderer can display as a badge.",
+      "text" : "The beta or deprecated state that can apply to the current page or to a linked page.",
       "type" : "text"
     }
   ],
@@ -15,7 +15,7 @@
   },
   "identifier" : {
     "interfaceLanguage" : "swift",
-    "url" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Badge"
+    "url" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Status"
   },
   "kind" : "symbol",
   "metadata" : {
@@ -68,7 +68,7 @@
       ]
     },
     "extendedModule" : "DocCHTML",
-    "externalID" : "s:8DocCHTML16MarkdownRendererV5BadgeO",
+    "externalID" : "s:8DocCHTML16MarkdownRendererV6StatusO",
     "fragments" : [
       {
         "kind" : "keyword",
@@ -80,7 +80,7 @@
       },
       {
         "kind" : "identifier",
-        "text" : "Badge"
+        "text" : "Status"
       }
     ],
     "modules" : [
@@ -91,17 +91,17 @@
     "navigatorTitle" : [
       {
         "kind" : "identifier",
-        "text" : "Badge"
+        "text" : "Status"
       }
     ],
     "remoteSource" : {
       "fileName" : "MarkdownRenderer+Availability.swift",
-      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/DocCHTML\/MarkdownRenderer+Availability.swift#L99"
+      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/DocCHTML\/MarkdownRenderer+Availability.swift#L79"
     },
     "role" : "symbol",
     "roleHeading" : "Enumeration",
     "symbolKind" : "enum",
-    "title" : "MarkdownRenderer.Badge"
+    "title" : "MarkdownRenderer.Status"
   },
   "primaryContentSections" : [
     {
@@ -124,7 +124,7 @@
             },
             {
               "kind" : "identifier",
-              "text" : "Badge"
+              "text" : "Status"
             }
           ]
         }
@@ -137,7 +137,6 @@
       "identifiers" : [
         "doc:\/\/DocCHTML\/SQ",
         "doc:\/\/DocCHTML\/SH",
-        "doc:\/\/DocCHTML\/SY",
         "doc:\/\/DocCHTML\/s8SendableP"
       ],
       "kind" : "relationships",
@@ -158,8 +157,8 @@
       "anchor" : "Enumeration-cases",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Badge\/beta",
-        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Badge\/deprecated"
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Status\/beta",
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Status\/deprecated"
       ],
       "title" : "Enumeration cases"
     },
@@ -167,15 +166,23 @@
       "anchor" : "Initializers",
       "generated" : true,
       "identifiers" : [
-        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Badge\/init(rawValue:)"
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Status\/init(isDeprecated:isBeta:)"
       ],
       "title" : "Initializers"
+    },
+    {
+      "anchor" : "Instance-methods",
+      "generated" : true,
+      "identifiers" : [
+        "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Status\/badge(goal:)"
+      ],
+      "title" : "Instance methods"
     }
   ],
   "variants" : [
     {
       "paths" : [
-        "\/documentation\/docchtml\/markdownrenderer\/badge"
+        "\/documentation\/docchtml\/markdownrenderer\/status"
       ],
       "traits" : [
         {
@@ -194,11 +201,6 @@
 "doc://DocCHTML/SQ": {
   "identifier" : "doc:\/\/DocCHTML\/SQ",
   "title" : "Swift.Equatable",
-  "type" : "unresolvable"
-},
-"doc://DocCHTML/SY": {
-  "identifier" : "doc:\/\/DocCHTML\/SY",
-  "title" : "Swift.RawRepresentable",
   "type" : "unresolvable"
 },
 "doc://DocCHTML/documentation/DocCHTML": {
@@ -246,10 +248,10 @@
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/markdownrenderer"
 },
-"doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/Badge": {
+"doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/Status": {
   "abstract" : [
     {
-      "text" : "An availability state that the renderer can display as a badge.",
+      "text" : "The beta or deprecated state that can apply to the current page or to a linked page.",
       "type" : "text"
     }
   ],
@@ -312,23 +314,77 @@
     },
     {
       "kind" : "identifier",
-      "text" : "Badge"
+      "text" : "Status"
     }
   ],
-  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Badge",
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Status",
   "kind" : "symbol",
   "navigatorTitle" : [
     {
       "kind" : "identifier",
-      "text" : "Badge"
+      "text" : "Status"
     }
   ],
   "role" : "symbol",
-  "title" : "MarkdownRenderer.Badge",
+  "title" : "MarkdownRenderer.Status",
   "type" : "topic",
-  "url" : "\/documentation\/docchtml\/markdownrenderer\/badge"
+  "url" : "\/documentation\/docchtml\/markdownrenderer\/status"
 },
-"doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/Badge/beta": {
+"doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/Status/badge(goal:)": {
+  "abstract" : [
+    {
+      "text" : "A “class” HTML attributes that CSS queries can use to style elements that in one way or another indicate either a “deprecated” status or a “beta” status.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "func"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "badge"
+    },
+    {
+      "kind" : "text",
+      "text" : "("
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "goal"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML10RenderGoalO",
+      "text" : "RenderGoal"
+    },
+    {
+      "kind" : "text",
+      "text" : ") -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML8HTMLNodeV",
+      "text" : "HTMLNode"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Status\/badge(goal:)",
+  "kind" : "symbol",
+  "role" : "symbol",
+  "title" : "badge(goal:)",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/markdownrenderer\/status\/badge(goal:)"
+},
+"doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/Status/beta": {
   "abstract" : [
 
   ],
@@ -346,14 +402,14 @@
       "text" : "beta"
     }
   ],
-  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Badge\/beta",
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Status\/beta",
   "kind" : "symbol",
   "role" : "symbol",
-  "title" : "MarkdownRenderer.Badge.beta",
+  "title" : "MarkdownRenderer.Status.beta",
   "type" : "topic",
-  "url" : "\/documentation\/docchtml\/markdownrenderer\/badge\/beta"
+  "url" : "\/documentation\/docchtml\/markdownrenderer\/status\/beta"
 },
-"doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/Badge/deprecated": {
+"doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/Status/deprecated": {
   "abstract" : [
 
   ],
@@ -371,14 +427,14 @@
       "text" : "deprecated"
     }
   ],
-  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Badge\/deprecated",
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Status\/deprecated",
   "kind" : "symbol",
   "role" : "symbol",
-  "title" : "MarkdownRenderer.Badge.deprecated",
+  "title" : "MarkdownRenderer.Status.deprecated",
   "type" : "topic",
-  "url" : "\/documentation\/docchtml\/markdownrenderer\/badge\/deprecated"
+  "url" : "\/documentation\/docchtml\/markdownrenderer\/status\/deprecated"
 },
-"doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/Badge/init(rawValue:)": {
+"doc://DocCHTML/documentation/DocCHTML/MarkdownRenderer/Status/init(isDeprecated:isBeta:)": {
   "abstract" : [
 
   ],
@@ -393,28 +449,61 @@
     },
     {
       "kind" : "externalParam",
-      "text" : "rawValue"
+      "text" : "isDeprecated"
     },
     {
       "kind" : "text",
       "text" : ": "
     },
     {
+      "kind" : "attribute",
+      "text" : "@autoclosure"
+    },
+    {
+      "kind" : "text",
+      "text" : " () -> "
+    },
+    {
       "kind" : "typeIdentifier",
-      "preciseIdentifier" : "s:SS",
-      "text" : "String"
+      "preciseIdentifier" : "s:Sb",
+      "text" : "Bool"
+    },
+    {
+      "kind" : "text",
+      "text" : ", "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "isBeta"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "attribute",
+      "text" : "@autoclosure"
+    },
+    {
+      "kind" : "text",
+      "text" : " () -> "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:Sb",
+      "text" : "Bool"
     },
     {
       "kind" : "text",
       "text" : ")"
     }
   ],
-  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Badge\/init(rawValue:)",
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/MarkdownRenderer\/Status\/init(isDeprecated:isBeta:)",
   "kind" : "symbol",
   "role" : "symbol",
-  "title" : "init(rawValue:)",
+  "title" : "init(isDeprecated:isBeta:)",
   "type" : "topic",
-  "url" : "\/documentation\/docchtml\/markdownrenderer\/badge\/init(rawvalue:)"
+  "url" : "\/documentation\/docchtml\/markdownrenderer\/status\/init(isdeprecated:isbeta:)"
 },
 "doc://DocCHTML/s8SendableP": {
   "identifier" : "doc:\/\/DocCHTML\/s8SendableP",
