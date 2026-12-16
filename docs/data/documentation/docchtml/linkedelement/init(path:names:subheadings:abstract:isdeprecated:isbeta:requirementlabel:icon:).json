@@ -9,11 +9,11 @@
   },
   "identifier" : {
     "interfaceLanguage" : "swift",
-    "url" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/init(path:names:subheadings:abstract:isDeprecated:isBeta:requirementLabel:)"
+    "url" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/init(path:names:subheadings:abstract:isDeprecated:isBeta:requirementLabel:icon:)"
   },
   "kind" : "symbol",
   "metadata" : {
-    "externalID" : "s:8DocCHTML13LinkedElementV4path5names11subheadings8abstract12isDeprecated0I4Beta16requirementLabelACSS_AC5NamesOAC11SubheadingsO8Markdown9ParagraphVSgS2bSayAA8HTMLNodeVGSgtcfc",
+    "externalID" : "s:8DocCHTML13LinkedElementV4path5names11subheadings8abstract12isDeprecated0I4Beta16requirementLabel4iconACSS_AC5NamesOAC11SubheadingsO8Markdown9ParagraphVSgS2bSayAA8HTMLNodeVGSgAC4IconOSgtcfc",
     "fragments" : [
       {
         "kind" : "identifier",
@@ -140,7 +140,24 @@
       },
       {
         "kind" : "text",
-        "text" : "]?)"
+        "text" : "]?, "
+      },
+      {
+        "kind" : "externalParam",
+        "text" : "icon"
+      },
+      {
+        "kind" : "text",
+        "text" : ": "
+      },
+      {
+        "kind" : "typeIdentifier",
+        "preciseIdentifier" : "s:8DocCHTML13LinkedElementV4IconO",
+        "text" : "Icon"
+      },
+      {
+        "kind" : "text",
+        "text" : "?)"
       }
     ],
     "modules" : [
@@ -150,12 +167,12 @@
     ],
     "remoteSource" : {
       "fileName" : "LinkProvider.swift",
-      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/DocCHTML\/LinkProvider.swift#L55"
+      "url" : "https:\/\/github.com\/swiftlang\/swift-docc\/blob\/main\/Sources\/DocCHTML\/LinkProvider.swift#L59"
     },
     "role" : "symbol",
     "roleHeading" : "Initializer",
     "symbolKind" : "init",
-    "title" : "init(path:names:subheadings:abstract:isDeprecated:isBeta:requirementLabel:)"
+    "title" : "init(path:names:subheadings:abstract:isDeprecated:isBeta:requirementLabel:icon:)"
   },
   "primaryContentSections" : [
     {
@@ -296,7 +313,25 @@
             },
             {
               "kind" : "text",
-              "text" : "]? = nil)"
+              "text" : "]? = nil, "
+            },
+            {
+              "kind" : "externalParam",
+              "text" : "icon"
+            },
+            {
+              "kind" : "text",
+              "text" : ": "
+            },
+            {
+              "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/Icon-swift.enum",
+              "kind" : "typeIdentifier",
+              "preciseIdentifier" : "s:8DocCHTML13LinkedElementV4IconO",
+              "text" : "Icon"
+            },
+            {
+              "kind" : "text",
+              "text" : "? = nil)"
             }
           ]
         }
@@ -315,7 +350,7 @@
   "variants" : [
     {
       "paths" : [
-        "\/documentation\/docchtml\/linkedelement\/init(path:names:subheadings:abstract:isdeprecated:isbeta:requirementlabel:)"
+        "\/documentation\/docchtml\/linkedelement\/init(path:names:subheadings:abstract:isdeprecated:isbeta:requirementlabel:icon:)"
       ],
       "traits" : [
         {
@@ -399,6 +434,40 @@
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/linkedelement"
 },
+"doc://DocCHTML/documentation/DocCHTML/LinkedElement/Icon-swift.enum": {
+  "abstract" : [
+    {
+      "text" : "An identifier for a built-in icon.",
+      "type" : "text"
+    }
+  ],
+  "fragments" : [
+    {
+      "kind" : "keyword",
+      "text" : "enum"
+    },
+    {
+      "kind" : "text",
+      "text" : " "
+    },
+    {
+      "kind" : "identifier",
+      "text" : "Icon"
+    }
+  ],
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/Icon-swift.enum",
+  "kind" : "symbol",
+  "navigatorTitle" : [
+    {
+      "kind" : "identifier",
+      "text" : "Icon"
+    }
+  ],
+  "role" : "symbol",
+  "title" : "LinkedElement.Icon",
+  "type" : "topic",
+  "url" : "\/documentation\/docchtml\/linkedelement\/icon-swift.enum"
+},
 "doc://DocCHTML/documentation/DocCHTML/LinkedElement/Names-swift.enum": {
   "abstract" : [
     {
@@ -475,7 +544,7 @@
   "type" : "topic",
   "url" : "\/documentation\/docchtml\/linkedelement\/subheadings-swift.enum"
 },
-"doc://DocCHTML/documentation/DocCHTML/LinkedElement/init(path:names:subheadings:abstract:isDeprecated:isBeta:requirementLabel:)": {
+"doc://DocCHTML/documentation/DocCHTML/LinkedElement/init(path:names:subheadings:abstract:isDeprecated:isBeta:requirementLabel:icon:)": {
   "abstract" : [
 
   ],
@@ -605,15 +674,32 @@
     },
     {
       "kind" : "text",
-      "text" : "]?)"
+      "text" : "]?, "
+    },
+    {
+      "kind" : "externalParam",
+      "text" : "icon"
+    },
+    {
+      "kind" : "text",
+      "text" : ": "
+    },
+    {
+      "kind" : "typeIdentifier",
+      "preciseIdentifier" : "s:8DocCHTML13LinkedElementV4IconO",
+      "text" : "Icon"
+    },
+    {
+      "kind" : "text",
+      "text" : "?)"
     }
   ],
-  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/init(path:names:subheadings:abstract:isDeprecated:isBeta:requirementLabel:)",
+  "identifier" : "doc:\/\/DocCHTML\/documentation\/DocCHTML\/LinkedElement\/init(path:names:subheadings:abstract:isDeprecated:isBeta:requirementLabel:icon:)",
   "kind" : "symbol",
   "role" : "symbol",
-  "title" : "init(path:names:subheadings:abstract:isDeprecated:isBeta:requirementLabel:)",
+  "title" : "init(path:names:subheadings:abstract:isDeprecated:isBeta:requirementLabel:icon:)",
   "type" : "topic",
-  "url" : "\/documentation\/docchtml\/linkedelement\/init(path:names:subheadings:abstract:isdeprecated:isbeta:requirementlabel:)"
+  "url" : "\/documentation\/docchtml\/linkedelement\/init(path:names:subheadings:abstract:isdeprecated:isbeta:requirementlabel:icon:)"
 }
 }
 }

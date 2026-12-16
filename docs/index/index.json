@@ -4742,8 +4742,8 @@
                     "type" : "groupMarker"
                   },
                   {
-                    "path" : "\/documentation\/docchtml\/linkedelement\/init(path:names:subheadings:abstract:isdeprecated:isbeta:requirementlabel:)",
-                    "title" : "init(path: String, names: Names, subheadings: Subheadings, abstract: Paragraph?, isDeprecated: Bool, isBeta: Bool, requirementLabel: [HTMLNode]?)",
+                    "path" : "\/documentation\/docchtml\/linkedelement\/init(path:names:subheadings:abstract:isdeprecated:isbeta:requirementlabel:icon:)",
+                    "title" : "init(path: String, names: Names, subheadings: Subheadings, abstract: Paragraph?, isDeprecated: Bool, isBeta: Bool, requirementLabel: [HTMLNode]?, icon: Icon?)",
                     "type" : "init"
                   },
                   {
@@ -4753,6 +4753,11 @@
                   {
                     "path" : "\/documentation\/docchtml\/linkedelement\/abstract",
                     "title" : "var abstract: Paragraph?",
+                    "type" : "property"
+                  },
+                  {
+                    "path" : "\/documentation\/docchtml\/linkedelement\/icon-swift.property",
+                    "title" : "var icon: Icon?",
                     "type" : "property"
                   },
                   {
@@ -4788,6 +4793,32 @@
                   {
                     "title" : "Enumerations",
                     "type" : "groupMarker"
+                  },
+                  {
+                    "children" : [
+                      {
+                        "title" : "Enumeration cases",
+                        "type" : "groupMarker"
+                      },
+                      {
+                        "path" : "\/documentation\/docchtml\/linkedelement\/icon-swift.enum\/article",
+                        "title" : "case article",
+                        "type" : "case"
+                      },
+                      {
+                        "path" : "\/documentation\/docchtml\/linkedelement\/icon-swift.enum\/collection",
+                        "title" : "case collection",
+                        "type" : "case"
+                      },
+                      {
+                        "path" : "\/documentation\/docchtml\/linkedelement\/icon-swift.enum\/module",
+                        "title" : "case module",
+                        "type" : "case"
+                      }
+                    ],
+                    "path" : "\/documentation\/docchtml\/linkedelement\/icon-swift.enum",
+                    "title" : "LinkedElement.Icon",
+                    "type" : "enum"
                   },
                   {
                     "children" : [
