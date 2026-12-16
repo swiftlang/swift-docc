@@ -183,7 +183,7 @@ package struct HTMLRenderer {
         /// The supported syntax highlighting languages that can be found in ``content``.
         package var codeBlockLanguages: Set<HighlightLanguage>
     }
-
+    
     mutating func renderArticle(_ article: Article) -> RenderedPageInfo {
         let node = context.documentationCache[reference]!
         let isDeprecated = article.availability.isDeprecated
