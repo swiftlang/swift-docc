@@ -758,7 +758,7 @@ dl {
     text-decoration-color: var(--color-figure-blue);
   }
   li>:is(.deprecated, .beta) {
-      margin-left: 1em;
+      margin-left: 1rem;
   }
   /* Item with a summary: badge on its own line, aligned with the summary */
   li > p + :is(.deprecated, .beta) {
