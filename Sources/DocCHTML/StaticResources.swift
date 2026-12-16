@@ -422,9 +422,9 @@ h1 > .beta {
 
 /* Status badges for Topics, See Also, availability, and breadcrumbs.
 The navigator also has the badge's class on the module's title, and draws an item's badge on its row (see #navigator). */
-li strong.deprecated,
-li strong.beta {
-  --badge-color: var(--color-badge-deprecated);
+li strong:is(.deprecated, .beta),
+#navigator > a > .beta {
+  --badge-color: var(--color-badge-beta);
 
   display: inline-block;
   margin-block: auto;
@@ -440,8 +440,8 @@ li strong.beta {
   color: rgb(255, 255, 255);
   background-color: var(--badge-color);
 }
-.beta {
-  --badge-color: var(--color-badge-beta);
+li strong.deprecated {
+  --badge-color: var(--color-badge-deprecated);
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -1632,6 +1632,10 @@ figcaption {
   technologyTitle.href = hrefForPath(technologyPath);
   technologyTitle.innerHTML = `<h2></h2>`;
   technologyTitle.firstChild.textContent = rootModule.title;
+  const moduleBadge = makeBadge(rootModule, false);
+  if (moduleBadge) {
+    technologyTitle.append(moduleBadge);
+  }
   if (technologyPath === currentPath) {
     technologyTitle.setAttribute("aria-current", "page");
   }
