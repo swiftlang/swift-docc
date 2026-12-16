@@ -731,7 +731,7 @@ struct HTMLRenderingTests {
             <ul>
               <li>
                 <a href="../unit-test/article/">
-                  <p class="api-collection">
+                  <p class="article">
                     Some article
                   </p>
                 </a>
@@ -827,7 +827,7 @@ struct HTMLRenderingTests {
                   </li>
                   <li>
                     <a href="../../../unit-test/article/">
-                      <p class="api-collection">
+                      <p class="article">
                         Some article
                       </p>
                     </a>
@@ -1280,7 +1280,6 @@ struct HTMLRenderingTests {
         #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
 
         let reference = try #require(context.soleRootModuleReference)
-        // Note: it's a bug that the article is classified as an "api-collection" in the topics section. That will be fixed separately.
         let html = try prettyHTMLString(reference: reference, in: context)
         #expect(html == """
         <article>
@@ -1374,7 +1373,7 @@ struct HTMLRenderingTests {
             <ul>
               <li>
                 <a href="../unit-test/article/">
-                  <p class="api-collection">
+                  <p class="article">
                     Some article
                   </p>
                 </a>
@@ -1427,6 +1426,161 @@ struct HTMLRenderingTests {
               .
             </p>
             <pre id="declaration"><code><span class="keyword">var</span> someProperty</code></pre>
+          </section>
+        </article>
+        """)
+    }
+    
+    @Test
+    func apiCollectionsAndArticlesAndModulesHaveDifferentIconIdentifiers() async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: []))
+            
+            TextFile(name: "ModuleName.md", utf8Content: """
+            # ``ModuleName``
+
+            Curate both other pages to verify their icon identifiers
+            
+            ## Topics
+            - <doc:Article>
+            - <doc:Collection>
+            
+            ## See Also
+            - ``ModuleName``
+            """)
+            
+            TextFile(name: "Article.md", utf8Content: """
+            # Some article
+            
+            This is an article because it doesn't curate anything
+            """)
+            
+            TextFile(name: "Collection.md", utf8Content: """
+            # Collection
+            
+            This is an API collection because it curates the other article
+            
+            ## Topics
+            - <doc:Article>
+            """)
+        }
+
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
+
+        let reference = try #require(context.soleRootModuleReference)
+        let html = try prettyHTMLString(reference: reference, in: context)
+        #expect(html == """
+        <article>
+          <section id="hero" class="module">
+            <hgroup>
+              <p>Framework</p>
+              <h1>
+                Module<wbr>Name
+              </h1>
+            </hgroup>
+            <p>Curate both other pages to verify their icon identifiers</p>
+          </section>
+          <section id="Topics">
+            <h2>
+              <a href="#Topics">Topics</a>
+            </h2>
+            <ul>
+              <li>
+                <a href="../unit-test/article/">
+                  <p class="article">
+                    Some article
+                  </p>
+                </a>
+                <p>This is an article because it doesn’t curate anything</p>
+              </li>
+              <li>
+                <a href="../unit-test/collection/">
+                  <p class="api-collection">
+                    Collection
+                  </p>
+                </a>
+                <p>This is an API collection because it curates the other article</p>
+              </li>
+            </ul>
+          </section>
+          <section id="See-also">
+            <h2>
+              <a href="#See-also">See also</a>
+            </h2>
+            <h3 id="Related-documentation">
+              <a href="#Related-documentation">Related documentation</a>
+            </h3>
+            <ul>
+              <li>
+                <a href=".">
+                  <p class="module">
+                    ModuleName
+                  </p>
+                </a>
+                <p>Curate both other pages to verify their icon identifiers</p>
+              </li>
+            </ul>
+          </section>
+        </article>
+        """)
+    }
+    
+    @Test(arguments: [true, false])
+    func symbolsWithoutSubheadingDisplayTheirDeclarationOrTitleInTopicsSections(hasDeclaration: Bool) async throws {
+        var symbol = makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"])
+        symbol.names.subHeading = nil
+        if !hasDeclaration {
+            symbol.mixins[SymbolGraph.Symbol.DeclarationFragments.mixinKey] = nil
+        }
+        
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: [symbol]))
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
+
+        let symbolSemantic = try #require(context.documentationCache["some-symbol-id"]?.semantic as? Symbol)
+        #expect(symbolSemantic.title == "SomeClass")
+        #expect(symbolSemantic.subHeading?.map(\.spelling).joined() == nil)
+        if !hasDeclaration {
+            #expect(symbolSemantic.declaration.mainRenderFragments()?.declarationFragments.map(\.spelling).joined() == nil)
+        }
+        
+        let reference = try #require(context.soleRootModuleReference)
+        let html = try prettyHTMLString(reference: reference, in: context)
+        
+        let expectedSymbolName = """
+        <code>
+          \(hasDeclaration ? "class " : "")<b>
+            Some<wbr>Class
+          </b>
+        </code>
+        """.components(separatedBy: .newlines).map { String(repeating: " ", count: 10) + $0 }.joined(separator: "\n")
+        #expect(html == """
+        <article>
+          <section id="hero" class="module">
+            <hgroup>
+              <p>Framework</p>
+              <h1>
+                Module<wbr>Name
+              </h1>
+            </hgroup>
+          </section>
+          <section id="Topics">
+            <h2>
+              <a href="#Topics">Topics</a>
+            </h2>
+            <h3 id="Classes">
+              <a href="#Classes">Classes</a>
+            </h3>
+            <ul>
+              <li>
+                <a href="someclass/">
+        \(expectedSymbolName)
+                </a>
+              </li>
+            </ul>
           </section>
         </article>
         """)

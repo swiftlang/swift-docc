@@ -99,7 +99,7 @@ public final class Symbol: Semantic, Abstracted, Redirected {
     internal(set) public var proseVariants: DocumentationDataVariants<String> = .init()
 
     /// The prose title for inline links, merged per-language: uses prose where available, falls back to title otherwise.
-    internal var proseTitleVariants: DocumentationDataVariants<String> {
+    var proseTitleVariants: DocumentationDataVariants<String> {
         var result = titleVariants
         for (trait, prose) in proseVariants.allValues {
             result[trait] = prose
@@ -109,6 +109,22 @@ public final class Symbol: Semantic, Abstracted, Redirected {
 
     /// The simplified version of the symbol's declaration in each language variant the symbol is available in.
     internal(set) public var subHeadingVariants: DocumentationDataVariants<[SymbolGraph.Symbol.DeclarationFragments.Fragment]>
+    
+    /// The simplified version of the symbol's declaration in each language variant the symbol is available in; uses the simplified declaration where available, falls back to title otherwise.
+    var subHeadingVariantsWithDeclarationAndTitleFallback: DocumentationDataVariants<[SymbolGraph.Symbol.DeclarationFragments.Fragment]> {
+        var result = subHeadingVariants
+        
+        for (trait, declarations) in declarationVariants.allValues where result[trait] == nil {
+            if let declaration = declarations.mainRenderFragments()?.declarationFragments, !declaration.isEmpty {
+                result[trait] = declaration
+            }
+        }
+        for (trait, title) in titleVariants.allValues where result[trait] == nil {
+            result[trait] = [.init(kind: .identifier, spelling: title, preciseIdentifier: nil)]
+        }
+        
+        return result
+    }
     
     /// The simplified version of this symbol's declaration in each language variant the symbol is available in.
     internal(set) public var navigatorVariants: DocumentationDataVariants<[SymbolGraph.Symbol.DeclarationFragments.Fragment]>

@@ -83,8 +83,12 @@ package extension MarkdownRenderer {
         let items: [HTMLNode]
         switch element.subheadings {
         case .single(.conceptual(let title)):
-            // TODO: Pass information about the type of icon that the conceptual element should display.
-            let item = p(attributes: goal == .richness ? [.class("api-collection")] : [], contents: [.text(title)])
+            let attributes: [HTMLNode.Attribute] = if goal == .richness, let className = element.icon?.className {
+                [.class(className)]
+            } else {
+                []
+            }
+            let item = p(attributes: attributes, contents: [.text(title)])
             items = [item]
             
         case .single(.symbol(let fragments)):
