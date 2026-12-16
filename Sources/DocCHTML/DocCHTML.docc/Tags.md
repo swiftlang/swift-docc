@@ -1,4 +1,4 @@
-# Tags
+# HTML elements
 
 DocC's HTML module defines typed accessors (functions) for the known HTML elements.
 
