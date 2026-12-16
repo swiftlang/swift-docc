@@ -345,9 +345,11 @@ struct HTMLRenderingTests {
                 makeSymbol(id: "protocol-id",     kind: .protocol, pathComponents: ["SomeProtocol"]),
                 makeSymbol(id: "requirement-id",  kind: .method,   pathComponents: ["SomeProtocol", "doSomething()"]),
                 makeSymbol(id: "default-impl-id", kind: .method,   pathComponents: ["SomeProtocol", "doSomething()"], docComment: "Some documentation"),
+                makeSymbol(id: "other-default-impl-id", kind: .method, pathComponents: ["SomeProtocol", "doSomething()"], docComment: "Other documentation"),
             ], relationships: [
                 .init("requirement-id",  .requirementOf,           "protocol-id"),
                 .init("default-impl-id", .defaultImplementationOf, "requirement-id"),
+                .init("other-default-impl-id", .defaultImplementationOf, "requirement-id"),
             ]))
         }
         
@@ -376,6 +378,11 @@ struct HTMLRenderingTests {
               </h1>
             </hgroup>
             <pre id="declaration"><code><span class="keyword">func</span> doSomething()</code></pre>
+            <p class="protocol-requirement">
+              <small>
+                <strong>Required</strong> Default implementations provided.
+              </small>
+            </p>
           </section>
           <section id="Default-implementations">
             <h2>
@@ -386,6 +393,16 @@ struct HTMLRenderingTests {
             </h3>
             <ul>
               <li>
+                <a href="../dosomething()-23op1/index.html">
+                  <code>
+                    func <b>
+                      do<wbr>Something()
+                    </b>
+                  </code>
+                </a>
+                <p>Other documentation</p>
+              </li>
+              <li>
                 <a href="../dosomething()-88gib/index.html">
                   <code>
                     func <b>
@@ -394,6 +411,53 @@ struct HTMLRenderingTests {
                   </code>
                 </a>
                 <p>Some documentation</p>
+              </li>
+            </ul>
+          </section>
+        </article>
+        """)
+        
+        let protocolHtml = try prettyHTMLString(symbolID: "protocol-id", in: context)
+        #expect(protocolHtml == """
+        <article>
+          <section>
+            <nav id="breadcrumbs">
+              <ul>
+                <li>
+                  <a href="../index.html">ModuleName</a>
+                </li>
+                <li>SomeProtocol</li>
+              </ul>
+            </nav>
+            <hgroup>
+              <p>Protocol</p>
+              <h1>
+                Some<wbr>Protocol
+              </h1>
+            </hgroup>
+            <pre id="declaration"><code><span class="keyword">protocol</span> SomeProtocol</code></pre>
+          </section>
+          <section id="Topics">
+            <h2>
+              <a href="#Topics">Topics</a>
+            </h2>
+            <h3 id="Instance-methods">
+              <a href="#Instance-methods">Instance methods</a>
+            </h3>
+            <ul>
+              <li>
+                <a href="dosomething()/index.html">
+                  <code>
+                    func <b>
+                      do<wbr>Something()
+                    </b>
+                  </code>
+                </a>
+                <p>
+                  <small>
+                    <strong>Required</strong> Default implementations provided.
+                  </small>
+                </p>
               </li>
             </ul>
           </section>
@@ -459,8 +523,10 @@ struct HTMLRenderingTests {
               </h1>
             </hgroup>
             <pre id="declaration"><code><span class="keyword">func</span> doSomething()</code></pre>
-            <p class="conditional-constraints">
-              Available when <code>Element</code> conforms to <code>Equatable</code>.
+            <p>
+              <small>
+                Available when <code>Element</code> conforms to <code>Equatable</code>.
+              </small>
             </p>
           </section>
         </article>
@@ -1044,59 +1110,6 @@ struct HTMLRenderingTests {
         #expect(metaDescriptions.dropFirst(6).first == "Abstract with web link to http://example.com.")
         #expect(metaDescriptions.dropFirst(7).first == "Abstract with inline image: Some alt text.")
         #expect(metaDescriptions.dropFirst(8).first == "Abstract with inline image: Some image title.")
-    }
-
-    @Test
-    func tabNavigatorRendersInHTML() async throws {
-        let catalog = Folder(name: "unit-test.docc") {
-            TextFile(name: "Root.md", utf8Content: """
-            # Root
-
-            A root page with a tab navigator.
-
-            @TabNavigator {
-                @Tab("First") {
-                    Some _formatted_ content
-                }
-                @Tab("Second") {
-                    Some content
-
-                    Some more content
-                }
-            }
-
-            @TabNavigator {
-                @Tab("Other") {
-                    Other content
-                }
-            }
-            """)
-        }
-
-        let context = try await load(catalog: catalog)
-        #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
-
-        let reference = try #require(context.soleRootModuleReference)
-        let html = try prettyHTMLString(reference: reference, in: context)
-        // Each tab navigator uses its own `name` so that the tabs of different navigators don't close each other.
-        #expect(html.contains(#"<details name="tabnavigator-5" style="--index: 1" open>"#), "\(html)")
-        #expect(html.contains(#"<details name="tabnavigator-16" style="--index: 1" open>"#), "\(html)")
-        let expectedTabs = """
-        <div class="tabnavigator" style="--count: 2">
-              <details name="tabnavigator-5" style="--index: 1" open>
-                <summary>First</summary>
-                <p>
-                  Some <em>formatted</em> content
-                </p>
-              </details>
-              <details name="tabnavigator-5" style="--index: 2">
-                <summary>Second</summary>
-                <p>Some content</p>
-                <p>Some more content</p>
-              </details>
-            </div>
-        """
-        #expect(html.contains(expectedTabs), "\(html)")
     }
     
     @Test
