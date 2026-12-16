@@ -1155,7 +1155,14 @@ struct HTMLRenderingTests {
     @Test
     func linksToSectionHeadings() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: []))
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: [
+                makeSymbol(id: "class-id",    kind: .class,    pathComponents: ["SomeClass"]),
+                makeSymbol(id: "property-id", kind: .property, pathComponents: ["SomeClass", "someProperty"], docComment: """
+                This symbol links to <doc:Article#Article-section> and <doc:ModuleName#Root-page-section>.
+                """),
+            ], relationships: [
+                .init("property-id", .memberOf, "class-id")
+            ]))
             
             TextFile(name: "ModuleName.md", utf8Content: """
             # ``ModuleName``
@@ -1316,6 +1323,53 @@ struct HTMLRenderingTests {
                 </a>
               </li>
             </ul>
+            <h3 id="Classes">
+              <a href="#Classes">Classes</a>
+            </h3>
+            <ul>
+              <li>
+                <a href="someclass/">
+                  <code>
+                    class <b>
+                      Some<wbr>Class
+                    </b>
+                  </code>
+                </a>
+              </li>
+            </ul>
+          </section>
+        </article>
+        """)
+        
+        let propertyHTML = try prettyHTMLString(symbolID: "property-id", in: context)
+        #expect(propertyHTML == """
+        <article>
+          <section>
+            <nav id="breadcrumbs">
+              <ul>
+                <li>
+                  <a href="../../">ModuleName</a>
+                </li>
+                <li>
+                  <a href="../">SomeClass</a>
+                </li>
+                <li>someProperty</li>
+              </ul>
+            </nav>
+            <hgroup>
+              <p>Instance Property</p>
+              <h1>
+                some<wbr>Property
+              </h1>
+            </hgroup>
+            <p>
+              This symbol links to 
+              <a href="../../../unit-test/article/#Article-section">Article section</a>
+               and 
+              <a href="../../#Root-page-section">Root page section</a>
+              .
+            </p>
+            <pre id="declaration"><code><span class="keyword">var</span> someProperty</code></pre>
           </section>
         </article>
         """)
