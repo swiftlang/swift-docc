@@ -32,8 +32,8 @@ struct HTMLRenderFullPageTests {
                 codeBlockLanguages: []
             ),
             for: reference,
-            templateHasFaviconICO: true,
-            templateHasFaviconSVG: true
+            hasFaviconICO: true,
+            hasFaviconSVG: true
         )
         
         assert(fullPage, matches: """
@@ -100,8 +100,8 @@ struct HTMLRenderFullPageTests {
                 codeBlockLanguages: [.swift]
             ),
             for: reference,
-            templateHasFaviconICO: false,
-            templateHasFaviconSVG: false
+            hasFaviconICO: false,
+            hasFaviconSVG: false
         )
         
         assert(fullPage, matches: """
@@ -175,8 +175,8 @@ struct HTMLRenderFullPageTests {
                 for: reference,
                 customHeader: customHeader,
                 customFooter: customFooter,
-                templateHasFaviconICO: true,
-                templateHasFaviconSVG: false
+                hasFaviconICO: true,
+                hasFaviconSVG: false
             )
             
             assert(fullPage, matches: """

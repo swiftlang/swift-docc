@@ -19,14 +19,16 @@ package extension HTMLRenderer {
     ///   - reference: The reference that the content and metadata is associated with.
     ///   - customHeader: A custom HTML header that the renderer will include in the full-page output.
     ///   - customFooter: A custom HTML footer that the renderer will include in the full-page output.
+    ///   - hasFaviconICO: A Boolean value indicating that the documentation has a "favicon.ico" file that the page should link to.
+    ///   - hasFaviconSVG: A Boolean value indicating that the documentation has a "favicon.svg" file that the page should link to.
     /// - Returns: A full-page static HTML document.
     static func makeFullPage(
         pageInfo: RenderedPageInfo,
         for reference: ResolvedTopicReference,
         customHeader: HTMLNode? = nil,
         customFooter: HTMLNode? = nil,
-        templateHasFaviconICO: Bool,
-        templateHasFaviconSVG: Bool
+        hasFaviconICO: Bool,
+        hasFaviconSVG: Bool
     ) -> HTMLNode {
         // Use relative paths to shared assets like a style sheet or favicon.
         let pathPrefixToArchiveRoot = String(repeating: "../", count: reference.url.pathComponents.count - 1)
@@ -45,13 +47,13 @@ package extension HTMLRenderer {
                     .content("width=device-width,initial-scale=1,viewport-fit=cover"),
                     .name("viewport"),
                 )
-                if templateHasFaviconICO {
+                if hasFaviconICO {
                     link(
                         .href("\(pathPrefixToArchiveRoot)favicon.ico"),
                         .rel(.icon),
                     )
                 }
-                if templateHasFaviconSVG {
+                if hasFaviconSVG {
                     link(
                         .href("\(pathPrefixToArchiveRoot)favicon.svg"),
                         .rel(.maskIcon),

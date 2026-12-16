@@ -372,8 +372,8 @@ public struct ConvertAction: AsyncAction {
                 prettyPrint: shouldPrettyPrintOutputHTML,
                 customHeader: experimentalEnableCustomTemplates ? inputs.customHeader : nil,
                 customFooter: experimentalEnableCustomTemplates ? inputs.customFooter : nil,
-                templateHasFaviconICO: inputs.customFavicon != nil || inputFileManager.fileExists(atPath: temporaryFolder.appendingPathComponent("favicon.ico", isDirectory: false).path),
-                templateHasFaviconSVG: inputFileManager.fileExists(atPath: temporaryFolder.appendingPathComponent("favicon.svg", isDirectory: false).path)
+                hasFaviconICO: inputs.customFavicon != nil || inputFileManager.fileExists(atPath: temporaryFolder.appendingPathComponent("favicon.ico", isDirectory: false).path),
+                hasFaviconSVG: inputFileManager.fileExists(atPath: temporaryFolder.appendingPathComponent("favicon.svg", isDirectory: false).path)
             )
         } else if transformForStaticHostingOptions == .withContent, let indexHTML {
             htmlConsumer = try FileWritingHTMLContentConsumer(

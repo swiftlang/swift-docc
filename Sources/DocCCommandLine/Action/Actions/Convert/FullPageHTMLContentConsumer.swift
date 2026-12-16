@@ -21,8 +21,8 @@ struct FullPageHTMLContentConsumer: HTMLContentConsumer {
     private let customHeader: HTMLNode?
     private let customFooter: HTMLNode?
     private let prettyPrint: Bool
-    private let templateHasFaviconICO: Bool
-    private let templateHasFaviconSVG: Bool
+    private let hasFaviconICO: Bool
+    private let hasFaviconSVG: Bool
     
     // FIXME: Extract the file writing (and directory creation) functionality from this RenderNode (JSON) specific type.
     private let fileWriter: JSONEncodingRenderNodeWriter
@@ -34,13 +34,13 @@ struct FullPageHTMLContentConsumer: HTMLContentConsumer {
         prettyPrint: Bool,
         customHeader: URL?,
         customFooter: URL?,
-        templateHasFaviconICO: Bool,
-        templateHasFaviconSVG: Bool
+        hasFaviconICO: Bool,
+        hasFaviconSVG: Bool
     ) throws {
         (self.customHeader, self.customFooter) = try HTMLRenderer.prepareForFullPage(customHeader: customHeader, customFooter: customFooter, fileManager: inputFileManager)
         self.prettyPrint = prettyPrint
-        self.templateHasFaviconICO = templateHasFaviconICO
-        self.templateHasFaviconSVG = templateHasFaviconSVG
+        self.hasFaviconICO = hasFaviconICO
+        self.hasFaviconSVG = hasFaviconSVG
         
         self.fileWriter = JSONEncodingRenderNodeWriter(
             targetFolder: targetFolder,
@@ -55,8 +55,8 @@ struct FullPageHTMLContentConsumer: HTMLContentConsumer {
             for: reference,
             customHeader: customHeader,
             customFooter: customFooter,
-            templateHasFaviconICO: templateHasFaviconICO,
-            templateHasFaviconSVG: templateHasFaviconSVG
+            hasFaviconICO: hasFaviconICO,
+            hasFaviconSVG: hasFaviconSVG
         )
         
         let htmlData = HTMLFormatter.format(page, options: prettyPrint ? .prettyPrint : [.omitOptionalEndTags, .omitOptionalQuotesAroundAttributeValues])
