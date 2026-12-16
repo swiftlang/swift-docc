@@ -77,8 +77,8 @@ private struct ContextLinkProvider: LinkProvider {
             return result
         }
         
-            switch symbol.subHeadingVariants.values(goal: goal) {
         let subheadings: LinkedElement.Subheadings = if let symbol = node.semantic as? Symbol, node.kind != .module {
+            switch symbol.subHeadingVariantsWithDeclarationAndTitleFallback.values(goal: goal) {
                 case .single(let subHeading):
                     .single(.symbol(convert(subHeading)))
                 case .languageSpecific(let subHeadings):

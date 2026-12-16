@@ -1415,6 +1415,66 @@ struct HTMLRenderingTests {
         """)
     }
     
+    @Test(arguments: [true, false])
+    func symbolsWithoutSubheadingDisplayTheirDeclarationOrTitleInTopicsSections(hasDeclaration: Bool) async throws {
+        var symbol = makeSymbol(id: "some-symbol-id", kind: .class, pathComponents: ["SomeClass"])
+        symbol.names.subHeading = nil
+        if !hasDeclaration {
+            symbol.mixins[SymbolGraph.Symbol.DeclarationFragments.mixinKey] = nil
+        }
+        
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: [symbol]))
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
+
+        let symbolSemantic = try #require(context.documentationCache["some-symbol-id"]?.semantic as? Symbol)
+        #expect(symbolSemantic.title == "SomeClass")
+        #expect(symbolSemantic.subHeading?.map(\.spelling).joined() == nil)
+        if !hasDeclaration {
+            #expect(symbolSemantic.declaration.mainRenderFragments()?.declarationFragments.map(\.spelling).joined() == nil)
+        }
+        
+        let reference = try #require(context.soleRootModuleReference)
+        let html = try prettyHTMLString(reference: reference, in: context)
+        
+        let expectedSymbolName = """
+        <code>
+          \(hasDeclaration ? "class " : "")<b>
+            Some<wbr>Class
+          </b>
+        </code>
+        """.components(separatedBy: .newlines).map { String(repeating: " ", count: 10) + $0 }.joined(separator: "\n")
+        #expect(html == """
+        <article>
+          <section id="hero" class="module">
+            <hgroup>
+              <p>Framework</p>
+              <h1>
+                Module<wbr>Name
+              </h1>
+            </hgroup>
+          </section>
+          <section id="Topics">
+            <h2>
+              <a href="#Topics">Topics</a>
+            </h2>
+            <h3 id="Classes">
+              <a href="#Classes">Classes</a>
+            </h3>
+            <ul>
+              <li>
+                <a href="someclass/index.html">
+        \(expectedSymbolName)
+                </a>
+              </li>
+            </ul>
+          </section>
+        </article>
+        """)
+    }
+    
     private func makeHTMLRenderer(for reference: ResolvedTopicReference, in context: DocumentationContext) -> HTMLRenderer {
         HTMLRenderer(reference: reference, context: context, jsonRenderContext: .init(documentationContext: context), goal: .richness, featureFlags: context.configuration.featureFlags)
     }
