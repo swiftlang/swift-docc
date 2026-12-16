@@ -88,7 +88,7 @@ struct HTMLRenderingTests {
                 <nav id="breadcrumbs">
                   <ul>
                     <li>
-                      <a href="../index.html">ModuleName</a>
+                      <a href="../">ModuleName</a>
                     </li>
                     <li>SomeStruct</li>
                   </ul>
@@ -110,7 +110,7 @@ struct HTMLRenderingTests {
                 </h3>
                 <ul>
                   <li>
-                    <a href="../someprotocol/index.html">
+                    <a href="../someprotocol/">
                       <code>
                         Some<wbr>Protocol
                       </code>
@@ -130,7 +130,7 @@ struct HTMLRenderingTests {
                 <nav id="breadcrumbs">
                   <ul>
                     <li>
-                      <a href="../index.html">ModuleName</a>
+                      <a href="../">ModuleName</a>
                     </li>
                     <li>SomeProtocol</li>
                   </ul>
@@ -152,7 +152,7 @@ struct HTMLRenderingTests {
                 </h3>
                 <ul>
                   <li>
-                    <a href="../somestruct/index.html">
+                    <a href="../somestruct/">
                       <code>
                         Some<wbr>Struct
                       </code>
@@ -189,7 +189,7 @@ struct HTMLRenderingTests {
                 <nav id="breadcrumbs">
                   <ul>
                     <li>
-                      <a href="../index.html">ModuleName</a>
+                      <a href="../">ModuleName</a>
                     </li>
                     <li>SubClass</li>
                   </ul>
@@ -211,7 +211,7 @@ struct HTMLRenderingTests {
                 </h3>
                 <ul>
                   <li>
-                    <a href="../baseclass/index.html">
+                    <a href="../baseclass/">
                       <code>
                         Base<wbr>Class
                       </code>
@@ -231,7 +231,7 @@ struct HTMLRenderingTests {
                 <nav id="breadcrumbs">
                   <ul>
                     <li>
-                      <a href="../index.html">ModuleName</a>
+                      <a href="../">ModuleName</a>
                     </li>
                     <li>BaseClass</li>
                   </ul>
@@ -253,7 +253,7 @@ struct HTMLRenderingTests {
                 </h3>
                 <ul>
                   <li>
-                    <a href="../subclass/index.html">
+                    <a href="../subclass/">
                       <code>
                         Sub<wbr>Class
                       </code>
@@ -292,7 +292,7 @@ struct HTMLRenderingTests {
             <nav id="breadcrumbs">
               <ul>
                 <li>
-                  <a href="../index.html">ModuleName</a>
+                  <a href="../">ModuleName</a>
                 </li>
                 <li>SubClass</li>
               </ul>
@@ -314,7 +314,7 @@ struct HTMLRenderingTests {
             </h3>
             <ul>
               <li>
-                <a href="../baseclass/index.html">
+                <a href="../baseclass/">
                   <code>
                     Base<wbr>Class
                   </code>
@@ -326,7 +326,7 @@ struct HTMLRenderingTests {
             </h3>
             <ul>
               <li>
-                <a href="../someprotocol/index.html">
+                <a href="../someprotocol/">
                   <code>
                     Some<wbr>Protocol
                   </code>
@@ -363,10 +363,10 @@ struct HTMLRenderingTests {
             <nav id="breadcrumbs">
               <ul>
                 <li>
-                  <a href="../../index.html">ModuleName</a>
+                  <a href="../../">ModuleName</a>
                 </li>
                 <li>
-                  <a href="../index.html">SomeProtocol</a>
+                  <a href="../">SomeProtocol</a>
                 </li>
                 <li>doSomething()</li>
               </ul>
@@ -393,7 +393,7 @@ struct HTMLRenderingTests {
             </h3>
             <ul>
               <li>
-                <a href="../dosomething()-23op1/index.html">
+                <a href="../dosomething()-23op1/">
                   <code>
                     func <b>
                       do<wbr>Something()
@@ -403,7 +403,7 @@ struct HTMLRenderingTests {
                 <p>Other documentation</p>
               </li>
               <li>
-                <a href="../dosomething()-88gib/index.html">
+                <a href="../dosomething()-88gib/">
                   <code>
                     func <b>
                       do<wbr>Something()
@@ -424,7 +424,7 @@ struct HTMLRenderingTests {
             <nav id="breadcrumbs">
               <ul>
                 <li>
-                  <a href="../index.html">ModuleName</a>
+                  <a href="../">ModuleName</a>
                 </li>
                 <li>SomeProtocol</li>
               </ul>
@@ -446,7 +446,7 @@ struct HTMLRenderingTests {
             </h3>
             <ul>
               <li>
-                <a href="dosomething()/index.html">
+                <a href="dosomething()/">
                   <code>
                     func <b>
                       do<wbr>Something()
@@ -508,10 +508,10 @@ struct HTMLRenderingTests {
             <nav id="breadcrumbs">
               <ul>
                 <li>
-                  <a href="../../index.html">ModuleName</a>
+                  <a href="../../">ModuleName</a>
                 </li>
                 <li>
-                  <a href="../index.html">Sequence</a>
+                  <a href="../">Sequence</a>
                 </li>
                 <li>doSomething()</li>
               </ul>
@@ -573,7 +573,7 @@ struct HTMLRenderingTests {
             <nav id="breadcrumbs">
               <ul>
                 <li>
-                  <a href="../index.html">ModuleName</a>
+                  <a href="../">ModuleName</a>
                 </li>
                 <li>SomeStruct</li>
               </ul>
@@ -595,7 +595,7 @@ struct HTMLRenderingTests {
             </h3>
             <ul>
               <li>
-                <a href="someprotocol-implementations/index.html">
+                <a href="someprotocol-implementations/">
                   <p class="api-collection">
                     SomeProtocol implementations
                   </p>
@@ -612,7 +612,7 @@ struct HTMLRenderingTests {
             </h3>
             <ul>
               <li>
-                <a href="../someprotocol/index.html">
+                <a href="../someprotocol/">
                   <code>
                     Some<wbr>Protocol
                   </code>
@@ -631,10 +631,10 @@ struct HTMLRenderingTests {
             <nav id="breadcrumbs">
               <ul>
                 <li>
-                  <a href="../../index.html">ModuleName</a>
+                  <a href="../../">ModuleName</a>
                 </li>
                 <li>
-                  <a href="../index.html">SomeStruct</a>
+                  <a href="../">SomeStruct</a>
                 </li>
                 <li>SomeProtocol implementations</li>
               </ul>
@@ -653,7 +653,7 @@ struct HTMLRenderingTests {
             </h3>
             <ul>
               <li>
-                <a href="../dosomething()/index.html">
+                <a href="../dosomething()/">
                   <code>
                     func <b>
                       do<wbr>Something()
@@ -716,7 +716,7 @@ struct HTMLRenderingTests {
             </h3>
             <ul>
               <li>
-                <a href="secondclass/index.html">
+                <a href="secondclass/">
                   <code>
                     class <b>
                       Second<wbr>Class
@@ -730,7 +730,7 @@ struct HTMLRenderingTests {
             </h3>
             <ul>
               <li>
-                <a href="../unit-test/article/index.html">
+                <a href="../unit-test/article/">
                   <p class="article">
                     Some article
                   </p>
@@ -743,7 +743,7 @@ struct HTMLRenderingTests {
             </h3>
             <ul>
               <li>
-                <a href="firstclass/index.html">
+                <a href="firstclass/">
                   <code>
                     class <b>
                       First<wbr>Class
@@ -796,10 +796,10 @@ struct HTMLRenderingTests {
                 <nav id="breadcrumbs">
                   <ul>
                     <li>
-                      <a href="../../index.html">ModuleName</a>
+                      <a href="../../">ModuleName</a>
                     </li>
                     <li>
-                      <a href="../index.html">Something</a>
+                      <a href="../">Something</a>
                     </li>
                     <li>first</li>
                   </ul>
@@ -819,14 +819,14 @@ struct HTMLRenderingTests {
                 </h3>
                 <ul>
                   <li>
-                    <a href="../second/index.html">
+                    <a href="../second/">
                       <code>
                         var <b>second</b>
                       </code>
                     </a>
                   </li>
                   <li>
-                    <a href="../../../unit-test/article/index.html">
+                    <a href="../../../unit-test/article/">
                       <p class="article">
                         Some article
                       </p>
@@ -848,10 +848,10 @@ struct HTMLRenderingTests {
                 <nav id="breadcrumbs">
                   <ul>
                     <li>
-                      <a href="../../modulename/index.html">ModuleName</a>
+                      <a href="../../modulename/">ModuleName</a>
                     </li>
                     <li>
-                      <a href="../../modulename/something/index.html">Something</a>
+                      <a href="../../modulename/something/">Something</a>
                     </li>
                     <li>Some article</li>
                   </ul>
@@ -871,7 +871,7 @@ struct HTMLRenderingTests {
                 </h3>
                 <ul>
                   <li>
-                    <a href="../../modulename/something/third/index.html">
+                    <a href="../../modulename/something/third/">
                       <code>
                         var <b>third</b>
                       </code>
@@ -883,14 +883,14 @@ struct HTMLRenderingTests {
                 </h3>
                 <ul>
                   <li>
-                    <a href="../../modulename/something/first/index.html">
+                    <a href="../../modulename/something/first/">
                       <code>
                         var <b>first</b>
                       </code>
                     </a>
                   </li>
                   <li>
-                    <a href="../../modulename/something/second/index.html">
+                    <a href="../../modulename/something/second/">
                       <code>
                         var <b>second</b>
                       </code>
@@ -930,10 +930,10 @@ struct HTMLRenderingTests {
             <nav id="breadcrumbs">
               <ul>
                 <li>
-                  <a href="../../index.html">ModuleName</a>
+                  <a href="../../">ModuleName</a>
                 </li>
                 <li>
-                  <a href="../index.html">SomeStruct</a>
+                  <a href="../">SomeStruct</a>
                 </li>
                 <li>doSomething()</li>
               </ul>
@@ -954,7 +954,7 @@ struct HTMLRenderingTests {
         </article>
         """)
         // The same abstract is used for the page's `<meta name="description">`.
-        #expect(pageInfo.metadata.plainDescription == "Inherited from `SomeProtocol.doSomething()`.")
+        #expect(pageInfo.metadata.plainDescription == "Inherited from SomeProtocol.doSomething().")
     }
     
     @Test
@@ -983,7 +983,7 @@ struct HTMLRenderingTests {
             <nav id="breadcrumbs">
               <ul>
                 <li>
-                  <a href="../index.html">ModuleName</a>
+                  <a href="../">ModuleName</a>
                 </li>
                 <li>SomeClass</li>
               </ul>
@@ -1033,10 +1033,10 @@ struct HTMLRenderingTests {
             <nav id="breadcrumbs">
               <ul>
                 <li>
-                  <a href="../../index.html">ModuleName</a>
+                  <a href="../../">ModuleName</a>
                 </li>
                 <li>
-                  <a href="../index.html">SomeStruct</a>
+                  <a href="../">SomeStruct</a>
                 </li>
                 <li>doSomething()</li>
               </ul>
@@ -1059,6 +1059,63 @@ struct HTMLRenderingTests {
           </section>
         </article>
         """)
+    }
+    
+    @Test
+    func removesFormattingFromMetaDescriptions() async throws {
+        let symbolAbstracts = [
+            #"Abstract with _emphasized_, `code`, and **important** text."#,
+            #"Abstract with resolved symbol link to ``/ModuleName/Symbol4-struct``."#,
+            #"Abstract with resolved link to <doc:Article>."#,
+            #"Abstract with unresolved link to <doc://example.com/path/to/NotFound>."#,
+            #"Abstract with resolved link to [Custom title](doc://unit-test/documentation/ModuleName/Symbol1)."#,
+            #"Abstract with resolved link to [](doc://unit-test/documentation/ModuleName/Symbol1 "Custom tooltip")."#,
+            #"Abstract with web link to [link text](http://example.com)."#,
+            #"Abstract with web link to <http://example.com>."#,
+            #"Abstract with inline image: ![Some alt text](some-image.png)."#,
+            #"Abstract with inline image: ![](some-image.png "Some image tooltip")."#,
+            "Abstract with\nsoft line break.",
+            "Abstract with\\\nhard line break.",
+        ]
+        
+        let catalog = Folder(name: "unit-test.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: zip(1..., symbolAbstracts).map { number, abstract in
+                makeSymbol(id: "symbol-\(number)-id", kind: .struct, pathComponents: ["Symbol\(number)"], docComment: abstract)
+            }))
+                
+            TextFile(name: "Article.md", utf8Content: """
+            # Some article title
+            """)
+        }
+        let context = try await load(catalog: catalog)
+        // This catalog references images and pages that don't exist.
+        #expect(context.diagnostics.map(\.identifier).sorted() == [
+            "org.swift.docc.unresolvedResource",
+            "org.swift.docc.unresolvedResource",
+            "org.swift.docc.unresolvedTopicReference",
+        ], "Encountered unexpected problems: \(context.diagnostics.map(\.summary))")
+        
+        // Only iterate over certain symbol references to avoid including the module page's reference.
+        let metaDescriptions = try (1...12).map {
+            let reference = try #require(context.documentationCache.reference(symbolID: "symbol-\($0)-id"))
+            let symbol = try #require(context.documentationCache[reference]?.semantic as? Symbol)
+            var renderer = makeHTMLRenderer(for: reference, in: context)
+            let pageInfo = renderer.renderSymbol(symbol)
+            return pageInfo.metadata.plainDescription
+        }
+        
+        #expect(metaDescriptions.dropFirst( 0).first == "Abstract with emphasized, code, and important text.")
+        #expect(metaDescriptions.dropFirst( 1).first == "Abstract with resolved symbol link to Symbol4.")
+        #expect(metaDescriptions.dropFirst( 2).first == "Abstract with resolved link to Some article title.")
+        #expect(metaDescriptions.dropFirst( 3).first == "Abstract with unresolved link to NotFound.")
+        #expect(metaDescriptions.dropFirst( 4).first == "Abstract with resolved link to Custom title.")
+        #expect(metaDescriptions.dropFirst( 5).first == "Abstract with resolved link to Symbol1.")
+        #expect(metaDescriptions.dropFirst( 6).first == "Abstract with web link to link text.")
+        #expect(metaDescriptions.dropFirst( 7).first == "Abstract with web link to http://example.com.")
+        #expect(metaDescriptions.dropFirst( 8).first == "Abstract with inline image: Some alt text.")
+        #expect(metaDescriptions.dropFirst( 9).first == "Abstract with inline image: Some image tooltip.")
+        #expect(metaDescriptions.dropFirst(10).first == "Abstract with soft line break.")
+        #expect(metaDescriptions.dropFirst(11).first == "Abstract with hard line break.")
     }
     
     @Test
@@ -1092,7 +1149,7 @@ struct HTMLRenderingTests {
             <nav id="breadcrumbs">
               <ul>
                 <li>
-                  <a href="../index.html">ModuleName</a>
+                  <a href="../">ModuleName</a>
                 </li>
                 <li class="deprecated-badge">
                   Something
@@ -1129,7 +1186,7 @@ struct HTMLRenderingTests {
             </h3>
             <ul>
               <li class="beta-badge">
-                <a href="somethingbeta/index.html">
+                <a href="somethingbeta/">
                   <code>
                     var <b>
                       something<wbr>Beta
@@ -1138,7 +1195,7 @@ struct HTMLRenderingTests {
                 </a>
               </li>
               <li class="deprecated-badge">
-                <a href="somethingdeprecated/index.html">
+                <a href="somethingdeprecated/">
                   <code>
                     var <b>
                       something<wbr>Deprecated
@@ -1155,7 +1212,14 @@ struct HTMLRenderingTests {
     @Test
     func linksToSectionHeadings() async throws {
         let catalog = Folder(name: "unit-test.docc") {
-            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: []))
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleName", symbols: [
+                makeSymbol(id: "class-id",    kind: .class,    pathComponents: ["SomeClass"]),
+                makeSymbol(id: "property-id", kind: .property, pathComponents: ["SomeClass", "someProperty"], docComment: """
+                This symbol links to <doc:Article#Article-section> and <doc:ModuleName#Root-page-section>.
+                """),
+            ], relationships: [
+                .init("property-id", .memberOf, "class-id")
+            ]))
             
             TextFile(name: "ModuleName.md", utf8Content: """
             # ``ModuleName``
@@ -1234,64 +1298,64 @@ struct HTMLRenderingTests {
             </h2>
             <ul>
               <li>
-                <a href="../unit-test/article/index.html">Some article</a>
+                <a href="../unit-test/article/">Some article</a>
               </li>
               <li>
-                <a href="index.html#Root-page-section">Root page section</a>
+                <a href="#Root-page-section">Root page section</a>
               </li>
               <li>
-                <a href="../unit-test/article/index.html#Article-section">Article section</a>
+                <a href="../unit-test/article/#Article-section">Article section</a>
               </li>
               <li>
-                <a href="../unit-test/article/index.html#Article-section">custom text</a>
+                <a href="../unit-test/article/#Article-section">custom text</a>
               </li>
               <li>
-                <a href="../unit-test/article/index.html#Comma-first-second">Comma: first, second</a>
+                <a href="../unit-test/article/#Comma-first-second">Comma: first, second</a>
               </li>
               <li>
-                <a href="../unit-test/article/index.html#Comma-first-second">Comma: first, second</a>
+                <a href="../unit-test/article/#Comma-first-second">Comma: first, second</a>
               </li>
               <li>
-                <a href="../unit-test/article/index.html#Apostrophe-firsts-second">Apostrophe: first’s second</a>
+                <a href="../unit-test/article/#Apostrophe-firsts-second">Apostrophe: first’s second</a>
               </li>
               <li>
-                <a href="../unit-test/article/index.html#Apostrophe-firsts-second">Apostrophe: first’s second</a>
+                <a href="../unit-test/article/#Apostrophe-firsts-second">Apostrophe: first’s second</a>
               </li>
               <li>
-                <a href="../unit-test/article/index.html#Prime-firsts-second">Prime: first′s second</a>
+                <a href="../unit-test/article/#Prime-firsts-second">Prime: first′s second</a>
               </li>
               <li>
-                <a href="../unit-test/article/index.html#Prime-firsts-second">Prime: first′s second</a>
+                <a href="../unit-test/article/#Prime-firsts-second">Prime: first′s second</a>
               </li>
               <li>
-                <a href="../unit-test/article/index.html#En-dash-first-second">En dash: first–second</a>
+                <a href="../unit-test/article/#En-dash-first-second">En dash: first–second</a>
               </li>
               <li>
-                <a href="../unit-test/article/index.html#En-dash-first-second">En dash: first–second</a>
+                <a href="../unit-test/article/#En-dash-first-second">En dash: first–second</a>
               </li>
               <li>
-                <a href="../unit-test/article/index.html#Double-hyphen-first-second">Double hyphen: first–second</a>
+                <a href="../unit-test/article/#Double-hyphen-first-second">Double hyphen: first–second</a>
               </li>
               <li>
-                <a href="../unit-test/article/index.html#Double-hyphen-first-second">Double hyphen: first–second</a>
+                <a href="../unit-test/article/#Double-hyphen-first-second">Double hyphen: first–second</a>
               </li>
               <li>
-                <a href="../unit-test/article/index.html#Em-dash-first-second">Em dash: first—second</a>
+                <a href="../unit-test/article/#Em-dash-first-second">Em dash: first—second</a>
               </li>
               <li>
-                <a href="../unit-test/article/index.html#Em-dash-first-second">Em dash: first—second</a>
+                <a href="../unit-test/article/#Em-dash-first-second">Em dash: first—second</a>
               </li>
               <li>
-                <a href="../unit-test/article/index.html#Triple-hyphen-first-second">Triple hyphen: first—second</a>
+                <a href="../unit-test/article/#Triple-hyphen-first-second">Triple hyphen: first—second</a>
               </li>
               <li>
-                <a href="../unit-test/article/index.html#Triple-hyphen-first-second">Triple hyphen: first—second</a>
+                <a href="../unit-test/article/#Triple-hyphen-first-second">Triple hyphen: first—second</a>
               </li>
               <li>
-                <a href="../unit-test/article/index.html#Emoji-%F0%9F%92%BB">Emoji: 💻</a>
+                <a href="../unit-test/article/#Emoji-%F0%9F%92%BB">Emoji: 💻</a>
               </li>
               <li>
-                <a href="../unit-test/article/index.html#Emoji-%F0%9F%92%BB">Emoji: 💻</a>
+                <a href="../unit-test/article/#Emoji-%F0%9F%92%BB">Emoji: 💻</a>
               </li>
             </ul>
             <h2 id="Root-page-section">
@@ -1308,13 +1372,60 @@ struct HTMLRenderingTests {
             </h3>
             <ul>
               <li>
-                <a href="../unit-test/article/index.html">
+                <a href="../unit-test/article/">
                   <p class="article">
                     Some article
                   </p>
                 </a>
               </li>
             </ul>
+            <h3 id="Classes">
+              <a href="#Classes">Classes</a>
+            </h3>
+            <ul>
+              <li>
+                <a href="someclass/">
+                  <code>
+                    class <b>
+                      Some<wbr>Class
+                    </b>
+                  </code>
+                </a>
+              </li>
+            </ul>
+          </section>
+        </article>
+        """)
+        
+        let propertyHTML = try prettyHTMLString(symbolID: "property-id", in: context)
+        #expect(propertyHTML == """
+        <article>
+          <section>
+            <nav id="breadcrumbs">
+              <ul>
+                <li>
+                  <a href="../../">ModuleName</a>
+                </li>
+                <li>
+                  <a href="../">SomeClass</a>
+                </li>
+                <li>someProperty</li>
+              </ul>
+            </nav>
+            <hgroup>
+              <p>Instance Property</p>
+              <h1>
+                some<wbr>Property
+              </h1>
+            </hgroup>
+            <p>
+              This symbol links to 
+              <a href="../../../unit-test/article/#Article-section">Article section</a>
+               and 
+              <a href="../../#Root-page-section">Root page section</a>
+              .
+            </p>
+            <pre id="declaration"><code><span class="keyword">var</span> someProperty</code></pre>
           </section>
         </article>
         """)
@@ -1376,7 +1487,7 @@ struct HTMLRenderingTests {
             </h2>
             <ul>
               <li>
-                <a href="../unit-test/article/index.html">
+                <a href="../unit-test/article/">
                   <p class="article">
                     Some article
                   </p>
@@ -1384,7 +1495,7 @@ struct HTMLRenderingTests {
                 <p>This is an article because it doesn’t curate anything</p>
               </li>
               <li>
-                <a href="../unit-test/collection/index.html">
+                <a href="../unit-test/collection/">
                   <p class="api-collection">
                     Collection
                   </p>
@@ -1465,7 +1576,7 @@ struct HTMLRenderingTests {
             </h3>
             <ul>
               <li>
-                <a href="someclass/index.html">
+                <a href="someclass/">
         \(expectedSymbolName)
                 </a>
               </li>
