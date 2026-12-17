@@ -267,6 +267,15 @@ public struct ConvertAction: AsyncAction {
                 for file in DocCHTML.StaticResources.allFiles {
                     try outputFileManager.createFile(at: temporaryFolder.appendingPathComponent(file.filename), contents: file.data)
                 }
+            if let htmlTemplateDirectory {
+                for fileName in ["favicon.ico", "favicon.svg"] {
+                    try? inputFileManager.copyItem(
+                        at: htmlTemplateDirectory.appendingPathComponent(fileName, isDirectory: false),
+                        to:       temporaryFolder.appendingPathComponent(fileName, isDirectory: false),
+                        writingUsing: outputFileManager
+                    )
+                }
+            }
         }
 
         // Add the default diagnostic console writer now that we know what log handle it should write to.
@@ -367,7 +376,9 @@ public struct ConvertAction: AsyncAction {
                 prettyPrint: shouldPrettyPrintOutputHTML,
                 canonicalLocation: canonicalLocation,
                 customHeader: experimentalEnableCustomTemplates ? inputs.customHeader : nil,
-                customFooter: experimentalEnableCustomTemplates ? inputs.customFooter : nil
+                customFooter: experimentalEnableCustomTemplates ? inputs.customFooter : nil,
+                hasFaviconICO: inputs.customFavicon != nil || inputFileManager.fileExists(atPath: temporaryFolder.appendingPathComponent("favicon.ico", isDirectory: false).path),
+                hasFaviconSVG: inputFileManager.fileExists(atPath: temporaryFolder.appendingPathComponent("favicon.svg", isDirectory: false).path)
             )
         } else if transformForStaticHostingOptions == .withContent, let indexHTML {
             htmlConsumer = try FileWritingHTMLContentConsumer(

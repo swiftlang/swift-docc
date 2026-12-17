@@ -34,6 +34,8 @@ struct HTMLRenderFullPageTests {
             ),
             for: reference,
             canonicalURL: URL(string: "https://example.com/canonical/base/path")!
+            hasFaviconICO: true,
+            hasFaviconSVG: true
         )
         
         assert(fullPage, matches: """
@@ -100,7 +102,9 @@ struct HTMLRenderFullPageTests {
                 metadata: .init(title: "Some title", plainDescription: nil),
                 codeBlockLanguages: [.swift]
             ),
-            for: reference
+            for: reference,
+            hasFaviconICO: false,
+            hasFaviconSVG: false
         )
         
         assert(fullPage, matches: """
@@ -109,12 +113,10 @@ struct HTMLRenderFullPageTests {
           <head>
             <meta charset="utf-8">
             <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport">
-            <link href="../../../../favicon.ico" rel="icon">
-            <link href="../../../../favicon.svg" rel="mask-icon" color="#333333">
             <link href="../../../../reference.css" rel="stylesheet">
             <title>Some title</title>
             <script src="../../../../navigator.js" defer></script>
-            <script src="../../../../highlight.mjs" type="module"></script>
+            <script src="../../../../highlight.mjs" type="module" async></script>
           </head>
           <body>
             <header>
@@ -175,7 +177,9 @@ struct HTMLRenderFullPageTests {
                 ),
                 for: reference,
                 customHeader: customHeader,
-                customFooter: customFooter
+                customFooter: customFooter,
+                hasFaviconICO: true,
+                hasFaviconSVG: false
             )
             
             assert(fullPage, matches: """
@@ -185,7 +189,6 @@ struct HTMLRenderFullPageTests {
                 <meta charset="utf-8">
                 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport">
                 <link href="../../../../favicon.ico" rel="icon">
-                <link href="../../../../favicon.svg" rel="mask-icon" color="#333333">
                 <link href="../../../../reference.css" rel="stylesheet">
                 <title>Some title</title>
                 <script src="../../../../navigator.js" defer></script>

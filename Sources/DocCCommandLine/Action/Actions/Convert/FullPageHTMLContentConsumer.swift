@@ -22,6 +22,8 @@ struct FullPageHTMLContentConsumer: HTMLContentConsumer {
     private let customFooter: HTMLNode?
     private let prettyPrint: Bool
     private let canonicalLocation: URL?
+    private let hasFaviconICO: Bool
+    private let hasFaviconSVG: Bool
     
     // FIXME: Extract the file writing (and directory creation) functionality from this RenderNode (JSON) specific type.
     private let fileWriter: JSONEncodingRenderNodeWriter
@@ -33,11 +35,15 @@ struct FullPageHTMLContentConsumer: HTMLContentConsumer {
         prettyPrint: Bool,
         canonicalLocation: URL? = nil,
         customHeader: URL?,
-        customFooter: URL?
+        customFooter: URL?,
+        hasFaviconICO: Bool,
+        hasFaviconSVG: Bool
     ) throws {
         (self.customHeader, self.customFooter) = try HTMLRenderer.prepareForFullPage(customHeader: customHeader, customFooter: customFooter, fileManager: inputFileManager)
         self.prettyPrint = prettyPrint
         self.canonicalLocation = canonicalLocation
+        self.hasFaviconICO = hasFaviconICO
+        self.hasFaviconSVG = hasFaviconSVG
         
         self.fileWriter = JSONEncodingRenderNodeWriter(
             targetFolder: targetFolder,
@@ -49,7 +55,15 @@ struct FullPageHTMLContentConsumer: HTMLContentConsumer {
     func consume(pageInfo: HTMLRenderer.RenderedPageInfo, forPage reference: ResolvedTopicReference) throws {
         let pagePath = NodeURLGenerator.fileSafeReferencePath(reference, lowercased: true)
         let canonicalURL = canonicalLocation?.appendingPathComponent(pagePath, isDirectory: false)
-        let page = HTMLRenderer.makeFullPage(pageInfo: pageInfo, for: reference, canonicalURL: canonicalURL, customHeader: customHeader, customFooter: customFooter)
+        let page = HTMLRenderer.makeFullPage(
+            pageInfo: pageInfo,
+            for: reference,
+            customHeader: customHeader,
+            customFooter: customFooter,
+            canonicalURL: canonicalURL, 
+            hasFaviconICO: hasFaviconICO,
+            hasFaviconSVG: hasFaviconSVG
+        )
         
         let htmlData = HTMLFormatter.format(page, options: prettyPrint ? .prettyPrint : [.omitOptionalEndTags, .omitOptionalQuotesAroundAttributeValues])
         

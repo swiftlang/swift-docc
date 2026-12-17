@@ -232,7 +232,7 @@ struct FileWritingHTMLContentConsumerTests {
           </p>
           <ul>
             <li>
-              <a href="somearticle/index.html">
+              <a href="somearticle/">
                 <p>Some article</p>
               </a>
               <p>
@@ -240,7 +240,7 @@ struct FileWritingHTMLContentConsumerTests {
               </p>
             </li>
             <li>
-              <a href="someclass/index.html">
+              <a href="someclass/">
                 <code>class SomeClass</code>
               </a>
               <p>Some in-source description of this class.</p>
@@ -249,7 +249,7 @@ struct FileWritingHTMLContentConsumerTests {
           <h3>Protocols</h3>
           <ul>
             <li>
-              <a href="someprotocol/index.html">
+              <a href="someprotocol/">
                 <code>protocol SomeProtocol</code>
               </a>
               <p>Some in-source description of this protocol.</p>
@@ -274,7 +274,7 @@ struct FileWritingHTMLContentConsumerTests {
           <section>
             <ul>
               <li>
-                <a href="../index.html">ModuleName</a>
+                <a href="../">ModuleName</a>
               </li>
               <li>SomeClass</li>
             </ul>
@@ -288,24 +288,25 @@ struct FileWritingHTMLContentConsumerTests {
           <h2>Mentioned in</h2>
           <ul>
             <li>
-              <a href="../somearticle/index.html">Some article</a>
+              <a href="../somearticle/">Some article</a>
             </li>
           </ul>
           <h2>Topics</h2>
           <h3>Instance methods</h3>
           <ul>
-            <li class="deprecated-badge">
-              <a href="somemethod(with:and:)/index.html">
+            <li>
+              <a href="somemethod(with:and:)/">
                 <code>func someMethod(with first: Int, and second: String) -> Bool</code>
               </a>
               <p>Some in-source description of this method.</p>
+              <strong>Deprecated</strong>
             </li>
           </ul>
           <h2>Relationships</h2>
           <h3>Conforms to</h3>
           <ul>
             <li>
-              <a href="../someprotocol/index.html">
+              <a href="../someprotocol/">
                 <code>SomeProtocol</code>
               </a>
             </li>
@@ -314,7 +315,7 @@ struct FileWritingHTMLContentConsumerTests {
           <h3>Something custom</h3>
           <ul>
             <li>
-              <a href="../somearticle/index.html">
+              <a href="../somearticle/">
                 <p>Some article</p>
               </a>
               <p>
@@ -341,22 +342,19 @@ struct FileWritingHTMLContentConsumerTests {
           <section>
             <ul>
               <li>
-                <a href="../../index.html">ModuleName</a>
+                <a href="../../">ModuleName</a>
               </li>
               <li>
-                <a href="../index.html">SomeClass</a>
+                <a href="../">SomeClass</a>
               </li>
-              <li class="deprecated-badge">
-                someMethod(with:and:)
+              <li>
+                someMethod(with:and:) <strong>Deprecated</strong>
               </li>
             </ul>
             <hgroup>
               <p>Instance Method</p>
               <h1>
-                someMethod(with:and:)
-                <small class="deprecated-tag">
-                  Deprecated
-                </small>
+                someMethod(with:and:) <strong>Deprecated</strong>
               </h1>
             </hgroup>
             <p>Some in-source description of this method.</p>
@@ -389,7 +387,7 @@ struct FileWritingHTMLContentConsumerTests {
           <h3>Related documentation</h3>
           <ul>
             <li>
-              <a href="../../somearticle/index.html">
+              <a href="../../somearticle/">
                 <p>Some article</p>
               </a>
               <p>
@@ -417,7 +415,7 @@ struct FileWritingHTMLContentConsumerTests {
           <section>
             <ul>
               <li>
-                <a href="../index.html">ModuleName</a>
+                <a href="../">ModuleName</a>
               </li>
               <li>Some article</li>
             </ul>
@@ -440,7 +438,7 @@ struct FileWritingHTMLContentConsumerTests {
           <h2>Custom discussion</h2>
           <p>
             It explains how a developer can perform some task using 
-            <a href="../someclass/index.html">
+            <a href="../someclass/">
               <code>SomeClass</code>
             </a>
              in this module.
@@ -451,7 +449,7 @@ struct FileWritingHTMLContentConsumerTests {
           <h3>Related documentation</h3>
           <ul>
             <li>
-              <a href="../someclass/index.html">
+              <a href="../someclass/">
                 <code>class SomeClass</code>
               </a>
               <p>Some in-source description of this class.</p>
@@ -460,7 +458,7 @@ struct FileWritingHTMLContentConsumerTests {
           <h3>Something custom</h3>
           <ul>
             <li>
-              <a href="../someclass/index.html">
+              <a href="../someclass/">
                 <code>class SomeClass</code>
               </a>
               <p>Some in-source description of this class.</p>
@@ -485,7 +483,7 @@ struct FileWritingHTMLContentConsumerTests {
           <section>
             <ul>
               <li>
-                <a href="../index.html">ModuleName</a>
+                <a href="../">ModuleName</a>
               </li>
               <li>SomeProtocol</li>
             </ul>
@@ -500,7 +498,7 @@ struct FileWritingHTMLContentConsumerTests {
           <h3>Conforming types</h3>
           <ul>
             <li>
-              <a href="../someclass/index.html">
+              <a href="../someclass/">
                 <code>SomeClass</code>
               </a>
             </li>

@@ -10,7 +10,7 @@
 
 import struct Foundation.URL
 package import DocCHTML
-private import Markdown
+import Markdown
 private import SymbolKit
 private import DocCCommon
 
@@ -77,8 +77,8 @@ private struct ContextLinkProvider: LinkProvider {
             return result
         }
         
-        let subheadings: LinkedElement.Subheadings = if let symbol = node.semantic as? Symbol {
-            switch symbol.subHeadingVariants.values(goal: goal) {
+        let subheadings: LinkedElement.Subheadings = if let symbol = node.semantic as? Symbol, node.kind != .module {
+            switch symbol.subHeadingVariantsWithDeclarationAndTitleFallback.values(goal: goal) {
                 case .single(let subHeading):
                     .single(.symbol(convert(subHeading)))
                 case .languageSpecific(let subHeadings):
@@ -108,9 +108,21 @@ private struct ContextLinkProvider: LinkProvider {
             isBeta       = false
         }
         
-        // Create the requirement label for the reference.
+        // TODO: Decide where it makes sense to pass custom `@PageImage` assets that may display in `@Links` directives. (rdar://191209771)
         // This matches the `required` and `defaultImplementationCount` values on the JSON render reference.
-        let requirementLabel = (node.semantic as? Symbol)?.requirementLabel
+        let icon: LinkedElement.Icon?
+        if node.kind == .collection || node.kind == .module {
+            icon = .module
+        } else if let article = node.semantic as? Article {
+            if article.topics != nil || !article.automaticTaskGroups.isEmpty {
+                icon = .collection
+            } else {
+                icon = .article
+            }
+        } else {
+            icon = nil
+        }
+        
         return .init(
             path: Self.filePath(for: node.reference),
             names: node.makeNames(goal: goal),
@@ -118,7 +130,8 @@ private struct ContextLinkProvider: LinkProvider {
             abstract: (node.semantic as? (any Abstracted))?.abstract,
             isDeprecated: isDeprecated,
             isBeta: isBeta,
-            requirementLabel: requirementLabel
+            requirementLabel: (node.semantic as? Symbol)?.requirementLabel,
+            icon: icon
         )
     }
     
@@ -151,8 +164,7 @@ private struct ContextLinkProvider: LinkProvider {
     }
     
     static func filePath(for reference: ResolvedTopicReference) -> String {
-        NodeURLGenerator.fileSafeReferencePath(reference, lowercased: true)
-            .appending("/index.html") // Including the "index.html" file makes links work locally without a web server
+        NodeURLGenerator.fileSafeReferencePath(reference, lowercased: true).appendingTrailingSlash
     }
 }
 
@@ -166,7 +178,8 @@ package struct HTMLRenderer {
     let goal: RenderGoal
     let featureFlags: FeatureFlags
     
-    private var renderer: MarkdownRenderer<ContextLinkProvider, ContextDirectiveParser>
+    private typealias WrappedRenderer = MarkdownRenderer<ContextLinkProvider, ContextDirectiveParser>
+    private var renderer: WrappedRenderer
     
     init(reference: ResolvedTopicReference, context: DocumentationContext, jsonRenderContext: RenderContext, goal: RenderGoal, featureFlags: FeatureFlags) {
         self.reference = reference
@@ -205,38 +218,13 @@ package struct HTMLRenderer {
     
     mutating func renderArticle(_ article: Article) -> RenderedPageInfo {
         let node = context.documentationCache[reference]!
-        let isDeprecated = article.availability.isDeprecated
         let hasTopics = article.topics != nil || !article.automaticTaskGroups.isEmpty
-        var heroElements = if node.kind == .collection {
-            // Root pages don't display breadcrumbs. Additionally, root _articles_ don't display an "eyebrow"
-            [
-                h1 {
-                    node.name.plainText
-                    if isDeprecated {
-                        small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])
-                    }
-                }
-            ]
-        } else {
-            [
-                // Breadcrumbs
-                renderer.breadcrumbs(
-                    references: (context.shortestFinitePath(to: reference) ?? [context.soleRootModuleReference!]).map { $0.absoluteString },
-                    currentPageNames: .single(.conceptual(node.name.plainText)),
-                    isDeprecated: isDeprecated
-                ),
-                // Eyebrow, title, and deprecated/beta status
-                hgroup {
-                    p(contents: [.text(hasTopics ? "API collection" : "Article")])
-                    h1 {
-                        node.name.plainText
-                        if isDeprecated {
-                            small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])
-                        }
-                    }
-                }
-            ]
-        }
+        var heroElements = makeArticleBreadcrumbsEyebrowAndTitle(
+            title: node.name.plainText,
+            kind: node.kind,
+            hasTopics: hasTopics,
+            isDeprecated: article.availability.isDeprecated
+        )
 
         // Abstract
         if let abstract = article.abstract {
@@ -278,7 +266,7 @@ package struct HTMLRenderer {
         
         // Topics
         if hasTopics {
-            typealias TaskGroupInfo = MarkdownRenderer<ContextLinkProvider, ContextDirectiveParser>.TaskGroupInfo
+            typealias TaskGroupInfo = WrappedRenderer.TaskGroupInfo
             
             // TODO: Support language specific topic sections, indicated using @SupportedLanguage directives (rdar://166308418)
             var taskGroupInfo = [TaskGroupInfo]()
@@ -313,10 +301,39 @@ package struct HTMLRenderer {
             content: DocCHTML.article(contents: consume articleElements),
             metadata: .init(
                 title: article.title?.plainText ?? node.name.plainText,
-                plainDescription: article.abstract?.plainText
+                plainDescription: article.abstract.map { removeAllFormatting(from: $0) }
             ),
             codeBlockLanguages: renderer.encounteredCodeBlockLanguages
         )
+    }
+    
+    private func makeArticleBreadcrumbsEyebrowAndTitle(title: String, kind: DocumentationNode.Kind, hasTopics: Bool, isDeprecated: Bool) -> [HTMLNode] {
+        let status = WrappedRenderer.Status(isDeprecated: isDeprecated, isBeta: false)
+        
+        return if kind == .collection {
+            // Root pages don't display breadcrumbs. Additionally, root _articles_ don't display an "eyebrow"
+            [
+                h1() {
+                    renderer.makeTextElement(text: title, statusSuffix: status)
+                }
+            ]
+        } else {
+            [
+                // Breadcrumbs
+                renderer.breadcrumbs(
+                    references: (context.shortestFinitePath(to: reference) ?? [context.soleRootModuleReference!]).map { $0.absoluteString },
+                    currentPageNames: .single(.conceptual(title)),
+                    isDeprecated: isDeprecated
+                ),
+                // Eyebrow, title, and deprecated/beta status
+                hgroup {
+                    p(contents: [.text(hasTopics ? "API collection" : "Article")])
+                    h1() {
+                        renderer.makeTextElement(text: title, statusSuffix: status)
+                    }
+                }
+            ]
+        }
     }
     
     mutating func renderSymbol(_ symbol: Symbol) -> RenderedPageInfo {
@@ -335,40 +352,8 @@ package struct HTMLRenderer {
                 isBeta: isBeta
             ))
         }
-        
-        // Eyebrow and title, and status tag if applicable.
-        let statusTag: HTMLNode? = if isDeprecated {
-            small(attributes: [.class("deprecated-tag")], contents: [.text("Deprecated")])
-        } else if isBeta {
-            small(attributes: [.class("beta-tag")], contents: [.text("Beta")])
-        } else {
-            nil
-        }
-        heroElements.append(hgroup {
-            p(contents: [.text(symbol.roleHeading)])
-            
-            switch symbol.titleVariants.values(goal: goal) {
-                case .single(let title):
-                    h1 {
-                        renderer.wordBreak(symbolName: title)
-                        if let statusTag { statusTag }
-                    }
-                    
-                case .languageSpecific(let languageSpecificTitles):
-                    for (language, languageSpecificTitle) in languageSpecificTitles.sorted(by: { $0.key < $1.key }) {
-                        h1(language.filterAttribute) {
-                            renderer.wordBreak(symbolName: languageSpecificTitle)
-                            if let statusTag { statusTag }
-                        }
-                    }
-                case .empty:
-                    // This shouldn't happen but because of a shortcoming in the API design of `DocumentationDataVariants`, it can't be guaranteed.
-                    h1 {
-                        renderer.wordBreak(symbolName: symbol.title /* This is internally force unwrapped */)
-                        if let statusTag { statusTag }
-                    }
-            }
-        })
+        // Eyebrow and title
+        heroElements.append(makeSymbolEyebrowAndTitle(symbol, isDeprecated: isDeprecated, isBeta: isBeta))
         
         // Abstract
         let inheritDocs = context.configuration.externalMetadata.inheritDocs
@@ -488,7 +473,7 @@ package struct HTMLRenderer {
         
         // Topics
         do {
-            typealias TaskGroupInfo = MarkdownRenderer<ContextLinkProvider, ContextDirectiveParser>.TaskGroupInfo
+            typealias TaskGroupInfo = WrappedRenderer.TaskGroupInfo
             
             // TODO: Support language specific topic sections, indicated using @SupportedLanguage directives (rdar://166308418)
             var taskGroupInfo = [TaskGroupInfo]()
@@ -576,10 +561,37 @@ package struct HTMLRenderer {
             content: article(contents: consume articleElements),
             metadata: .init(
                 title: symbol.title,
-                plainDescription: abstract?.plainText
+                plainDescription: abstract.map { removeAllFormatting(from: $0) }
             ),
             codeBlockLanguages: renderer.encounteredCodeBlockLanguages
         )
+    }
+    
+    private func makeSymbolEyebrowAndTitle(_ symbol: Symbol, isDeprecated: Bool, isBeta: Bool) -> HTMLNode {
+        let status = WrappedRenderer.Status(isDeprecated: isDeprecated, isBeta: isBeta)
+        
+        return hgroup {
+            p(contents: [.text(symbol.roleHeading)])
+            
+            switch symbol.titleVariants.values(goal: goal) {
+            case .single(let title):
+                h1 {
+                    renderer.wordBreak(symbolName: title, status: status)
+                }
+                
+            case .languageSpecific(let languageSpecificTitles):
+                for (language, languageSpecificTitle) in languageSpecificTitles.sorted(by: { $0.key < $1.key }) {
+                    h1(language.filterAttribute) {
+                        renderer.wordBreak(symbolName: languageSpecificTitle, status: status)
+                    }
+                }
+            case .empty:
+                // This shouldn't happen but because of a shortcoming in the API design of `DocumentationDataVariants`, it can't be guaranteed.
+                h1 {
+                    renderer.wordBreak(symbolName: symbol.title /* This is internally force unwrapped */, status: status)
+                }
+            }
+        }
     }
     
     private mutating func makeDeprecationSummaryAside(for markup: [any Markup]) -> HTMLNode {
@@ -595,7 +607,7 @@ package struct HTMLRenderer {
     }
     
     private mutating func makeSeeAlsoSection(authored authoredSeeAlso: SeeAlsoSection?, node: DocumentationNode) -> [HTMLNode]? {
-        var groups = [MarkdownRenderer<ContextLinkProvider, ContextDirectiveParser>.TaskGroupInfo]()
+        var groups = [WrappedRenderer.TaskGroupInfo]()
         
         if let authoredSeeAlso {
             groups.append(contentsOf: authoredSeeAlso.taskGroups.map { group in
@@ -618,6 +630,92 @@ package struct HTMLRenderer {
             return nil
         }
         return renderer.groupedSection(named: "See also", groups: [.swift: groups])
+    }
+    
+    /// Remove all formatting from the paragraph to create a plain text representation that's suitable for the page's `<meta>`  description.
+    ///
+    /// The `plainText` property in Swift Markdown leaves some unwanted formatting in the output for links and images.
+    /// In addition to removing that formatting, this implementation also:
+    /// - Uses a link's custom link text, if specified in the markup
+    /// - Uses the page's title for resolved links
+    /// - Tries to create a new fallback text for unresolved links—see ``LinkProvider.fallbackLinkText(linkString:)``
+    /// - Uses an image's alt text or title, if specified in the markup
+    func removeAllFormatting(from paragraph: Paragraph) -> String {
+        var output = ""
+        
+        // The link provider extracts titles for resolved links and to create a new fallback text for unresolved links.
+        let provider = ContextLinkProvider(reference: reference, context: context, goal: goal)
+        
+        func symbolTitleOrFallback(_ destination: String) -> String {
+            if let element = provider.element(for: destination) {
+                switch element.names {
+                    case .single(.conceptual(let name)), .single(.symbol(let name)):
+                        return name
+                    case .languageSpecificSymbol(let names):
+                        return names.min(by: { $0.key < $1.key })?.value
+                            ?? provider.fallbackLinkText(linkString: destination)
+                    }
+            }
+            return provider.fallbackLinkText(linkString: destination)
+        }
+        
+        func removeFormatting(from markup: any Markup) {
+            switch markup {
+                case let text as Text:
+                    output.append(text.string)
+                case let link as Link:
+                    // Don't consider the links tooltip text (`link.title`)
+                    if link.hasChildren && !link.isAutolink {
+                        for inner in link.inlineChildren {
+                            removeFormatting(from: inner)
+                        }
+                    } else if let destination = link.destination {
+                        if destination.hasPrefix("http") {
+                            output.append(destination)
+                        } else {
+                            output.append(symbolTitleOrFallback(destination))
+                        }
+                    }
+                case is SoftBreak:
+                    output.append(" ")
+                case is LineBreak:
+                    output.append(" ")
+                case let symbolLink as SymbolLink:
+                    if let destination = symbolLink.destination {
+                        output.append(symbolTitleOrFallback(destination))
+                    }
+                case let strong as Strong:
+                    for inner in strong.inlineChildren {
+                        removeFormatting(from: inner)
+                    }
+                case let emphasis as Emphasis:
+                    for inner in emphasis.inlineChildren {
+                        removeFormatting(from: inner)
+                    }
+                case let strikethrough as Strikethrough:
+                    for inner in strikethrough.inlineChildren {
+                        removeFormatting(from: inner)
+                    }
+                case let code as InlineCode:
+                    output.append(code.code)
+                case let image as Image:
+                    if let alt = image.altText ?? image.title {
+                        output.append(alt)
+                    } else {
+                        for inner in image.inlineChildren {
+                            removeFormatting(from: inner)
+                        }
+                    }
+                default:
+                    break
+            }
+        }
+        
+        for child in paragraph.inlineChildren {
+            removeFormatting(from: child)
+            
+        }
+        return output.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
 
