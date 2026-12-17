@@ -51,6 +51,7 @@ public struct RenderNodeTranslator: SemanticVisitor {
     
     var symbolIdentifiersWithExpandedDocumentation: [String]? = nil
     
+    /// Creates a separate file reference for each code listing so its presentation and highlights can differ between steps.
     public mutating func visitCode(_ code: Code) -> (any RenderTree)? {
         let fileType = NSString(string: code.fileName).pathExtension
         guard let fileIdentifier = context.identifier(forAssetName: code.fileReference.path, in: identifier) else {
@@ -62,9 +63,16 @@ public struct RenderNodeTranslator: SemanticVisitor {
             return nil
         }
         
-        let assetReference = RenderReferenceIdentifier(fileReference.path)
+        var referenceIdentifier = fileReference.path
+        var suffix = 1
+        while fileReferences[referenceIdentifier] != nil {
+            referenceIdentifier = "\(fileReference.path)-\(suffix)"
+            suffix += 1
+        }
+        let assetReference = RenderReferenceIdentifier(referenceIdentifier)
+        codeReferenceIdentifiers[ObjectIdentifier(code)] = referenceIdentifier
         
-        fileReferences[fileReference.path] = FileReference(
+        fileReferences[referenceIdentifier] = FileReference(
             identifier: assetReference,
             fileName: code.fileName,
             fileType: fileType,
@@ -147,9 +155,12 @@ public struct RenderNodeTranslator: SemanticVisitor {
         
         let highlightsPerFile = LineHighlighter(context: context, tutorialSection: tutorialSection, tutorialReference: identifier).highlights
         
-        // Add the highlights to the file references.
-        for result in highlightsPerFile {
-            fileReferences[result.file.path]?.highlights = result.highlights
+        // Add highlights to each code listing rather than sharing them between uses of the same file.
+        let codeListings = tutorialSection.stepsContent?.steps.compactMap(\.code) ?? []
+        for (code, result) in zip(codeListings, highlightsPerFile) {
+            if let referenceIdentifier = codeReferenceIdentifiers[ObjectIdentifier(code)] {
+                fileReferences[referenceIdentifier]?.highlights = result.highlights
+            }
         }
         
         return TutorialSectionsRenderSection.Section(title: tutorialSection.title, contentSection: introduction, stepsSection: stepsContent, anchor: urlReadableFragment(tutorialSection.title))
@@ -1818,6 +1829,8 @@ public struct RenderNodeTranslator: SemanticVisitor {
     var imageReferences: [String: ImageReference] = [:]
     var videoReferences: [String: VideoReference] = [:]
     var fileReferences: [String: FileReference] = [:]
+    /// The file reference for each individual code directive, including repeated uses of the same asset.
+    private var codeReferenceIdentifiers: [ObjectIdentifier: String] = [:]
     var linkReferences: [String: LinkReference] = [:]
     var requirementReferences: [String: XcodeRequirementReference] = [:]
     var downloadReferences: [String: DownloadReference] = [:]
