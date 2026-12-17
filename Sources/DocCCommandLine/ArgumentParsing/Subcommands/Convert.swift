@@ -231,7 +231,7 @@ extension Docc {
                         components.password = nil
                         warnAboutDiagnostic(.init(
                             severity: .warning,
-                            identifier: "IncludesUserInfo",
+                            identifier: "CanonicalLocationIncludesUserInfo",
                             groupIdentifier: "CanonicalLocationValidation",
                             summary: "Username and password information in a canonical location is a security risk",
                             explanation: "Clear text username and password information in the canonical location could compromise those credentials. DocC writes canonical links without these credentials."
@@ -241,7 +241,7 @@ extension Docc {
                         components.query = nil
                         warnAboutDiagnostic(.init(
                             severity: .warning,
-                            identifier: "IncludesQuery",
+                            identifier: "CanonicalLocationIncludesQuery",
                             groupIdentifier: "CanonicalLocationValidation",
                             summary: "Query '\(query)' provided for canonical location base",
                             explanation: "DocC uses the provided canonical location as a base and appends each page's path to compute each page's absolute canonical location. DocC writes canonical links without this query."
@@ -251,7 +251,7 @@ extension Docc {
                         components.fragment = nil
                         warnAboutDiagnostic(.init(
                             severity: .warning,
-                            identifier: "IncludesFragment",
+                            identifier: "CanonicalLocationIncludesFragment",
                             groupIdentifier: "CanonicalLocationValidation",
                             summary: "Fragment '\(fragment)' provided for canonical location base",
                             explanation: "DocC removes the fragment because the canonical location is a base URL for all pages, not a link to a section of one page."
