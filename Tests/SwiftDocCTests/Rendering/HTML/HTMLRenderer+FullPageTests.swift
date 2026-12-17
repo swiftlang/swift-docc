@@ -33,7 +33,7 @@ struct HTMLRenderFullPageTests {
                 codeBlockLanguages: []
             ),
             for: reference,
-            canonicalURL: URL(string: "https://example.com/documentation/ModuleName/SomePage/someMethod")!
+            canonicalURL: URL(string: "https://example.com/canonical/base/path")!
         )
         
         assert(fullPage, matches: """
@@ -48,7 +48,7 @@ struct HTMLRenderFullPageTests {
             <title>Some title</title>
             <script src="../../../../navigator.js" defer></script>
             <meta content="Some description" name="description">
-            <link rel="canonical" href="https://example.com/documentation/ModuleName/SomePage/someMethod">
+            <link rel="canonical" href="https://example.com/canonical/base/path">
           </head>
           <body>
             <header>
