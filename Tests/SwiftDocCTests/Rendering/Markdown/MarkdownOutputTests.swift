@@ -1277,12 +1277,24 @@ struct MarkdownOutputTests {
 
             Simple body.
             """,
+            """
+            ## Response codes
+
+            `200` Is OK: `Artist` (`application/json`)
+
+            Everything is good with json.
+
+            `204` No Content
+
+            Success without content.
+            """,
             // The discussion is after all the REST sections, like in the rendered page.
             "The endpoint discussion.",
         ])
 
-        // Documented parameters that aren't in the symbol graph are omitted, like in the render JSON.
+        // Documented parameters and responses that aren't in the symbol graph are omitted, like in the render JSON.
         #expect(node.markdown.contains("ignored") == false)
+        #expect(node.markdown.contains("887") == false)
     }
 
     @Test

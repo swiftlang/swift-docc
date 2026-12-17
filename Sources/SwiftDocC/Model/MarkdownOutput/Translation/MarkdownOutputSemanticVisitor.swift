@@ -300,6 +300,7 @@ extension MarkdownOutputSemanticVisitor {
 
         visit(httpParametersSection: symbol.httpParametersSection)
         visit(httpBodySection: symbol.httpBodySection)
+        visit(httpResponsesSection: symbol.httpResponsesSection)
 
         markdownWalker.visit(section: symbol.returnsSection)
         
@@ -441,6 +442,36 @@ private extension MarkdownOutputSemanticVisitor {
             for parameter in parameters {
                 visitProperty(name: parameter.name, contents: parameter.contents, required: parameter.required, symbol: parameter.symbol)
             }
+        }
+    }
+
+    /// Adds the "Response codes" section, matching ``HTTPResponsesSectionTranslator``.
+    mutating func visit(httpResponsesSection section: HTTPResponsesSection?) {
+        // Filter out responses that aren't backed by a symbol
+        let responses = section?.responses.filter { $0.symbol != nil } ?? []
+        guard !responses.isEmpty else { return }
+
+        markdownWalker.visit(Heading(level: 2, Text(HTTPResponsesSection.title)))
+        for response in responses {
+            var summary: [any InlineMarkup] = [InlineCode(String(response.statusCode))]
+            if let reason = response.reason ?? HTTPResponse.defaultReason(forStatusCode: response.statusCode) {
+                summary.append(Text(" \(reason)"))
+            }
+
+            let type = inlineMarkup(forDeclarationFragments: response.symbol?.declarationFragments)
+            if !type.isEmpty || response.mediaType != nil {
+                summary.append(Text(":"))
+            }
+            if !type.isEmpty {
+                summary.append(Text(" "))
+                summary.append(contentsOf: type)
+            }
+            if let mediaType = response.mediaType {
+                summary.append(contentsOf: [Text(" ("), InlineCode(mediaType), Text(")")] as [any InlineMarkup])
+            }
+
+            markdownWalker.visit(Paragraph(summary))
+            markdownWalker.visit(container: MarkupContainer(response.contents))
         }
     }
 
