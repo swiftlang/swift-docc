@@ -75,7 +75,8 @@ struct FileWritingHTMLContentConsumer: HTMLContentConsumer {
         
         func makeContent(
             content: HTMLNode?,
-            metadata: HTMLRenderer.RenderedPageInfo.Metadata,
+            title: String,
+            plainDescription: String?,
             canonicalURL: URL?,
             prettyPrint: Bool
         ) -> String {
@@ -86,10 +87,10 @@ struct FileWritingHTMLContentConsumer: HTMLContentConsumer {
             if let content {
                 copy.replaceSubrange(contentReplacementRange, with: content.rendered(prettyPrinted: prettyPrint))
             }
-            let description = metadata.plainDescription.map { meta(.content($0), .name("description")).rendered(prettyPrinted: prettyPrint) }
+            let description = plainDescription.map { meta(.content($0), .name("description")).rendered(prettyPrinted: prettyPrint) }
             let canonicalLink = canonicalURL.map { link(.rel(.canonical), .href($0.absoluteString)).rendered(prettyPrinted: prettyPrint) }
             copy.replaceSubrange(metadataInsertionRange, with: [description, canonicalLink].compactMap { $0 }.joined(separator: "\n"))
-            copy.replaceSubrange(titleReplacementRange, with: metadata.title)
+            copy.replaceSubrange(titleReplacementRange, with: title)
             
             return copy
         }
@@ -139,7 +140,8 @@ struct FileWritingHTMLContentConsumer: HTMLContentConsumer {
         let pagePath = NodeURLGenerator.fileSafeReferencePath(reference, lowercased: true)
         let htmlString = htmlTemplate.makeContent(
             content: pageInfo.content,
-            metadata: pageInfo.metadata,
+            title: pageInfo.metadata.title,
+            plainDescription: pageInfo.metadata.plainDescription,
             canonicalURL: canonicalLocation?.appendingPathComponent(pagePath, isDirectory: false),
             prettyPrint: prettyPrintOutput
         )
