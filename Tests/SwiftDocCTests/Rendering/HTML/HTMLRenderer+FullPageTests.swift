@@ -33,7 +33,7 @@ struct HTMLRenderFullPageTests {
                 codeBlockLanguages: []
             ),
             for: reference,
-            canonicalURL: URL(string: "https://example.com/canonical/base/path")!
+            canonicalURL: URL(string: "https://example.com/canonical/base/path")!,
             hasFaviconICO: true,
             hasFaviconSVG: true
         )

@@ -58,9 +58,9 @@ struct FullPageHTMLContentConsumer: HTMLContentConsumer {
         let page = HTMLRenderer.makeFullPage(
             pageInfo: pageInfo,
             for: reference,
+            canonicalURL: canonicalURL,
             customHeader: customHeader,
             customFooter: customFooter,
-            canonicalURL: canonicalURL, 
             hasFaviconICO: hasFaviconICO,
             hasFaviconSVG: hasFaviconSVG
         )
