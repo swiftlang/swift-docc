@@ -200,7 +200,7 @@ struct FileWritingHTMLContentConsumerTests {
             │ ╰╴index.html
             ├╴someclass/
             │ ├╴index.html
-            │ ╰╴somemethod(with:and:)/
+            │ ╰╴\(applyingPortableFileNamesIfEnabled("somemethod(with:and:)"))/
             │   ╰╴index.html
             ╰╴someprotocol/
               ╰╴index.html
@@ -295,7 +295,7 @@ struct FileWritingHTMLContentConsumerTests {
           <h3>Instance methods</h3>
           <ul>
             <li>
-              <a href="somemethod(with:and:)/">
+              <a href="\(applyingPortableFileNamesIfEnabled("somemethod(with:and:)"))/">
                 <code>func someMethod(with first: Int, and second: String) -> Bool</code>
               </a>
               <p>Some in-source description of this method.</p>
@@ -329,7 +329,7 @@ struct FileWritingHTMLContentConsumerTests {
         </html>
         """)
         
-        try assert(readHTML: fileSystem.contents(of: URL(fileURLWithPath: "/output-dir/documentation/modulename/someclass/somemethod(with:and:)/index.html")), matches: """
+        try assert(readHTML: fileSystem.contents(of: URL(fileURLWithPath: applyingPortableFileNamesIfEnabled("/output-dir/documentation/modulename/someclass/somemethod(with:and:)/index.html"))), matches: """
         <html>
           <head>
             <meta charset="utf-8" />

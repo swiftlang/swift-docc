@@ -24,7 +24,7 @@ final class RenderIndexTests: XCTestCase {
             )
         )
         let renderIndex = try await generatedRenderIndex(for: "LegacyBundle_DoNotUseInNewTests", with: "org.swift.docc.example")
-        try XCTAssertEqual(renderIndex, RenderIndex.fromURL(expectedIndexURL))
+        try XCTAssertEqual(renderIndex, RenderIndex.fromString(applyingPortableFileNamesIfEnabled(toJSONPathValuesIn: String(contentsOf: expectedIndexURL, encoding: .utf8))))
     }
     
     func testRenderIndexGenerationForBundleWithTechnologyRoot() async throws {
@@ -66,7 +66,7 @@ final class RenderIndexTests: XCTestCase {
 
         XCTAssertEqual(
             renderIndex,
-            try RenderIndex.fromString(#"""
+            try RenderIndex.fromString(applyingPortableFileNamesIfEnabled(toJSONPathValuesIn: #"""
                 {
                   "interfaceLanguages": {
                     "occ": [
@@ -540,7 +540,7 @@ final class RenderIndexTests: XCTestCase {
                     "patch": 2
                   }
                 }
-                """#
+                """#)
             ),
             """
             Generated render index does not match expected index. Actual index was: \
