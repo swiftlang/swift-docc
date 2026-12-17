@@ -732,4 +732,21 @@ class ConvertSubcommandFlagParsingTests {
         let enabledFlagConvert = try Docc.Convert.parse(["--fallback-bundle-version", "1.2.3"])
         #expect(enabledFlagConvert.infoPlistFallbacks._unusedVersionForBackwardsCompatibility == "1.2.3")
     }
+    
+    @Test
+    func parsingPortableFileNamesFlag() throws {
+        // The feature is only enabled by default on Windows.
+        let noFlagConvert = try Docc.Convert.parse([])
+        #if os(Windows)
+        #expect(noFlagConvert.featureFlags.enableExperimentalPortableFileNames)
+        #else
+        #expect(noFlagConvert.featureFlags.enableExperimentalPortableFileNames == false)
+        #endif
+        
+        let enabledFlagConvert = try Docc.Convert.parse(["--enable-experimental-portable-file-names"])
+        #expect(enabledFlagConvert.featureFlags.enableExperimentalPortableFileNames)
+        
+        let disabledFlagConvert = try Docc.Convert.parse(["--disable-experimental-portable-file-names"])
+        #expect(disabledFlagConvert.featureFlags.enableExperimentalPortableFileNames == false)
+    }
 }

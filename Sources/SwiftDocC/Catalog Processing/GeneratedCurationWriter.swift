@@ -1,7 +1,7 @@
 /*
  This source file is part of the Swift.org open source project
 
- Copyright (c) 2024 Apple Inc. and the Swift project authors
+ Copyright (c) 2024-2026 Apple Inc. and the Swift project authors
  Licensed under Apache License v2.0 with Runtime Library Exception
 
  See https://swift.org/LICENSE.txt for license information
@@ -159,9 +159,11 @@ public struct GeneratedCurationWriter {
                 contents.append(curationText)
                 contentsToWrite[updatedFileURL] = contents
             } else {
-                let relativeReferencePath = reference.url.pathComponents.dropFirst(2).joined(separator: "/")
-                let fileName = urlReadablePath("/" + relativeReferencePath)
-                let newFileURL = NodeURLGenerator.fileSafeURL(outputURL.appendingPathComponent("\(fileName).md"))
+                // Only make the reference's path—not the output directory's path—safe for writing to disk.
+                // Skip the leading "documentation" path component because the generated files are relative to the catalog.
+                let relativeFilePath = NodeURLGenerator.fileSafeReferencePath(reference)
+                    .split(separator: "/").dropFirst().joined(separator: "/")
+                let newFileURL = outputURL.appendingPathComponent("\(relativeFilePath).md", isDirectory: false)
                 
                 let contents = """
                 # ``\(absoluteLink)``

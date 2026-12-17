@@ -10,6 +10,7 @@
 
 #if PREVIEW_SERVER
 public import ArgumentParser
+import SwiftDocC
 import Foundation
 
 extension Docc {
@@ -42,6 +43,8 @@ extension Docc {
         }
 
         public func run() async throws {
+            // The file name configuration applies to all the generated file names and URLs, so it needs to be set before the conversion starts.
+            NodeURLGenerator.usesPortableFileNames = previewOptions.convertCommand.featureFlags.enableExperimentalPortableFileNames
             let previewAction = try PreviewAction(
                 port: previewOptions.port,
                 createConvertAction: {

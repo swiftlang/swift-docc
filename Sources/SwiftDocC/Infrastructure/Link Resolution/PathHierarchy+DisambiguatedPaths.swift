@@ -1,7 +1,7 @@
 /*
  This source file is part of the Swift.org open source project
 
- Copyright (c) 2023-2024 Apple Inc. and the Swift project authors
+ Copyright (c) 2023-2026 Apple Inc. and the Swift project authors
  Licensed under Apache License v2.0 with Runtime Library Exception
 
  See https://swift.org/LICENSE.txt for license information
@@ -22,15 +22,19 @@ extension PathHierarchy {
     ///   - includeDisambiguationForUnambiguousChildren: Whether or not descendants unique to a single collision should maintain the containers disambiguation.
     ///   - includeLanguage: Whether or not kind disambiguation information should include the source language.
     ///   - allowAdvancedDisambiguation: Whether or not to support more advanced and more human readable types of disambiguation.
+    ///   - usesPortableFileNames: Whether or not to disambiguate paths that are only unique before replacing characters that aren't valid in Windows file names.
+    ///     See ``NodeURLGenerator/usesPortableFileNames``.
     /// - Returns: A map of unique identifier strings to disambiguated file paths.
     func caseInsensitiveDisambiguatedPaths(
         includeDisambiguationForUnambiguousChildren: Bool = false,
         includeLanguage: Bool = false,
-        allowAdvancedDisambiguation: Bool = true
+        allowAdvancedDisambiguation: Bool = true,
+        usesPortableFileNames: Bool = false
     ) -> [String: String] {
         return disambiguatedPaths(
             caseSensitive: false,
             transformToFileNames: true,
+            usesPortableFileNames: usesPortableFileNames,
             includeDisambiguationForUnambiguousChildren: includeDisambiguationForUnambiguousChildren,
             includeLanguage: includeLanguage,
             allowAdvancedDisambiguation: allowAdvancedDisambiguation
@@ -84,6 +88,7 @@ extension PathHierarchy {
         return disambiguatedPaths(
             caseSensitive: true,
             transformToFileNames: false,
+            usesPortableFileNames: false,
             includeDisambiguationForUnambiguousChildren: false,
             includeLanguage: false,
             allowAdvancedDisambiguation: true
@@ -93,6 +98,7 @@ extension PathHierarchy {
     private func disambiguatedPaths(
         caseSensitive: Bool,
         transformToFileNames: Bool,
+        usesPortableFileNames: Bool,
         includeDisambiguationForUnambiguousChildren: Bool,
         includeLanguage: Bool,
         allowAdvancedDisambiguation: Bool
@@ -111,7 +117,14 @@ extension PathHierarchy {
                 if !caseSensitive {
                     name = name.lowercased()
                 }
-                return (nameTransform(name), $0.value)
+                name = nameTransform(name)
+                // Group the names by their portable file names so that names that only differ in characters that aren't valid in Windows file names
+                // are disambiguated. For example, "*=(_:_:)" and "/=(_:_:)" (where the "/" is already replaced) both become "_=(____)".
+                // The disambiguated path itself keeps the original characters; `NodeURLGenerator.fileSafeURL(_:)` replaces them later.
+                if usesPortableFileNames {
+                    name = NodeURLGenerator.portableFileName(name)
+                }
+                return (name, $0.value)
             }, uniquingKeysWith: { $0.merge(with: $1) })
             
             for (_, container) in children {
