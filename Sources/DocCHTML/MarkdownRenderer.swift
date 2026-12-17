@@ -236,6 +236,11 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
     
     /// Transforms a block of HTML in the source markdown into nodes representing the same structure with all the comments removed.
     func visitHTMLBlock(_ html: HTMLBlock, into output: inout [HTMLNode]) {
+        // An HTML block that only contains a comment—for example a copyright notice—doesn't produce any output.
+        // Skip parsing it, because it isn't a valid XML element and on some platforms the XML parser prints an error to the standard error output for invalid XML.
+        if html.rawHTML.isSingleHTMLComment {
+            return
+        }
         do {
             let parsed = try XMLElement(xmlString: html.rawHTML)
             _removeComments(from: parsed)
@@ -1088,5 +1093,21 @@ private extension String {
         
         return maybeScheme.hasPrefix("http://")
             || maybeScheme.hasPrefix("https://")
+    }
+}
+
+private extension String {
+    /// Whether this string, ignoring leading and trailing whitespace, consists of exactly one HTML comment.
+    var isSingleHTMLComment: Bool {
+        let trimmed = self[...].drop(while: \.isWhitespace).reversed().drop(while: \.isWhitespace).reversed()
+        let content = String(trimmed)
+        guard content.hasPrefix("<!--"), content.hasSuffix("-->"), content.count >= 7 else {
+            return false
+        }
+        // Verify that the first comment terminator is the one at the end, so that the string isn't multiple comments with other content in between.
+        guard let firstTerminator = content.range(of: "-->", range: content.index(content.startIndex, offsetBy: 4) ..< content.endIndex) else {
+            return false
+        }
+        return firstTerminator.upperBound == content.endIndex
     }
 }

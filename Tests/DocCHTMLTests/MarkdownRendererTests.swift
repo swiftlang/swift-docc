@@ -1044,6 +1044,22 @@ struct MarkdownRendererTests {
             <details><summary>Some summary</summary><p>Some longer description</p></details>
             """
         )
+
+        // HTML blocks that only contain a comment don't produce any output.
+        assert(
+            rendering: """
+            <!-- Copyright (c) 2026 Apple Inc and the Swift Project authors. All Rights Reserved. -->
+
+            Some paragraph.
+
+            <!--
+              Multi-line
+              comment
+            -->
+            """,
+            prettyFormatted: false,
+            matches: "<p>Some paragraph.</p>"
+        )
         
         assert(
             rendering: """
