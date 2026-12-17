@@ -1828,7 +1828,12 @@ Root
     }
     
     func testNavigatorIndexAsReadOnlyFile() async throws {
-        #if !os(Windows)
+        #if os(Windows)
+        // On Windows, LMDB's `mdb_env_open` unconditionally opens an additional overlapped file handle with write access—even when
+        // the environment is opened with `MDB_RDONLY`—so opening a database with a read-only data file fails with `ERROR_ACCESS_DENIED`.
+        // This needs to be fixed in swift-lmdb.
+        try XCTSkipIf(true, "LMDB can't open a read-only data file on Windows")
+        #else
         // Skip this test if running as root (e.g. inside a CI container).
         // The kernel bypasses POSIX permission checks for the root user, so
         // the file is always readable, even if the permissions are set to 000.

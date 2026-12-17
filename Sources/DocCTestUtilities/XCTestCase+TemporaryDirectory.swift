@@ -61,6 +61,16 @@ public extension XCTestCase {
         addTeardownBlock {
             do {
                 if FileManager.default.fileExists(atPath: baseURL.path) {
+                    #if os(Windows)
+                    // On Windows, a directory can't be removed while it's the process's current working directory.
+                    // If a test changed the working directory to somewhere inside this temporary directory, move out of it first.
+                    // Tests that change the working directory are responsible for restoring it afterwards.
+                    let currentDirectory = URL(fileURLWithPath: FileManager.default.currentDirectoryPath).standardizedFileURL.path.lowercased()
+                    let temporaryDirectory = baseURL.standardizedFileURL.path.lowercased()
+                    if currentDirectory == temporaryDirectory || currentDirectory.hasPrefix(temporaryDirectory + "/") {
+                        _ = FileManager.default.changeCurrentDirectoryPath(bundleParentDir.path)
+                    }
+                    #endif
                     try FileManager.default.removeItem(at: baseURL)
                 }
             } catch {
