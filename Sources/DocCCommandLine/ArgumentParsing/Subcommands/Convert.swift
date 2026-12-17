@@ -267,7 +267,7 @@ extension Docc {
                     self.canonicalLocation = canonicalLocation.deletingLastPathComponent()
                     warnAboutDiagnostic(.init(
                         severity: .warning,
-                        identifier: "IncludesDocumentationPath",
+                        identifier: "CanonicalLocationIncludesDocumentationPath",
                         groupIdentifier: "CanonicalLocationValidation",
                         summary: "Redundant '/documentation' suffix in canonical location",
                         explanation: "Documentation pages have a '/documentation' prefix. DocC ignores this '/documentation' suffix to avoid writing canonical locations with '/documentation/documentation' paths."
