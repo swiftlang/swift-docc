@@ -1309,7 +1309,7 @@ body > header {
     transition: transform 0.15s ease-in, visibility 0.15s;
   }
   
-  body.navigator-open #navigator {
+  :root.navigator-open #navigator {
     visibility: visible;
     transform: none;
     /* The panel is visible as soon as it opens, so that its close button can have the focus. */
@@ -1326,7 +1326,7 @@ body > header {
   }
   
   /* The page behind the open panel doesn't scroll, even when the panel's items don't fill it. */
-  body.navigator-open {
+  :root.navigator-open {
     overflow: hidden;
   }
 }
@@ -1371,7 +1371,7 @@ body > header {
   }
   
   /* The navigator narrows to nothing when the reader hides it, and hides after that. */
-  body.navigator-collapsed #navigator {
+  :root.navigator-collapsed #navigator {
     width: 0;
     /* The navigator's border doesn't take up space either. */
     margin-inline-end: -1px;
@@ -1674,21 +1674,21 @@ figcaption {
   
   function updateToggle() {
     const isVisible = wideScreen.matches
-      ? !document.body.classList.contains("navigator-collapsed")
-      : document.body.classList.contains("navigator-open");
+      ? !document.documentElement.classList.contains("navigator-collapsed")
+      : document.documentElement.classList.contains("navigator-open");
     toggle.setAttribute("aria-expanded", isVisible);
     if (isVisible) {
       scrollToActiveItem();
     }
   }
   
-  document.body.classList.toggle("navigator-collapsed", withStorage(() => localStorage.getItem(collapsedStorageKey)) === "true");
+  document.documentElement.classList.toggle("navigator-collapsed", withStorage(() => localStorage.getItem(collapsedStorageKey)) === "true");
   
   // On narrow screens the navigator is a panel over the page, so the rest of the page is inert while the panel is open,
   // the panel's close button has the focus when it opens, and the button that opened it has the focus when it closes.
   function setPanelOpen(isOpen) {
-    const isChanging = document.body.classList.contains("navigator-open") !== isOpen;
-    document.body.classList.toggle("navigator-open", isOpen);
+    const isChanging = document.documentElement.classList.contains("navigator-open") !== isOpen;
+    document.documentElement.classList.toggle("navigator-open", isOpen);
     for (const element of [...document.body.children, main]) {
       element.inert = isOpen && element !== container;
     }
@@ -1709,18 +1709,18 @@ figcaption {
   
   toggle.addEventListener("click", () => {
     if (wideScreen.matches) {
-      const isCollapsed = document.body.classList.toggle("navigator-collapsed");
+      const isCollapsed = document.documentElement.classList.toggle("navigator-collapsed");
       withStorage(() => localStorage.setItem(collapsedStorageKey, isCollapsed));
       updateToggle();
     } else {
-      setPanelOpen(!document.body.classList.contains("navigator-open"));
+      setPanelOpen(!document.documentElement.classList.contains("navigator-open"));
     }
   });
   
   closeButton.addEventListener("click", () => setPanelOpen(false));
   
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && document.body.classList.contains("navigator-open")) {
+    if (event.key === "Escape" && document.documentElement.classList.contains("navigator-open")) {
       setPanelOpen(false);
     }
   });
