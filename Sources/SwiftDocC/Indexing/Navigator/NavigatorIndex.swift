@@ -93,7 +93,16 @@ public class NavigatorIndex {
     
     /// The availability dedicated database.
     private var availability: LMDB.Database?
-    
+
+    /// Releases the LMDB databases and closes the LMDB environment, releasing its memory map and file handles.
+    fileprivate func closeEnvironment() {
+        database = nil
+        information = nil
+        availability = nil
+        environment?.close()
+        environment = nil
+    }
+
     /// The navigator tree.
     public let navigatorTree: NavigatorTree
     
@@ -1283,6 +1292,11 @@ extension NavigatorIndex {
                                                         severity: .error,
                                                         summaryPrefix: "LMDB failed to store the content"))
             }
+
+            // Close the LMDB environment before moving the database file.
+            // While the environment is open, its data file is memory mapped and its file handles are open,
+            // which prevents the file from being removed from the temporary location on Windows.
+            navigatorIndex.closeEnvironment()
 
             // Now move the LMDB database to the right place
             do {
