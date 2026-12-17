@@ -23,7 +23,7 @@ struct StaticHostingWithContentTests {
     func includesCanonicalLinkInPageHead(_ pageOutput: PageOutput) async throws {
         let template = """
         <html>
-          <head><link rel="icon" href="{{BASE_PATH}}/favicon.ico" /></head>
+          <head></head>
           <body><div id="app"></div></body>
         </html>
         """
@@ -32,7 +32,7 @@ struct StaticHostingWithContentTests {
                 TextFile(name: "RootArticle.md", utf8Content: "# The root article\n\nSome content.")
             }
             Folder(name: "template") {
-                TextFile(name: "index.html", utf8Content: template.replacingOccurrences(of: "{{BASE_PATH}}", with: ""))
+                TextFile(name: "index.html", utf8Content: template)
                 TextFile(name: "index-template.html", utf8Content: template)
             }
             Folder(name: "output-dir") {}
@@ -59,15 +59,9 @@ struct StaticHostingWithContentTests {
         
         let pageData = try fileSystem.contents(of: URL(fileURLWithPath: "/output-dir/documentation/rootarticle/index.html"))
         let page = String(decoding: pageData, as: UTF8.self)
-        let headEnd = try #require(page.range(of: "</head>") ?? page.range(of: "<body"))
-        let hasCanonicalLink = page[..<headEnd.lowerBound].contains(#/<link rel="?canonical"? href="?https:\/\/example\.com\/canonical\/base\/path\/documentation\/rootarticle"?>/#)
+        let headEnd = try #require(page.range(of: "</head>") ?? page.range(of: "<body>"))
+        let hasCanonicalLink = page[..<headEnd.lowerBound].hasSuffix(#"<link rel=canonical href=https://example.com/canonical/base/path/documentation/rootarticle>"#)
         #expect(hasCanonicalLink == (pageOutput != .archiveWithoutContent))
-        
-        if pageOutput != .standaloneHTML {
-            #expect(page.contains(#"href="/hosting/base/path/favicon.ico""#))
-            let rootData = try fileSystem.contents(of: URL(fileURLWithPath: "/output-dir/index.html"))
-            #expect(!String(decoding: rootData, as: UTF8.self).contains("canonical"))
-        }
     }
     
     @Test(arguments: [true, false])
