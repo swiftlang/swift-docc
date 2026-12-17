@@ -76,6 +76,7 @@ struct FileWritingHTMLContentConsumer: HTMLContentConsumer {
         func makeContent(
             content: HTMLNode?,
             metadata: HTMLRenderer.RenderedPageInfo.Metadata,
+            canonicalURL: URL?,
             prettyPrint: Bool
         ) -> String {
             var copy = original
@@ -86,7 +87,7 @@ struct FileWritingHTMLContentConsumer: HTMLContentConsumer {
                 copy.replaceSubrange(contentReplacementRange, with: content.rendered(prettyPrinted: prettyPrint))
             }
             let description = metadata.plainDescription.map { meta(.content($0), .name("description")).rendered(prettyPrinted: prettyPrint) }
-            let canonicalLink = metadata.canonicalURL.map { link(.rel(.canonical), .href($0.absoluteString)).rendered(prettyPrinted: prettyPrint) }
+            let canonicalLink = canonicalURL.map { link(.rel(.canonical), .href($0.absoluteString)).rendered(prettyPrinted: prettyPrint) }
             copy.replaceSubrange(metadataInsertionRange, with: [description, canonicalLink].compactMap { $0 }.joined(separator: "\n"))
             copy.replaceSubrange(titleReplacementRange, with: metadata.title)
             
@@ -136,11 +137,10 @@ struct FileWritingHTMLContentConsumer: HTMLContentConsumer {
     
     func consume(pageInfo: HTMLRenderer.RenderedPageInfo, forPage reference: ResolvedTopicReference) throws {
         let pagePath = NodeURLGenerator.fileSafeReferencePath(reference, lowercased: true)
-        var metadata = pageInfo.metadata
-        metadata.canonicalURL = canonicalLocation?.appendingPathComponent(pagePath, isDirectory: false)
         let htmlString = htmlTemplate.makeContent(
             content: pageInfo.content,
-            metadata: metadata,
+            metadata: pageInfo.metadata,
+            canonicalURL: canonicalLocation?.appendingPathComponent(pagePath, isDirectory: false),
             prettyPrint: prettyPrintOutput
         )
         

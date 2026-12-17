@@ -48,9 +48,8 @@ struct FullPageHTMLContentConsumer: HTMLContentConsumer {
     
     func consume(pageInfo: HTMLRenderer.RenderedPageInfo, forPage reference: ResolvedTopicReference) throws {
         let pagePath = NodeURLGenerator.fileSafeReferencePath(reference, lowercased: true)
-        var pageInfo = pageInfo
-        pageInfo.metadata.canonicalURL = canonicalLocation?.appendingPathComponent(pagePath, isDirectory: false)
-        let page = HTMLRenderer.makeFullPage(pageInfo: pageInfo, for: reference, customHeader: customHeader, customFooter: customFooter)
+        let canonicalURL = canonicalLocation?.appendingPathComponent(pagePath, isDirectory: false)
+        let page = HTMLRenderer.makeFullPage(pageInfo: pageInfo, for: reference, canonicalURL: canonicalURL, customHeader: customHeader, customFooter: customFooter)
         
         let htmlData = HTMLFormatter.format(page, options: prettyPrint ? .prettyPrint : [.omitOptionalEndTags, .omitOptionalQuotesAroundAttributeValues])
         

@@ -17,12 +17,14 @@ package extension HTMLRenderer {
     /// - Parameters:
     ///   - pageInfo: The rendered documentation content and meta information for this page.
     ///   - reference: The reference that the content and metadata is associated with.
+    ///   - canonicalURL: The absolute canonical URL for this page, if configured.
     ///   - customHeader: A custom HTML header that the renderer will include in the full-page output.
     ///   - customFooter: A custom HTML footer that the renderer will include in the full-page output.
     /// - Returns: A full-page static HTML document.
     static func makeFullPage(
         pageInfo: RenderedPageInfo,
         for reference: ResolvedTopicReference,
+        canonicalURL: URL? = nil,
         customHeader: HTMLNode? = nil,
         customFooter: HTMLNode? = nil
     ) -> HTMLNode {
@@ -66,7 +68,7 @@ package extension HTMLRenderer {
                         .name("description"),
                     )
                 }
-                if let canonicalURL = pageInfo.metadata.canonicalURL {
+                if let canonicalURL {
                     link(.rel(.canonical), .href(canonicalURL.absoluteString))
                 }
                 if !pageInfo.codeBlockLanguages.isEmpty {
