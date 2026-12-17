@@ -1939,57 +1939,46 @@ public struct RenderNodeTranslator: SemanticVisitor {
             }
                 
             // Populate attributes
-            if let constraint = symbol.defaultValue {
-                attributes.append(RenderAttribute.default(String(constraint)))
-            }
-            if let constraint = symbol.minimum {
-                attributes.append(RenderAttribute.minimum(String(constraint)))
-            }
-            if let constraint = symbol.maximum {
-                attributes.append(RenderAttribute.maximum(String(constraint)))
-            }
-            if let constraint = symbol.minimumExclusive {
-                attributes.append(RenderAttribute.minimumExclusive(String(constraint)))
-            }
-            if let constraint = symbol.maximumExclusive {
-                attributes.append(RenderAttribute.maximumExclusive(String(constraint)))
+            for constraint in symbol.propertyValueConstraints {
+                switch constraint {
+                case .defaultValue(let value):
+                    attributes.append(RenderAttribute.default(String(value)))
+                case .minimum(let value):
+                    attributes.append(RenderAttribute.minimum(String(value)))
+                case .maximum(let value):
+                    attributes.append(RenderAttribute.maximum(String(value)))
+                case .minimumExclusive(let value):
+                    attributes.append(RenderAttribute.minimumExclusive(String(value)))
+                case .maximumExclusive(let value):
+                    attributes.append(RenderAttribute.maximumExclusive(String(value)))
+                case .minimumLength(let value):
+                    attributes.append(RenderAttribute.minimumLength(String(value)))
+                case .maximumLength(let value):
+                    attributes.append(RenderAttribute.maximumLength(String(value)))
+                case .allowedValues(let values):
+                    attributes.append(RenderAttribute.allowedValues(values.map { String($0) }))
+                case .allowedTypes(let types):
+                    var allowedTypes: [[DeclarationRenderSection.Token]] = []
+                    for fragments in types {
+                        allowedTypes.append(convertFragments(fragments))
+                    }
+                    attributes.append(RenderAttribute.allowedTypes(allowedTypes))
+                }
             }
             if let constraint = symbol.isReadOnly {
                 isReadOnly = constraint
-            }
-            if let constraint = symbol.minimumLength {
-                attributes.append(RenderAttribute.minimumLength(String(constraint)))
-            }
-            if let constraint = symbol.maximumLength {
-                attributes.append(RenderAttribute.maximumLength(String(constraint)))
-            }
-            if let constraint = symbol.allowedValues {
-                attributes.append(RenderAttribute.allowedValues(constraint.map { String($0) } ))
             }
             if let constraint = symbol.typeDetails, constraint.count > 0 {
                 // Pull out the base-type details.
                 typeDetails = constraint.filter { $0.baseType != nil }
                                         .map { TypeDetails(baseType: $0.baseType, arrayMode: $0.arrayMode) }
-                // Pull out the allowed-type declarations.
-                // If there is only 1 type declaration found, it would be redundant with declaration, so skip it.
-                let typeDeclarations = constraint.compactMap { $0.fragments }
-                if typeDeclarations.count > 1 {
-                    let allowedTypes = typeDeclarations.map { convertFragments($0) }
-                    attributes.append(RenderAttribute.allowedTypes(allowedTypes))
-                }
             }
             
             // Extract the availability information
-            if let availabilityItems = symbol.availability, availabilityItems.count > 0 {
-                for item in availabilityItems {
-                    if deprecated == nil && (item.isUnconditionallyDeprecated || item.deprecatedVersion != nil) {
-                        deprecated = true
-                    }
-                    if let intro = item.introducedVersion, introducedVersion == nil {
-                        introducedVersion = "\(intro)"
-                    }
-                }
+            if symbol.isDeprecatedOnAnyPlatform {
+                deprecated = true
             }
+            introducedVersion = symbol.firstIntroducedVersion.map { "\($0)" }
         }
         
         return RenderProperty(
