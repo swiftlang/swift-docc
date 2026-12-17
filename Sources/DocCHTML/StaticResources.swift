@@ -1496,6 +1496,16 @@ figcaption {
     
     // MARK: Scripts
     
+    /// The local storage key that remembers that the reader hid the navigator sidebar, so that it stays hidden on other pages.
+    private static let navigatorCollapsedStorageKey = "docc.navigator.collapsed"
+    
+    /// A script, for each page's head, that hides the navigator sidebar before the browser first paints the page if the reader hid it on another page.
+    ///
+    /// Each page includes this script inline, because the navigator script only runs after the browser has parsed the page, which can be after its first paint.
+    package static let navigatorStateScript = """
+    try { document.documentElement.classList.toggle("navigator-collapsed", localStorage.getItem("\(navigatorCollapsedStorageKey)") === "true") } catch {}
+    """
+    
     /// The script that renders the navigator sidebar from the navigator index and lets the reader show and hide it.
     package static let navigatorScript = File(filename: "navigator.js", data: Data("""
 // Renders the navigator sidebar from the navigator index in the output's "index/index.json" file.
@@ -1530,7 +1540,7 @@ figcaption {
   
   // On wide screens the navigator is visible unless the reader hides it. On narrow screens it's hidden unless the reader opens it.
   const wideScreen = matchMedia("(min-width: 1024px)");
-  const collapsedStorageKey = "docc.navigator.collapsed";
+  const collapsedStorageKey = "\(navigatorCollapsedStorageKey)";
   
   function updateToggle() {
     const isVisible = wideScreen.matches
@@ -1542,6 +1552,7 @@ figcaption {
     }
   }
   
+  // The script in the page's head already hid the navigator if the reader hid it on another page, unless the page's host doesn't allow inline scripts.
   document.documentElement.classList.toggle("navigator-collapsed", withStorage(() => localStorage.getItem(collapsedStorageKey)) === "true");
   
   // On narrow screens the navigator is a panel over the page, so the rest of the page is inert while the panel is open,
