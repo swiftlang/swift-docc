@@ -301,6 +301,7 @@ extension MarkdownOutputSemanticVisitor {
         visit(httpParametersSection: symbol.httpParametersSection)
         visit(httpBodySection: symbol.httpBodySection)
         visit(httpResponsesSection: symbol.httpResponsesSection)
+        visitPropertyListDetails(of: symbol)
 
         markdownWalker.visit(section: symbol.returnsSection)
         
@@ -473,6 +474,27 @@ private extension MarkdownOutputSemanticVisitor {
             markdownWalker.visit(Paragraph(summary))
             markdownWalker.visit(container: MarkupContainer(response.contents))
         }
+    }
+
+    /// Adds the "Details" section for property list keys, matching ``PlistDetailsSectionTranslator``.
+    mutating func visitPropertyListDetails(of symbol: Symbol) {
+        guard let details = symbol.plistDetails else { return }
+
+        var items: [ListItem] = [
+            ListItem(Paragraph(Text("Key: "), InlineCode(details.rawKey)))
+        ]
+        if let displayName = details.customTitle {
+            items.append(ListItem(Paragraph(Text("Name: \(displayName)"))))
+        }
+        if let baseType = details.baseType {
+            let type: [any InlineMarkup] = details.arrayMode == true
+                ? [Text("Type: array of "), InlineCode(baseType)]
+                : [Text("Type: "), InlineCode(baseType)]
+            items.append(ListItem(Paragraph(type)))
+        }
+
+        markdownWalker.visit(Heading(level: 2, Text("Details")))
+        markdownWalker.visit(UnorderedList(items))
     }
 
     /// Adds a named property—a dictionary key or an HTTP parameter—with its type, description, and constraints.

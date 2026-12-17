@@ -1331,6 +1331,42 @@ struct MarkdownOutputTests {
         #expect(node.markdown.contains("## Sandbox URL") == false)
     }
 
+    @Test
+    func propertyListDetailsAreIncluded() async throws {
+        let catalog = catalog(files: [
+            JSONFile(name: "MarkdownOutput.symbols.json", content: makeSymbolGraph(
+                moduleName: "MarkdownOutput",
+                symbols: [
+                    makeSymbol(
+                        id: "plist:sortorder",
+                        language: .init(id: "plist"),
+                        kind: .typealias,
+                        pathComponents: ["SortOrder"],
+                        docComment: "The order to sort items in.",
+                        otherMixins: [
+                            SymbolGraph.Symbol.PlistDetails(rawKey: "SortOrderKey", customTitle: "Sort Order", baseType: "string", arrayMode: true),
+                        ]
+                    ),
+                ]
+            )),
+        ])
+        let context = try await load(catalog: catalog)
+        let documentationNode = try #require(context.documentationCache["plist:sortorder"])
+        var visitor = MarkdownOutputSemanticVisitor(context: context, node: documentationNode)
+        let output = visitor.createOutput()
+        let node = try #require(output)
+
+        expectInOrder(node.markdown, [
+            """
+            ## Details
+
+            - Key: `SortOrderKey`
+            - Name: Sort Order
+            - Type: array of `string`
+            """,
+        ])
+    }
+
     // MARK: - Automatic curation
 
     // The render JSON equivalent of this test is `AutomaticCurationTests.testAutomaticTopicsGenerationForSameModuleTypes`,
