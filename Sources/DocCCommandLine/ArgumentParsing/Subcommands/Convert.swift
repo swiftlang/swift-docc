@@ -687,7 +687,7 @@ extension Docc {
                inputsAndOutputs.outputFormat == .json {
                 Convert.warnAboutDiagnostic(Diagnostic(
                     severity: .warning,
-                    identifier: "IgnoredForStaticHostingWithoutContent",
+                    identifier: "CanonicalLocationValidationIgnoredForStaticHostingWithoutContent",
                     groupIdentifier: "CanonicalLocationValidation",
                     summary: "Passing '--canonical-location' has no effect when combined with '--transform-for-static-hosting-without-content'."
                 ))
