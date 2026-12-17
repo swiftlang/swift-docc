@@ -42,6 +42,7 @@ struct MergeAction: AsyncAction {
         
         try validateThatOutputIsEmpty()
         try validateThatArchivesHaveDisjointData()
+        try validateThatDigestFilesAreInAllArchivesOrNone()
         let supportsStaticHosting = try validateThatAllArchivesOrNoArchivesSupportStaticHosting()
         
         let targetURL = try Self.createUniqueDirectory(inside: fileManager.uniqueTemporaryDirectory(), template: firstArchive, fileManager: fileManager)
@@ -81,10 +82,12 @@ struct MergeAction: AsyncAction {
             }
             let renderIndex = try JSONDecoder().decode(RenderIndex.self, from: jsonIndexData)
             
-            // TODO: Combine link-hierarchy.json, linkable-entities.json, and metadata.json
+            // TODO: Combine link-hierarchy.json and metadata.json
             
             try combinedJSONIndex.merge(renderIndex)
         }
+        
+        try combineDigestFiles(into: targetURL, logHandle: &logHandle)
         
         switch landingPageInfo {
         case .synthesize(let configuration):
