@@ -21,6 +21,7 @@ struct ConvertFileWritingConsumer: _WillBeMadeNonPublicConvertOutputConsumer, Ex
     var renderNodeWriter: JSONEncodingRenderNodeWriter
     var indexer: ConvertAction.Indexer?
     let enableCustomTemplates: Bool
+    let enableCustomScripts: Bool
     var assetPrefixComponent: String?
 
     private enum CustomTemplateIdentifier: String {
@@ -36,6 +37,7 @@ struct ConvertFileWritingConsumer: _WillBeMadeNonPublicConvertOutputConsumer, Ex
         context: DocumentationContext,
         indexer: ConvertAction.Indexer?,
         enableCustomTemplates: Bool = false,
+        enableCustomScripts: Bool = true,
         transformForStaticHostingIndexHTML: URL?,
         inputsID: DocumentationContext.Inputs.Identifier?
     ) {
@@ -51,6 +53,7 @@ struct ConvertFileWritingConsumer: _WillBeMadeNonPublicConvertOutputConsumer, Ex
         )
         self.indexer = indexer
         self.enableCustomTemplates = enableCustomTemplates
+        self.enableCustomScripts = enableCustomScripts
         self.assetPrefixComponent = inputsID?.rawValue.split(separator: "/").joined(separator: "-")
     }
     
@@ -138,6 +141,33 @@ struct ConvertFileWritingConsumer: _WillBeMadeNonPublicConvertOutputConsumer, Ex
         // Copy all downloads into the output directory.
         for downloadAsset in context.registeredDownloadsAssets(for: inputsID) {
             try copyAsset(downloadAsset, to: downloadsDirectory)
+        }
+        
+        // If the catalog has a `custom.js` file and this feature is enabled, copy `custom.js`
+        // into the archive's custom-scripts directory, along with the catalog's other
+        // JavaScript files so `custom.js` can import them.
+        if inputs.customScriptsEntryPoint != nil, enableCustomScripts {
+            // Do not append the catalog identifier: when merging archives, only the first
+            // archive's custom-scripts directory survives (mirroring the behavior of
+            // theme-settings.json and the favicon), so there is no need to namespace the
+            // custom-scripts directory with a catalog identifier.
+            let scriptsDirectory = targetFolder
+                .appendingPathComponent(NodeURLGenerator.Path.customScriptsFolderName, isDirectory: true)
+            if !outputFileManager.directoryExists(atPath: scriptsDirectory.path) {
+                try outputFileManager.createDirectory(at: scriptsDirectory, withIntermediateDirectories: true, attributes: nil)
+            }
+            
+            // The renderer template may already contain an empty `custom.js`, which prevents a 404
+            // on websites without custom scripts. If so, remove it so that the catalog's `custom.js`
+            // replaces it.
+            let templateEntryPoint = scriptsDirectory.appendingPathComponent(DocumentationCatalogFileTypes.customScriptsEntryPointFileName, isDirectory: false)
+            if outputFileManager.fileExists(atPath: templateEntryPoint.path) {
+                try outputFileManager.removeItem(at: templateEntryPoint)
+            }
+            
+            for scriptAsset in context.registeredScriptAssets(for: inputsID) {
+                try copyAsset(scriptAsset, to: scriptsDirectory)
+            }
         }
 
         // If the bundle contains a `header.html` file, inject a <template> into

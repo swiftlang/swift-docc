@@ -21,6 +21,7 @@ package extension HTMLRenderer {
     ///   - customFooter: A custom HTML footer that the renderer will include in the full-page output.
     ///   - hasFaviconICO: A Boolean value indicating that the documentation has a "favicon.ico" file that the page should link to.
     ///   - hasFaviconSVG: A Boolean value indicating that the documentation has a "favicon.svg" file that the page should link to.
+    ///   - includesCustomScripts: Whether the full-page output should run the catalog's custom scripts, starting from their entry point (`custom.js`).
     /// - Returns: A full-page static HTML document.
     static func makeFullPage(
         pageInfo: RenderedPageInfo,
@@ -28,12 +29,13 @@ package extension HTMLRenderer {
         customHeader: HTMLNode? = nil,
         customFooter: HTMLNode? = nil,
         hasFaviconICO: Bool,
-        hasFaviconSVG: Bool
+        hasFaviconSVG: Bool,
+        includesCustomScripts: Bool = false
     ) -> HTMLNode {
         // Use relative paths to shared assets like a style sheet or favicon.
         let pathPrefixToArchiveRoot = String(repeating: "../", count: reference.url.pathComponents.count - 1)
         
-        // The full page body consists of 5 elements, in order;
+        // The full page body consists of 6 elements, in order;
         var bodyElements: [HTMLNode] = []
         // 1. An optional custom header
         if let customHeader {
@@ -79,7 +81,7 @@ package extension HTMLRenderer {
                 }
             }
             
-            // The full page body consists of 5 elements, in order;
+            // The full page body consists of 6 elements, in order;
             body {
                 // 1. An optional custom header
                 if let customHeader {
@@ -125,6 +127,14 @@ package extension HTMLRenderer {
                 // 5. An optional custom footer
                 if let customFooter {
                     customFooter
+                }
+                
+                // 6. An optional `custom.js` script, which goes at the end of the <body> so the documentation content exists (and can be manipulated by the script) by the time it runs
+                if includesCustomScripts {
+                    script(attributes: [
+                        .src("\(pathPrefixToArchiveRoot)\(NodeURLGenerator.Path.customScriptsFolderName)/\(DocumentationCatalogFileTypes.customScriptsEntryPointFileName)"),
+                        .type("module"),
+                    ], contents: [])
                 }
             }
         }

@@ -92,6 +92,14 @@ public enum DocumentationCatalogFileTypes {
     public static func isCustomFavicon(_ url: URL) -> Bool {
         return url.lastPathComponent.lowercased() == customFaviconFileName
     }
+    
+    package static let customScriptsEntryPointFileName = "custom.js"
+    /// Checks if a file is the custom scripts' entry point, `custom.js`.
+    /// - Parameter url: The file to check.
+    /// - Returns: Whether or not the file at `url` is a `custom.js` file.
+    public static func isCustomScriptsEntryPoint(_ url: URL) -> Bool {
+        return url.lastPathComponent == customScriptsEntryPointFileName
+    }
 }
 
 @available(*, deprecated, renamed: "DocumentationCatalogFileTypes", message: "Use 'DocumentationCatalogFileTypes' instead. This deprecated API will be removed after 6.5 is released.")

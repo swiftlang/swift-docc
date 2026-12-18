@@ -31,6 +31,7 @@ public struct ConvertAction: AsyncAction {
     private let outputFormat: Docc.Convert.OutputFormat
     let treatWarningsAsErrors: Bool
     let experimentalEnableCustomTemplates: Bool
+    let enableCustomScripts: Bool
     private let experimentalModifyCatalogWithGeneratedCuration: Bool
     let buildLMDBIndex: Bool
     private let documentationCoverageOptions: DocumentationCoverageOptions
@@ -85,6 +86,7 @@ public struct ConvertAction: AsyncAction {
     ///   - diagnosticIDsWithWarningSeverity: A list of diagnostic identifiers that are explicitly lowered to a "warning" severity.
     ///   - diagnosticIDsWithErrorSeverity: A list of diagnostic identifiers that are explicitly raised to an "error" severity.
     ///   - experimentalEnableCustomTemplates: `true` if the convert action should enable support for custom "header.html" and "footer.html" template files, otherwise `false`.
+    ///   - enableCustomScripts: `true` if the convert action should copy a "custom.js" file (and any JavaScript files that it can import) into the output's "custom-scripts" directory, otherwise `false`.
     ///   - experimentalModifyCatalogWithGeneratedCuration: `true` if the convert action should write documentation extension files containing markdown representations of DocC's automatic curation into the `documentationBundleURL`, otherwise `false`.
     ///   - featureFlags: A collection of feature flags that the convert action uses to enable or disable certain optional behaviors.
     ///   - transformForStaticHostingOptions: Options to configure how the convert action transforms the built documentation archive so that it supports a static hosting environment.
@@ -117,6 +119,7 @@ public struct ConvertAction: AsyncAction {
         diagnosticIDsWithWarningSeverity: Set<String> = [],
         diagnosticIDsWithErrorSeverity: Set<String> = [],
         experimentalEnableCustomTemplates: Bool = false,
+        enableCustomScripts: Bool = true,
         experimentalModifyCatalogWithGeneratedCuration: Bool = false,
         featureFlags: FeatureFlags = .init(),
         transformForStaticHostingOptions: TransformForStaticHostingOptions = .noTransform,
@@ -160,6 +163,7 @@ public struct ConvertAction: AsyncAction {
         self.treatWarningsAsErrors = treatWarningsAsErrors
 
         self.experimentalEnableCustomTemplates = experimentalEnableCustomTemplates
+        self.enableCustomScripts = enableCustomScripts
         self.experimentalModifyCatalogWithGeneratedCuration = experimentalModifyCatalogWithGeneratedCuration
         
         let engine = diagnosticEngine ?? DiagnosticEngine(treatWarningsAsErrors: treatWarningsAsErrors)
@@ -346,9 +350,17 @@ public struct ConvertAction: AsyncAction {
 
         let indexer = try Indexer(outputURL: temporaryFolder, fileManager: outputFileManager, bundleID: inputs.id)
 
+        if enableCustomScripts, let error = findMultipleCustomScriptsEntryPoints(inputs: inputs) {
+            diagnosticEngine.emit(error)
+        }
+        
         let registerInterval = signposter.beginInterval("Register", id: signposter.makeSignpostID())
         let context = try await DocumentationContext(inputs: inputs, dataProvider: dataProvider, diagnosticEngine: diagnosticEngine, configuration: configuration)
         signposter.endInterval("Register", registerInterval)
+        
+        if enableCustomScripts, inputs.customScriptsEntryPoint != nil {
+            diagnosticEngine.emit(findDuplicateJavaScriptFileNames(inputs: inputs, context: context))
+        }
         
         let outputConsumer = ConvertFileWritingConsumer(
             targetFolder: temporaryFolder,
@@ -358,6 +370,7 @@ public struct ConvertAction: AsyncAction {
             context: context,
             indexer: indexer,
             enableCustomTemplates: experimentalEnableCustomTemplates,
+            enableCustomScripts: enableCustomScripts,
             // Don't transform for static hosting if the `FileWritingHTMLContentConsumer` will create per-page index.html files
             transformForStaticHostingIndexHTML: transformForStaticHostingOptions == .withoutContent ? indexHTML : nil,
             inputsID: inputs.id
@@ -373,7 +386,9 @@ public struct ConvertAction: AsyncAction {
                 customHeader: experimentalEnableCustomTemplates ? inputs.customHeader : nil,
                 customFooter: experimentalEnableCustomTemplates ? inputs.customFooter : nil,
                 hasFaviconICO: inputs.customFavicon != nil || inputFileManager.fileExists(atPath: temporaryFolder.appendingPathComponent("favicon.ico", isDirectory: false).path),
-                hasFaviconSVG: inputFileManager.fileExists(atPath: temporaryFolder.appendingPathComponent("favicon.svg", isDirectory: false).path)
+                hasFaviconSVG: inputFileManager.fileExists(atPath: temporaryFolder.appendingPathComponent("favicon.svg", isDirectory: false).path),
+                // Note: static HTML pages don't use the renderer, so they include the custom scripts themselves.
+                includesCustomScripts: enableCustomScripts && inputs.customScriptsEntryPoint != nil
             )
         } else if transformForStaticHostingOptions == .withContent, let indexHTML {
             htmlConsumer = try FileWritingHTMLContentConsumer(
@@ -531,6 +546,77 @@ public struct ConvertAction: AsyncAction {
     func moveOutput(from: URL, to: URL) throws {
         try signposter.withIntervalSignpost("Move output") {
             try Self.moveOutput(from: from, to: to, fileManager: outputFileManager)
+        }
+    }
+    
+    /// Returns an error if the catalog has more than one `custom.js` file, or `nil` if it has at most one.
+    ///
+    /// The catalog's `custom.js` file is the entry point of its custom scripts, so DocC can't choose one if there are several.
+    private func findMultipleCustomScriptsEntryPoints(inputs: DocumentationContext.Inputs) -> Diagnostic? {
+        let entryPoints = inputs.miscResourceURLs
+            .filter(DocumentationCatalogFileTypes.isCustomScriptsEntryPoint)
+            .sorted(by: \.path)
+        guard entryPoints.count > 1 else {
+            return nil
+        }
+        let startOfFile = SourceLocation(line: 1, column: 1, source: nil)
+        let fileName = DocumentationCatalogFileTypes.customScriptsEntryPointFileName
+        return Diagnostic(
+            source: nil,
+            // This is an error (instead of a warning) because running the wrong `custom.js` file can severely impact the website's behavior.
+            severity: .error,
+            identifier: "org.swift.docc.MultipleCustomScriptsEntryPoints",
+            summary: "Multiple '\(fileName)' files; a documentation catalog can only have one",
+            explanation: """
+            DocC runs the catalog's '\(fileName)' file, the entry point of its custom scripts, on every documentation page. \
+            Rename or remove all but one of the '\(fileName)' files.
+            """,
+            notes: entryPoints.map { entryPoint in
+                Diagnostic.Note(source: entryPoint, range: startOfFile..<startOfFile, message: "Duplicate '\(fileName)' file")
+            }
+        )
+    }
+    
+    /// Returns a warning for each JavaScript file that DocC copies into the archive and that shares its name with other files in the catalog,
+    /// or an empty array if no copied JavaScript file shares its name.
+    ///
+    /// When the catalog has a `custom.js` file, DocC also copies the catalog's other JavaScript files into the archive's custom scripts directory
+    /// so `custom.js` can import them. Because that directory is flat, only one file with each name is copied.
+    private func findDuplicateJavaScriptFileNames(inputs: DocumentationContext.Inputs, context: DocumentationContext) -> [Diagnostic] {
+        // The JavaScript files that DocC copies into the archive. DocC registers assets by file name (including
+        // the extension), so when several files share a name, only one of them is registered and copied.
+        let copiedScripts = context.registeredScriptAssets(for: inputs.id)
+            .flatMap(\.variants.values)
+            .sorted(by: \.lastPathComponent)
+        // All the catalog's files, grouped by file name (including the extension).
+        let catalogFilesByName = Dictionary(grouping: inputs.miscResourceURLs, by: \.lastPathComponent)
+        
+        let startOfFile = SourceLocation(line: 1, column: 1, source: nil)
+        return copiedScripts.compactMap { copiedScript in
+            let fileName = copiedScript.lastPathComponent
+            let uncopiedFilesWithSameName = catalogFilesByName[fileName, default: []]
+                .filter { $0 != copiedScript }
+                .sorted(by: \.path)
+            guard !uncopiedFilesWithSameName.isEmpty else {
+                return nil
+            }
+            return Diagnostic(
+                source: copiedScript,
+                severity: .warning,
+                identifier: "org.swift.docc.DuplicateJavaScriptFileName",
+                summary: "Multiple JavaScript files named '\(fileName)'; only this one is copied into the documentation archive",
+                explanation: """
+                DocC copies the catalog's JavaScript files into a single directory in the documentation archive, so `custom.js` can import them. \
+                Rename the other files named '\(fileName)' so that they're copied too.
+                """,
+                notes: uncopiedFilesWithSameName.map { uncopiedFile in
+                    Diagnostic.Note(
+                        source: uncopiedFile,
+                        range: startOfFile..<startOfFile,
+                        message: "This file isn't copied because another JavaScript file has the same name."
+                    )
+                }
+            )
         }
     }
 }

@@ -226,6 +226,29 @@ struct HTMLRenderFullPageTests {
             """)
         }
     }
+    
+    @Test(arguments: [true, false])
+    func includesCustomScriptsEntryPointAtEndOfFullPageBody(includesCustomScripts: Bool) async throws {
+        let fullPage = HTMLRenderer.makeFullPage(
+            pageInfo: .init(
+                content: article(contents: []),
+                metadata: .init(title: "Some title", plainDescription: nil),
+                codeBlockLanguages: []
+            ),
+            for: reference,
+            hasFaviconICO: false,
+            hasFaviconSVG: false,
+            includesCustomScripts: includesCustomScripts
+        )
+        
+        let formattedPage = String(decoding: HTMLFormatter.format(fullPage, options: .prettyPrint), as: UTF8.self)
+        #expect(formattedPage.contains("""
+            </footer>
+            <script src="../../../../custom-scripts/custom.js" type="module"></script>
+          </body>
+        """) == includesCustomScripts)
+        #expect(formattedPage.contains("custom-scripts") == includesCustomScripts)
+    }
 }
 
 func assert(_ page: HTMLNode, matches expected: String, sourceLocation: SourceLocation = #_sourceLocation) {

@@ -41,9 +41,10 @@ struct DocumentationInputsProviderTests {
                         // This top-level Info.plist will be read for input's information
                         InfoPlist(displayName: "CustomDisplayName"),
 
-                        // These top-level files will be treated as a custom footer, custom theme, and custom favicon
+                        // These top-level files will be treated as a custom footer, custom theme, custom scripts entry point, and custom favicon
                         TextFile(name: "footer.html", utf8Content: ""),
                         TextFile(name: "theme-settings.json", utf8Content: ""),
+                        TextFile(name: "custom.js", utf8Content: ""),
                         DataFile(name: "favicon.ico", data: Data()),
 
                         // Top-level content will be found
@@ -116,6 +117,7 @@ struct DocumentationInputsProviderTests {
             "Found.docc/Inner/Info.plist",
             "Found.docc/Inner/header.html",
             "Found.docc/Inner/second.png",
+            "Found.docc/custom.js",
             "Found.docc/favicon.ico",
             "Found.docc/first.png",
             "Found.docc/footer.html",
@@ -129,6 +131,7 @@ struct DocumentationInputsProviderTests {
         #expect(inputs.customFooter.map(relativePathString) == "Found.docc/footer.html")
         #expect(inputs.customHeader.map(relativePathString) == nil)
         #expect(inputs.themeSettings.map(relativePathString) == "Found.docc/theme-settings.json")
+        #expect(inputs.customScriptsEntryPoint.map(relativePathString) == "Found.docc/custom.js")
         #expect(inputs.customFavicon.map(relativePathString) == "Found.docc/favicon.ico")
     }
 
@@ -156,6 +159,43 @@ struct DocumentationInputsProviderTests {
         )
         #expect(foundInputs.displayName == "two")
         #expect(foundInputs.id == "two")
+    }
+
+    @Test
+    func findsCustomScriptsEntryPointAnywhereInCatalog() throws {
+        let fileSystem = try TestFileSystem(folders: [
+            Folder(name: "Found.docc", content: [
+                InfoPlist(displayName: "CustomDisplayName"),
+                Folder(name: "Scripts", content: [
+                    Folder(name: "Nested", content: [
+                        TextFile(name: "custom.js", utf8Content: ""),
+                    ]),
+                ]),
+            ]),
+        ])
+
+        let provider = DocumentationContext.InputsProvider(fileManager: fileSystem)
+        let (inputs, _) = try provider.inputsAndDataProvider(startingPoint: URL(fileURLWithPath: "/Found.docc"), options: .init())
+
+        #expect(inputs.customScriptsEntryPoint?.path == "/Found.docc/Scripts/Nested/custom.js")
+    }
+
+    @Test
+    func doesNotFindCustomScriptsEntryPointWhenCatalogHasMoreThanOne() throws {
+        let fileSystem = try TestFileSystem(folders: [
+            Folder(name: "Found.docc", content: [
+                InfoPlist(displayName: "CustomDisplayName"),
+                TextFile(name: "custom.js", utf8Content: ""),
+                Folder(name: "Scripts", content: [
+                    TextFile(name: "custom.js", utf8Content: ""),
+                ]),
+            ]),
+        ])
+
+        let provider = DocumentationContext.InputsProvider(fileManager: fileSystem)
+        let (inputs, _) = try provider.inputsAndDataProvider(startingPoint: URL(fileURLWithPath: "/Found.docc"), options: .init())
+
+        #expect(inputs.customScriptsEntryPoint == nil)
     }
 
     @Test

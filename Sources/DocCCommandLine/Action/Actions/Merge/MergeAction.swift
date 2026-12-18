@@ -60,6 +60,7 @@ struct MergeAction: AsyncAction {
         // Ensure that the destination has a data directory in case the first archive didn't have any pages.
         try? fileManager.createDirectory(at: targetURL.appendingPathComponent("data", isDirectory: true), withIntermediateDirectories: false, attributes: nil)
         
+        // Like theme-settings.json and the favicon, only the first archive's custom-scripts directory is included in the combined archive.
         let directoriesToCopy = ["data/documentation", "data/tutorials", "images", "videos", "downloads"] + (supportsStaticHosting ? ["documentation", "tutorials"] : [])
         for archive in archives.dropFirst() {
             for directoryToCopy in directoriesToCopy {
@@ -209,7 +210,7 @@ struct MergeAction: AsyncAction {
                 
                 var errorDescription: String {
                     var contentDescriptions = existingContents
-                        .sorted(by: { $0.lastPathComponent < $1.lastPathComponent })
+                        .sorted(by: \.lastPathComponent)
                         .prefix(6)
                         .map { " - \($0.lastPathComponent)\(fileManager.directoryExists(atPath: $0.path) ? "/" : "")" }
                     

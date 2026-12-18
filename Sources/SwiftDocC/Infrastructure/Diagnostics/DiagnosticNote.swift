@@ -22,6 +22,18 @@ extension Diagnostic {
         
         /// The plain text supplementary message of this note.
         public var message: String
+        
+        /// Creates a note with a message about a location in a certain file.
+        ///
+        /// - Parameters:
+        ///   - source: The source file to associate the message with.
+        ///   - range: The range within the source file to associate the message with.
+        ///   - message: The plain text supplementary message of this note.
+        package init(source: URL, range: SourceRange, message: String) {
+            self.source = source
+            self.range = range
+            self.message = message
+        }
     }
 }
 
