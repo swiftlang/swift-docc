@@ -319,7 +319,6 @@ picture > img {
   display: block;
 }
 section > picture > img {
-  width: 720px;
   margin-bottom: 1.6em;
 }
 
