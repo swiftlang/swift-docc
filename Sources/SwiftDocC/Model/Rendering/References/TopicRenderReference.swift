@@ -1,7 +1,7 @@
 /*
  This source file is part of the Swift.org open source project
 
- Copyright (c) 2021-2025 Apple Inc. and the Swift project authors
+ Copyright (c) 2021-2026 Apple Inc. and the Swift project authors
  Licensed under Apache License v2.0 with Runtime Library Exception
 
  See https://swift.org/LICENSE.txt for license information
@@ -86,7 +86,13 @@ public struct TopicRenderReference: RenderReference, VariantContainer, Equatable
     /// A value that indicates whether this symbol is deprecated
     ///
     /// This value is `false` if the referenced page is not a symbol.
-    public var isDeprecated: Bool
+    public var isDeprecated: Bool {
+        get { getVariantDefaultValue(keyPath: \.isDeprecatedVariants) }
+        set { setVariantDefaultValue(newValue, keyPath: \.isDeprecatedVariants) }
+    }
+
+    /// The variants for whether this symbol is deprecated.
+    public var isDeprecatedVariants: VariantCollection<Bool> = .init(defaultValue: false)
     
     /// The names and style for a reference to a property list key or entitlement key.
     public var propertyListKeyNames: PropertyListKeyNames?
@@ -159,7 +165,7 @@ public struct TopicRenderReference: RenderReference, VariantContainer, Equatable
             estimatedTime: estimatedTime,
             conformance: conformance,
             isBeta: isBeta,
-            isDeprecated: isDeprecated,
+            isDeprecatedVariants: .init(defaultValue: isDeprecated),
             defaultImplementationCount: defaultImplementationCount,
             propertyListKeyNames: propertyListKeyNames,
             tags: tags,
@@ -182,11 +188,51 @@ public struct TopicRenderReference: RenderReference, VariantContainer, Equatable
     ///   - estimatedTime: The estimated time to complete the topic.
     ///   - conformance: Information about conditional conformance for the symbol, or `nil` if the referenced page is not a symbol.
     ///   - isBeta: Whether this symbol is built for a beta platform, or `false` if the referenced page is not a symbol.
-    ///   - isDeprecated: Whether this symbol is deprecated, or `false` if the referenced page is not a symbol.
+    ///   - isDeprecatedVariants: The variants for whether this symbol is deprecated, or `false` if the referenced page is not a symbol.
     ///   - defaultImplementationCount: Number of default implementations for this symbol, or `nil` if the referenced page is not a symbol.
     ///   - propertyListKeyNames: The names and style configuration for a property list key or entitlement key,  or `nil` if the referenced page is not a property list key or entitlement key.
     ///   - tags: An optional list of string tags.
     ///   - images: Author provided images that represent this page.
+    public init(
+        identifier: RenderReferenceIdentifier,
+        titleVariants: VariantCollection<String>,
+        abstractVariants: VariantCollection<[RenderInlineContent]>,
+        url: String,
+        kind: RenderNode.Kind,
+        required: Bool = false,
+        role: String? = nil,
+        fragmentsVariants: VariantCollection<[DeclarationRenderSection.Token]?> = .init(defaultValue: nil),
+        navigatorTitleVariants: VariantCollection<[DeclarationRenderSection.Token]?> = .init(defaultValue: nil),
+        estimatedTime: String? = nil,
+        conformance: ConformanceSection? = nil,
+        isBeta: Bool = false,
+        isDeprecatedVariants: VariantCollection<Bool> = .init(defaultValue: false),
+        defaultImplementationCount: Int? = nil,
+        propertyListKeyNames: PropertyListKeyNames? = nil,
+        tags: [RenderNode.Tag]? = nil,
+        images: [TopicImage] = []
+    ) {
+        self.identifier = identifier
+        self.titleVariants = titleVariants
+        self.abstractVariants = abstractVariants
+        self.url = url
+        self.kind = kind
+        self.required = required
+        self.role = role
+        self.fragmentsVariants = fragmentsVariants
+        self.navigatorTitleVariants = navigatorTitleVariants
+        self.estimatedTime = estimatedTime
+        self.conformance = conformance
+        self.isBeta = isBeta
+        self.isDeprecatedVariants = isDeprecatedVariants
+        self.defaultImplementationCount = defaultImplementationCount
+        self.propertyListKeyNames = propertyListKeyNames
+        self.tags = tags
+        self.images = images
+    }
+
+    @available(*, deprecated, renamed: "init(identifier:titleVariants:abstractVariants:url:kind:required:role:fragmentsVariants:navigatorTitleVariants:estimatedTime:conformance:isBeta:isDeprecatedVariants:defaultImplementationCount:propertyListKeyNames:tags:images:)", message: "Use 'init(identifier:titleVariants:abstractVariants:url:kind:required:role:fragmentsVariants:navigatorTitleVariants:estimatedTime:conformance:isBeta:isDeprecatedVariants:defaultImplementationCount:propertyListKeyNames:tags:images:)' instead. This deprecated API will be removed after 6.6 is released.")
+    @_disfavoredOverload
     public init(
         identifier: RenderReferenceIdentifier,
         titleVariants: VariantCollection<String>,
@@ -206,23 +252,25 @@ public struct TopicRenderReference: RenderReference, VariantContainer, Equatable
         tags: [RenderNode.Tag]? = nil,
         images: [TopicImage] = []
     ) {
-        self.identifier = identifier
-        self.titleVariants = titleVariants
-        self.abstractVariants = abstractVariants
-        self.url = url
-        self.kind = kind
-        self.required = required
-        self.role = role
-        self.fragmentsVariants = fragmentsVariants
-        self.navigatorTitleVariants = navigatorTitleVariants
-        self.estimatedTime = estimatedTime
-        self.conformance = conformance
-        self.isBeta = isBeta
-        self.isDeprecated = isDeprecated
-        self.defaultImplementationCount = defaultImplementationCount
-        self.propertyListKeyNames = propertyListKeyNames
-        self.tags = tags
-        self.images = images
+        self.init(
+            identifier: identifier,
+            titleVariants: titleVariants,
+            abstractVariants: abstractVariants,
+            url: url,
+            kind: kind,
+            required: required,
+            role: role,
+            fragmentsVariants: fragmentsVariants,
+            navigatorTitleVariants: navigatorTitleVariants,
+            estimatedTime: estimatedTime,
+            conformance: conformance,
+            isBeta: isBeta,
+            isDeprecatedVariants: .init(defaultValue: isDeprecated),
+            defaultImplementationCount: defaultImplementationCount,
+            propertyListKeyNames: propertyListKeyNames,
+            tags: tags,
+            images: images
+        )
     }
     
     enum CodingKeys: String, CodingKey {
@@ -265,7 +313,7 @@ public struct TopicRenderReference: RenderReference, VariantContainer, Equatable
         conformance = try values.decodeIfPresent(ConformanceSection.self, forKey: .conformance)
         estimatedTime = try values.decodeIfPresent(String.self, forKey: .estimatedTime)
         isBeta = try values.decodeIfPresent(Bool.self, forKey: .beta) ?? false
-        isDeprecated = try values.decodeIfPresent(Bool.self, forKey: .deprecated) ?? false
+        isDeprecatedVariants = .init(defaultValue: try values.decodeIfPresent(Bool.self, forKey: .deprecated) ?? false)
         defaultImplementationCount = try values.decodeIfPresent(Int.self, forKey: .defaultImplementations)
         let propertyListTitleStyle = try values.decodeIfPresent(PropertyListTitleStyle.self, forKey: .propertyListTitleStyle)
         let propertyListRawKey = try values.decodeIfPresent(String.self, forKey: .propertyListRawKey)
@@ -304,9 +352,7 @@ public struct TopicRenderReference: RenderReference, VariantContainer, Equatable
         if isBeta {
             try container.encode(isBeta, forKey: .beta)
         }
-        if isDeprecated {
-            try container.encode(isDeprecated, forKey: .deprecated)
-        }
+        try container.encodeVariantCollectionIfTrue(isDeprecatedVariants, forKey: .deprecated, encoder: encoder)
         try container.encodeIfPresent(propertyListKeyNames?.titleStyle, forKey: .propertyListTitleStyle)
         try container.encodeIfPresent(propertyListKeyNames?.rawKey, forKey: .propertyListRawKey)
         try container.encodeIfPresent(propertyListKeyNames?.displayName, forKey: .propertyListDisplayName)

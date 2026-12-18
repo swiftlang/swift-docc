@@ -1180,6 +1180,31 @@ struct LinkDestinationSummaryTests {
 
         #expect(summary.isBeta)
     }
+
+    @Test(arguments: [true, false])
+    func summarizeDeprecationForEachLanguageRepresentation(isDeprecatedInSwift: Bool) async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            for language in [DocCCommon.SourceLanguage.swift, .objectiveC] {
+                JSONFile(name: "ModuleName-\(language.id).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", symbols: [
+                    makeSymbol(id: "some-symbol-id", language: language, kind: .class, pathComponents: ["SomeClass"], availability: [
+                        .init(domainName: "macOS", introduced: "10.3", deprecated: (language == .swift) == isDeprecatedInSwift ? "10.4" : nil)
+                    ])
+                ]))
+            }
+        }
+        let context = try await load(catalog: catalog)
+        let node = try #require(context.documentationCache["some-symbol-id"])
+        let renderNode = DocumentationNodeConverter(context: context).convert(node)
+        let summary = try #require(node.externallyLinkableElementSummaries(context: context, renderNode: renderNode).first)
+
+        #expect(summary.isDeprecated == isDeprecatedInSwift)
+        #expect(summary.variants.map(\.isDeprecated) == [!isDeprecatedInSwift])
+        try assertRoundTripCoding(summary)
+
+        let topicReference = summary.makeTopicRenderReference()
+        #expect(topicReference.isDeprecatedVariants.defaultValue == isDeprecatedInSwift)
+        #expect(topicReference.isDeprecatedVariants.variants.map(\.patch) == [[.replace(value: !isDeprecatedInSwift)]])
+    }
 }
 
 private extension SymbolGraph.Symbol.Availability.AvailabilityItem {

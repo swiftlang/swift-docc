@@ -388,10 +388,12 @@ public class DocumentationContentRenderer {
         renderReference.isBeta = node.map(isBeta) ?? false
         
         // If the topic is deprecated
-        if let node, let symbol = node.semantic as? Symbol,
-           symbol.deprecatedSummary != nil || symbol.consolidatedAvailability.allValues.contains(where: { $0.variant.isDeprecated })
-        {
-            renderReference.isDeprecated = true
+        if let node, let symbol = node.semantic as? Symbol {
+            var isDeprecatedVariants = VariantCollection<Bool>(from: node.availableVariantTraits, fallbackDefaultValue: false) { trait in
+                symbol.deprecatedSummaryVariants[trait] != nil || symbol.consolidatedAvailability[trait]?.isDeprecated == true
+            } ?? .init(defaultValue: false)
+            isDeprecatedVariants.variants.removeAll { $0.patch == [.replace(value: isDeprecatedVariants.defaultValue)] }
+            renderReference.isDeprecatedVariants = isDeprecatedVariants
         } else if let node, let article = node.semantic as? Article, article.availability.isDeprecated {
             // Articles don't consider DeprecationSummary information (rdar://173763060)
             renderReference.isDeprecated = true

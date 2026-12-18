@@ -158,7 +158,7 @@ extension LinkDestinationSummary.Variant: FastJSONDecodable {
 
         // 1 required property
         var traits: _MaybeDecodedValue<[RenderNode.Variant.Trait]> = nil
-        // 9 properties with default values
+        // 10 properties with default values
         var abstract:                       LinkDestinationSummary.Abstract??             = nil
         var kind:                           DocumentationNode.Kind?                       = nil
         var language:                       SourceLanguage?                               = nil
@@ -169,6 +169,7 @@ extension LinkDestinationSummary.Variant: FastJSONDecodable {
         var subheadingDeclarationFragments: LinkDestinationSummary.DeclarationFragments?? = nil
         var title:                          String?                                       = nil
         var usr:                            String??                                      = nil
+        var isDeprecated:                   Bool?                                         = nil
 
         // Decode each field of this JSON object in the order they appear in the data
         try decoder.descendIntoObject()
@@ -206,6 +207,9 @@ extension LinkDestinationSummary.Variant: FastJSONDecodable {
             else if decoder.matchKey("plainTextDeclaration") {
                 plainTextDeclaration = try decoder.decode(String?.self)
             }
+            else if decoder.matchKey("deprecated") {
+                isDeprecated = try decoder.decode(Bool.self)
+            }
             // Do nothing for all unknown keys
             else {
                 try decoder.ignoreValue()
@@ -227,7 +231,8 @@ extension LinkDestinationSummary.Variant: FastJSONDecodable {
             usr:                            consume usr,
             plainTextDeclaration:           consume plainTextDeclaration,
             subheadingDeclarationFragments: consume subheadingDeclarationFragments,
-            navigatorTitle:                 consume navigatorTitle ?? navigatorDeclarationFragments.map { $0?.map(\.text).joined() }
+            navigatorTitle:                 consume navigatorTitle ?? navigatorDeclarationFragments.map { $0?.map(\.text).joined() },
+            isDeprecated:                   isDeprecated
         )
     }
 }

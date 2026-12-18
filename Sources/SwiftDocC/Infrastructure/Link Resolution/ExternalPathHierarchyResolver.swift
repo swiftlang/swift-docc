@@ -158,6 +158,7 @@ extension LinkDestinationSummary {
         var abstractVariants = VariantCollection(defaultValue: abstract ?? [])
         var fragmentVariants = VariantCollection(defaultValue: subheadingDeclarationFragments)
         var navigatorTitleVariants = VariantCollection(defaultValue: navigatorTitle.map { [DeclarationRenderSection.Token(text: $0, kind: .text)] })
+        var isDeprecatedVariants = VariantCollection(defaultValue: isDeprecated)
         
         for variant in variants {
             let traits = variant.traits
@@ -172,6 +173,9 @@ extension LinkDestinationSummary {
             }
             if let navigatorTitle = variant.navigatorTitle {
                 navigatorTitleVariants.variants.append(.init(traits: traits, patch: [.replace(value: navigatorTitle.map { [DeclarationRenderSection.Token(text: $0, kind: .text)] })]))
+            }
+            if let isDeprecated = variant.isDeprecated {
+                isDeprecatedVariants.variants.append(.init(traits: traits, patch: [.replace(value: isDeprecated)]))
             }
         }
         
@@ -188,7 +192,7 @@ extension LinkDestinationSummary {
             estimatedTime: nil,
             conformance: nil,
             isBeta: isBeta,
-            isDeprecated: isDeprecated,
+            isDeprecatedVariants: isDeprecatedVariants,
             defaultImplementationCount: nil,
             propertyListKeyNames: nil,
             tags: nil,
