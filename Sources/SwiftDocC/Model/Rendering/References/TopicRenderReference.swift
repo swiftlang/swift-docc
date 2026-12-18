@@ -1,7 +1,7 @@
 /*
  This source file is part of the Swift.org open source project
 
- Copyright (c) 2021-2025 Apple Inc. and the Swift project authors
+ Copyright (c) 2021-2026 Apple Inc. and the Swift project authors
  Licensed under Apache License v2.0 with Runtime Library Exception
 
  See https://swift.org/LICENSE.txt for license information
@@ -86,7 +86,13 @@ public struct TopicRenderReference: RenderReference, VariantContainer, Equatable
     /// A value that indicates whether this symbol is deprecated
     ///
     /// This value is `false` if the referenced page is not a symbol.
-    public var isDeprecated: Bool
+    public var isDeprecated: Bool {
+        get { getVariantDefaultValue(keyPath: \.isDeprecatedVariants) }
+        set { setVariantDefaultValue(newValue, keyPath: \.isDeprecatedVariants) }
+    }
+
+    /// The variants for whether this symbol is deprecated.
+    public var isDeprecatedVariants: VariantCollection<Bool> = .init(defaultValue: false)
     
     /// The names and style for a reference to a property list key or entitlement key.
     public var propertyListKeyNames: PropertyListKeyNames?
@@ -218,7 +224,7 @@ public struct TopicRenderReference: RenderReference, VariantContainer, Equatable
         self.estimatedTime = estimatedTime
         self.conformance = conformance
         self.isBeta = isBeta
-        self.isDeprecated = isDeprecated
+        self.isDeprecatedVariants = .init(defaultValue: isDeprecated)
         self.defaultImplementationCount = defaultImplementationCount
         self.propertyListKeyNames = propertyListKeyNames
         self.tags = tags
@@ -265,7 +271,7 @@ public struct TopicRenderReference: RenderReference, VariantContainer, Equatable
         conformance = try values.decodeIfPresent(ConformanceSection.self, forKey: .conformance)
         estimatedTime = try values.decodeIfPresent(String.self, forKey: .estimatedTime)
         isBeta = try values.decodeIfPresent(Bool.self, forKey: .beta) ?? false
-        isDeprecated = try values.decodeIfPresent(Bool.self, forKey: .deprecated) ?? false
+        isDeprecatedVariants = .init(defaultValue: try values.decodeIfPresent(Bool.self, forKey: .deprecated) ?? false)
         defaultImplementationCount = try values.decodeIfPresent(Int.self, forKey: .defaultImplementations)
         let propertyListTitleStyle = try values.decodeIfPresent(PropertyListTitleStyle.self, forKey: .propertyListTitleStyle)
         let propertyListRawKey = try values.decodeIfPresent(String.self, forKey: .propertyListRawKey)
@@ -304,9 +310,7 @@ public struct TopicRenderReference: RenderReference, VariantContainer, Equatable
         if isBeta {
             try container.encode(isBeta, forKey: .beta)
         }
-        if isDeprecated {
-            try container.encode(isDeprecated, forKey: .deprecated)
-        }
+        try container.encodeVariantCollectionIfTrue(isDeprecatedVariants, forKey: .deprecated, encoder: encoder)
         try container.encodeIfPresent(propertyListKeyNames?.titleStyle, forKey: .propertyListTitleStyle)
         try container.encodeIfPresent(propertyListKeyNames?.rawKey, forKey: .propertyListRawKey)
         try container.encodeIfPresent(propertyListKeyNames?.displayName, forKey: .propertyListDisplayName)

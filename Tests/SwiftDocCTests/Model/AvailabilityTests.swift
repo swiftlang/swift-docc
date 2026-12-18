@@ -3179,6 +3179,27 @@ struct AvailabilityTests {
         #expect(renderNode.platformNamesAndIntroducedVersions() == ["Mac Catalyst <no-version>", "macOS 2.2"])
     }
     
+    @Test(arguments: [true, false])
+    func marksTopicReferenceAsDeprecatedOnlyInDeprecatedLanguage(isDeprecatedInSwift: Bool) async throws {
+        let catalog = Folder(name: "unit-test.docc") {
+            for language in [DocCCommon.SourceLanguage.swift, .objectiveC] {
+                JSONFile(name: "ModuleName-\(language.id).symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: Self.macOS, symbols: [
+                    makeSymbol(id: "some-symbol-id", language: language, kind: .class, pathComponents: ["SomeClass"], availability: [
+                        .init(domainName: "macOS", introduced: "10.3", deprecated: (language == .swift) == isDeprecatedInSwift ? "10.14" : nil)
+                    ])
+                ]))
+            }
+        }
+        let context = try await load(catalog: catalog)
+        let reference = try #require(context.documentationCache.reference(symbolID: "some-symbol-id"))
+        let (_, topicReference) = try makeRenderNodeAndRenderReference(for: reference, in: context)
+
+        #expect(topicReference.isDeprecatedVariants.defaultValue == isDeprecatedInSwift)
+        let objCVariant = try #require(topicReference.isDeprecatedVariants.variants.first)
+        #expect(objCVariant.traits == [.interfaceLanguage("occ")])
+        #expect(objCVariant.patch == [.replace(value: !isDeprecatedInSwift)])
+    }
+
     // MARK: Test helpers
     
     private func makeRenderNode(symbolID: String, in context: DocumentationContext, sourceLocation: SourceLocation = #_sourceLocation) throws -> RenderNode {
