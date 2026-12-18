@@ -115,10 +115,14 @@ package enum ConvertActionConverter {
                             } else if let article = entity.semantic as? Article {
                                 pageInfo = renderer.renderArticle(article)
                             } else {
-                                pageInfo = .init(content: nil, metadata: .init(
-                                    title: entity.name.plainText,
-                                    plainDescription: (entity.semantic as? (any Abstracted))?.abstract?.plainText
-                                ), codeBlockLanguages: [])
+                                pageInfo = .init(
+                                    content: nil,
+                                    metadata: .init(
+                                        title: entity.name.plainText,
+                                        plainDescription: (entity.semantic as? (any Abstracted))?.abstract?.plainText
+                                    ),
+                                    codeBlockLanguages: []
+                                )
                             }
                             try htmlContentConsumer.consume(pageInfo: pageInfo, forPage: identifier)
                             

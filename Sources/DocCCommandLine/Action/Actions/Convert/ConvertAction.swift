@@ -48,6 +48,7 @@ public struct ConvertAction: AsyncAction {
     
     private let transformForStaticHostingOptions: TransformForStaticHostingOptions
     private let hostingBasePath: String?
+    private let canonicalLocation: URL?
     
     let sourceRepository: SourceRepository?
     
@@ -90,6 +91,7 @@ public struct ConvertAction: AsyncAction {
     ///   - transformForStaticHostingOptions: Options to configure how the convert action transforms the built documentation archive so that it supports a static hosting environment.
     ///   - allowArbitraryCatalogDirectories: `true` if the convert action should consider the root location as a documentation catalog if it doesn't discover another catalog, otherwise `false`.
     ///   - hostingBasePath: The base path where the built documentation archive will be hosted at.
+    ///   - canonicalLocation: The absolute base URL for canonical links in generated documentation pages.
     ///   - sourceRepository: The source repository where the documentation's sources are hosted.
     ///   - temporaryDirectory: The location where the convert action should write temporary files while converting the documentation.
     ///   - dependencies: A list of URLs to already built documentation archives that this documentation depends on.
@@ -122,6 +124,7 @@ public struct ConvertAction: AsyncAction {
         transformForStaticHostingOptions: TransformForStaticHostingOptions = .noTransform,
         allowArbitraryCatalogDirectories: Bool = false,
         hostingBasePath: String? = nil,
+        canonicalLocation: URL? = nil,
         sourceRepository: SourceRepository? = nil,
         dependencies: [URL] = []
     ) throws {
@@ -137,6 +140,7 @@ public struct ConvertAction: AsyncAction {
         self.documentationCoverageOptions = documentationCoverageOptions
         self.transformForStaticHostingOptions = transformForStaticHostingOptions
         self.hostingBasePath = hostingBasePath
+        self.canonicalLocation = canonicalLocation
         self.sourceRepository = sourceRepository
         
         let filterLevel: DiagnosticSeverity
@@ -370,6 +374,7 @@ public struct ConvertAction: AsyncAction {
                 inputFileManager: inputFileManager,
                 outputFileManager: outputFileManager,
                 prettyPrint: shouldPrettyPrintOutputHTML,
+                canonicalLocation: canonicalLocation,
                 customHeader: experimentalEnableCustomTemplates ? inputs.customHeader : nil,
                 customFooter: experimentalEnableCustomTemplates ? inputs.customFooter : nil,
                 hasFaviconICO: inputs.customFavicon != nil || inputFileManager.fileExists(atPath: temporaryFolder.appendingPathComponent("favicon.ico", isDirectory: false).path),
@@ -381,6 +386,7 @@ public struct ConvertAction: AsyncAction {
                 inputFileManager: inputFileManager,
                 outputFileManager: outputFileManager,
                 htmlTemplate: indexHTML,
+                canonicalLocation: canonicalLocation,
                 customHeader: experimentalEnableCustomTemplates ? inputs.customHeader : nil,
                 customFooter: experimentalEnableCustomTemplates ? inputs.customFooter : nil
             )
