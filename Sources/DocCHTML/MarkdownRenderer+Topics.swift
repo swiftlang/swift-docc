@@ -83,8 +83,12 @@ package extension MarkdownRenderer {
         let items: [HTMLNode]
         switch element.subheadings {
         case .single(.conceptual(let title)):
-            // TODO: Pass information about the type of icon that the conceptual element should display.
-            let item = p(attributes: goal == .richness ? [.class("api-collection")] : [], contents: [.text(title)])
+            let attributes: [HTMLNode.Attribute] = if goal == .richness, let className = element.icon?.className {
+                [.class(className)]
+            } else {
+                []
+            }
+            let item = p(attributes: attributes, contents: [.text(title)])
             items = [item]
             
         case .single(.symbol(let fragments)):
@@ -124,16 +128,10 @@ package extension MarkdownRenderer {
         if let label = element.requirementLabel {
             content.append(p(contents: [small(contents: label)]))
         }
-        
-        // The style sheet displays a status badge for the linked element. Deprecated takes precedence over beta.
-        var attributes = [HTMLNode.Attribute]()
-        if element.isDeprecated {
-            attributes.append(.class("deprecated-badge"))
-        } else if element.isBeta {
-            attributes.append(.class("beta-badge"))
+        if let status = Status(isDeprecated: element.isDeprecated, isBeta: element.isBeta) {
+            content.append(status.badge(goal: goal))
         }
-
-        return li(attributes: attributes, contents: content)
+        return li(contents: content)
     }
     
     /// Transforms the symbol name fragments into a `<code>` HTML element that represents a symbol's subheading.
