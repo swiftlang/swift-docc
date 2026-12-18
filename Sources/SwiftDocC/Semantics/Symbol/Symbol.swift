@@ -833,6 +833,17 @@ extension Symbol {
     // Don't add additional functions here. See the comment above about legacy code.
 }
 
+extension Symbol {
+    /// The property list details of the symbol, like its raw key and its type, from any language variant of the symbol.
+    ///
+    /// Only property list keys and values have property list details.
+    var plistDetails: SymbolGraph.Symbol.PlistDetails? {
+        mixinsVariants.allValues.mapFirst(where: { mixin in
+            mixin.variant[SymbolGraph.Symbol.PlistDetails.mixinKey] as? SymbolGraph.Symbol.PlistDetails
+        })
+    }
+}
+
 // Use fully-qualified types below to silence a warning about retroactively conforming a type from another module to a new protocol (SE-0364).
 // The `@retroactive` attribute is new in the Swift 6 compiler. The backwards compatible syntax for a retroactive conformance is fully-qualified types.
 //
