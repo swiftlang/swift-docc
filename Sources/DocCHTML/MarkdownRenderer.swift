@@ -460,7 +460,7 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
         func srcAttributes(for images: [Int: String]) -> [HTMLNode.Attribute] {
             switch images.count {
                 case 0: []
-                case 1: [.srcSet([path(to: images.first!.value)])] // No need to specify a scale factor when there's only one source.
+                case 1 where images.first!.key == 1: [.srcSet([path(to: images.first!.value)])] // No need to specify a 1x scale factor when there's only one source.
                 default: [.srcSet(images.sorted(by: { $0.key > $1.key }) // Order by large scale factors first
                     .map { scale, imagePath in "\(path(to: imagePath)) \(scale)x" }
                 )]
@@ -476,8 +476,10 @@ package struct MarkdownRenderer<Provider: LinkProvider, Parser: RenderableDirect
         }
         
         let scaleVariants = asset.files[.light] ?? asset.files.first!.value
-        if scaleVariants.count == 1 {
+        if scaleVariants.count == 1, scaleVariants.first!.key == 1 {
             // Prefer a "src" attribute over a "srcSet" attribute for the "img" element itself.
+            // A 2x or 3x image needs a "srcSet" with its scale factor, so that the browser draws it at its pixel size divided by that factor.
+            // A "src" would count as a 1x image, so it would be drawn at twice or three times that size on 1x displays.
             imgAttributes.append(.src(path(to: scaleVariants.first!.value)))
         } else {
             imgAttributes.append(contentsOf: srcAttributes(for: scaleVariants))

@@ -577,8 +577,8 @@ struct MarkdownRendererTests {
             matches: """
             <figure>
               <picture>
-                <source media="(prefers-color-scheme: dark)" srcset="../../../test_source~dark@2x.png">
-                <img alt="This is some alt text" decoding="async" loading="lazy" src="../../../test_source@2x.png">
+                <source media="(prefers-color-scheme: dark)" srcset="../../../test_source~dark@2x.png 2x">
+                <img alt="This is some alt text" decoding="async" loading="lazy" srcset="../../../test_source@2x.png 2x">
               </picture>
               <figcaption>
                 This is the <strong>caption</strong>.
@@ -594,8 +594,8 @@ struct MarkdownRendererTests {
             directiveToReturn: RenderableDirective.image(source: "test_source", alt: "This is some alt text", caption: []),
             matches: """
             <picture>
-              <source media="(prefers-color-scheme: dark)" srcset="../../../test_source~dark@2x.png">
-              <img alt="This is some alt text" decoding="async" loading="lazy" src="../../../test_source@2x.png">
+              <source media="(prefers-color-scheme: dark)" srcset="../../../test_source~dark@2x.png 2x">
+              <img alt="This is some alt text" decoding="async" loading="lazy" srcset="../../../test_source@2x.png 2x">
             </picture>
             """)
         
@@ -607,8 +607,8 @@ struct MarkdownRendererTests {
             directiveToReturn: .image(source: "test_source", alt: "This is some alt text", caption: [Paragraph([])]),
             matches: """
             <picture>
-              <source media="(prefers-color-scheme: dark)" srcset="../../../test_source~dark@2x.png">
-              <img alt="This is some alt text" decoding="async" loading="lazy" src="../../../test_source@2x.png">
+              <source media="(prefers-color-scheme: dark)" srcset="../../../test_source~dark@2x.png 2x">
+              <img alt="This is some alt text" decoding="async" loading="lazy" srcset="../../../test_source@2x.png 2x">
             </picture>
             """)
     }
@@ -956,6 +956,21 @@ struct MarkdownRendererTests {
             <picture>
               <source media="(prefers-color-scheme: dark)" srcset="../../../images/com.test.example/some-image~dark.png">
               <img alt="Some alt text" decoding="async" loading="lazy" src="../../../images/com.test.example/some-image.png">
+            </picture>
+            """
+        )
+        
+        // Only a single scale factor that isn't 1x
+        assert(
+            rendering: "![Some alt text](some-image.png)",
+            assetToReturn: .init(files: [
+                .light: [2: "images/com.test.example/some-image@2x.png"],
+                .dark:  [3: "images/com.test.example/some-image~dark@3x.png"],
+            ]),
+            matches: """
+            <picture>
+              <source media="(prefers-color-scheme: dark)" srcset="../../../images/com.test.example/some-image~dark@3x.png 3x">
+              <img alt="Some alt text" decoding="async" loading="lazy" srcset="../../../images/com.test.example/some-image@2x.png 2x">
             </picture>
             """
         )
