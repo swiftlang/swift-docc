@@ -60,6 +60,9 @@ package extension HTMLRenderer {
                         .maskIconColor("#333333"),
                     )
                 }
+                // A script sets the navigator sidebar's state before the browser first paints the page, so that the sidebar's column doesn't appear and then disappear.
+                // It goes before the style sheet, because the browser waits for a style sheet to load before it runs an inline script that comes after it.
+                script(contents: [.text(StaticResources.navigatorStateScript)])
                 link(
                     .href("\(pathPrefixToArchiveRoot)reference.css"),
                     .rel(.stylesheet),

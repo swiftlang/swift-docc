@@ -1309,7 +1309,7 @@ body > header {
     transition: transform 0.15s ease-in, visibility 0.15s;
   }
   
-  body.navigator-open #navigator {
+  :root.navigator-open #navigator {
     visibility: visible;
     transform: none;
     /* The panel is visible as soon as it opens, so that its close button can have the focus. */
@@ -1326,7 +1326,7 @@ body > header {
   }
   
   /* The page behind the open panel doesn't scroll, even when the panel's items don't fill it. */
-  body.navigator-open {
+  :root.navigator-open {
     overflow: hidden;
   }
 }
@@ -1353,25 +1353,40 @@ body > header {
 
 /* On wider screens, the navigator displays in a column next to the page's content, unless the reader hides it. */
 @media only screen and (min-width: 1024px) {
-  #navigator {
+  #navigator, .full-width-container:before {
     /* A default width of 400px, but between 30% and 40% of the window width, up to a 1521px wide window. */
     flex: none;
     width: clamp(calc(min(100vw, 1521px) * 0.3), 400px, calc(min(100vw, 1521px) * 0.4));
     position: sticky;
     top: 52px;
     height: calc(100vh - 52px);
+  }
+  
+  #navigator {
     /* The column stays visible while it narrows or widens, because `visibility` transitions as visible until it ends. */
     transition: width 0.3s ease-in, visibility 0.3s;
   }
   
   @media (min-width: 1521px) {
-    #navigator {
+    #navigator, .full-width-container:before {
       width: 543px;
     }
   }
   
-  /* The navigator narrows to nothing when the reader hides it, and hides after that. */
-  body.navigator-collapsed #navigator {
+  /*
+   Until the navigator script adds the navigator, the container displays an empty column with the navigator's size and border in its place,
+   so that the page's content doesn't move sideways when the navigator appears. Without JavaScript, the page has no navigator and no column.
+   */
+  @media (scripting: enabled) {
+    .full-width-container:not(:has(> #navigator)):before {
+      content: "";
+      box-sizing: border-box;
+      border-inline-end: 1px solid var(--color-grid);
+    }
+  }
+  
+  /* The navigator, or the empty column in its place, narrows to nothing when the reader hides it or the page has no navigator to display, and hides after that. */
+  :root.navigator-collapsed #navigator, :root.navigator-collapsed .full-width-container:before {
     width: 0;
     /* The navigator's border doesn't take up space either. */
     margin-inline-end: -1px;
@@ -1481,15 +1496,128 @@ figcaption {
     
     // MARK: Scripts
     
+    /// The local storage key that remembers that the reader hid the navigator sidebar, so that it stays hidden on other pages.
+    private static let navigatorCollapsedStorageKey = "docc.navigator.collapsed"
+    
+    /// A script, for each page's head, that hides the navigator sidebar before the browser first paints the page if the reader hid it on another page.
+    ///
+    /// Each page includes this script inline, because the navigator script only runs after the browser has parsed the page, which can be after its first paint.
+    package static let navigatorStateScript = """
+    try { document.documentElement.classList.toggle("navigator-collapsed", localStorage.getItem("\(navigatorCollapsedStorageKey)") === "true") } catch {}
+    """
+    
     /// The script that renders the navigator sidebar from the navigator index and lets the reader show and hide it.
     package static let navigatorScript = File(filename: "navigator.js", data: Data("""
 // Renders the navigator sidebar from the navigator index in the output's "index/index.json" file.
 (async () => {
   // The script reads its own element before it waits for the navigator index, because `document.currentScript` is only set until then.
   const script = document.currentScript;
+  
+  // The navigator's list of items, once it loads.
+  let list = null;
+  
+  // MARK: Showing and hiding the navigator
+  
+  // The script adds the navigator and the button that shows and hides it before it loads the navigator index, so that the navigator takes the place of the empty column that the style sheet keeps for it,
+  // and so that the reader can show and hide the navigator, or open and close its panel, while it loads.
+  // On narrow screens, the navigator has a title and a button that closes it.
+  const head = document.createElement("header");
+  head.innerHTML = `<h2>Documentation</h2><button type="button" aria-label="Close Documentation Navigator"></button>`;
+  const closeButton = head.lastChild;
+  
+  // The navigator goes before the page's main content, in the container below the page's header, and the button that shows and hides the navigator goes in the header.
+  const navigator = document.createElement("nav");
+  navigator.id = "navigator";
+  navigator.setAttribute("aria-label", "Documentation Navigator");
+  navigator.append(head);
+  const container = document.querySelector("body > .full-width-container");
+  const main = container.querySelector(":scope > main");
+  main.before(navigator);
+  // The page's default header is right before the container, after any custom header. The button goes before its title, so that it isn't part of the heading.
+  const headerTitle = container.previousElementSibling.querySelector("h2");
+  headerTitle.insertAdjacentHTML("beforebegin", `<button type="button" id="navigator-toggle" aria-controls="navigator" aria-label="Documentation Navigator"></button>`);
+  const toggle = headerTitle.previousElementSibling;
+  
+  // On wide screens the navigator is visible unless the reader hides it. On narrow screens it's hidden unless the reader opens it.
+  const wideScreen = matchMedia("(min-width: 1024px)");
+  const collapsedStorageKey = "\(navigatorCollapsedStorageKey)";
+  
+  function updateToggle() {
+    const isVisible = wideScreen.matches
+      ? !document.documentElement.classList.contains("navigator-collapsed")
+      : document.documentElement.classList.contains("navigator-open");
+    toggle.setAttribute("aria-expanded", isVisible);
+    if (isVisible && list) {
+      scrollToActiveItem();
+    }
+  }
+  
+  // The script in the page's head already hid the navigator if the reader hid it on another page, unless the page's host doesn't allow inline scripts.
+  document.documentElement.classList.toggle("navigator-collapsed", withStorage(() => localStorage.getItem(collapsedStorageKey)) === "true");
+  
+  // On narrow screens the navigator is a panel over the page, so the rest of the page is inert while the panel is open,
+  // the panel's close button has the focus when it opens, and the button that opened it has the focus when it closes.
+  function setPanelOpen(isOpen) {
+    const isChanging = document.documentElement.classList.contains("navigator-open") !== isOpen;
+    document.documentElement.classList.toggle("navigator-open", isOpen);
+    for (const element of [...document.body.children, main]) {
+      element.inert = isOpen && element !== container;
+    }
+    updateToggle();
+    if (isChanging) {
+      (isOpen ? closeButton : toggle).focus();
+    }
+  }
+  
+  wideScreen.addEventListener("change", () => {
+    // The navigator switches between the column and the panel without a transition.
+    navigator.style.transition = "none";
+    setPanelOpen(false);
+    // Reading a layout value applies the new styles while the transition is off.
+    navigator.offsetWidth;
+    navigator.style.transition = "";
+  });
+  
+  toggle.addEventListener("click", () => {
+    if (wideScreen.matches) {
+      const isCollapsed = document.documentElement.classList.toggle("navigator-collapsed");
+      withStorage(() => localStorage.setItem(collapsedStorageKey, isCollapsed));
+      updateToggle();
+    } else {
+      setPanelOpen(!document.documentElement.classList.contains("navigator-open"));
+    }
+  });
+  
+  closeButton.addEventListener("click", () => setPanelOpen(false));
+  
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && document.documentElement.classList.contains("navigator-open")) {
+      setPanelOpen(false);
+    }
+  });
+  
+  updateToggle();
+  
+  // Without a navigator index to display, the page has no navigator, and its header displays a sidebar icon in place of the button.
+  // The column that the style sheet keeps for the navigator has no width, like when the reader hides the navigator, but the local storage doesn't remember it,
+  // and if the reader opened the navigator's panel, it closes.
+  // If the navigator or its button had the focus, the header's title gets it, so that the reader doesn't lose their place on the page.
+  function removeNavigator() {
+    const hadFocus = navigator.contains(document.activeElement) || document.activeElement === toggle;
+    setPanelOpen(false);
+    document.documentElement.classList.add("navigator-collapsed");
+    navigator.remove();
+    toggle.remove();
+    if (hadFocus) {
+      headerTitle.tabIndex = -1;
+      headerTitle.focus();
+    }
+  }
+  
   // Browsers don't let pages from a "file://" URL fetch other files, so the navigator needs the output to be on a web server.
   const index = await fetch(new URL("index/index.json", script.src)).then((response) => response.ok ? response.json() : null).catch(() => null);
   if (!index) {
+    removeNavigator();
     return;
   }
   
@@ -1520,12 +1648,14 @@ figcaption {
   
   // MARK: Navigator data
   
-  const languages = index.interfaceLanguages;
+  // An index without languages has no modules to display.
+  const languages = index.interfaceLanguages ?? {};
   const modules = languages.swift?.length ? languages.swift : Object.values(languages).find((modules) => modules.length);
   // In rare cases there are multiple top-level roots. Prefer the one whose path matches the current page.
   const rootPath = currentPath.split("/").slice(0, 3).join("/");
   const rootModule = modules?.find(({ path }) => path?.toLowerCase() === rootPath) ?? modules?.[0];
   if (!rootModule?.path || !rootModule.children?.length) {
+    removeNavigator();
     return;
   }
   const technologyPath = rootModule.path.toLowerCase();
@@ -1635,7 +1765,7 @@ figcaption {
     technologyTitle.setAttribute("aria-current", "page");
   }
   
-  const list = makeList(rootModule.children, 0, rootModule.beta);
+  list = makeList(rootModule.children, 0, rootModule.beta);
   
   // Scrolls the current page's item into view, unless it's already visible.
   function scrollToActiveItem() {
@@ -1650,81 +1780,10 @@ figcaption {
     }
   }
   
-  // On narrow screens, the navigator has a title and a button that closes it.
-  const head = document.createElement("header");
-  head.innerHTML = `<h2>Documentation</h2><button type="button" aria-label="Close Documentation Navigator"></button>`;
-  const closeButton = head.lastChild;
+  // The navigator's contents go after the panel's header.
+  navigator.append(technologyTitle, list);
   
-  // The navigator goes before the page's main content, in the container below the page's header, and the button that shows and hides the navigator goes in the header.
-  const navigator = document.createElement("nav");
-  navigator.id = "navigator";
-  navigator.setAttribute("aria-label", "Documentation Navigator");
-  navigator.append(head, technologyTitle, list);
-  const container = document.querySelector("body > .full-width-container");
-  const main = container.querySelector(":scope > main");
-  main.before(navigator);
-  // The page's default header is right before the container, after any custom header. The button goes before its title, so that it isn't part of the heading.
-  const headerTitle = container.previousElementSibling.querySelector("h2");
-  headerTitle.insertAdjacentHTML("beforebegin", `<button type="button" id="navigator-toggle" aria-controls="navigator" aria-label="Documentation Navigator"></button>`);
-  const toggle = headerTitle.previousElementSibling;
-  
-  // On wide screens the navigator is visible unless the reader hides it. On narrow screens it's hidden unless the reader opens it.
-  const wideScreen = matchMedia("(min-width: 1024px)");
-  const collapsedStorageKey = "docc.navigator.collapsed";
-  
-  function updateToggle() {
-    const isVisible = wideScreen.matches
-      ? !document.body.classList.contains("navigator-collapsed")
-      : document.body.classList.contains("navigator-open");
-    toggle.setAttribute("aria-expanded", isVisible);
-    if (isVisible) {
-      scrollToActiveItem();
-    }
-  }
-  
-  document.body.classList.toggle("navigator-collapsed", withStorage(() => localStorage.getItem(collapsedStorageKey)) === "true");
-  
-  // On narrow screens the navigator is a panel over the page, so the rest of the page is inert while the panel is open,
-  // the panel's close button has the focus when it opens, and the button that opened it has the focus when it closes.
-  function setPanelOpen(isOpen) {
-    const isChanging = document.body.classList.contains("navigator-open") !== isOpen;
-    document.body.classList.toggle("navigator-open", isOpen);
-    for (const element of [...document.body.children, main]) {
-      element.inert = isOpen && element !== container;
-    }
-    updateToggle();
-    if (isChanging) {
-      (isOpen ? closeButton : toggle).focus();
-    }
-  }
-  
-  wideScreen.addEventListener("change", () => {
-    // The navigator switches between the column and the panel without a transition.
-    navigator.style.transition = "none";
-    setPanelOpen(false);
-    // Reading a layout value applies the new styles while the transition is off.
-    navigator.offsetWidth;
-    navigator.style.transition = "";
-  });
-  
-  toggle.addEventListener("click", () => {
-    if (wideScreen.matches) {
-      const isCollapsed = document.body.classList.toggle("navigator-collapsed");
-      withStorage(() => localStorage.setItem(collapsedStorageKey, isCollapsed));
-      updateToggle();
-    } else {
-      setPanelOpen(!document.body.classList.contains("navigator-open"));
-    }
-  });
-  
-  closeButton.addEventListener("click", () => setPanelOpen(false));
-  
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && document.body.classList.contains("navigator-open")) {
-      setPanelOpen(false);
-    }
-  });
-  
+  // The navigator may be visible already, so it scrolls to the current page's item now that it has one.
   updateToggle();
 })();
 """.utf8))
