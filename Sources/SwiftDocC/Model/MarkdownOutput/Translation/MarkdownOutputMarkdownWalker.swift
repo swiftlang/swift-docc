@@ -239,7 +239,16 @@ extension MarkdownOutputMarkupWalker {
         var linkListAbstract: (any Markup)?
                 
         if isRenderingLinkList {
-            linkListAbstract = (doc.semantic as? Symbol)?.abstract
+            var abstract: [any InlineMarkup] = []
+            if let fromSymbol = symbol.abstract?.inlineChildren {
+                abstract.append(contentsOf: fromSymbol)
+            }
+            
+            if symbol.consolidatedAvailability.firstValue?.isDeprecated == true || symbol.deprecatedSummaryVariants[.swift] != nil {
+                abstract.append(Text("\(abstract.isEmpty ? "" : " ")(Deprecated)"))
+            }
+            
+            linkListAbstract = Paragraph(abstract)
             if let fragments = symbol.subHeadingVariants[.swift] ?? symbol.declaration.mainRenderFragments()?.declarationFragments {
                 linkTitle = fragments
                     .map { $0.spelling }
@@ -298,7 +307,14 @@ extension MarkdownOutputMarkupWalker {
         var linkListAbstract: (any Markup)?
         if let article = doc.semantic as? Article {
             if isRenderingLinkList {
-                linkListAbstract = article.abstract
+                var abstract: [any InlineMarkup] = []
+                if let fromArticle = article.abstract?.inlineChildren {
+                    abstract.append(contentsOf: fromArticle)
+                }
+                if article.availability.isDeprecated || article.deprecationSummary != nil {
+                    abstract.append(Text("\(abstract.isEmpty ? "" : " ")(Deprecated)"))
+                }
+                linkListAbstract = Paragraph(abstract)
                 relationships.insert(relationship(source: resolved, type: .belongsToTopic, subtype: nil))
             }
             linkTitle = anchorSection?.title ?? article.title?.plainText ?? resolved.lastPathComponent
