@@ -584,6 +584,22 @@ extension Docc {
                 )
             )
             var emitLMDBIndex = false
+
+            /// A user-provided value that is true if the user enables replacing characters that aren't valid in Windows file names in the output's file names and URLs.
+            @Flag(
+                name: .customLong("experimental-portable-file-names"),
+                inversion: .prefixedEnableDisable,
+                help: ArgumentHelp(
+                    "Experimental: Replace characters that aren't valid in Windows file names in the output's file names and page URLs. Enabled by default on Windows.",
+                    discussion: """
+                    Replaces the '<', '>', ':', '"', '|', '?', '*', and '\\' characters with underscores in the file names of the generated pages.
+                    Because the file names determine the URLs of the pages, this also changes the page URLs.
+                    For example, the URL for a symbol 'doSomething(with:)' becomes '.../dosomething(with_)' instead of '.../dosomething(with:)'.
+                    Symbols that would otherwise have the same file name, like the '*=(_:_:)' and '/=(_:_:)' operators, are disambiguated.
+                    """
+                )
+            )
+            var enableExperimentalPortableFileNames = NodeURLGenerator.usesPortableFileNamesByDefault
         
             @available(*, deprecated) // This deprecation silences the access of the deprecated `index` flag.
             mutating func validate() throws {
@@ -633,6 +649,8 @@ extension Docc {
         }
 
         public func run() async throws {
+            // The file name configuration applies to all the generated file names and URLs, so it needs to be set before the conversion starts.
+            NodeURLGenerator.usesPortableFileNames = featureFlags.enableExperimentalPortableFileNames
             let convertAction = try ConvertAction(fromConvertCommand: self)
             try await convertAction.performAndHandleResult()
         }

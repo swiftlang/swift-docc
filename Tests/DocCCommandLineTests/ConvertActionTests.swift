@@ -293,7 +293,7 @@ class ConvertActionTests: XCTestCase {
             "/output/data/documentation/mykit/myclass/init()-3743d.json",
             "/output/data/documentation/mykit/myclass/myfunction().json",
             "/output/data/documentation/mykit/myprotocol.json",
-            "/output/data/documentation/mykit/globalfunction(_:considering:).json",
+            applyingPortableFileNamesIfEnabled("/output/data/documentation/mykit/globalfunction(_:considering:).json"),
         ].sorted())
         
         let myKitNodeData = try XCTUnwrap(testDataProvider.contents(atPath: "/output/data/documentation/mykit.json"))

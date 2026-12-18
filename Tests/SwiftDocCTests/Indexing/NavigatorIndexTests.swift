@@ -1154,7 +1154,7 @@ Root
             XCTAssertEqual(navigatorIndex.path(for: 4), "/tutorials/testoverview")
             XCTAssertEqual(navigatorIndex.path(for: 9), "/documentation/fillintroduced/maccatalystonlydeprecated()")
             XCTAssertEqual(navigatorIndex.path(for: 10), "/documentation/fillintroduced/maccatalystonlyintroduced()")
-            XCTAssertEqual(navigatorIndex.path(for: 21), "/documentation/mykit/globalfunction(_:considering:)")
+            XCTAssertEqual(navigatorIndex.path(for: 21), applyingPortableFileNamesIfEnabled("/documentation/mykit/globalfunction(_:considering:)"))
             XCTAssertEqual(navigatorIndex.path(for: 23), "/documentation/sidekit/uncuratedclass/angle")
             
             assertUniqueIDs(node: navigatorIndex.navigatorTree.root)
@@ -1828,7 +1828,15 @@ Root
     }
     
     func testNavigatorIndexAsReadOnlyFile() async throws {
-        #if !os(Windows)
+        #if os(Windows)
+        // On Windows, LMDB's `mdb_env_open` unconditionally opens an additional overlapped file handle with write access—even when
+        // the environment is opened with `MDB_RDONLY`—so opening a database with a read-only data file fails with `ERROR_ACCESS_DENIED`.
+        // This needs to be fixed in swift-lmdb: https://github.com/swiftlang/swift-lmdb/pull/20
+        //
+        // After that fix, only the final assertion needs to be skipped on Windows,
+        // because POSIX permissions can only make a file read-only on Windows, not unreadable.
+        try XCTSkipIf(true, "LMDB can't open a read-only data file on Windows")
+        #else
         // Skip this test if running as root (e.g. inside a CI container).
         // The kernel bypasses POSIX permission checks for the root user, so
         // the file is always readable, even if the permissions are set to 000.

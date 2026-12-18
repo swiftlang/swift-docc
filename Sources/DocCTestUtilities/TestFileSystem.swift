@@ -139,7 +139,11 @@ package class TestFileSystem: FileManagerProtocol, @unchecked Sendable {
                 
                     let basePathString = folder.original.standardizedFileURL.path
                     for case let url as URL in enumerator where folder.shouldCopyFile(url) {
-                        let contents: Contents = try url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory == true
+                        // Use `fileExists(atPath:isDirectory:)` rather than `URL.resourceValues(forKeys:)` because the latter
+                        // fails on Windows for paths longer than `MAX_PATH` (260 characters).
+                        var isDirectory: ObjCBool = false
+                        _ = FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory)
+                        let contents: Contents = isDirectory.boolValue
                             ? .folder
                             : .file(try Data(contentsOf: url))
                     

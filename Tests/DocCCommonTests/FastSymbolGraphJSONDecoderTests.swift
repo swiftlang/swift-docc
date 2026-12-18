@@ -22,6 +22,23 @@ struct FastSymbolGraphJSONDecoderTest {
         let number = try FastSymbolGraphJSONDecoder.decode(Int.self, from: Data(json.utf8))
         #expect(number == 123)
     }
+
+    @Test(arguments: [
+        ("123", 123),
+        ("-45", -45),
+    ])
+    func decodingIntThatEndsAtTheEndOfTheData(number: String, expected: Int) throws {
+        // Decode from a slice of a larger buffer, so that the bytes immediately after the decoded data are more digits.
+        // This verifies that the decoder doesn't scan beyond the end of the data that it's decoding.
+        //
+        // The leading whitespace makes the slice too large for `Data` to store inline, so that it shares the larger buffer's storage.
+        let json = String(repeating: " ", count: 32) + number
+        let largerBuffer = Data((json + "4567890123456789").utf8)
+        let data = largerBuffer.prefix(json.utf8.count)
+
+        let decoded = try FastSymbolGraphJSONDecoder.decode(Int.self, from: data)
+        #expect(decoded == expected)
+    }
     
     @Test
     func unescapesDecodedStringValuesTowardsEndOfBuffer() throws {

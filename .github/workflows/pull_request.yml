@@ -20,11 +20,6 @@ jobs:
       linux_host_archs: '["x86_64", "aarch64"]'
       linux_swift_versions: '["nightly-main", "nightly-6.4.x"]'
       windows_swift_versions: '["nightly-main", "nightly-6.4.x"]'
-      # The package and tests build on Windows, but the tests don't pass yet,
-      # due to issues with filenames on Windows. For now, the Windows CI runs
-      # build the package, and only build the tests without running them.
-      # Filenames PR: https://github.com/swiftlang/swift-docc/pull/668
-      windows_build_command: "Invoke-Program swift build --build-tests"
 
   cmake:
     name: CMake

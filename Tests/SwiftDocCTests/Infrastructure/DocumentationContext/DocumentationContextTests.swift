@@ -1845,10 +1845,16 @@ let expected = """
             (key: reference.path, value: try context.entity(with: reference).name.description)
         })
         
+        // With portable file names—the default on Windows—"*" is also replaced with "_" in the file names.
+        // This adds disambiguation to the operators whose file names would otherwise be the same as those of the "/" operators.
+        func addingPortableFileNameDisambiguationIfEnabled(_ path: String, _ disambiguation: String) -> String {
+            NodeURLGenerator.usesPortableFileNames ? path + disambiguation : path
+        }
+        
         // Operators where all characters in the operator name are also allowed in URL paths
         XCTAssertEqual("!=(_:_:)",  pageIdentifiersAndNames["/documentation/Operators/MyNumber/!=(_:_:)"])
-        XCTAssertEqual("*(_:_:)",   pageIdentifiersAndNames["/documentation/Operators/MyNumber/*(_:_:)"])
-        XCTAssertEqual("*=(_:_:)",  pageIdentifiersAndNames["/documentation/Operators/MyNumber/*=(_:_:)"])
+        XCTAssertEqual("*(_:_:)",   pageIdentifiersAndNames[addingPortableFileNameDisambiguationIfEnabled("/documentation/Operators/MyNumber/*(_:_:)", "-bo0y")])
+        XCTAssertEqual("*=(_:_:)",  pageIdentifiersAndNames[addingPortableFileNameDisambiguationIfEnabled("/documentation/Operators/MyNumber/*=(_:_:)", "-3whd7")])
         XCTAssertEqual("+(_:)",     pageIdentifiersAndNames["/documentation/Operators/MyNumber/+(_:)"])
         XCTAssertEqual("+(_:_:)",   pageIdentifiersAndNames["/documentation/Operators/MyNumber/+(_:_:)"])
         XCTAssertEqual("+=(_:_:)",  pageIdentifiersAndNames["/documentation/Operators/MyNumber/+=(_:_:)"])
@@ -1870,7 +1876,7 @@ let expected = """
         
         // "/" is a separator in URL paths so it's replaced with with "_" (adding disambiguation if the replacement introduces conflicts)
         XCTAssertEqual("/(_:_:)",   pageIdentifiersAndNames["/documentation/Operators/MyNumber/_(_:_:)-7am4"])
-        XCTAssertEqual("/=(_:_:)",  pageIdentifiersAndNames["/documentation/Operators/MyNumber/_=(_:_:)"])
+        XCTAssertEqual("/=(_:_:)",  pageIdentifiersAndNames[addingPortableFileNameDisambiguationIfEnabled("/documentation/Operators/MyNumber/_=(_:_:)", "-3m4ko")])
     }
     
     func testFileNamesWithDifferentPunctuation() async throws {

@@ -1,7 +1,7 @@
 /*
  This source file is part of the Swift.org open source project
 
- Copyright (c) 2021-2024 Apple Inc. and the Swift project authors
+ Copyright (c) 2021-2026 Apple Inc. and the Swift project authors
  Licensed under Apache License v2.0 with Runtime Library Exception
 
  See https://swift.org/LICENSE.txt for license information
@@ -125,23 +125,12 @@ public class FileServer {
         let defaultMimeType = "application/octet-stream"
         
         #if os(macOS)
-        
+
         return UTType(filenameExtension: ext)?.preferredMIMEType ?? defaultMimeType
 
-        #elseif os(Windows)
-
-        return ".\(ext)".withCString(encodedAs: UTF16.self) {
-            var pwszMimeOut: UnsafeMutablePointer<WCHAR>?
-            guard FindMimeFromData(nil, $0, nil, 0, nil, DWORD(FMFD_URLASFILENAME), &pwszMimeOut, 0) >= 0,
-                    let pwszMimeOut else {
-                return defaultMimeType
-            }
-            defer { CoTaskMemFree(pwszMimeOut) }
-            return String(decodingCString: pwszMimeOut, as: UTF16.self)
-        }
-
         #else
-        
+
+        // The MIME types of the files in DocC's output.
         let mimeTypes = [
             "html": "text/html",
             "htm": "text/html",
@@ -153,9 +142,28 @@ public class FileServer {
             "gif": "image/gif",
             "js": "application/javascript",
             "json": "application/json"]
-        
-        return mimeTypes[ext] ?? defaultMimeType
-        
+
+        if let mimeType = mimeTypes[ext] {
+            return mimeType
+        }
+
+        #if os(Windows)
+        // Look up other file types in the system's file type registrations.
+        // Don't rely on this for the file types above, because minimal Windows installations—like Windows Server Core
+        // containers—may not register MIME types for common file types like ".jpg".
+        return ".\(ext)".withCString(encodedAs: UTF16.self) {
+            var pwszMimeOut: UnsafeMutablePointer<WCHAR>?
+            guard FindMimeFromData(nil, $0, nil, 0, nil, DWORD(FMFD_URLASFILENAME), &pwszMimeOut, 0) >= 0,
+                    let pwszMimeOut else {
+                return defaultMimeType
+            }
+            defer { CoTaskMemFree(pwszMimeOut) }
+            return String(decodingCString: pwszMimeOut, as: UTF16.self)
+        }
+        #else
+        return defaultMimeType
+        #endif
+
         #endif
     }
 }

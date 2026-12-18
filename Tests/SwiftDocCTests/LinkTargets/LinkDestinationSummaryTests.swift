@@ -138,7 +138,7 @@ struct LinkDestinationSummaryTests {
             let summary = try summary(for: reference)
             
             #expect(summary.title == "intersects(_:)")
-            #expect(summary.relativePresentationURL.absoluteString == "/documentation/geometricalshapes/circle/intersects(_:)")
+            #expect(summary.relativePresentationURL.absoluteString == applyingPortableFileNamesIfEnabled("/documentation/geometricalshapes/circle/intersects(_:)"))
             #expect(summary.referenceIdentifier == "doc://GeometricalShapes/documentation/GeometricalShapes/Circle/intersects(_:)")
             #expect(summary.language == .swift)
             #expect(summary.kind     == .instanceMethod)
@@ -216,7 +216,7 @@ struct LinkDestinationSummaryTests {
             let summary = try summary(for: reference)
             
             #expect(summary.title == "init(center:radius:)")
-            #expect(summary.relativePresentationURL.absoluteString == "/documentation/geometricalshapes/circle/init(center:radius:)")
+            #expect(summary.relativePresentationURL.absoluteString == applyingPortableFileNamesIfEnabled("/documentation/geometricalshapes/circle/init(center:radius:)"))
             #expect(summary.referenceIdentifier == "doc://GeometricalShapes/documentation/GeometricalShapes/Circle/init(center:radius:)")
             #expect(summary.language == .swift)
             #expect(summary.kind     == .initializer)

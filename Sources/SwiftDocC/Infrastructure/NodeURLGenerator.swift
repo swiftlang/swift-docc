@@ -187,7 +187,15 @@ public struct NodeURLGenerator {
     /// characters. For example a period is a safe character but when a file path component
     /// starts with a period that might be problematic when hosted on a generic web server.
     public static func fileSafeURL(_ url: URL) -> URL {
-        // Prepend leading period with a "'" to avoid file names looking like hidden files on web servers
+        fileSafeURL(url, usesPortableFileNames: usesPortableFileNames)
+    }
+
+    /// Patch path components for writing to the file system, using the given file name configuration.
+    ///
+    /// - Parameters:
+    ///   - url: The URL to patch the path components of.
+    ///   - usesPortableFileNames: Whether to replace characters that aren't valid in Windows file names. See ``usesPortableFileNames``.
+    static func fileSafeURL(_ url: URL, usesPortableFileNames: Bool) -> URL {
         var isURLModified = false
         let pathComponents = url.pathComponents
             .filter({ $0 != "/" })
@@ -198,7 +206,15 @@ public struct NodeURLGenerator {
                     isURLModified = true
                     name = "'\(name)"
                 }
-                
+
+                if usesPortableFileNames {
+                    let portableName = portableFileName(name)
+                    if portableName != name {
+                        isURLModified = true
+                        name = portableName
+                    }
+                }
+
                 // Shorten path components that are too long.
                 // Take the first 240 chars and append a checksum on the *complete* string.
                 if name.count >= pathComponentLengthLimit {
@@ -225,5 +241,54 @@ public struct NodeURLGenerator {
         var components = URLComponents(url: url, resolvingAgainstBaseURL: false)!
         components.path = newPath
         return components.url!
+    }
+}
+
+// MARK: Portable file names
+
+extension NodeURLGenerator {
+    /// Whether DocC uses portable file names by default on the current platform.
+    ///
+    /// This is `true` on Windows, where the file system doesn't allow certain characters—like `:`—in file names, and `false` on other platforms.
+    package static let usesPortableFileNamesByDefault: Bool = {
+        #if os(Windows)
+        return true
+        #else
+        return false
+        #endif
+    }()
+
+    /// Whether DocC replaces characters that aren't valid in Windows file names with underscores (`_`) in the file names and URLs of generated pages.
+    ///
+    /// The replaced characters are `<`, `>`, `:`, `"`, `|`, `?`, `*`, and `\`. Because the file names of the generated pages determine their URLs,
+    /// enabling this also changes the URLs of the generated pages. For example, the URL for a symbol `doSomething(with:)` becomes `.../dosomething(with_)`
+    /// instead of `.../dosomething(with:)`.
+    ///
+    /// When this is enabled, DocC also disambiguates symbols whose file names would otherwise be the same after replacing these characters,
+    /// for example the `*=(_:_:)` and `/=(_:_:)` operators.
+    ///
+    /// The default value is ``usesPortableFileNamesByDefault``.
+    ///
+    /// > Important: Set this value once, before loading or converting any documentation, so that all generated file names and URLs are consistent.
+    nonisolated(unsafe) package static var usesPortableFileNames: Bool = usesPortableFileNamesByDefault
+
+    /// Returns the given file name with the characters that aren't valid in Windows file names replaced with underscores (`_`).
+    static func portableFileName(_ name: String) -> String {
+        guard name.unicodeScalars.contains(where: \.isInvalidInPortableFileName) else {
+            return name
+        }
+        return String(String.UnicodeScalarView(name.unicodeScalars.map { $0.isInvalidInPortableFileName ? "_" : $0 }))
+    }
+}
+
+private extension Unicode.Scalar {
+    /// Whether this character isn't valid in a file name on Windows (other than the `/` path separator).
+    var isInvalidInPortableFileName: Bool {
+        switch self {
+        case "<", ">", ":", "\"", "|", "?", "*", "\\":
+            return true
+        default:
+            return false
+        }
     }
 }

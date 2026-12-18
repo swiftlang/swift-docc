@@ -1,0 +1,6 @@
+# Check out text files with LF line endings on all platforms.
+#
+# Many tests compare output against, or edit, the content of test fixture files and expect LF line endings.
+# Without this, Git for Windows' default `core.autocrlf=true` setting checks out those fixtures with CRLF line endings.
+# Binary files are detected automatically and aren't affected.
+* text=auto eol=lf

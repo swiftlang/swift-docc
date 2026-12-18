@@ -1,7 +1,7 @@
 /*
  This source file is part of the Swift.org open source project
 
- Copyright (c) 2021-2024 Apple Inc. and the Swift project authors
+ Copyright (c) 2021-2026 Apple Inc. and the Swift project authors
  Licensed under Apache License v2.0 with Runtime Library Exception
 
  See https://swift.org/LICENSE.txt for license information
@@ -183,13 +183,22 @@ extension ReadOnlyFileManagerProtocol {
     package func contentsOfDirectory(at url: URL, options mask: FileManager.DirectoryEnumerationOptions) throws -> (files: [URL], directories: [URL]) {
         var allContents = try contentsOfDirectory(at: url, includingPropertiesForKeys: [.isDirectoryKey], options: .skipsHiddenFiles)
 
-        let partitionIndex = try allContents.partition {
-            try $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory == true
-        }
+        let partitionIndex = try allContents.partition { try _isDirectory($0) }
         return (
             files:       Array( allContents[..<partitionIndex] ),
             directories: Array( allContents[partitionIndex...] )
         )
+    }
+
+    /// Returns a Boolean value that indicates whether the given URL, returned from a directory enumeration with the `isDirectoryKey` resource key, is a directory.
+    private func _isDirectory(_ url: URL) throws -> Bool {
+        #if os(Windows)
+        // On Windows, `URL.resourceValues(forKeys:)` fails with "file doesn't exist" for paths longer than `MAX_PATH` (260 characters),
+        // even though other `FileManager` APIs support long paths. Use `fileExists(atPath:isDirectory:)` instead, which does support long paths.
+        return directoryExists(atPath: url.path)
+        #else
+        return try url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory == true
+        #endif
     }
 }
 
@@ -293,7 +302,13 @@ extension FileManager: FileManagerProtocol {
 
         var bytes: Int64 = 0
         for case let url as URL in enumerator {
+            #if os(Windows)
+            // On Windows, `URL.resourceValues(forKeys:)` fails for paths longer than `MAX_PATH` (260 characters).
+            // Use `attributesOfItem(atPath:)` instead, which does support long paths.
+            bytes += ((try? attributesOfItem(atPath: url.path))?[.size] as? NSNumber)?.int64Value ?? 0
+            #else
             bytes += Int64((try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0)
+            #endif
         }
 
         return bytes

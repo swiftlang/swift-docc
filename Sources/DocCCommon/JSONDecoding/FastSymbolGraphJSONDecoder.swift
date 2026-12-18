@@ -689,42 +689,53 @@ package struct FastSymbolGraphJSONDecoder: ~Copyable {
     /// The caller should have already skipped whitespaces before calling this method.
     /// - Returns: The length of the scanned data and 3 Boolean values that indicates if the scanned number is floating point, if it has an exponent, and if it is negative.
     private func _scanNumber() throws(ScanningError) -> (length: Int, isFloatingPoint: Bool, hasExponent: Bool, isNegative: Bool) {
-        assert(!pointer.nextByte.isJSONWhitespace, "The caller should have already skipped whitespaces.")
+        // Unlike most other scanning, check the bounds of each byte here.
+        // A number can end at the very end of the data—for example when decoding a top-level number—and numbers are short enough that the bounds checks don't have a noticeable cost.
+        let count = pointer.distance(to: endOfData)
+        guard 0 < count else {
+            throw .unexpectedEndOfFile
+        }
+        /// Returns the byte at the given offset, or zero—which doesn't continue a number—if the offset is beyond the end of the data.
+        func byte(at offset: Int) -> UInt8 {
+            offset < count ? pointer.load(fromByteOffset: offset, as: UInt8.self) : 0
+        }
+
+        assert(!byte(at: 0).isJSONWhitespace, "The caller should have already skipped whitespaces.")
         var length = 0
-        
+
         // Check for minus sign
-        let isNegative = pointer.nextByte == .init(ascii: "-")
+        let isNegative = byte(at: 0) == .init(ascii: "-")
         if isNegative {
             length &+= 1
         }
-        
+
         // Check for integer digits
-        while pointer.load(fromByteOffset: length, as: UInt8.self).isAsciiDigit {
+        while byte(at: length).isAsciiDigit {
             length &+= 1
         }
-        
+
         // Check for a floating point number
-        let isFloatingPoint = pointer.load(fromByteOffset: length, as: UInt8.self) == .init(ascii: ".")
+        let isFloatingPoint = byte(at: length) == .init(ascii: ".")
         if isFloatingPoint {
             length &+= 1
-            
+
             // Check for fractional digits
-            while pointer.load(fromByteOffset: length, as: UInt8.self).isAsciiDigit {
+            while byte(at: length).isAsciiDigit {
                 length &+= 1
             }
         }
-        
+
         // Check for an exponent
-        let hasExponent = pointer.load(fromByteOffset: length, as: UInt8.self).isJSONNumberExponent
+        let hasExponent = byte(at: length).isJSONNumberExponent
         if hasExponent {
             length &+= 1
-            
-            let next = pointer.load(fromByteOffset: length, as: UInt8.self)
+
+            let next = byte(at: length)
             if next == .init(ascii: "+") || next == .init(ascii: "-") {
                 length &+= 1
             }
             // Check for exponent digits
-            while pointer.load(fromByteOffset: length, as: UInt8.self).isAsciiDigit {
+            while byte(at: length).isAsciiDigit {
                 length &+= 1
             }
         }
