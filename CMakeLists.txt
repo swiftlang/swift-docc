@@ -38,6 +38,7 @@ find_package(SwiftMarkdown)
 find_package(LMDB)
 find_package(SymbolKit)
 find_package(cmark-gfm)
+find_package(ZLIB)
 
 # SwiftDocC passes all its sources to one swiftc call, which goes over the
 # Windows command-line limit. CMake only uses Swift response files when forced.
