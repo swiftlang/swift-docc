@@ -3550,6 +3550,93 @@ Document
         ])
     }
     
+    func testAutomaticSeeAlsoWithLanguageSpecificContainers() async throws {
+        func graph(_ language: SourceLanguage, parent: String, sibling: String, includeBranch: Bool = true) -> SymbolGraph {
+            var symbols = [
+                makeSymbol(id: "c:Tree", language: language, kind: .class, pathComponents: ["Tree"]),
+                makeSymbol(id: "c:fruit", language: language, kind: .property, pathComponents: [parent, "fruit"]),
+                makeSymbol(id: "c:" + sibling, language: language, kind: .property, pathComponents: [parent, sibling]),
+            ]
+            if includeBranch {
+                symbols.append(makeSymbol(id: "c:Branch", language: language, kind: .class, pathComponents: ["Branch"]))
+            }
+            return makeSymbolGraph(moduleName: "Garden", symbols: symbols, relationships: [
+                .init(source: "c:fruit", target: "c:" + parent, kind: .memberOf, targetFallback: nil),
+                .init(source: "c:" + sibling, target: "c:" + parent, kind: .memberOf, targetFallback: nil),
+            ])
+        }
+
+        func topics(_ parent: String, language: String?, sibling: String) -> TextFile {
+            TextFile(name: parent + ".md", utf8Content: """
+            # ``Garden/\(parent)``
+
+            ## Topics
+
+            ### \(parent) siblings
+
+            \(language.map { "@SupportedLanguage(\($0))" } ?? "")
+
+            - ``fruit``
+            - ``\(sibling)``
+            """)
+        }
+
+        func check(swift: String, objc: String, swiftOnlyBranch: Bool = false, omitObjCTopics: Bool = false) async throws {
+            let swiftSibling = swiftOnlyBranch && !omitObjCTopics ? "twig" : "leaf"
+            let catalog = Folder(name: "Garden.docc", content: [
+                JSONFile(name: "Garden-swift.symbols.json", content: graph(.swift, parent: swift, sibling: swiftSibling)),
+                JSONFile(name: "Garden-occ.symbols.json", content: graph(.objectiveC, parent: objc, sibling: "leaf", includeBranch: !swiftOnlyBranch)),
+                topics(swift, language: swiftOnlyBranch ? nil : "swift", sibling: swiftSibling),
+            ] + (omitObjCTopics ? [] : [topics(objc, language: swiftOnlyBranch ? nil : "objc", sibling: "leaf")]))
+            let (_, context) = try await loadBundle(catalog: catalog)
+            XCTAssert(context.diagnostics.isEmpty, "\(context.diagnostics.map(\.summary))")
+            let fruit = try XCTUnwrap(context.documentationCache.reference(symbolID: "c:fruit"))
+            let swiftReference = try XCTUnwrap(context.documentationCache.reference(symbolID: "c:" + swiftSibling))
+            let leaf = try XCTUnwrap(context.documentationCache.reference(symbolID: "c:leaf"))
+            let node = try context.entity(with: fruit)
+            let converter = DocumentationContextConverter(context: context, renderContext: RenderContext(documentationContext: context))
+            if swiftOnlyBranch {
+                let branch = try XCTUnwrap(context.documentationCache.reference(symbolID: "c:Branch"))
+                XCTAssertEqual(context.shortestFinitePath(to: fruit)?.last, branch)
+                XCTAssertEqual(converter.renderContext.store.content(for: fruit)?.canonicalPath?.last, branch)
+                XCTAssertFalse(context.sourceLanguages(for: branch).contains(.objectiveC))
+                XCTAssertTrue(context.sourceLanguages(for: leaf).contains(.objectiveC))
+            }
+            let cached = try XCTUnwrap(converter.renderNode(for: node))
+            for rendered in [DocumentationNodeConverter(context: context).convert(node), cached] {
+                let sections = rendered.seeAlsoSectionsVariants
+                let swiftSections = sections.defaultValue
+                let objcSections = sections.value(for: [.interfaceLanguage("occ")])
+                XCTAssertEqual(swiftSections.map(\.title), [swift + " siblings"])
+                XCTAssertEqual(swiftSections.map(\.identifiers), [[swiftReference.absoluteString]])
+                XCTAssertEqual(objcSections.map(\.title), omitObjCTopics ? [] : [objc + " siblings"])
+                XCTAssertEqual(objcSections.map(\.identifiers), omitObjCTopics ? [] : [[leaf.absoluteString]])
+            }
+
+            if swiftOnlyBranch && !omitObjCTopics {
+                // A path in the symbol graph doesn't guarantee the page is available in that language.
+                let tree = try XCTUnwrap(context.documentationCache.reference(symbolID: "c:Tree"))
+                let branch = try XCTUnwrap(context.documentationCache.reference(symbolID: "c:Branch"))
+                XCTAssertTrue(context.parents(of: fruit).contains(tree))
+                XCTAssertTrue(context.sourceLanguages(for: tree).contains(.objectiveC))
+                context.documentationCache[tree]?.availableSourceLanguages = [.swift]
+                XCTAssertEqual(context.shortestFinitePath(to: fruit)?.last, branch)
+                XCTAssertFalse(context.sourceLanguages(for: tree).contains(.objectiveC))
+                XCTAssertEqual(context.linkResolver.localResolver.breadcrumbs(of: fruit, in: .objectiveC)?.last, tree)
+                let rendered = DocumentationNodeConverter(context: context).convert(node)
+                XCTAssertTrue(rendered.seeAlsoSectionsVariants.value(for: [.interfaceLanguage("occ")]).isEmpty)
+            }
+        }
+
+        // Swap the containers so neither language can rely on the shortest path's tie-breaker.
+        try await check(swift: "Tree", objc: "Branch")
+        try await check(swift: "Branch", objc: "Tree")
+        // Without group directives, Branch itself is unavailable in Objective-C.
+        try await check(swift: "Branch", objc: "Tree", swiftOnlyBranch: true)
+        // A shared sibling must not leak from Swift-only Branch when Tree has no authored group.
+        try await check(swift: "Branch", objc: "Tree", swiftOnlyBranch: true, omitObjCTopics: true)
+    }
+
     func testLanguageSpecificTopicSectionDoesNotAppearInAutomaticSeeAlso() async throws {
         let catalog = Folder(name: "Something.docc", content: [
             JSONFile(name: "Something-swift.symbols.json", content: makeSymbolGraph(moduleName: "Something", symbols: (1...4).map {

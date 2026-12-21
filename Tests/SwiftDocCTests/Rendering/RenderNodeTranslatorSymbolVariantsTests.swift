@@ -918,6 +918,14 @@ class RenderNodeTranslatorSymbolVariantsTests: XCTestCase {
     }
     
     func testSeeAlsoSectionVariants() async throws {
+        try await checkSeeAlsoSectionVariants(moduleSupportsObjectiveC: true)
+    }
+
+    func testSwiftOnlyModuleDoesNotGenerateObjectiveCSeeAlso() async throws {
+        try await checkSeeAlsoSectionVariants(moduleSupportsObjectiveC: false)
+    }
+
+    private func checkSeeAlsoSectionVariants(moduleSupportsObjectiveC: Bool) async throws {
         func makeSeeAlsoSection(destination: String) -> SeeAlsoSection {
             SeeAlsoSection(content: [
                 UnorderedList(
@@ -928,6 +936,13 @@ class RenderNodeTranslatorSymbolVariantsTests: XCTestCase {
         
         try await assertMultiVariantSymbol(
             configureContext: { context, reference in
+                if moduleSupportsObjectiveC {
+                    try makeSymbolAvailableInSwiftAndObjectiveC(
+                        symbolPath: "/documentation/MyKit",
+                        id: reference.bundleID,
+                        context: context
+                    )
+                }
                 try makeSymbolAvailableInSwiftAndObjectiveC(
                     symbolPath: "/documentation/MyKit/MyProtocol",
                     id: reference.bundleID,
@@ -954,8 +969,9 @@ class RenderNodeTranslatorSymbolVariantsTests: XCTestCase {
                 )
             },
             assertAfterApplyingVariant: { renderNode in
-                XCTAssertEqual(renderNode.seeAlsoSections.count, 2)
+                XCTAssertEqual(renderNode.seeAlsoSections.count, moduleSupportsObjectiveC ? 2 : 1)
                 let taskGroup = try XCTUnwrap(renderNode.seeAlsoSections.first)
+                XCTAssertFalse(taskGroup.generated)
                 XCTAssertEqual(taskGroup.title, "Related documentation")
                 
                 XCTAssertEqual(
