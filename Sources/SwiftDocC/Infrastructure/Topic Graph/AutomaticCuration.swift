@@ -159,7 +159,7 @@ public struct AutomaticCuration {
             return nil
         }
         
-        // FIXME: The shortest path to the reference may not be applicable to the given variants traits.
+        // FIXME: A single canonical path may still be insufficient for variants with multiple languages.
         // First try getting the canonical path from a render context, default to the documentation context
         guard let canonicalPath = renderContext?.store.content(for: node.reference)?.canonicalPath ?? context.shortestFinitePath(to: node.reference),
               let parentReference = canonicalPath.last
@@ -198,28 +198,33 @@ public struct AutomaticCuration {
             )
         }
         
-        // Look up the render context first
-        if let taskGroups = renderContext?.store.content(for: parentReference)?.taskGroups,
-           let linkingGroup = taskGroups.first(where: isRelevant)
+        func linkingGroup(in parent: ResolvedTopicReference) -> DocumentationContentRenderer.ReferenceGroup? {
+            renderContext?.store.content(for: parent)?.taskGroups?.first(where: isRelevant)
+                ?? renderer.taskGroups(for: parent)?.first(where: isRelevant)
+        }
+
+        // Preserve authored curation, including single-member groups, when it applies to this language.
+        // A group without a language filter can still belong to a language-specific container.
+        var group = linkingGroup(in: parentReference)
+        if node.kind.isSymbol, node.availableSourceLanguages.count > 1,
+           variantLanguages.count == 1, let language = variantLanguages.first,
+           group == nil || !context.sourceLanguages(for: parentReference).contains(language)
         {
-            // Group match in render context, verify if there are any other references besides the current one.
-            guard linkingGroup.references.count > 1 else { return nil }
-            return (title: linkingGroup.title, references: filterReferences(linkingGroup.references))
+            let parents = context.parents(of: node.reference)
+            guard parents.count > 1,
+                  let container = context.linkResolver.localResolver.breadcrumbs(of: node.reference, in: language)?.last,
+                  container != parentReference, parents.contains(container),
+                  context.sourceLanguages(for: container).contains(language)
+            else {
+                return nil
+            }
+            group = linkingGroup(in: container)
         }
-        
-        // Get the parent's task groups
-        guard let taskGroups = renderer.taskGroups(for: parentReference) else {
+
+        guard let group, group.references.count > 1 else {
             return nil
         }
-        
-        // Find the group where the current symbol is curated
-        let linkingGroup = taskGroups.first(where: isRelevant)
-        
-        // Verify there is a matching linking group and more references than just the current one.
-        guard let group = linkingGroup, group.references.count > 1 else {
-            return nil
-        }
-        
+
         return (title: group.title, references: filterReferences(group.references))
     }
 }
