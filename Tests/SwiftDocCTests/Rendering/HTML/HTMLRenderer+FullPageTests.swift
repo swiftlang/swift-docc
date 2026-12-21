@@ -8,6 +8,7 @@
  See https://swift.org/CONTRIBUTORS.txt for Swift project authors
 */
 
+import struct Foundation.URL
 import Testing
 import DocCHTML
 @testable import SwiftDocC
@@ -32,6 +33,7 @@ struct HTMLRenderFullPageTests {
                 codeBlockLanguages: []
             ),
             for: reference,
+            canonicalURL: URL(string: "https://example.com/canonical/base/path")!,
             hasFaviconICO: true,
             hasFaviconSVG: true
         )
@@ -48,6 +50,7 @@ struct HTMLRenderFullPageTests {
             <title>Some title</title>
             <script src="../../../../navigator.js" defer></script>
             <meta content="Some description" name="description">
+            <link rel="canonical" href="https://example.com/canonical/base/path">
           </head>
           <body>
             <header>

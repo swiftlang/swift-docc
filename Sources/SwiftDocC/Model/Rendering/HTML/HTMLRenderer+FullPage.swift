@@ -17,6 +17,7 @@ package extension HTMLRenderer {
     /// - Parameters:
     ///   - pageInfo: The rendered documentation content and meta information for this page.
     ///   - reference: The reference that the content and metadata is associated with.
+    ///   - canonicalURL: The absolute canonical URL for this page, if configured.
     ///   - customHeader: A custom HTML header that the renderer will include in the full-page output.
     ///   - customFooter: A custom HTML footer that the renderer will include in the full-page output.
     ///   - hasFaviconICO: A Boolean value indicating that the documentation has a "favicon.ico" file that the page should link to.
@@ -25,6 +26,7 @@ package extension HTMLRenderer {
     static func makeFullPage(
         pageInfo: RenderedPageInfo,
         for reference: ResolvedTopicReference,
+        canonicalURL: URL? = nil,
         customHeader: HTMLNode? = nil,
         customFooter: HTMLNode? = nil,
         hasFaviconICO: Bool,
@@ -73,6 +75,9 @@ package extension HTMLRenderer {
                         .content(description),
                         .name("description"),
                     )
+                }
+                if let canonicalURL {
+                    link(.rel(.canonical), .href(canonicalURL.absoluteString))
                 }
                 if !pageInfo.codeBlockLanguages.isEmpty {
                     script(attributes: [.src("\(pathPrefixToArchiveRoot)\(StaticResources.highlightScript.filename)"), .type("module"), .async], contents: [])

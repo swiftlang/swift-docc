@@ -21,6 +21,7 @@ struct FullPageHTMLContentConsumer: HTMLContentConsumer {
     private let customHeader: HTMLNode?
     private let customFooter: HTMLNode?
     private let prettyPrint: Bool
+    private let canonicalLocation: URL?
     private let hasFaviconICO: Bool
     private let hasFaviconSVG: Bool
     
@@ -32,6 +33,7 @@ struct FullPageHTMLContentConsumer: HTMLContentConsumer {
         inputFileManager: some ReadOnlyFileManagerProtocol,
         outputFileManager: some FileManagerProtocol,
         prettyPrint: Bool,
+        canonicalLocation: URL? = nil,
         customHeader: URL?,
         customFooter: URL?,
         hasFaviconICO: Bool,
@@ -39,6 +41,7 @@ struct FullPageHTMLContentConsumer: HTMLContentConsumer {
     ) throws {
         (self.customHeader, self.customFooter) = try HTMLRenderer.prepareForFullPage(customHeader: customHeader, customFooter: customFooter, fileManager: inputFileManager)
         self.prettyPrint = prettyPrint
+        self.canonicalLocation = canonicalLocation
         self.hasFaviconICO = hasFaviconICO
         self.hasFaviconSVG = hasFaviconSVG
         
@@ -50,9 +53,12 @@ struct FullPageHTMLContentConsumer: HTMLContentConsumer {
     }
     
     func consume(pageInfo: HTMLRenderer.RenderedPageInfo, forPage reference: ResolvedTopicReference) throws {
+        let pagePath = NodeURLGenerator.fileSafeReferencePath(reference, lowercased: true)
+        let canonicalURL = canonicalLocation?.appendingPathComponent(pagePath, isDirectory: false)
         let page = HTMLRenderer.makeFullPage(
             pageInfo: pageInfo,
             for: reference,
+            canonicalURL: canonicalURL,
             customHeader: customHeader,
             customFooter: customFooter,
             hasFaviconICO: hasFaviconICO,
@@ -61,7 +67,7 @@ struct FullPageHTMLContentConsumer: HTMLContentConsumer {
         
         let htmlData = HTMLFormatter.format(page, options: prettyPrint ? .prettyPrint : [.omitOptionalEndTags, .omitOptionalQuotesAroundAttributeValues])
         
-        let relativeFilePath = NodeURLGenerator.fileSafeReferencePath(reference, lowercased: true) + "/index.html"
+        let relativeFilePath = pagePath + "/index.html"
         try fileWriter.write(htmlData, toFileSafePath: relativeFilePath)
     }
 }
