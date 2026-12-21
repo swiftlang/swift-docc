@@ -453,6 +453,70 @@ struct MarkdownOutputTests {
     }
     
     @Test
+    func curatedItemsAreMarkedAsDeprecatedInLists() async throws {
+        let catalog = catalog(files: [
+            TextFile(name: "Links.md", utf8Content: """
+                # Links
+
+                Checks that deprecation notices appear after the abstract in curated lists. 
+
+                ## Topics
+
+                ### Curated Symbols
+
+                - ``DeprecatedSymbol``
+                - ``DeprecatedSymbolNoMessage``
+                - ``DeprecatedSymbolWithDirective``
+                - ``UndeprecatedSymbol``
+                - ``DeprecatedSymbolWithNoAbstract``
+                
+                ### Curated Articles
+                
+                - <doc:DeprecatedArticle>
+                - <doc:UndeprecatedArticle>
+                """),
+            JSONFile(name: "MarkdownOutput.symbols.json", content: makeSymbolGraph(moduleName: "MarkdownOutput", platform: macOSPlatform, symbols: [
+                makeSymbol(id: "deprecated-symbol-id", kind: .struct, pathComponents: ["DeprecatedSymbol"], docComment: "One.", availability: [.init(domainName: "macOS", introduced: "11.0", deprecated: "15.0", message: "Use something else instead")]),
+                makeSymbol(id: "deprecated-no-message-symbol-id", kind: .struct, pathComponents: ["DeprecatedSymbolNoMessage"], docComment: "Two.", availability: [.init(domainName: "macOS", introduced: "11.0", deprecated: "15.0")]),
+                makeSymbol(id: "deprecated-via-directive-symbol-id", kind: .struct, pathComponents: ["DeprecatedSymbolWithDirective"], docComment: #"""
+                    Three. 
+                    
+                    @DeprecationSummary {
+                        Use ``UndeprecatedSymbol``
+                    }
+                    """#),
+                makeSymbol(id: "undeprecated-symbol-id", kind: .struct, pathComponents: ["UndeprecatedSymbol"], docComment: "Four."),
+                makeSymbol(id: "deprecated-no-abstract-symbol-id", kind: .struct, pathComponents: ["DeprecatedSymbolWithNoAbstract"], availability: [.init(domainName: "macOS", introduced: "11.0", deprecated: "15.0")])
+            ])),
+            TextFile(name: "DeprecatedArticle.md", utf8Content: """
+                # Deprecated Article
+                
+                @Metadata {
+                    @Available(macOS, introduced: "11.0", deprecated: "15.0")
+                }
+                
+                Five.
+                """),
+            TextFile(name: "UndeprecatedArticle.md", utf8Content: """
+                # Undeprecated Article
+                                
+                Six.
+                """),
+        ])
+        
+        let (node, _) = try await markdownOutput(catalog: catalog, path: "Links")
+        #expect(node.markdown.contains("One. (Deprecated)"))
+        #expect(node.markdown.contains("Two. (Deprecated)"))
+        #expect(node.markdown.contains("Three. (Deprecated)"))
+        #expect(node.markdown.contains("Four. (Deprecated)") == false)
+        #expect(node.markdown.contains("Four."))
+        #expect(node.markdown.contains("Abstract)\n\n(Deprecated)"))
+        #expect(node.markdown.contains("Five. (Deprecated)"))
+        #expect(node.markdown.contains("Six. (Deprecated)") == false)
+        #expect(node.markdown.contains("Six."))
+    }
+    
+    @Test
     func linkTitlesAreRetained() async throws {
         let catalog = catalog(files: [
             TextFile(name: "RootDocument.md", utf8Content: """
