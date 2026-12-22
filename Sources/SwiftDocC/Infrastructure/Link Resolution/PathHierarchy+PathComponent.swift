@@ -24,7 +24,11 @@ private let knownSymbolKinds: Set<String> = {
         .unknownExtendedType,
         .extendedModule
     ]
-    return Set(knownKinds.map(\.identifier))
+    // Non-symbol pages and anchors also use kind disambiguation, for example
+    // an article that has the same name as a heading on the linking page can
+    // be referenced as `Name-article` and the heading as `Name-anchor`.
+    let knownNonSymbolKinds = ["article", "tutorial", "anchor"]
+    return Set(knownKinds.map(\.identifier) + knownNonSymbolKinds)
 }()
 
 /// All known source language identifiers.
