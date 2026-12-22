@@ -56,6 +56,15 @@ extension PathHierarchy {
             throw Error.notFound(pathPrefix: rawPath[...], remaining: [], availableChildren: [])
         }
         
+        // A single path component with anchor disambiguation, for example `Name-anchor`,
+        // explicitly references a heading on the linking page, even if an article or
+        // symbol with the same name would otherwise match first.
+        if !onlyFindSymbols, anchor == nil, remaining.count == 1, let parentID,
+           case .kindAndHash(kind: let kind, hash: nil) = firstComponent.disambiguation, kind == "anchor",
+           let anchorMatch = lookup[parentID]?.anchors[String(firstComponent.name)] {
+            return anchorMatch
+        }
+        
         if !onlyFindSymbols {
             // If non-symbol matches are possible there is a fixed order to try resolving the link:
             // Articles match before tutorials which match before the tutorial overview page which match before symbols.

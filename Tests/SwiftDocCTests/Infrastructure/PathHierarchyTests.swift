@@ -130,6 +130,38 @@ struct PathHierarchyTests_new {
         #expect(foundWithAnchor    == heading, "Should find the heading when the link has a '#' prefix")
         #expect(foundWithoutAnchor == secondArticle, "Should find the article before considering heading matches")
     }
+
+    @Test
+    func disambiguatesArticleAndHeadingWithKindSuffixes() async throws {
+        let catalog = Folder(name: "Something.docc") {
+            TextFile(name: "First.md", utf8Content: """
+            # Some article
+            
+            The heading below has the same name as the second article.
+            
+            ## Second
+            """)
+            
+            TextFile(name: "Second.md", utf8Content: """
+            # Second article
+            
+            This article has the same name as the heading in the first article.
+            """)
+        }
+        let context = try await load(catalog: catalog)
+        #expect(context.diagnostics.isEmpty, "Unexpected problems: \(context.diagnostics.map(\.summary))")
+
+        let tree = context.linkResolver.localResolver.pathHierarchy
+        let firstArticle  = try tree.find(path: "/Something/First", onlyFindSymbols: false)
+        let secondArticle = try tree.find(path: "/Something/Second", onlyFindSymbols: false)
+        let heading       = try tree.find(path: "/Something/First#Second", onlyFindSymbols: false)
+
+        // The kind suffixes that collision diagnostics suggest should resolve
+        // to the article and the heading respectively.
+        #expect(try tree.find(path: "Second-article", parent: firstArticle, onlyFindSymbols: false) == secondArticle)
+        #expect(try tree.find(path: "Second-anchor", parent: firstArticle, onlyFindSymbols: false) == heading)
+        #expect(try tree.find(path: "/Something/Second-article", onlyFindSymbols: false) == secondArticle)
+    }
     
     @Test(arguments: [
         "/", "Þ", "π", "→", "⠞", "😀", "🏁"
