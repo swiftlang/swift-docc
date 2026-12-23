@@ -777,6 +777,10 @@ class MergeActionTests: XCTestCase {
             'First.doccarchive', 'Second.doccarchive', and 'Third.doccarchive' all contain '/data/documentation/something/'
 
             'Second.doccarchive' and 'Third.doccarchive' both contain '/data/tutorials/something/'
+
+            'First.doccarchive', 'Second.doccarchive', and 'Third.doccarchive' all contain '/documentation/something/'
+
+            'Second.doccarchive' and 'Third.doccarchive' both contain '/tutorials/something/'
             """)
         }
         XCTAssertEqual(logStorage.text, "", "The action didn't log anything")
@@ -784,6 +788,66 @@ class MergeActionTests: XCTestCase {
         XCTAssertEqual(fileSystem.dump(subHierarchyFrom: "/Output.doccarchive"), "Output.doccarchive/", "Nothing was written to the output directory")
     }
     
+    func testErrorWhenArchivesContainOverlappingStaticHostingContent() async throws {
+        // The archives have disjoint data directories but overlapping static hosting content.
+        // Merging should fail with an actionable error instead of a raw file-copy error.
+        func addingStaticHostingContent(to archive: Folder) -> Folder {
+            Folder(name: archive.name, content: archive.content.map { file in
+                guard let folder = file as? Folder, folder.name == "documentation" || folder.name == "tutorials" else {
+                    return file
+                }
+                return Folder(name: folder.name, content: folder.content + [
+                    Folder(name: "shared", content: [
+                        TextFile(name: "index.html", utf8Content: ""),
+                    ]),
+                ])
+            })
+        }
+
+        let fileSystem = try TestFileSystem(
+            folders: [
+                Folder(name: "Output.doccarchive", content: []),
+                addingStaticHostingContent(to: Self.makeArchive(
+                    name: "First",
+                    documentationPages: ["First"],
+                    tutorialPages: ["First"]
+                )),
+                addingStaticHostingContent(to: Self.makeArchive(
+                    name: "Second",
+                    documentationPages: ["Second"],
+                    tutorialPages: ["Second"]
+                )),
+            ]
+        )
+
+        let logStorage = LogHandle.LogStorage()
+        let action = MergeAction(
+            archives: [
+                URL(fileURLWithPath: "/First.doccarchive"),
+                URL(fileURLWithPath: "/Second.doccarchive"),
+            ],
+            landingPageInfo: testLandingPageInfo,
+            outputURL: URL(fileURLWithPath: "/Output.doccarchive"),
+            fileManager: fileSystem
+        )
+
+        do {
+            _ = try await action.perform(logHandle: LogHandle.memory(logStorage))
+            XCTFail("The action didn't raise an error")
+        } catch {
+            XCTAssertEqual(error.localizedDescription, """
+            Input archives contain overlapping data
+
+            'First.doccarchive' and 'Second.doccarchive' both contain '/documentation/shared/'
+
+            'First.doccarchive' and 'Second.doccarchive' both contain '/tutorials/shared/'
+            """)
+        }
+        XCTAssertEqual(logStorage.text, "", "The action didn't log anything")
+
+        XCTAssertEqual(fileSystem.dump(subHierarchyFrom: "/Output.doccarchive"), "Output.doccarchive/", "Nothing was written to the output directory")
+    }
+
     func testErrorWhenOutputDirectoryIsNotEmpty() async throws {
         let fileSystem = try TestFileSystem(folders: [
             Self.makeArchive(name: "Output", documentationPages: [
