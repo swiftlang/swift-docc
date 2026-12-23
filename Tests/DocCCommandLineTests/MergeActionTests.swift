@@ -784,6 +784,69 @@ class MergeActionTests: XCTestCase {
         XCTAssertEqual(fileSystem.dump(subHierarchyFrom: "/Output.doccarchive"), "Output.doccarchive/", "Nothing was written to the output directory")
     }
     
+    func testCombinesDigestFilesFromAllArchives() async throws {
+        let fileSystem = try TestFileSystem(
+            folders: [
+                Folder(name: "Output.doccarchive", content: []),
+                Self.makeArchive(name: "First", documentationPages: ["First"], tutorialPages: [], digest: .init(name: "First", imageIdentifiers: ["shared.png", "first.png"])),
+                Self.makeArchive(name: "Second", documentationPages: ["Second"], tutorialPages: [], digest: .init(name: "Second", imageIdentifiers: ["shared.png", "second.png"])),
+                Self.makeArchive(name: "Third", documentationPages: ["Third"], tutorialPages: [], digest: .init(name: "Third", imageIdentifiers: [])),
+            ]
+        )
+        
+        var logHandle = LogHandle.memory(LogHandle.LogStorage())
+        let action = MergeAction(
+            archives: ["First", "Second", "Third"].map { URL(fileURLWithPath: "/\($0).doccarchive") },
+            landingPageInfo: testLandingPageInfo,
+            outputURL: URL(fileURLWithPath: "/Output.doccarchive"),
+            fileManager: fileSystem
+        )
+        _ = try await action.perform(logHandle: &logHandle)
+        
+        func decode<Value: Decodable>(_ type: Value.Type, from fileName: String) throws -> Value {
+            try JSONDecoder().decode(type, from: fileSystem.contents(of: URL(fileURLWithPath: "/Output.doccarchive/\(fileName)")))
+        }
+        XCTAssertEqual(try decode([IndexingRecord].self, from: "indexing-records.json").map(\.title), ["First", "Second", "Third"])
+        XCTAssertEqual(try decode([LinkDestinationSummary].self, from: "linkable-entities.json").map(\.title), ["First", "Second", "Third"])
+        
+        let assets = try decode(Digest.Assets.self, from: "assets.json")
+        XCTAssertEqual(assets.images.map(\.identifier.identifier), ["shared.png", "first.png", "second.png"], "The first archive's copy of an identifier that several archives use is the one that's kept")
+        
+        guard case .memory(let storage) = logHandle else {
+            return XCTFail("Unexpected log handle")
+        }
+        XCTAssertEqual(storage.text, "warning: Multiple archives use the image identifier 'shared.png'. Only the first one is listed in assets.json.\n")
+    }
+    
+    func testErrorWhenOnlySomeArchivesHaveDigestFiles() async throws {
+        let fileSystem = try TestFileSystem(
+            folders: [
+                Folder(name: "Output.doccarchive", content: []),
+                Self.makeArchive(name: "First", documentationPages: ["First"], tutorialPages: [], digest: .init(name: "First", imageIdentifiers: [])),
+                Self.makeArchive(name: "Second", documentationPages: ["Second"], tutorialPages: []),
+            ]
+        )
+        
+        let action = MergeAction(
+            archives: ["First", "Second"].map { URL(fileURLWithPath: "/\($0).doccarchive") },
+            landingPageInfo: testLandingPageInfo,
+            outputURL: URL(fileURLWithPath: "/Output.doccarchive"),
+            fileManager: fileSystem
+        )
+        var logHandle = LogHandle.none
+        do {
+            _ = try await action.perform(logHandle: &logHandle)
+            XCTFail("Merging archives where only some have digest files should have failed")
+        } catch let error as DescribedError {
+            XCTAssertEqual(error.errorDescription, """
+            Different digest files in different archives.
+            
+            First.doccarchive has the 'indexing-records.json' file but Second.doccarchive doesn't.
+            Convert all archives with '--emit-digest' (or none of them) before merging them.
+            """)
+        }
+    }
+    
     func testErrorWhenOutputDirectoryIsNotEmpty() async throws {
         let fileSystem = try TestFileSystem(folders: [
             Self.makeArchive(name: "Output", documentationPages: [
@@ -1239,7 +1302,8 @@ class MergeActionTests: XCTestCase {
         images: [String] = [],
         videos: [String] = [],
         downloads: [String] = [],
-        supportsStaticHosting: Bool = true
+        supportsStaticHosting: Bool = true,
+        digest: DigestFiles? = nil
     ) -> Folder {
         let identifier = "com.example.\(name.lowercased())"
         
@@ -1310,7 +1374,48 @@ class MergeActionTests: XCTestCase {
             JSONFile(name: "metadata.json", content: BuildMetadata(bundleDisplayName: name, bundleID: DocumentationContext.Inputs.Identifier(rawValue: identifier)))
         ]
         
+        if let digest {
+            content += [
+                JSONFile(name: "indexing-records.json", content: [digest.indexingRecord]),
+                JSONFile(name: "linkable-entities.json", content: [digest.linkableEntity]),
+                JSONFile(name: "assets.json", content: digest.assets),
+            ]
+        }
+        
         return Folder(name: "\(name).doccarchive", content: content)
+    }
+    
+    /// The content of the digest files that a conversion with `--emit-digest` writes at the root of an archive.
+    struct DigestFiles {
+        var indexingRecord: IndexingRecord
+        var linkableEntity: LinkDestinationSummary
+        var assets: Digest.Assets
+        
+        init(name: String, imageIdentifiers: [String]) {
+            let reference = ResolvedTopicReference(bundleID: .init(rawValue: "com.example.\(name.lowercased())"), path: "/documentation/\(name.lowercased())", sourceLanguage: .swift)
+            indexingRecord = IndexingRecord(kind: .article, location: .topLevelPage(reference), title: name, summary: "", headings: [], rawIndexableTextContent: "")
+            linkableEntity = LinkDestinationSummary(
+                kind: .article,
+                relativePresentationURL: URL(string: "/documentation/\(name.lowercased())")!,
+                referenceIdentifier: reference.absoluteString,
+                title: name,
+                language: .swift,
+                abstract: nil,
+                availableLanguages: [.swift],
+                topicImages: nil,
+                references: nil,
+                redirects: nil
+            )
+            assets = Digest.Assets(
+                images: imageIdentifiers.map { identifier in
+                    var asset = DataAsset()
+                    asset.register(URL(string: "/images/com.example.\(name.lowercased())/\(identifier)")!, with: DataTraitCollection())
+                    return ImageReference(identifier: RenderReferenceIdentifier(identifier), imageAsset: asset)
+                },
+                videos: [],
+                downloads: []
+            )
+        }
     }
 }
 
