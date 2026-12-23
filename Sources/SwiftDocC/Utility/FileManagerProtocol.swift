@@ -195,6 +195,10 @@ extension ReadOnlyFileManagerProtocol {
 
 extension FileManagerProtocol {
     package func moveItem(at source: URL, to destination: URL, writingUsing otherFileManager: any FileManagerProtocol) throws {
+        if self === otherFileManager {
+            try moveItem(at: source, to: destination)
+            return
+        }
         try self.copyItem(at: source, to: destination, writingUsing: otherFileManager)
         try self.removeItem(at: source)
     }
