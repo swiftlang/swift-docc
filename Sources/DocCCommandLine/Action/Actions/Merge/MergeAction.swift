@@ -145,11 +145,17 @@ struct MergeAction: AsyncAction {
         
         var archivesByTopLevelDirectory = ArchivesByDirectoryName()
         
-        // Gather all the top level /data/documentation and /data/tutorials directories to ensure that the different archives don't have overlapping data
+        // Gather the top level entries of every directory whose contents are copied
+        // into the combined archive, including the static hosting directories.
+        // Overlapping entries would otherwise fail later with a raw file-copy error.
         for archive in archives {
-            for typeOfDocumentation in (try? fileManager.contentsOfDirectory(at: archive.appendingPathComponent("data", isDirectory: true), includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? [] {
-                for moduleOrTechnologyName in (try? fileManager.contentsOfDirectory(at: typeOfDocumentation, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? [] {
-                    archivesByTopLevelDirectory[typeOfDocumentation.lastPathComponent, default: [:]][moduleOrTechnologyName.deletingPathExtension().lastPathComponent, default: []].insert(archive.lastPathComponent)
+            for directoryPath in ["data/documentation", "data/tutorials", "documentation", "tutorials"] {
+                let directory = archive.appendingPathComponent(directoryPath, isDirectory: true)
+                for entry in (try? fileManager.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? [] {
+                    // A page's data file and its subdirectory (for example "something.json"
+                    // and "something/") both represent the same top level entry.
+                    let entryName = entry.pathExtension == "json" ? entry.deletingPathExtension().lastPathComponent : entry.lastPathComponent
+                    archivesByTopLevelDirectory[directoryPath, default: [:]][entryName, default: []].insert(archive.lastPathComponent)
                 }
             }
         }
@@ -165,15 +171,15 @@ struct MergeAction: AsyncAction {
                 
                 var errorDescription: String {
                     var message = "Input archives contain overlapping data"
-                    for (typeOfDocumentation, archivesByData) in archivesByTopLevelDirectory.sorted(by: { $0.key < $1.key }) {
-                        if let overlappingDocumentationDescription = overlapDescription(archivesByData: archivesByData, pathComponentName: typeOfDocumentation) {
+                    for (directoryPath, archivesByData) in archivesByTopLevelDirectory.sorted(by: { $0.key < $1.key }) {
+                        if let overlappingDocumentationDescription = overlapDescription(archivesByData: archivesByData, directoryPath: directoryPath) {
                             message.append(overlappingDocumentationDescription)
                         }
                     }
                     return message
                 }
                 
-                private func overlapDescription(archivesByData: ArchivesByDirectoryName.Value, pathComponentName: String) -> String? {
+                private func overlapDescription(archivesByData: ArchivesByDirectoryName.Value, directoryPath: String) -> String? {
                     guard !archivesByData.isEmpty else {
                         return nil
                     }
@@ -185,7 +191,7 @@ struct MergeAction: AsyncAction {
                         } else {
                             description.append("\n\(archives.dropLast().map({ "'\($0)'" }).joined(separator: ", ")), and '\(archives.last!)' all ")
                         }
-                        description.append("contain '/data/\(pathComponentName)/\(topLevelDirectory)/'")
+                        description.append("contain '/\(directoryPath)/\(topLevelDirectory)/'")
                     }
                     return description
                 }
