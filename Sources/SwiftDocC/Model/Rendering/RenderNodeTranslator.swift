@@ -352,11 +352,15 @@ public struct RenderNodeTranslator: SemanticVisitor {
     // Visits a collection of inline markup elements.
     public mutating func visitMarkup(_ markup: [any Markup]) -> (any RenderTree)? {
         var contentCompiler = RenderContentCompiler(context: context, identifier: identifier)
+        // Start with the external links that the page already references, so that another link to the same URL
+        // overrides the title instead of replacing the title of the earlier links.
+        contentCompiler.linkReferences = linkReferences
         let content = markup.reduce(into: [], { result, item in result.append(contentsOf: contentCompiler.visit(item))}) as! [RenderInlineContent]
         collectedTopicReferences.append(contentsOf: contentCompiler.collectedTopicReferences)
-        // Copy all the image references.
+        // Copy all the image, video, and external link references.
         imageReferences.merge(contentCompiler.imageReferences) { (_, new) in new }
         videoReferences.merge(contentCompiler.videoReferences) { (_, new) in new }
+        linkReferences.merge(contentCompiler.linkReferences) { (_, new) in new }
         return content
     }
 
