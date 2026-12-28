@@ -275,15 +275,21 @@ public class DocumentationContext {
     /// - Parameters:
     ///   - document: The document to analyze.
     ///   - source: The location of the document.
-    private func check(_ document: Document, at source: URL) {
-        var checker = CompositeChecker([
+    ///   - isDocumentationExtension: Whether the document is a documentation extension file.
+    private func check(_ document: Document, at source: URL, isDocumentationExtension: Bool) {
+        var checkers = [
             DuplicateTopicsSections(sourceFile: source).any(),
             InvalidAdditionalTitle(sourceFile: source).any(),
-            MissingAbstract(sourceFile: source).any(),
             NonOverviewHeadingChecker(sourceFile: source).any(),
             SeeAlsoInTopicsHeadingChecker(sourceFile: source).any(),
             InvalidCodeBlockOption(sourceFile: source).any(),
-        ])
+        ]
+        // The abstract for a documentation extension can come from the symbol's in-source documentation,
+        // so that check needs to wait until the documentation extension is matched with its symbol.
+        if !isDocumentationExtension {
+            checkers.append(MissingAbstract(sourceFile: source).any())
+        }
+        var checker = CompositeChecker(checkers)
         checker.visit(document)
         diagnosticEngine.emit(checker.diagnostics)
     }
@@ -783,8 +789,8 @@ public class DocumentationContext {
                 }
                 
                 // Only check non-tutorial documents from markup.
-                if analyzed is Article {
-                    check(document, at: url)
+                if let article = analyzed as? Article {
+                    check(document, at: url, isDocumentationExtension: article.title?.startsWithAnyLink == true)
                 }
                 
                 results.append((PrecomputedValuesForSorting(url), url, analyzed))
@@ -959,6 +965,16 @@ public class DocumentationContext {
             inputs: inputs,
             featureFlags: configuration.featureFlags
         )
+        
+        // Only check the documentation extension for a missing abstract if the symbol's combined content doesn't have one.
+        if let foundDocumentationExtension,
+           let document = foundDocumentationExtension.value.markup as? Document,
+           (updatedNode.semantic as? Symbol)?.abstract == nil
+        {
+            var checker = MissingAbstract(sourceFile: foundDocumentationExtension.source)
+            checker.visit(document)
+            diagnosticEngine.emit(checker.diagnostics)
+        }
 
         return updatedNode
     }
