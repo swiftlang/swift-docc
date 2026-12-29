@@ -15,6 +15,42 @@ import DocCTestUtilities
 import SymbolKit
 
 final class RenderIndexTests: XCTestCase {
+    func testMergingCollidingImageReferences() throws {
+        func node(_ title: String, icon: String?, children: [RenderIndex.Node]? = nil) -> RenderIndex.Node {
+            RenderIndex.Node(title: title, path: "/documentation/\(title)", type: "article", children: children, isDeprecated: false, isExternal: false, isBeta: false, icon: icon.map { RenderReferenceIdentifier($0) })
+        }
+        func image(_ identifier: String, bundle: String) throws -> ImageReference {
+            let url = try XCTUnwrap(URL(string: "/images/\(bundle)/\(identifier)"))
+            return ImageReference(identifier: .init(identifier), altText: bundle, imageAsset: .init(variants: [.init(userInterfaceStyle: .light, displayScale: .standard): url], metadata: [:], context: .display))
+        }
+
+        let first = try image("icon.png", bundle: "first")
+        let second = try image("icon.png", bundle: "second")
+        let reserved = try image("icon.png-1", bundle: "second")
+        var merged = RenderIndex(interfaceLanguages: ["swift": [node("first", icon: "icon.png")]], references: ["icon.png": first], includedArchiveIdentifiers: ["first"])
+        let incoming = RenderIndex(interfaceLanguages: [
+            "swift": [node("second", icon: "icon.png", children: [node("child", icon: "icon.png"), node("reserved", icon: "icon.png-1")])],
+            "occ": [node("other-language", icon: "icon.png")],
+        ], references: ["icon.png": second, "icon.png-1": reserved], includedArchiveIdentifiers: ["second"])
+
+        try merged.merge(incoming)
+
+        let swiftNodes = try XCTUnwrap(merged.interfaceLanguages["swift"])
+        XCTAssertEqual(swiftNodes.first?.icon?.identifier, "icon.png")
+        let replacement = try XCTUnwrap(swiftNodes.last?.icon?.identifier)
+        XCTAssertNotEqual(replacement, "icon.png")
+        XCTAssertNotEqual(replacement, "icon.png-1")
+        XCTAssertEqual(swiftNodes.last?.children?.map(\.icon?.identifier), [replacement, "icon.png-1"])
+        XCTAssertEqual(merged.interfaceLanguages["occ"]?.first?.icon?.identifier, replacement)
+        XCTAssertEqual(merged.references["icon.png"], first)
+        XCTAssertEqual(merged.references["icon.png-1"], reserved)
+        var renamed = second
+        renamed.identifier = .init(replacement)
+        XCTAssertEqual(merged.references[replacement], renamed)
+        XCTAssertEqual(merged.references.count, 3)
+        XCTAssertEqual(merged.includedArchiveIdentifiers, ["first", "second"])
+    }
+
     func testTestBundleRenderIndexGeneration() async throws {
         let expectedIndexURL = try XCTUnwrap(
             Bundle.module.url(
