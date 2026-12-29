@@ -37,12 +37,20 @@ public enum DocumentationCatalogFileTypes {
         return markupFileExtensions.contains(url.pathExtension.lowercased())
     }
     
-    private static let symbolGraphFileExtension = ".symbols.json"
+    static let symbolGraphFileExtension = ".symbols.json"
     /// Checks if a file is a symbol graph file.
     /// - Parameter url: The file to check.
     /// - Returns: Whether or not the file at `url` is a symbol graph file.
     public static func isSymbolGraphFile(_ url: URL) -> Bool {
         return url.lastPathComponent.hasSuffix(symbolGraphFileExtension)
+    }
+
+    static let symbolGraphModuleMapFileName = "symbol_modules.json"
+    /// Checks if a file is a symbol graph module map file (`symbol_modules.json`).
+    /// - Parameter url: The file to check.
+    /// - Returns: Whether or not the file at `url` is a symbol graph module map file.
+    public static func isSymbolGraphModuleMapFile(_ url: URL) -> Bool {
+        return url.lastPathComponent == symbolGraphModuleMapFileName
     }
     
     private static let documentationCatalogFileExtension = "docc"

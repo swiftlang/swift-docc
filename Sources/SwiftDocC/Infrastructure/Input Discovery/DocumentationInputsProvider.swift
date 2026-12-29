@@ -202,9 +202,11 @@ extension DocumentationContext.InputsProvider {
             let markupPartitionIndex = files.partition(by: FileTypes.isMarkupFile)
             var nonMarkupFiles = files[..<markupPartitionIndex]
             let symbolGraphPartitionIndex = nonMarkupFiles.partition(by: FileTypes.isSymbolGraphFile)
+            var resourceCandidates = nonMarkupFiles[..<symbolGraphPartitionIndex]
+            let moduleMapPartitionIndex = resourceCandidates.partition(by: FileTypes.isSymbolGraphModuleMapFile)
 
             foundMarkup.append(contentsOf:       files[markupPartitionIndex...]               )
-            foundResources.append(contentsOf:    nonMarkupFiles[..<symbolGraphPartitionIndex] )
+            foundResources.append(contentsOf:    resourceCandidates[..<moduleMapPartitionIndex])
             foundSymbolGraphs.append(contentsOf: nonMarkupFiles[symbolGraphPartitionIndex...] )
         }
 
