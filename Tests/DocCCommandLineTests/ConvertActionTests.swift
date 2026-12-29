@@ -310,6 +310,66 @@ class ConvertActionTests: XCTestCase {
         XCTAssertNil(myProtocolNode.abstract)
     }
 
+    func testConvertWithShortenedLongModuleSymbolGraphs() async throws {
+        let moduleA = String(repeating: "A", count: 140)
+        let moduleB = String(repeating: "B", count: 140)
+
+        let typeSymbol = makeSymbol(
+            id: "s:A3FooV",
+            kind: .struct,
+            pathComponents: ["Foo"]
+        )
+        let extSymbol = makeSymbol(
+            id: "s:A3FooV1BE3extyyF",
+            kind: .method,
+            pathComponents: ["Foo", "ext()"],
+            otherMixins: [SymbolGraph.Symbol.Swift.Extension(extendedModule: moduleA, typeKind: .struct, constraints: [])]
+        )
+        let graphA = makeSymbolGraph(moduleName: moduleA, symbols: [typeSymbol])
+        let graphExt = makeSymbolGraph(
+            moduleName: moduleB,
+            symbols: [extSymbol],
+            relationships: [
+                SymbolGraph.Relationship(
+                    source: "s:A3FooV1BE3extyyF",
+                    target: "s:A3FooV",
+                    kind: .memberOf,
+                    targetFallback: "\(moduleA).Foo"
+                )
+            ]
+        )
+
+        let catalogFolder = Folder(name: "LongCatalog.docc", content: [
+            InfoPlist(displayName: "LongModule", identifier: "com.example.long"),
+            JSONFile(name: "hashA.symbols.json", content: graphA),
+            JSONFile(name: "hashExt.symbols.json", content: graphExt),
+            TextFile(
+                name: "symbol_modules.json",
+                utf8Content: #"{"modules":{"\#(moduleA)":"hashA.symbols.json","\#(moduleB)@\#(moduleA)":"hashExt.symbols.json"}}"#
+            ),
+        ])
+        let outputLocation = Folder(name: "output", content: [])
+        let testDataProvider = try TestFileSystem(folders: [Folder.emptyHTMLTemplateDirectory, catalogFolder, outputLocation])
+
+        let action = try ConvertAction(
+            documentationBundleURL: catalogFolder.absoluteURL,
+            outOfProcessResolver: nil,
+            analyze: false,
+            outputLocation: outputLocation.absoluteURL,
+            htmlTemplateDirectory: Folder.emptyHTMLTemplateDirectory.absoluteURL,
+            emitDigest: false,
+            currentPlatforms: nil,
+            outputFileManager: testDataProvider,
+            temporaryDirectory: testDataProvider.uniqueTemporaryDirectory()
+        )
+        let result = try await action.perform(logHandle: .none)
+        XCTAssertEqual(result.diagnostics.count, 0)
+
+        let expectedExtPath = "/output/data/documentation/\(moduleA.lowercased())/foo/ext().json"
+        XCTAssertTrue(testDataProvider.fileExists(atPath: expectedExtPath, isDirectory: nil))
+        XCTAssertFalse(testDataProvider.fileExists(atPath: "/output/downloads/symbol_modules.json", isDirectory: nil))
+    }
+
     func testMoveOutputCreatesTargetFolderParent() throws {
         // Source folder to test moving
         let source = Folder(name: "source.docc", content: [])

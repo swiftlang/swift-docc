@@ -59,6 +59,7 @@ struct SymbolGraphLoader {
 
         var loadedGraphs = [URL: (usesExtensionSymbolFormat: Bool?, isSnippetGraph: Bool, graph: SymbolKit.SymbolGraph)]()
         var loadError: (any Error)?
+        let resolvedSymbolGraphURLs = Self.resolveSymbolGraphURLs(inputs.symbolGraphURLs, dataProvider: dataProvider)
 
         let loadGraphAtURL: (URL) -> Void = { [dataProvider] symbolGraphURL in
             // Bail out in case a symbol graph has already errored
@@ -90,7 +91,8 @@ struct SymbolGraphLoader {
 
                 symbolGraphTransformer?(&symbolGraph)
 
-                let (moduleName, isMainSymbolGraph) = Self.moduleNameFor(symbolGraph, at: symbolGraphURL)
+                let resolvedURL = resolvedSymbolGraphURLs[symbolGraphURL] ?? symbolGraphURL
+                let (moduleName, isMainSymbolGraph) = Self.moduleNameFor(symbolGraph, at: resolvedURL)
 
                 // main symbol graphs are ambiguous
                 var usesExtensionSymbolFormat: Bool? = nil
@@ -111,7 +113,7 @@ struct SymbolGraphLoader {
                 
                 // Store the decoded graph in `loadedGraphs`
                 loadingLock.sync {
-                    loadedGraphs[symbolGraphURL] = (usesExtensionSymbolFormat, isSnippetGraph, symbolGraph)
+                    loadedGraphs[resolvedURL] = (usesExtensionSymbolFormat, isSnippetGraph, symbolGraph)
                 }
             } catch {
                 // If the symbol graph was invalid, store the error
@@ -154,6 +156,58 @@ struct SymbolGraphLoader {
     
     // Alias to declutter code
     private typealias AvailabilityItem = SymbolGraph.Symbol.Availability.AvailabilityItem
+
+    private struct SymbolGraphModuleMap: Decodable {
+        let modules: [String: String]
+    }
+
+    /// Resolves hashed symbol graph URLs emitted by `-symbol-graph-shorten-output-names` to
+    /// logical `<Module>.symbols.json` / `<Extending>@<Extended>.symbols.json` URLs using
+    /// the sibling `symbol_modules.json` map when present.
+    private static func resolveSymbolGraphURLs(
+        _ symbolGraphURLs: [URL],
+        dataProvider: any DataProvider
+    ) -> [URL: URL] {
+        var moduleMapsByDirectory = [URL: [String: String]]()
+        var resolvedURLs = [URL: URL]()
+        resolvedURLs.reserveCapacity(symbolGraphURLs.count)
+
+        for url in symbolGraphURLs {
+            let directory = url.deletingLastPathComponent()
+            let fileToModuleName: [String: String]
+            if let cached = moduleMapsByDirectory[directory] {
+                fileToModuleName = cached
+            } else {
+                let mapURL = directory.appendingPathComponent(
+                    DocumentationCatalogFileTypes.symbolGraphModuleMapFileName,
+                    isDirectory: false
+                )
+                var loadedMap = [String: String]()
+                if let data = try? dataProvider.contents(of: mapURL),
+                   let decoded = try? JSONDecoder().decode(SymbolGraphModuleMap.self, from: data)
+                {
+                    for (logicalModuleName, fileName) in decoded.modules {
+                        let physicalFileName = URL(fileURLWithPath: fileName, isDirectory: false).lastPathComponent
+                        loadedMap[physicalFileName] = logicalModuleName
+                    }
+                }
+                moduleMapsByDirectory[directory] = loadedMap
+                fileToModuleName = loadedMap
+            }
+
+            if let logicalModuleName = fileToModuleName[url.lastPathComponent] {
+                let ext = DocumentationCatalogFileTypes.symbolGraphFileExtension
+                let logicalFileName = logicalModuleName.hasSuffix(ext)
+                    ? logicalModuleName
+                    : "\(logicalModuleName)\(ext)"
+                resolvedURLs[url] = directory.appendingPathComponent(logicalFileName, isDirectory: false)
+            } else {
+                resolvedURLs[url] = url
+            }
+        }
+
+        return resolvedURLs
+    }
     
     
     /// Returns the module name, if any, in the file name of a given symbol-graph URL.

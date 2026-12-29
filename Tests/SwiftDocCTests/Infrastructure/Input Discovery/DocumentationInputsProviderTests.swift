@@ -288,4 +288,27 @@ struct DocumentationInputsProviderTests {
         let (inputs, _) = try provider.inputsAndDataProvider(startingPoint: startingPoint, options: .init())
         #expect(inputs.displayName == "MyCatalog", "Unexpected display name for starting point \(startingPoint)")
     }
+
+    @Test
+    func excludesSymbolGraphModuleMapFromMiscResources() throws {
+        let fileSystem = try TestFileSystem(folders: [
+            Folder(name: "MyCatalog.docc", content: [
+                JSONFile(name: "d70a3470a2fd13b51d67543c9675664f.symbols.json", content: makeSymbolGraph(moduleName: "ModA")),
+                TextFile(name: "symbol_modules.json", utf8Content: #"{"modules":{"ModA":"d70a3470a2fd13b51d67543c9675664f.symbols.json"}}"#),
+                DataFile(name: "asset.png", data: Data()),
+            ]),
+        ])
+
+        let provider = DocumentationContext.InputsProvider(fileManager: fileSystem)
+        let (inputs, _) = try provider.inputsAndDataProvider(
+            startingPoint: URL(fileURLWithPath: "/MyCatalog.docc"),
+            options: .init()
+        )
+        #expect(inputs.symbolGraphURLs.map(\.lastPathComponent) == [
+            "d70a3470a2fd13b51d67543c9675664f.symbols.json",
+        ])
+        #expect(inputs.miscResourceURLs.map(\.lastPathComponent) == [
+            "asset.png",
+        ])
+    }
 }

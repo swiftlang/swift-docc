@@ -239,6 +239,99 @@ struct SymbolGraphLoaderTests {
         #expect(graph.relationships.map(\.source) == ["valid-child-id"], "Relationships referencing dropped symbols should be removed")
     }
 
+    @Test
+    func loadsShortenedSymbolGraphFilesUsingModuleMap() throws {
+        let moduleA = String(repeating: "A", count: 140)
+        let moduleB = String(repeating: "B", count: 140)
+
+        let extendedSymbol = makeSymbol(id: "extended-type-id", kind: .struct, pathComponents: ["Foo"])
+        let extensionMethod = makeSymbol(
+            id: "extension-method-id",
+            kind: .method,
+            pathComponents: ["Foo", "extMethod()"],
+            otherMixins: [SymbolGraph.Symbol.Swift.Extension(extendedModule: moduleA, typeKind: .struct, constraints: [])]
+        )
+        let mainGraphA = makeSymbolGraph(moduleName: moduleA, symbols: [extendedSymbol])
+        let mainGraphB = makeSymbolGraph(moduleName: moduleB)
+        let extensionGraph = makeSymbolGraph(
+            moduleName: moduleB,
+            symbols: [extensionMethod],
+            relationships: [
+                SymbolGraph.Relationship(
+                    source: "extension-method-id",
+                    target: "extended-type-id",
+                    kind: .memberOf,
+                    targetFallback: "\(moduleA).Foo"
+                )
+            ]
+        )
+
+        let moduleMapJSON = """
+        {
+          "modules": {
+            "\(moduleA)": "hashA.symbols.json",
+            "\(moduleB)": "hashB.symbols.json",
+            "\(moduleB)@\(moduleA)": "hashExt.symbols.json"
+          }
+        }
+        """
+
+        var loader = try makeLoader {
+            JSONFile(name: "hashA.symbols.json", content: mainGraphA)
+            JSONFile(name: "hashB.symbols.json", content: mainGraphB)
+            JSONFile(name: "hashExt.symbols.json", content: extensionGraph)
+            TextFile(name: "symbol_modules.json", utf8Content: moduleMapJSON)
+        }
+        try loader.loadAll()
+
+        #expect(Set(loader.unifiedGraphs.keys) == [moduleA, moduleB])
+        #expect(loader.hasPrimaryURL(moduleName: moduleA))
+        #expect(loader.hasPrimaryURL(moduleName: moduleB))
+        #expect(loader.unifiedGraphs[moduleA]?.symbols["extension-method-id"] != nil)
+        #expect(loader.unifiedGraphs[moduleB]?.symbols["extension-method-id"] == nil)
+    }
+
+    @Test
+    func loadsShortenedBystanderCrossImportAndMultipleDirectories() throws {
+        let overlayGraph = SymbolGraph(
+            metadata: makeMetadata(),
+            module: SymbolGraph.Module(name: "Main", platform: .init(), bystanders: ["Extended"]),
+            symbols: [
+                makeSymbol(
+                    id: "bystander-id",
+                    kind: .func,
+                    pathComponents: ["overlayFunc()"],
+                    otherMixins: [SymbolGraph.Symbol.Swift.Extension(extendedModule: "Main", typeKind: .struct, constraints: [])]
+                )
+            ],
+            relationships: []
+        )
+
+        var loader = try makeLoader {
+            Folder(name: "Overlay", content: [
+                JSONFile(name: "mainHash.symbols.json", content: makeSymbolGraph(moduleName: "Main")),
+                JSONFile(name: "overlayHash.symbols.json", content: overlayGraph),
+                TextFile(
+                    name: "symbol_modules.json",
+                    utf8Content: #"{"modules":{"Main":"mainHash.symbols.json","Main@Extended@_Main_Extended":"overlayHash.symbols.json"}}"#
+                ),
+            ])
+            Folder(name: "Unshortened", content: [
+                JSONFile(name: "Extended.symbols.json", content: makeSymbolGraph(moduleName: "Extended")),
+            ])
+        }
+        try loader.loadAll()
+
+        #expect(Set(loader.unifiedGraphs.keys) == ["Main", "Extended"])
+        #expect(loader.unifiedGraphs["Main"]?.symbols["bystander-id"] != nil)
+        #expect(loader.unifiedGraphs["Extended"]?.symbols["bystander-id"] == nil)
+        #expect(Set(loader.symbolGraphs.keys.map(\.lastPathComponent)) == [
+            "Main.symbols.json",
+            "Main@Extended@_Main_Extended.symbols.json",
+            "Extended.symbols.json",
+        ])
+    }
+
     private func makeLoader(@FileBuilder content: () -> [any File]) throws -> SymbolGraphLoader {
         let (fileSystem, folderURL) = try makeTestFileSystemWith(content: content)
         
