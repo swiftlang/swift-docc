@@ -73,13 +73,33 @@ public struct RenderIndex: Codable, Equatable {
         self.includedArchiveIdentifiers = try container.decodeIfPresent([String].self.self, forKey: .includedArchiveIdentifiers) ?? []
     }
     
+    /// Merges the contents of another index, giving conflicting image references unique identifiers.
     public mutating func merge(_ other: RenderIndex) throws {
-        for (languageID, nodes) in other.interfaceLanguages {
-            interfaceLanguages[languageID, default: []].append(contentsOf: nodes)
+        var occupiedIdentifiers = Set(references.keys).union(other.references.keys)
+        var remappedIdentifiers: [String: RenderReferenceIdentifier] = [:]
+        for (identifier, var reference) in other.references.sorted(by: { $0.key < $1.key }) {
+            if references[identifier] == nil {
+                references[identifier] = reference
+                continue
+            }
+            // Reserve all original identifiers, including those from the incoming index,
+            // so that renaming one reference cannot interfere with another.
+            var suffix = 1
+            var uniqueIdentifier = "\(identifier)-\(suffix)"
+            while !occupiedIdentifiers.insert(uniqueIdentifier).inserted {
+                suffix += 1
+                uniqueIdentifier = "\(identifier)-\(suffix)"
+            }
+            reference.identifier = RenderReferenceIdentifier(uniqueIdentifier)
+            references[uniqueIdentifier] = reference
+            remappedIdentifiers[identifier] = reference.identifier
         }
-        
-        try references.merge(other.references) { _, new in throw MergeError.referenceCollision(new.identifier.identifier) }
-        
+
+        for (languageID, nodes) in other.interfaceLanguages {
+            let mergedNodes = remappedIdentifiers.isEmpty ? nodes : nodes.map { $0.remappingIconReferences(remappedIdentifiers) }
+            interfaceLanguages[languageID, default: []].append(contentsOf: mergedNodes)
+        }
+
         includedArchiveIdentifiers.append(contentsOf: other.includedArchiveIdentifiers)
     }
     
@@ -101,16 +121,6 @@ public struct RenderIndex: Codable, Equatable {
         }
     }
     
-    enum MergeError: DescribedError {
-        case referenceCollision(String)
-        
-        var errorDescription: String {
-            switch self {
-            case .referenceCollision(let reference):
-                return "Collision merging image references. Reference \(reference.singleQuoted) exists in more than one input archive."
-            }
-        }
-    }
 }
 
 extension RenderIndex {
@@ -309,6 +319,19 @@ extension RenderIndex {
 }
 
 extension RenderIndex.Node {
+    fileprivate func remappingIconReferences(_ identifiers: [String: RenderReferenceIdentifier]) -> Self {
+        Self(
+            title: title,
+            path: path,
+            type: type,
+            children: children?.map { $0.remappingIconReferences(identifiers) },
+            isDeprecated: isDeprecated,
+            isExternal: isExternal,
+            isBeta: isBeta,
+            icon: icon.flatMap { identifiers[$0.identifier] } ?? icon
+        )
+    }
+
     static func fromNavigatorTreeNode(_ node: NavigatorTree.Node, in navigatorIndex: NavigatorIndex, with builder: NavigatorIndex.Builder) -> RenderIndex.Node {
         return RenderIndex.Node(
             title: node.item.title,
