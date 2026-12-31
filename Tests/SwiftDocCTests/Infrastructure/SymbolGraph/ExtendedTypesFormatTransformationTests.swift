@@ -8,6 +8,7 @@
  See https://swift.org/CONTRIBUTORS.txt for Swift project authors
 */
 
+import Foundation
 import Testing
 import SymbolKit
 @testable import SwiftDocC
@@ -99,9 +100,9 @@ struct ExtendedTypesFormatTransformationTests {
             _ = try ExtendedTypeFormatTransformation.transformExtensionBlockFormatToExtendedTypeFormat(&graph, moduleName: "A")
 
             let extendedTypeSymbol = try #require(graph.symbols.values.first(where: { symbol in symbol.kind.identifier == .extendedStructure }))
-            #expect(extendedTypeSymbol.identifier.precise == "s:e:s:AAone") // one < two (alphabetically)
+            #expect(extendedTypeSymbol.identifier.precise == "s:e:Module@A.A")
             let extendedModuleSymbol = try #require(graph.symbols.values.first(where: { symbol in symbol.kind.identifier == .extendedModule }))
-            #expect(extendedModuleSymbol.identifier.precise == "s:m:s:e:s:AAone")
+            #expect(extendedModuleSymbol.identifier.precise == "s:m:Module@A")
         }
     }
 
@@ -129,6 +130,55 @@ struct ExtendedTypesFormatTransformationTests {
             "usr7" : "usr2",
             "usr8" : "usr2"
         ])
+    }
+
+    @Test(arguments: [
+        // Type extended only on one platform
+        (["AClass.a()", "BClass.b()"], ["BClass.b()"]),
+        // Extension block only on one platform
+        (["SomeClass.a()", "SomeClass.b()"], ["SomeClass.b()"]),
+        // Different nested type extended on each platform
+        (["Outer.A.a()"], ["Outer.B.b()"]),
+    ])
+    func mergesExtendedSymbolsAcrossPlatforms(iOSExtensions: [String], watchOSExtensions: [String]) async throws {
+        func memberID(_ path: String) -> String {
+            "s:" + path.replacingOccurrences(of: ".", with: "")
+        }
+
+        func makePlatformFolder(_ platformName: String, extensions: [String]) -> Folder {
+            let platform = SymbolGraph.Platform(operatingSystem: .init(name: platformName))
+            let mixin = SymbolGraph.Symbol.Swift.Extension(extendedModule: "ExtendedModule", typeKind: .class, constraints: [])
+            var symbols: [SymbolGraph.Symbol] = []
+            var relationships: [SymbolGraph.Relationship] = []
+            for path in extensions {
+                let pathComponents = path.components(separatedBy: ".")
+                let typePath = Array(pathComponents.dropLast())
+                let extensionID = "s:e:" + memberID(path)
+                symbols += [
+                    makeSymbol(id: extensionID, kind: .extension, pathComponents: typePath, otherMixins: [mixin]),
+                    makeSymbol(id: memberID(path), kind: .method, pathComponents: pathComponents, otherMixins: [mixin]),
+                ]
+                relationships += [
+                    .init(source: memberID(path), target: extensionID, kind: .memberOf, targetFallback: nil),
+                    .init(source: extensionID, target: "s:" + typePath.joined(), kind: .extensionTo, targetFallback: nil),
+                ]
+            }
+            return Folder(name: platformName, content: [
+                JSONFile(name: "ModuleName.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: platform)),
+                JSONFile(name: "ModuleName@ExtendedModule.symbols.json", content: makeSymbolGraph(moduleName: "ModuleName", platform: platform, symbols: symbols, relationships: relationships)),
+            ])
+        }
+
+        let catalog = Folder(name: "unit-test.docc", content: [
+            makePlatformFolder("ios", extensions: iOSExtensions),
+            makePlatformFolder("watchos", extensions: watchOSExtensions),
+        ])
+
+        let context = try await load(catalog: catalog)
+        let paths = context.linkResolver.localResolver.pathHierarchy.caseInsensitiveDisambiguatedPaths()
+        for path in iOSExtensions + watchOSExtensions {
+            #expect(paths[memberID(path)] == "/ModuleName/ExtendedModule/" + path.replacingOccurrences(of: ".", with: "/"))
+        }
     }
 
     // MARK: Helpers

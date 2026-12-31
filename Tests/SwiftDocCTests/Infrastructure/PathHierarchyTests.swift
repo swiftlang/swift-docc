@@ -2557,26 +2557,26 @@ class PathHierarchyTests: XCTestCase {
         let tree = context.linkResolver.localResolver.pathHierarchy
 
         try assertPathCollision("Outer/Inner", in: tree, collisions: [
-            ("s:m:s:e:s:5Inner0A5ClassC5OuterE9somethingyyF", "-module.extension"),
+            ("s:m:Outer@Inner", "-module.extension"),
             ("s:5Outer5InnerV", "-struct"),
         ])
         // If the first path component is ambiguous, it should have the same error as if that was a later path component.
         try assertPathCollision("Inner", in: tree, collisions: [
-            ("s:m:s:e:s:5Inner0A5ClassC5OuterE9somethingyyF", "-module.extension"),
+            ("s:m:Outer@Inner", "-module.extension"),
             ("s:5Outer5InnerV", "-struct"),
         ])
         
         try assertFindsPath("Inner-struct", in: tree, asSymbolID: "s:5Outer5InnerV")
-        try assertFindsPath("Inner-module.extension", in: tree, asSymbolID: "s:m:s:e:s:5Inner0A5ClassC5OuterE9somethingyyF")
+        try assertFindsPath("Inner-module.extension", in: tree, asSymbolID: "s:m:Outer@Inner")
         
-        try assertFindsPath("Inner-module.extension/InnerStruct", in: tree, asSymbolID: "s:e:s:5Inner0A6StructV5OuterE9somethingyyF")
-        try assertFindsPath("Inner-module.extension/InnerClass", in: tree, asSymbolID: "s:e:s:5Inner0A5ClassC5OuterE9somethingyyF")
+        try assertFindsPath("Inner-module.extension/InnerStruct", in: tree, asSymbolID: "s:e:Outer@Inner.InnerStruct")
+        try assertFindsPath("Inner-module.extension/InnerClass", in: tree, asSymbolID: "s:e:Outer@Inner.InnerClass")
         try assertFindsPath("Inner-module.extension/InnerStruct/something()", in: tree, asSymbolID: "s:5Inner0A6StructV5OuterE9somethingyyF")
         try assertFindsPath("Inner-module.extension/InnerClass/something()", in: tree, asSymbolID: "s:5Inner0A5ClassC5OuterE9somethingyyF")
         
         // The "Inner" struct doesn't have "InnerStruct" or "InnerClass" descendants so the path is not ambiguous.
-        try assertFindsPath("Inner/InnerStruct", in: tree, asSymbolID: "s:e:s:5Inner0A6StructV5OuterE9somethingyyF")
-        try assertFindsPath("Inner/InnerClass", in: tree, asSymbolID: "s:e:s:5Inner0A5ClassC5OuterE9somethingyyF")
+        try assertFindsPath("Inner/InnerStruct", in: tree, asSymbolID: "s:e:Outer@Inner.InnerStruct")
+        try assertFindsPath("Inner/InnerClass", in: tree, asSymbolID: "s:e:Outer@Inner.InnerClass")
         try assertFindsPath("Inner/InnerStruct/something()", in: tree, asSymbolID: "s:5Inner0A6StructV5OuterE9somethingyyF")
         try assertFindsPath("Inner/InnerClass/something()", in: tree, asSymbolID: "s:5Inner0A5ClassC5OuterE9somethingyyF")
     }
@@ -2635,21 +2635,21 @@ class PathHierarchyTests: XCTestCase {
         XCTAssertEqual(paths[extendedMethodSymbolID], "/ModuleName/ExtendedModule/SomeStruct/SomeNestedStruct/doSomething()")
         
         try assertPathCollision("ModuleName/ExtendedModule", in: tree, collisions: [
-            ("s:m:s:e:\(extensionSymbolID)", "-module.extension"),
+            ("s:m:ModuleName@ExtendedModule", "-module.extension"),
             ("s:10ModuleName08ExtendedA0O", "-enum"),
         ])
         // If the first path component is ambiguous, it should have the same error as if that was a later path component.
         try assertPathCollision("ExtendedModule", in: tree, collisions: [
-            ("s:m:s:e:\(extensionSymbolID)", "-module.extension"),
+            ("s:m:ModuleName@ExtendedModule", "-module.extension"),
             ("s:10ModuleName08ExtendedA0O", "-enum"),
         ])
         
         try assertFindsPath("ExtendedModule-enum", in: tree, asSymbolID: "s:10ModuleName08ExtendedA0O")
-        try assertFindsPath("ExtendedModule-module.extension", in: tree, asSymbolID: "s:m:s:e:\(extensionSymbolID)")
+        try assertFindsPath("ExtendedModule-module.extension", in: tree, asSymbolID: "s:m:ModuleName@ExtendedModule")
         
         // The "Inner" struct doesn't have "InnerStruct" or "InnerClass" descendants so the path is not ambiguous.
-        try assertFindsPath("ExtendedModule/SomeStruct", in: tree, asSymbolID: "s:e:\(extensionSymbolID)")
-        try assertFindsPath("ExtendedModule/SomeStruct/SomeNestedStruct", in: tree, asSymbolID: extensionSymbolID)
+        try assertFindsPath("ExtendedModule/SomeStruct", in: tree, asSymbolID: "s:e:ModuleName@ExtendedModule.SomeStruct")
+        try assertFindsPath("ExtendedModule/SomeStruct/SomeNestedStruct", in: tree, asSymbolID: "s:e:ModuleName@ExtendedModule.SomeStruct.SomeNestedStruct")
         try assertFindsPath("ExtendedModule/SomeStruct/SomeNestedStruct/doSomething()", in: tree, asSymbolID: extendedMethodSymbolID)
     }
     
@@ -3582,7 +3582,7 @@ class PathHierarchyTests: XCTestCase {
         try assertFindsPath(
             "ExtendedModule/ExtendedType",
             in: tree,
-            asSymbolID: extensionID
+            asSymbolID: "s:e:MainModule@ExtendedModule.ExtendedType"
         )
         try assertFindsPath(
             "ExtendedModule/ExtendedType/extensionMethod()",
