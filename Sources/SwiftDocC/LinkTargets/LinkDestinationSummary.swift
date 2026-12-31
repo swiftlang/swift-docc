@@ -231,6 +231,9 @@ public struct LinkDestinationSummary: Codable, Equatable {
         /// If the summarized element has a navigator title but the variant doesn't, this property will be `Optional.some(nil)`.
         public let navigatorTitle: VariantValue<String?>
         
+        /// A value that indicates whether the variant is deprecated, or `nil` if the deprecation status is the same as the summarized element.
+        public let isDeprecated: VariantValue<Bool>
+
         /// Creates a new summary variant with the values that are different from the main summarized values.
         /// 
         /// - Parameters:
@@ -244,6 +247,35 @@ public struct LinkDestinationSummary: Codable, Equatable {
         ///   - plainTextDeclaration: The plain text declaration of this symbol, derived from its full declaration fragments, or `nil` if the precise symbol identifier is the same as the summarized element.
         ///   - subheadingDeclarationFragments: The simplified "subheading" declaration fragments for this symbol, to display in topic groups, or `nil` if the declaration is the same as the summarized element.
         ///   - navigatorTitle: The simplified "navigator" title for this symbol, to display in navigation, or `nil` if the declaration is the same as the summarized element.
+        ///   - isDeprecated: A value that indicates whether the variant is deprecated, or `nil` if the deprecation status is the same as the summarized element.
+        public init(
+            traits: [RenderNode.Variant.Trait],
+            kind: VariantValue<DocumentationNode.Kind> = nil,
+            language: VariantValue<SourceLanguage> = nil,
+            relativePresentationURL: VariantValue<URL> = nil,
+            title: VariantValue<String> = nil,
+            abstract: VariantValue<LinkDestinationSummary.Abstract?> = nil,
+            usr: VariantValue<String?> = nil,
+            plainTextDeclaration: VariantValue<String?> = nil,
+            subheadingDeclarationFragments: VariantValue<LinkDestinationSummary.DeclarationFragments?> = nil,
+            navigatorTitle: VariantValue<String?> = nil,
+            isDeprecated: VariantValue<Bool> = nil
+        ) {
+            self.traits = traits
+            self.kind = kind
+            self.language = language
+            self.relativePresentationURL = relativePresentationURL
+            self.title = title
+            self.abstract = abstract
+            self.usr = usr
+            self.plainTextDeclaration = plainTextDeclaration
+            self.subheadingDeclarationFragments = subheadingDeclarationFragments
+            self.navigatorTitle = navigatorTitle
+            self.isDeprecated = isDeprecated
+        }
+        
+        @available(*, deprecated, renamed: "init(traits:kind:language:relativePresentationURL:title:abstract:usr:plainTextDeclaration:subheadingDeclarationFragments:navigatorTitle:isDeprecated:)", message: "Use 'init(traits:kind:language:relativePresentationURL:title:abstract:usr:plainTextDeclaration:subheadingDeclarationFragments:navigatorTitle:isDeprecated:)' instead. This deprecated API will be removed after 6.6 is released.")
+        @_disfavoredOverload
         public init(
             traits: [RenderNode.Variant.Trait],
             kind: VariantValue<DocumentationNode.Kind> = nil,
@@ -256,18 +288,21 @@ public struct LinkDestinationSummary: Codable, Equatable {
             subheadingDeclarationFragments: VariantValue<LinkDestinationSummary.DeclarationFragments?> = nil,
             navigatorTitle: VariantValue<String?> = nil
         ) {
-            self.traits = traits
-            self.kind = kind
-            self.language = language
-            self.relativePresentationURL = relativePresentationURL
-            self.title = title
-            self.abstract = abstract
-            self.usr = usr
-            self.plainTextDeclaration = plainTextDeclaration
-            self.subheadingDeclarationFragments = subheadingDeclarationFragments
-            self.navigatorTitle = navigatorTitle
+            self.init(
+                traits: traits,
+                kind: kind,
+                language: language,
+                relativePresentationURL: relativePresentationURL,
+                title: title,
+                abstract: abstract,
+                usr: usr,
+                plainTextDeclaration: plainTextDeclaration,
+                subheadingDeclarationFragments: subheadingDeclarationFragments,
+                navigatorTitle: navigatorTitle,
+                isDeprecated: nil
+            )
         }
-        
+
         @available(*, deprecated, renamed: "init(traits:kind:language:relativePresentationURL:title:abstract:usr:plainTextDeclaration:subheadingDeclarationFragments:navigatorTitle:)", message: "Use 'init(traits:kind:language:relativePresentationURL:title:abstract:usr:plainTextDeclaration:subheadingDeclarationFragments:navigatorTitle:)' instead. This deprecated API will be removed after 6.5 is released.")
         @_disfavoredOverload
         public init(
@@ -588,6 +623,8 @@ extension LinkDestinationSummary {
             let subheadingDeclarationFragmentsVariant = symbol.subHeadingVariants[trait]?.renderDeclarationTokens()
                                                      ?? symbol.declarationVariants[trait]?.renderDeclarationTokens()
             let navigatorTitleVariant  = symbol.navigatorVariants[trait]?.renderDeclarationTokens().map(\.text).joined()
+            let isDeprecatedVariant = symbol.deprecatedSummaryVariants[trait] != nil
+                || symbol.consolidatedAvailability[trait]?.makePlatforms(compiler.context.currentBetaPlatforms)?.contains(where: { $0.isUnconditionallyDeprecated || $0.deprecated != nil }) == true
             return Variant(
                 traits: variantTraits,
                 kind: nilIfEqual(main: kind, variant: symbol.kindVariants[trait].map { DocumentationNode.kind(forKind: $0.identifier) }),
@@ -598,7 +635,8 @@ extension LinkDestinationSummary {
                 usr: nil, // The symbol variant uses the same USR
                 plainTextDeclaration: nilIfEqual(main: plainTextDeclaration, variant: plainTextDeclarationVariant),
                 subheadingDeclarationFragments: nilIfEqual(main: subheadingDeclarationFragments, variant: subheadingDeclarationFragmentsVariant),
-                navigatorTitle: nilIfEqual(main: navigatorTitle, variant: navigatorTitleVariant)
+                navigatorTitle: nilIfEqual(main: navigatorTitle, variant: navigatorTitleVariant),
+                isDeprecated: nilIfEqual(main: isDeprecated, variant: isDeprecatedVariant)
             )
         }
         
@@ -870,6 +908,7 @@ extension LinkDestinationSummary.Variant {
         case declarationFragments = "fragments"
         case navigatorDeclarationFragments = "navigatorFragments"
         case navigatorTitle
+        case isDeprecated = "deprecated"
     }
     
     public func encode(to encoder: any Encoder) throws {
@@ -896,6 +935,7 @@ extension LinkDestinationSummary.Variant {
         try container.encodeIfPresent(plainTextDeclaration, forKey: .plainTextDeclaration)
         try container.encodeIfPresent(subheadingDeclarationFragments, forKey: .declarationFragments)
         try container.encodeIfPresent(navigatorTitle, forKey: .navigatorTitle)
+        try container.encodeIfPresent(isDeprecated, forKey: .isDeprecated)
     }
     
     public init(from decoder: any Decoder) throws {
@@ -947,6 +987,7 @@ extension LinkDestinationSummary.Variant {
         } else {
             nil
         }
+        isDeprecated = try container.decodeIfPresent(Bool.self, forKey: .isDeprecated)
     }
 }
 
