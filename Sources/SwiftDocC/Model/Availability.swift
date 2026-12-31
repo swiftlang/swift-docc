@@ -389,9 +389,9 @@ struct Availability {
     
     /// Creates a list of platform values with their respective combined availability information.
     ///
-    /// - Parameter currentPlatform: The precomputed information regarding which platforms are considered in beta.
+    /// - Parameter betaPlatforms: The precomputed information regarding which platforms are considered in beta.
     /// - Returns: A list of the final combined availability information for a each platform, in an order that's suitable for display on the rendered page, or `nil` if there's no availability information to display.
-    func makePlatforms(_ currentPlatform: CurrentBetaPlatforms) -> [Platform]? {
+    func makePlatforms(_ betaPlatforms: CurrentBetaPlatforms) -> [Platform]? {
         // The wildcard platform is never displayed
         let knownPlatforms = knownPlatforms.dropLast()
         // We don't want to display a list of _only_ platforms without version information.
@@ -442,7 +442,7 @@ struct Availability {
         let hasCustomPlatformOtherThanPlatformIndependentDomains = customPlatformsByName.keys.contains(where: { !Self.platformIndependentDomainNames.contains($0) })
         if hasReasonToDisplayKnownPlatforms || hasCustomPlatformOtherThanPlatformIndependentDomains {
             for (offset, info) in knownPlatforms.enumerated() where info.isAvailable {
-                addPlatformIfInBeta(for: info.state , name: Self.knownPlatformNames[offset], betaVersion: currentPlatform.knownBetaPlatforms[offset])
+                addPlatformIfInBeta(for: info.state , name: Self.knownPlatformNames[offset], betaVersion: betaPlatforms.knownBetaPlatforms[offset])
             }
         }
                 
@@ -452,7 +452,7 @@ struct Availability {
             // However, some uncommon known platforms should intersperse with the known platforms which requires resorting the list of platforms (a few lines below).
             needsToIntersperseExtensionPlatforms = needsToIntersperseExtensionPlatforms || Self.additionalPlatformDisplayNamesByCaseInsensitiveAlias[name.lowercased()] != nil
             
-            addPlatformIfInBeta(for: info.state, name: name, betaVersion: currentPlatform.customBetaPlatforms[name])
+            addPlatformIfInBeta(for: info.state, name: name, betaVersion: betaPlatforms.customBetaPlatforms[name])
         }
         if needsToIntersperseExtensionPlatforms {
             platforms.sort(by: { lhs, rhs in
@@ -488,9 +488,9 @@ struct Availability {
     ///
     /// A page as a whole is considered to be in beta if all the platforms that the API is available for are currently in beta.
     ///
-    /// - Parameter currentPlatform: The precomputed information regarding which platforms are considered in beta.
-    func isBeta(_ currentPlatforms: CurrentBetaPlatforms) -> Bool {
-        guard !currentPlatforms.knownBetaPlatforms.isEmpty || !currentPlatforms.customBetaPlatforms.isEmpty else {
+    /// - Parameter betaPlatforms: The precomputed information regarding which platforms are considered in beta.
+    func isBeta(_ betaPlatforms: CurrentBetaPlatforms) -> Bool {
+        guard !betaPlatforms.knownBetaPlatforms.isEmpty || !betaPlatforms.customBetaPlatforms.isEmpty else {
             return false // Exit early if no platforms are currently in beta.
         }
         
@@ -513,13 +513,13 @@ struct Availability {
         // but if the symbol is unavailable on "all" platforms it shouldn't be considered to be in beta.
         var foundBetaPlatforms = false
         for (offset, info) in knownPlatforms.enumerated() where info.isAvailable {
-            guard isBeta(info, betaVersion: currentPlatforms.knownBetaPlatforms[offset]) else {
+            guard isBeta(info, betaVersion: betaPlatforms.knownBetaPlatforms[offset]) else {
                 return false
             }
             foundBetaPlatforms = true
         }
         for (name, info) in customPlatformsByName where info.isAvailable {
-            guard isBeta(info, betaVersion: currentPlatforms.customBetaPlatforms[name]) else {
+            guard isBeta(info, betaVersion: betaPlatforms.customBetaPlatforms[name]) else {
                 return false
             }
             foundBetaPlatforms = true
