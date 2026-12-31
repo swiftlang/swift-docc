@@ -1,7 +1,7 @@
 /*
  This source file is part of the Swift.org open source project
 
- Copyright (c) 2021-2025 Apple Inc. and the Swift project authors
+ Copyright (c) 2021-2026 Apple Inc. and the Swift project authors
  Licensed under Apache License v2.0 with Runtime Library Exception
 
  See https://swift.org/LICENSE.txt for license information
@@ -258,7 +258,7 @@ extension ExtendedTypeFormatTransformation {
         }
     }
     
-    /// Adds the `extendedModule` name from the `swiftExtension` mixin to the beginning of the `pathComponents` array of all `symbols`.
+    /// Adds the given extended module name to the beginning of the `pathComponents` array of all `symbols`.
     private static func prependModuleNameToPathComponents(_ symbols: inout some MutableCollection<SymbolGraph.Symbol>, moduleName: String) {
         for i in symbols.indices {
             let symbol = symbols[i]
