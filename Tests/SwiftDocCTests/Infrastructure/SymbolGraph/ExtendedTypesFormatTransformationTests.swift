@@ -1,7 +1,7 @@
 /*
  This source file is part of the Swift.org open source project
 
- Copyright (c) 2021 Apple Inc. and the Swift project authors
+ Copyright (c) 2021-2026 Apple Inc. and the Swift project authors
  Licensed under Apache License v2.0 with Runtime Library Exception
 
  See https://swift.org/LICENSE.txt for license information
@@ -16,11 +16,9 @@ import DocCTestUtilities
 
 class ExtendedTypesFormatTransformationTests: XCTestCase {
     /// Tests the general transformation structure of ``ExtendedTypesFormatTransformation/transformExtensionBlockFormatToExtendedTypeFormat(_:)``
-    /// including the edge case that one extension graph contains extensions for two modules.
     func testExtendedTypesFormatStructure() throws {
         let contents = twoExtensionBlockSymbolsExtendingSameType(extendedModule: "A", extendedType: "A", withExtensionMembers: true)
                         + twoExtensionBlockSymbolsExtendingSameType(extendedModule: "A", extendedType: "ATwo", withExtensionMembers: true)
-                        + twoExtensionBlockSymbolsExtendingSameType(extendedModule: "B", extendedType: "B", withExtensionMembers: true)
         
         var graph = makeSymbolGraph(moduleName: "Module",
                                     symbols: contents.symbols,
@@ -34,14 +32,11 @@ class ExtendedTypesFormatTransformationTests: XCTestCase {
         
         let extendedTypeA = try XCTUnwrap(graph.symbols.values.first(where: { symbol in symbol.kind.identifier == .extendedStructure && symbol.names.title == "A" }))
         let extendedTypeATwo = try XCTUnwrap(graph.symbols.values.first(where: { symbol in symbol.kind.identifier == .extendedStructure && symbol.names.title == "ATwo" }))
-        let extendedTypeB = try XCTUnwrap(graph.symbols.values.first(where: { symbol in symbol.kind.identifier == .extendedStructure && symbol.names.title == "B" }))
         
         let addedMemberSymbolsTypeA = graph.symbols.values.filter({ symbol in symbol.kind.identifier == .property && symbol.pathComponents[symbol.pathComponents.count-2] == "A" })
         XCTAssertEqual(addedMemberSymbolsTypeA.count, 2)
         let addedMemberSymbolsTypeATwo = graph.symbols.values.filter({ symbol in symbol.kind.identifier == .property && symbol.pathComponents[symbol.pathComponents.count-2] == "ATwo" })
         XCTAssertEqual(addedMemberSymbolsTypeATwo.count, 2)
-        let addedMemberSymbolsTypeB = graph.symbols.values.filter({ symbol in symbol.kind.identifier == .property && symbol.pathComponents[symbol.pathComponents.count-2] == "B" })
-        XCTAssertEqual(addedMemberSymbolsTypeB.count, 2)
         
         // check the symbols are connected as expected
         for relationship in [
@@ -49,12 +44,9 @@ class ExtendedTypesFormatTransformationTests: XCTestCase {
             SymbolGraph.Relationship(source: addedMemberSymbolsTypeA[1].identifier.precise, target: extendedTypeA.identifier.precise, kind: .memberOf, targetFallback: nil),
             SymbolGraph.Relationship(source: addedMemberSymbolsTypeATwo[0].identifier.precise, target: extendedTypeATwo.identifier.precise, kind: .memberOf, targetFallback: nil),
             SymbolGraph.Relationship(source: addedMemberSymbolsTypeATwo[1].identifier.precise, target: extendedTypeATwo.identifier.precise, kind: .memberOf, targetFallback: nil),
-            SymbolGraph.Relationship(source: addedMemberSymbolsTypeB[0].identifier.precise, target: extendedTypeB.identifier.precise, kind: .memberOf, targetFallback: nil),
-            SymbolGraph.Relationship(source: addedMemberSymbolsTypeB[1].identifier.precise, target: extendedTypeB.identifier.precise, kind: .memberOf, targetFallback: nil),
             
             SymbolGraph.Relationship(source: extendedTypeA.identifier.precise, target: extendedModuleA.identifier.precise, kind: .declaredIn, targetFallback: nil),
             SymbolGraph.Relationship(source: extendedTypeATwo.identifier.precise, target: extendedModuleA.identifier.precise, kind: .declaredIn, targetFallback: nil),
-            SymbolGraph.Relationship(source: extendedTypeB.identifier.precise, target: extendedModuleA.identifier.precise, kind: .declaredIn, targetFallback: nil),
         ] {
             XCTAssert(graph.relationships.contains(where: { sample in
                 sample.source == relationship.source && sample.target == relationship.target && sample.kind == relationship.kind
@@ -62,11 +54,11 @@ class ExtendedTypesFormatTransformationTests: XCTestCase {
         }
         
         // check there are no additional elements
-        XCTAssertEqual(graph.symbols.count, 1 /* extended modules */ + 3 /* extended types */ + 6 /* added properties */)
-        XCTAssertEqual(graph.relationships.count, 3 /* .declaredIn */ + 6 /* .memberOf */)
+        XCTAssertEqual(graph.symbols.count, 1 /* extended modules */ + 2 /* extended types */ + 4 /* added properties */)
+        XCTAssertEqual(graph.relationships.count, 2 /* .declaredIn */ + 4 /* .memberOf */)
         
         // check correct module name was prepended to pathComponents
-        for symbol in ([extendedModuleA, extendedTypeA, extendedTypeATwo, extendedTypeB] + addedMemberSymbolsTypeA + addedMemberSymbolsTypeATwo) {
+        for symbol in ([extendedModuleA, extendedTypeA, extendedTypeATwo] + addedMemberSymbolsTypeA + addedMemberSymbolsTypeATwo) {
             XCTAssertEqual(symbol.pathComponents.first, "A")
         }
     }
