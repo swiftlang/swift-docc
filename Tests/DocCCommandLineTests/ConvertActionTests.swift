@@ -1,7 +1,7 @@
 /*
  This source file is part of the Swift.org open source project
 
- Copyright (c) 2021-2026 Apple Inc. and the Swift project authors
+ Copyright (c) 2021-2027 Apple Inc. and the Swift project authors
  Licensed under Apache License v2.0 with Runtime Library Exception
 
  See https://swift.org/LICENSE.txt for license information
@@ -17,6 +17,7 @@ import Markdown
 @testable import DocCTestUtilities
 import DocCCommon
 import ArgumentParser
+import Testing
 
 class ConvertActionTests: XCTestCase {
     #if !os(iOS)
@@ -3071,6 +3072,56 @@ class ConvertActionTests: XCTestCase {
         }
     }
 
+    #endif
+}
+
+struct ConvertActionTests_new {
+    #if !os(iOS)
+    @Test
+    func staticHTMLOutputSupportsDocumentationDependencies() async throws {
+        let dependencyCatalog = Folder(name: "ModuleA.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleA", symbols: [
+                makeSymbol(id: "some-struct-id", kind: .struct, pathComponents: ["SomeStruct"], docComment: "Some abstract."),
+            ]))
+        }
+        let catalog = Folder(name: "ModuleB.docc") {
+            JSONFile(symbolGraph: makeSymbolGraph(moduleName: "ModuleB", symbols: []))
+            TextFile(name: "ModuleB.md", utf8Content: """
+            # ``ModuleB``
+
+            Builds on ``/ModuleA/SomeStruct``.
+            """)
+        }
+        let fileSystem = try TestFileSystem(folders: [dependencyCatalog, catalog])
+
+        func convert(_ catalog: Folder, to outputPath: String, dependencies: [URL] = []) async throws -> DocumentationContext {
+            let action = try ConvertAction(
+                documentationBundleURL: catalog.absoluteURL,
+                outOfProcessResolver: nil,
+                analyze: false,
+                outputLocation: URL(fileURLWithPath: outputPath),
+                htmlTemplateDirectory: nil,
+                emitDigest: false,
+                currentPlatforms: nil,
+                outputFileManager: fileSystem,
+                temporaryDirectory: fileSystem.uniqueTemporaryDirectory(),
+                outputFormat: .experimentalHTML,
+                dependencies: dependencies
+            )
+            let (_, context) = try await action.perform(logHandle: .none)
+            return context
+        }
+
+        _ = try await convert(dependencyCatalog, to: "/ModuleA.doccarchive")
+        let linkableEntities = try JSONDecoder().decode([LinkDestinationSummary].self, from: fileSystem.contentsOfURL(URL(fileURLWithPath: "/ModuleA.doccarchive/linkable-entities.json")))
+        #expect(linkableEntities.map(\.referenceIdentifier.identifier).sorted() == [
+            "doc://ModuleA/documentation/ModuleA",
+            "doc://ModuleA/documentation/ModuleA/SomeStruct",
+        ])
+
+        let context = try await convert(catalog, to: "/ModuleB.doccarchive", dependencies: [URL(fileURLWithPath: "/ModuleA.doccarchive")])
+        #expect(context.diagnostics.map(\.summary) == [])
+    }
     #endif
 }
 
