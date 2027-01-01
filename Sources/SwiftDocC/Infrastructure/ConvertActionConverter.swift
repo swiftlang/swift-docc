@@ -1,7 +1,7 @@
 /*
  This source file is part of the Swift.org open source project
 
- Copyright (c) 2024-2026 Apple Inc. and the Swift project authors
+ Copyright (c) 2024-2027 Apple Inc. and the Swift project authors
  Licensed under Apache License v2.0 with Runtime Library Exception
 
  See https://swift.org/LICENSE.txt for license information
@@ -98,6 +98,15 @@ package enum ConvertActionConverter {
                     try autoreleasepool {
                         let entity = try context.entity(with: identifier)
 
+                        // FIXME: Read all linkable entity information from the documentation node rather than the JSON render node. (rdar://177867335)
+                        func consumeLinkableElementSummaries(renderNode: RenderNode) throws {
+                            guard shouldSerializeLinkHierarchy else { return }
+                            let linkSummaries = entity.externallyLinkableElementSummaries(context: context, renderNode: renderNode, includePerPlatformAvailabilityInformation: emitDigest)
+                            for linkSummary in linkSummaries {
+                                try outputConsumer.consumeIncremental(linkableElementSummary: linkSummary)
+                            }
+                        }
+
                         if let htmlContentConsumer {
                             // TODO: Design a better way to indicate a primary output format and which "render" steps does and doesn't need (rdar://177867282)
                             let isStaticHTMLOutput = htmlContentConsumer._isPrimaryOutputFormat
@@ -123,13 +132,15 @@ package enum ConvertActionConverter {
                             try htmlContentConsumer.consume(pageInfo: pageInfo, forPage: identifier)
                             
                             if isStaticHTMLOutput {
-                                // Don't write a (JSON) render node for this page, but create one for the navigator index.
-                                // FIXME: Create the navigator index without creating a render node. (rdar://177867282)
-                                if let navigatorIndexConsumer = outputConsumer as? any RemoveThisNavigatorIndexWorkaround,
-                                   let renderNode = converter.renderNode(for: entity)
-                                {
+                                // Don't write a JSON render node for this page, but create one for the navigator index and linkable entities.
+                                // FIXME: Create the navigator index (rdar://177867282) and linkable entities (rdar://177867335) without creating a render node.
+                                guard let renderNode = converter.renderNode(for: entity) else {
+                                    return
+                                }
+                                if let navigatorIndexConsumer = outputConsumer as? any RemoveThisNavigatorIndexWorkaround {
                                     try navigatorIndexConsumer.consume(navigatorIndexRenderNode: renderNode)
                                 }
+                                try consumeLinkableElementSummaries(renderNode: renderNode)
                                 return
                             }
                         }
@@ -164,13 +175,7 @@ package enum ConvertActionConverter {
                             break
                         }
                         
-                        // FIXME: Read all linkable entity information from the documentation node rather than the JSON render node. (rdar://177867335)
-                        if shouldSerializeLinkHierarchy {
-                            let nodeLinkSummaries = entity.externallyLinkableElementSummaries(context: context, renderNode: renderNode, includePerPlatformAvailabilityInformation: emitDigest)
-                            for linkSummary in nodeLinkSummaries {
-                                try outputConsumer.consumeIncremental(linkableElementSummary: linkSummary)
-                            }
-                        }
+                        try consumeLinkableElementSummaries(renderNode: renderNode)
                         
                         if emitDigest {
                             supplementaryRenderInfo.assets.merge(renderNode.assetReferences, uniquingKeysWith: +)
