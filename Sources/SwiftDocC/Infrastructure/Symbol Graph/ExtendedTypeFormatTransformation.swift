@@ -1,7 +1,7 @@
 /*
  This source file is part of the Swift.org open source project
 
- Copyright (c) 2021-2025 Apple Inc. and the Swift project authors
+ Copyright (c) 2021-2026 Apple Inc. and the Swift project authors
  Licensed under Apache License v2.0 with Runtime Library Exception
 
  See https://swift.org/LICENSE.txt for license information
@@ -146,11 +146,13 @@ extension ExtendedTypeFormatTransformation {
              memberOfRelationships,
              conformsToRelationships) = extractRelationshipsTouchingExtensionBlockSymbols(from: &symbolGraph, using: extensionBlockSymbols)
         
+        let extendingModuleName = symbolGraph.module.name
+
         var (extendedTypeSymbols,
              extensionBlockToExtendedTypeMapping,
-             extendedTypeToExtensionBlockMapping) = synthesizePrimaryExtendedTypeSymbols(using: extensionBlockSymbols, extensionToRelationships)
+             extendedTypeToExtensionBlockMapping) = synthesizePrimaryExtendedTypeSymbols(using: extensionBlockSymbols, extensionToRelationships, extendingModuleName: extendingModuleName)
         
-        let contextOfRelationships = synthesizeSecondaryExtendedTypeSymbols(&extendedTypeSymbols)
+        let contextOfRelationships = synthesizeSecondaryExtendedTypeSymbols(&extendedTypeSymbols, extendingModuleName: extendingModuleName)
         
         redirect(\.target, of: &memberOfRelationships, using: extensionBlockToExtendedTypeMapping)
         
@@ -161,10 +163,7 @@ extension ExtendedTypeFormatTransformation {
                 return []
             }
             
-            // we sort the symbols here because their order is not guaranteed to stay the same
-            // across compilation processes and we always want to choose the same doc comment
-            // in case there are multiple candidates with maximum number of lines
-            if let winner = relevantExtensionBlockSymbols.sorted(by: \.identifier.precise).max(by: { a, b in (a.docComment?.lines.count ?? 0) < (b.docComment?.lines.count ?? 0) }) {
+            if let winner = relevantExtensionBlockSymbols.max(by: { a, b in (a.docComment?.lines.count ?? 0) < (b.docComment?.lines.count ?? 0) }) {
                 return [winner]
             } else {
                 return []
@@ -180,9 +179,14 @@ extension ExtendedTypeFormatTransformation {
         
         try synthesizeExtendedModuleSymbolAndDeclaredInRelationships(on: &symbolGraph,
                                                                       using: extendedTypeSymbols.values.filter { symbol in symbol.pathComponents.count == 2 }.map(\.identifier.precise),
-                                                                      moduleName: moduleName)
+                                                                      moduleName: moduleName,
+                                                                      extendingModuleName: extendingModuleName)
         
         return true
+    }
+
+    private static func extendedTypeIdentifier(pathComponents: some Sequence<String>, extendingModuleName: String) -> String {
+        "s:e:\(extendingModuleName)@" + pathComponents.joined(separator: ".")
     }
 
     // Collapse inContextOf relationships into their target declaredIn
@@ -258,7 +262,7 @@ extension ExtendedTypeFormatTransformation {
         }
     }
     
-    /// Adds the `extendedModule` name from the `swiftExtension` mixin to the beginning of the `pathComponents` array of all `symbols`.
+    /// Adds the given extended module name to the beginning of the `pathComponents` array of all `symbols`.
     private static func prependModuleNameToPathComponents(_ symbols: inout some MutableCollection<SymbolGraph.Symbol>, moduleName: String) {
         for i in symbols.indices {
             let symbol = symbols[i]
@@ -346,7 +350,8 @@ extension ExtendedTypeFormatTransformation {
     /// - Returns: - the created extended type symbols keyed by their precise identifier, along with a bidirectional
     /// mapping between the extended type symbols and the `.extension` symbols
     private static func synthesizePrimaryExtendedTypeSymbols(using extensionBlockSymbols: [String: SymbolGraph.Symbol],
-                                                                           _ extensionToRelationships: some Sequence<SymbolGraph.Relationship>)
+                                                                           _ extensionToRelationships: some Sequence<SymbolGraph.Relationship>,
+                                                                           extendingModuleName: String)
     -> (extendedTypeSymbols: [String: SymbolGraph.Symbol],
         extensionBlockToExtendedTypeMapping: [String: String],
         extendedTypeToExtensionBlockMapping: [String: [String]])
@@ -394,19 +399,15 @@ extension ExtendedTypeFormatTransformation {
                                       mixins: newMixins)
         }
         
-        // mapping from the extensionTo.target to the TYPE_KIND.extension symbol's identifier.precise
-        var extendedTypeSymbolIdentifiers: [String: String] = [:]
-        
-        // we sort the relationships here because their order is not guaranteed to stay the same
-        // across compilation processes and choosing the same base symbol (and its USR) is important
-        // to keeping (colliding) links stable
+        // The ordering of `extensionToRelationships` is not stable, so sort relationships here.
+        // The order determines which extension block symbol becomes the template for the extended type symbol,
+        // and the doc comment that is chosen when multiple comments are of equal length.
         for extensionTo in extensionToRelationships.sorted(by: \.source) {
             guard let extensionBlockSymbol = extensionBlockSymbols[extensionTo.source] else {
                 continue
             }
             
-            let extendedSymbolId = extendedTypeSymbolIdentifiers[extensionTo.target] ?? extensionBlockSymbol.identifier.precise
-            extendedTypeSymbolIdentifiers[extensionTo.target] = extendedSymbolId
+            let extendedSymbolId = extendedTypeIdentifier(pathComponents: extensionBlockSymbol.pathComponents, extendingModuleName: extendingModuleName)
             
             let symbol: SymbolGraph.Symbol = extendedTypeSymbols[extendedSymbolId]?.replacing(\.accessLevel) { oldSymbol in
                 max(oldSymbol.accessLevel, extensionBlockSymbol.accessLevel)
@@ -437,10 +438,10 @@ extension ExtendedTypeFormatTransformation {
     ///
     /// - Returns: the ``SymbolKit/SymbolGraph/Relationship/inContextOf`` relationships between the
     /// relevant extended type symbols
-    private static func synthesizeSecondaryExtendedTypeSymbols(_ extendedTypeSymbols: inout [String: SymbolGraph.Symbol]) -> [SymbolGraph.Relationship] {
-        let sortedKeys: [(pathComponents: [String], preciseId: String)] = extendedTypeSymbols.map { key, value in
+    private static func synthesizeSecondaryExtendedTypeSymbols(_ extendedTypeSymbols: inout [String: SymbolGraph.Symbol], extendingModuleName: String) -> [SymbolGraph.Relationship] {
+        let keys: [(pathComponents: [String], preciseId: String)] = extendedTypeSymbols.map { key, value in
             (value.pathComponents, key)
-        }.sorted(by: { a, b in a.pathComponents.count <= b.pathComponents.count && a.preciseId < b.preciseId })
+        }
         
         var pathComponentsToSymbolIds: [ArraySlice<String>: String] = [:]
         pathComponentsToSymbolIds.reserveCapacity(extendedTypeSymbols.count)
@@ -460,7 +461,7 @@ extension ExtendedTypeFormatTransformation {
         var symbolIsConnectedToParent = [String: Bool]()
         symbolIsConnectedToParent.reserveCapacity(extendedTypeSymbols.count)
         
-        for (pathComponents, preciseId) in sortedKeys {
+        for (pathComponents, preciseId) in keys {
             guard var symbol = extendedTypeSymbols[preciseId] else {
                 continue
             }
@@ -472,7 +473,7 @@ extension ExtendedTypeFormatTransformation {
             while !pathComponents[1...].isEmpty {
                 let parent = lookupSymbol(pathComponents)?.replacing(\.accessLevel) { oldSymbol in
                     max(oldSymbol.accessLevel, symbol.accessLevel)
-                } ?? SymbolGraph.Symbol(identifier: .init(precise: "s:e:" + symbol.identifier.precise,
+                } ?? SymbolGraph.Symbol(identifier: .init(precise: extendedTypeIdentifier(pathComponents: pathComponents, extendingModuleName: extendingModuleName),
                                                           interfaceLanguage: symbol.identifier.interfaceLanguage),
                                         names: .init(title: pathComponents[1...].joined(separator: "."),
                                                 navigator: pathComponents.last?.asDeclarationFragment(.identifier),
@@ -532,21 +533,14 @@ extension ExtendedTypeFormatTransformation {
     /// Creates one symbol of kind ``SymbolKit/SymbolGraph/Symbol/KindIdentifier/extendedModule`` with the given name.
     /// The extended type symbols are connected with the extended module symbol using relationships of kind
     /// ``SymbolKit/SymbolGraph/Relationship/declaredIn``.
-    private static func synthesizeExtendedModuleSymbolAndDeclaredInRelationships(on symbolGraph: inout SymbolGraph, using extendedTypeSymbolIds: some Sequence<String>, moduleName: String) throws
+    private static func synthesizeExtendedModuleSymbolAndDeclaredInRelationships(on symbolGraph: inout SymbolGraph, using extendedTypeSymbolIds: some Sequence<String>, moduleName: String, extendingModuleName: String) throws
     {
-        var extendedModuleId: String?
+        let id = "s:m:\(extendingModuleName)@\(moduleName)"
         
-        // we sort the symbols here because their order is not guaranteed to stay the same
-        // across compilation processes and choosing the same base symbol (and its USR) is important
-        // to keeping (colliding) links stable
-        for extendedTypeSymbolId in extendedTypeSymbolIds.sorted() {
+        for extendedTypeSymbolId in extendedTypeSymbolIds {
             guard let extendedTypeSymbol = symbolGraph.symbols[extendedTypeSymbolId] else {
                 continue
             }
-            
-            let id = extendedModuleId ?? "s:m:" + extendedTypeSymbol.identifier.precise
-            extendedModuleId = id
-            
             
             let symbol = symbolGraph.symbols[id]?.replacing(\.accessLevel) { oldSymbol in
                 max(oldSymbol.accessLevel, extendedTypeSymbol.accessLevel)
